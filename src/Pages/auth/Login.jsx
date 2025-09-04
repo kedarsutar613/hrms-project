@@ -78,9 +78,7 @@ export default function Login() {
                   </InputAdornment>
                 ),
               }}
-            />
-
-            
+            />  
             <Button type="submit" variant="contained" size="large" fullWidth>
               Login
             </Button>
