@@ -9,21 +9,46 @@ import {
   InputAdornment,
   IconButton,
 } from "@mui/material";
-import { Visibility, VisibilityOff, Phone } from "@mui/icons-material";
+import { Visibility, VisibilityOff, Email } from "@mui/icons-material";
+import { AuthService } from "../../API/Auth.service"; 
+import { useNavigate } from "react-router-dom";
+
+const authService = new AuthService();
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
-  const [form, setForm] = useState({ phone: "", password: "" });
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [message, setMessage] = useState("");
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log("Login data:", form);
-   
-  };
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    const res = await authService.login(form.email, form.password);
+
+    console.log("✅ API Response:", res);
+
+    const token = res?.accessToken;
+
+    if (token) {
+      localStorage.setItem("token", token);
+      setMessage("Login successful!");
+
+      navigate("/dashboard");
+    } else {
+      setMessage("No token returned from API.");
+    }
+  } catch (err) {
+    console.error("❌ Login error:", err);
+    setMessage("Login failed. Please check credentials.");
+  }
+};
+
 
   return (
     <Box
@@ -42,18 +67,18 @@ export default function Login() {
 
         <Box component="form" onSubmit={handleSubmit}>
           <Stack spacing={2}>
-         
             <TextField
-              label="Phone Number"
-              name="phone"
-              value={form.phone}
+              label="Email"
+              name="email"
+              type="email"
+              value={form.email}
               onChange={handleChange}
               required
               fullWidth
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <Phone />
+                    <Email />
                   </InputAdornment>
                 ),
               }}
@@ -78,10 +103,19 @@ export default function Login() {
                   </InputAdornment>
                 ),
               }}
-            />  
+            />
             <Button type="submit" variant="contained" size="large" fullWidth>
               Login
             </Button>
+            {message && (
+              <Typography
+                variant="body2"
+                align="center"
+                color="text.secondary"
+              >
+                {message}
+              </Typography>
+            )}
           </Stack>
         </Box>
       </Paper>
