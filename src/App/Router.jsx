@@ -1,32 +1,55 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "../Pages/auth/Login";
 import Dashboard from "../Pages/dashboard/dashboard";
+import HRDashboard from "../Components/HR/Dashboard";
 import ProtectedRoute from "./ProtectedRoute";
 import SidebarLayout from "../Components/SidebarLayout";
-import PlanSubcription from "../Pages/PlanSubcription";
-import CompanyRegistration from "../Pages/CompanyRegistration";
-import FirmMasterPage from "../Pages/Firm";
-import QuotationMasterPage from "../Pages/quatation";
-import InvoiceMasterPage from "../Pages/Invoice";
-import Expenses from "../Pages/Expenses";
+import HRSidebarLayout from "../Components/HR/HRSidebarLayout";
+import PlanSubscription from "../Pages/SuperAdmin/PlanSubcription";
+import CompanyRegistration from "../Pages/SuperAdmin/CompanyRegistration";
+import FirmMasterPage from "../Pages/SuperAdmin/Firm";
+import QuotationMasterPage from "../Pages/SuperAdmin/quatation";
+import InvoiceMasterPage from "../Pages/SuperAdmin/Invoice";
+import Expenses from "../Pages/SuperAdmin/Expenses";
+import Role from "../Pages/SuperAdmin/Role";
+import Employe from "../Pages/HR/Employe";
+
+function Unauthorized() {
+  return <h2>403 - Unauthorized</h2>;
+}
+
 export default function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public */}
+      
         <Route path="/login" element={<Login />} />
+        <Route path="/unauthorized" element={<Unauthorized />} />
 
-        <Route element={<ProtectedRoute />}>
+        
+        <Route element={<ProtectedRoute allowedRoles={["SUPER-ADMIN"]} />}>
           <Route element={<SidebarLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/plan-subscription" element={<PlanSubcription />} />
-           <Route path="/company" element={<CompanyRegistration/>}/>
-             <Route path="/firm" element={<FirmMasterPage/>}/>
-              <Route path="/quatation" element={<QuotationMasterPage/>}/>
+            <Route path="/plan-subscription" element={<PlanSubscription />} />
+            <Route path="/company" element={<CompanyRegistration />} />
+            <Route path="/firm" element={<FirmMasterPage />} />
+            <Route path="/quotation" element={<QuotationMasterPage />} />
             <Route path="/invoicemasterpage" element={<InvoiceMasterPage />} />
             <Route path="/expenses" element={<Expenses />} />
+            <Route path="/role" element={<Role />} />
           </Route>
         </Route>
+
+      
+        <Route element={<ProtectedRoute allowedRoles={["HR"]} />}>
+          <Route element={<HRSidebarLayout />}>
+            <Route path="/hr-dashboard" element={<HRDashboard />} />
+            <Route path="/employe" element={<Employe />} />
+          </Route>
+        </Route>
+
+        
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );

@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { QuotationService } from "../API/quatation.service"; 
+import { QuotationService } from "../../API/quatation.service"; 
 
 const quotationService = new QuotationService();
 

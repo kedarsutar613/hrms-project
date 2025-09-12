@@ -17,8 +17,8 @@ import {
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { PlanService } from "../API/PlanSubcription.Service";
-import { CompanyService } from "../API/Company.Service";
+import { PlanService } from "../../API/PlanSubcription.Service";
+import { CompanyService } from "../../API/Company.Service";
 
 const planService = new PlanService();
 const companyService = new CompanyService();

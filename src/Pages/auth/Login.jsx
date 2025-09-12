@@ -25,29 +25,41 @@ export default function Login() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
   e.preventDefault();
 
   try {
     const res = await authService.login(form.email, form.password);
-
     console.log("✅ API Response:", res);
 
     const token = res?.accessToken;
+    const user = res?.user;
 
-    if (token) {
+    if (token && user) {
+      
       localStorage.setItem("token", token);
+
+    
+      localStorage.setItem("user", JSON.stringify(user));
+
       setMessage("Login successful!");
 
-      navigate("/dashboard");
+      if (user.role.toUpperCase() === "HR") {
+        navigate("/hr-dashboard");
+      } else if (user.role.toUpperCase() === "SUPER-ADMIN") {
+        navigate("/dashboard");
+      } else {
+        navigate("/unauthorized");
+      }
     } else {
-      setMessage("No token returned from API.");
+      setMessage("Login failed: no token or user returned");
     }
   } catch (err) {
     console.error("❌ Login error:", err);
     setMessage("Login failed. Please check credentials.");
   }
 };
+
 
 
   return (
