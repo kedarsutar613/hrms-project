@@ -182,8 +182,8 @@ export default function SidebarLayout() {
 
                   <ListItemButton
                     sx={{ pl: 6 }}
-                    selected={location.pathname.startsWith("/quatation")}
-                    onClick={() => navigate("/quatation")}
+                    selected={location.pathname.startsWith("/quotation")}
+                    onClick={() => navigate("/quotation")}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <AssessmentIcon fontSize="small" />
