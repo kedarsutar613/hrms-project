@@ -237,7 +237,7 @@ export default function SidebarLayout() {
             <Typography variant="caption" fontWeight="bold" sx={{ color: "#888", mb: 1, display: "block" }}>
               Admin Panel
             </Typography>
-            <List>
+            {/* <List>
               <ListItemButton
                 onClick={() => navigate("/hospital")}
                 selected={location.pathname === "/hospital"}
@@ -267,7 +267,7 @@ export default function SidebarLayout() {
                 </ListItemIcon>
                 <ListItemText primary="Project & CRM" />
               </ListItemButton>
-            </List>
+            </List> */}
           </Box>
         )}
       </Drawer>
