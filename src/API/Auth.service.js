@@ -4,8 +4,8 @@ export class AuthService extends BaseService {
   constructor() {
     super();
     this.resourceUrl =
-      import.meta.env.VITE_API_BASE_URL || // Vite
-      process.env.REACT_APP_API_BASE_URL || // CRA
+      import.meta.env.VITE_API_BASE_URL || 
+      process.env.REACT_APP_API_BASE_URL || 
       "";
   }
 

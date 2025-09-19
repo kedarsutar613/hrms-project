@@ -1,4 +1,4 @@
-import { BaseService } from "./base.service";
+import { BaseService } from "../base.service";
 
 export class PlanService extends BaseService {
   constructor() {
@@ -44,7 +44,7 @@ export class PlanService extends BaseService {
       `${this.resourceUrl}/plans/${id}`,
       "DELETE",
       { "Content-Type": "application/json" },
-      {} // send empty object to avoid JSON parse error
+      {} 
     );
   };
 }

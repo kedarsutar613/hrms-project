@@ -12,7 +12,7 @@ export class BaseService {
     fullResponse = false,
     extractKey = null
   ) {
-    const token = localStorage.getItem("token"); // ✅ token get
+    const token = localStorage.getItem("token"); 
 
     const config = {
       url,
@@ -20,7 +20,7 @@ export class BaseService {
       headers: {
         "Content-Type": "application/json",
         ...headers,
-        ...(token ? { Authorization: `Bearer ${token}` } : {}), // ✅ token auto attach
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       data,
       params,

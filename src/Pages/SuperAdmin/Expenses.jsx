@@ -32,10 +32,10 @@ const Expenses = () => {
   });
 
   const [expenses, setExpenses] = useState([]);
-  const [firms, setFirms] = useState([]); // unique firms for dropdown
+  const [firms, setFirms] = useState([]);
   const [editId, setEditId] = useState(null);
 
-  // Fetch expenses on mount
+  
   useEffect(() => {
     fetchExpenses();
   }, []);
@@ -243,7 +243,7 @@ const Expenses = () => {
         </Button>
       </form>
 
-      {/* Expenses Table */}
+     
       <Box mt={4} sx={{ overflowX: "auto" }}>
         <TableContainer component={Paper}>
           <Table sx={{ minWidth: 900 }}>

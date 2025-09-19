@@ -1,4 +1,4 @@
-import { BaseService } from "./base.service";
+import { BaseService } from "../base.service";
 
 export class CompanyService extends BaseService {
   constructor() {
@@ -26,7 +26,6 @@ export class CompanyService extends BaseService {
     );
   };
 
-  // Delete company by ID
   deleteCompany = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/companies/${id}`,
@@ -35,7 +34,7 @@ export class CompanyService extends BaseService {
     );
   };
 
-  // Update company by ID (optional)
+
   updateCompany = async (id, companyData) => {
     return this.callApi(
       `${this.resourceUrl}/companies/${id}`,

@@ -1,6 +1,6 @@
-import { BaseService } from "./base.service";
+import { BaseService } from "../base.service";
 
-// Make sure class name matches what you import
+
 export class QuotationService extends BaseService {
   constructor() {
     super();
@@ -10,7 +10,7 @@ export class QuotationService extends BaseService {
       "";
   }
 
-  // Add new quotation
+ 
   addQuotation = async (quotationData) => {
     return this.callApi(
       `${this.resourceUrl}/quotations`,
@@ -20,7 +20,7 @@ export class QuotationService extends BaseService {
     );
   };
 
-  // Get all quotations
+
   getQuotations = async () => {
     return this.callApi(`${this.resourceUrl}/quotations`, "GET", this.headers);
   };
@@ -35,13 +35,13 @@ export class QuotationService extends BaseService {
     );
   };
 
-  // Delete a quotation by id
+
   deleteQuotation = async (id) => {
     return this.callApi(
-      `${this.resourceUrl}/quotations/${id}`, // ✅ Removed extra spaces
+      `${this.resourceUrl}/quotations/${id}`, 
       "DELETE",
       { "Content-Type": "application/json" },
-      {} // send empty object to avoid JSON parse error
+      {} 
     );
   };
 }

@@ -186,9 +186,9 @@ export default function SidebarLayout() {
                     onClick={() => navigate("/quotation")}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                      <AssessmentIcon fontSize="small" />
+                      <AssessmentIcon fontSize="small"/>
                     </ListItemIcon>
-                    <ListItemText primary="Quotation" />
+                    <ListItemText primary="Quotation"/>
                   </ListItemButton>
 
                   <ListItemButton

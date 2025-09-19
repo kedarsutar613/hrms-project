@@ -1,6 +1,6 @@
-import { BaseService } from "./base.service";
+import { BaseService } from "../base.service";
 
-export class ExpensesService extends BaseService {
+export class FirmMasterService extends BaseService {
   constructor() {
     super();
     this.resourceUrl =
@@ -10,9 +10,9 @@ export class ExpensesService extends BaseService {
   }
 
   // Add new plan
-  addexpenses = async (planData) => {
+  addFirm = async (planData) => {
     return this.callApi(
-      `${this.resourceUrl}/expenses`,
+      `${this.resourceUrl}/firmMaster`,
       "POST",
       { "Content-Type": "application/json" },
       planData
@@ -20,18 +20,18 @@ export class ExpensesService extends BaseService {
   };
 
   // Get all plans
-  getexpenses = async () => {
+  getFirm = async () => {
     return this.callApi(
-      `${this.resourceUrl}/expenses`,
+      `${this.resourceUrl}/firmMaster`,
       "GET",
       this.headers
     );
   };
 
   // Update a plan by id
-  updateexpenses = async (id, planData) => {
+  updateFirm = async (id, planData) => {
     return this.callApi(
-      `${this.resourceUrl}/expenses/${id}`,
+      `${this.resourceUrl}/firmMaster/${id}`,
       "PATCH", 
       { "Content-Type": "application/json" },
       planData
@@ -39,9 +39,9 @@ export class ExpensesService extends BaseService {
   };
 
   // Delete a plan by id
-  deleteexpenses = async (id) => {
+  deleteFirm = async (id) => {
     return this.callApi(
-      `${this.resourceUrl}/expenses/${id}`,
+      `${this.resourceUrl}/firmMaster/${id}`,
       "DELETE",
       { "Content-Type": "application/json" },
       {} // send empty object to avoid JSON parse error

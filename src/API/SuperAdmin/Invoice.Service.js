@@ -1,4 +1,4 @@
-import { BaseService } from "./base.service";
+import { BaseService } from "../base.service";
 
 // Make sure class name matches what you import
 export class InvoiceService extends BaseService {
