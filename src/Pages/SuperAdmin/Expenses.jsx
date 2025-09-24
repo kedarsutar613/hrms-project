@@ -17,7 +17,7 @@ import {
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { ExpensesService } from "../../API/Expenses.services";
+import { ExpensesService } from "../../API/SuperAdmin/Expenses.services";
 
 const expensesService = new ExpensesService();
 

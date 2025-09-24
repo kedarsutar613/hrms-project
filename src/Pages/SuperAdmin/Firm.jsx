@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { FirmMasterService } from "../../API/Firm.Service";
+import { FirmMasterService } from "../../API/SuperAdmin/Firm.Service";
 
 const firmService = new FirmMasterService();
 

@@ -15,17 +15,16 @@ export class InvoiceService extends BaseService {
     return this.callApi(
       `${this.resourceUrl}/invoices`,
       "POST",
-      { "Content-Type": "application/json" },
+      { "Content-Type": "application/json"},
       quotationData
     );
   };
 
-  // Get all quotations
   getInvoice = async () => {
     return this.callApi(`${this.resourceUrl}/invoices`, "GET", this.headers);
   };
 
-  // Update a quotation by id
+ 
   updateInvoice = async (id, quotationData) => {
     return this.callApi(
       `${this.resourceUrl}/invoices/${id}`,
@@ -35,13 +34,12 @@ export class InvoiceService extends BaseService {
     );
   };
 
-  // Delete a quotation by id
   deleteInvoice = async (id) => {
     return this.callApi(
-      `${this.resourceUrl}/invoices/${id}`, // ✅ Removed extra spaces
+      `${this.resourceUrl}/invoices/${id}`, 
       "DELETE",
       { "Content-Type": "application/json" },
-      {} // send empty object to avoid JSON parse error
+      {} 
     );
   };
 }

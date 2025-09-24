@@ -28,7 +28,7 @@ export class ExpensesService extends BaseService {
     );
   };
 
-  // Update a plan by id
+
   updateexpenses = async (id, planData) => {
     return this.callApi(
       `${this.resourceUrl}/expenses/${id}`,

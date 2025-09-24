@@ -13,18 +13,24 @@ import {
   TableHead,
   TableRow,
   IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Stepper,
+  Step,
+  StepLabel,
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { EmployeService } from "../../API/HR Services/Employee.service";
 
 const employeService = new EmployeService();
 
 const Employee = () => {
-  // Step management
-  const [step, setStep] = useState(1);
+  const [activeStep, setActiveStep] = useState(0);
 
-  // Form data: all employee fields
   const [formData, setFormData] = useState({
     name: "",
     address: "",
@@ -74,8 +80,8 @@ const Employee = () => {
 
   const [employees, setEmployees] = useState([]);
   const [editId, setEditId] = useState(null);
+  const [viewEmployee, setViewEmployee] = useState(null);
 
-  // Fetch employees on mount
   useEffect(() => {
     fetchEmployees();
   }, []);
@@ -84,12 +90,14 @@ const Employee = () => {
     try {
       const response = await employeService.getEmploye();
       const data = response?.data || response;
+   
       setEmployees(Array.isArray(data) ? data : [data]);
     } catch (err) {
       console.error("Error fetching employees:", err);
     }
   };
-
+ 
+console.log(employees);
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -104,63 +112,67 @@ const Employee = () => {
         await employeService.addEmploye(formData);
       }
 
-      setFormData({
-        name: "",
-        address: "",
-        email: "",
-        phone: "",
-        dateOfBirth: "",
-        dateOfJoining: "",
-        gender: "",
-        maritalStatus: "",
-        bloodGroup: "",
-        caste: "",
-        nationality: "",
-        religion: "",
-        aadhaarNumber: "",
-        photo: "",
-        bankName: "",
-        branch: "",
-        ifscCode: "",
-        bankAddress: "",
-        accountNumber: "",
-        paymentMode: "",
-        accountType: "",
-        bankRefNumber: "",
-        pfNumber: "",
-        uan: "",
-        esicIpNumber: "",
-        mcwfNumber: "",
-        nomineeName: "",
-        nomineeAddress: "",
-        nomineeRelation: "",
-        nomineeDOB: "",
-        residingWithEmployee: "",
-        isNominee: "",
-        nomineePercentage: "",
-        companyName: "",
-        location: "",
-        designation: "",
-        from: "",
-        to: "",
-        remark: "",
-        document: "",
-        PreviousSalarySlip: "",
-        Resume: "",
-        AadhaarCard: "",
-        PAN: "",
-      });
-      setStep(1);
+      resetForm();
       fetchEmployees();
     } catch (err) {
       console.error("Error saving employee:", err);
     }
   };
 
+  const resetForm = () => {
+    setFormData({
+      name: "",
+      address: "",
+      email: "",
+      phone: "",
+      dateOfBirth: "",
+      dateOfJoining: "",
+      gender: "",
+      maritalStatus: "",
+      bloodGroup: "",
+      caste: "",
+      nationality: "",
+      religion: "",
+      aadhaarNumber: "",
+      photo: "",
+      bankName: "",
+      branch: "",
+      ifscCode: "",
+      bankAddress: "",
+      accountNumber: "",
+      paymentMode: "",
+      accountType: "",
+      bankRefNumber: "",
+      pfNumber: "",
+      uan: "",
+      esicIpNumber: "",
+      mcwfNumber: "",
+      nomineeName: "",
+      nomineeAddress: "",
+      nomineeRelation: "",
+      nomineeDOB: "",
+      residingWithEmployee: "",
+      isNominee: "",
+      nomineePercentage: "",
+      companyName: "",
+      location: "",
+      designation: "",
+      from: "",
+      to: "",
+      remark: "",
+      document: "",
+      PreviousSalarySlip: "",
+      Resume: "",
+      AadhaarCard: "",
+      PAN: "",
+    });
+    setActiveStep(0);
+  };
+
   const handleEdit = (emp) => {
     setFormData(emp);
     setEditId(emp._id);
-    setStep(1);
+    setActiveStep(0);
   };
 
   const handleDelete = async (id) => {
@@ -174,8 +186,7 @@ const Employee = () => {
     }
   };
 
-  // Define fields for each step
-  const steps = [
+  const stepFields = [
     [
       "name",
       "address",
@@ -224,90 +235,149 @@ const Employee = () => {
       "remark",
       "document",
     ],
-    [
-      "PreviousSalarySlip",
-      "Resume",
-      "AadhaarCard",
-      "PAN",
-    ],
+    ["PreviousSalarySlip", "Resume", "AadhaarCard", "PAN"],
   ];
 
-  const currentFields = steps[step - 1];
+  const stepLabels = [
+    "Personal Details",
+    "Bank Details",
+    "Nominee Details",
+    "Work Details",
+    "Documents",
+  ];
+
+  const currentFields = stepFields[activeStep];
 
   return (
     <Box p={3}>
-      <Typography variant="h5" mb={2}>
-        {editId ? "Update Employee" : "Add Employee"} (Step {step})
-      </Typography>
+      <Paper sx={{ p: 3, mb: 4 }}>
+        <Typography variant="h5" mb={2}>
+          {editId ? "Update Employee" : "Add Employee"}
+        </Typography>
 
-      <form onSubmit={handleSubmit}>
-        <Grid container spacing={2} mb={2}>
-          {currentFields.map((field) => (
-            <Grid item xs={12} sm={6} key={field}>
-              <TextField
-                label={field}
-                name={field}
-                value={formData[field]}
-                onChange={handleChange}
-                fullWidth
-              />
-            </Grid>
+        <Stepper activeStep={activeStep} alternativeLabel>
+          {stepLabels.map((label) => (
+            <Step key={label}>
+              <StepLabel>{label}</StepLabel>
+            </Step>
           ))}
-        </Grid>
+        </Stepper>
 
-        <Box display="flex" justifyContent="space-between" mb={2}>
-          {step > 1 && (
-            <Button variant="outlined" onClick={() => setStep(step - 1)}>
+        <form onSubmit={handleSubmit}>
+          <Grid container spacing={2} mt={2}>
+            {currentFields.map((field) => (
+              <Grid item xs={12} sm={6} key={field}>
+                <TextField
+                  label={field}
+                  name={field}
+                  value={formData[field]}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+            ))}
+          </Grid>
+
+          <Box display="flex" justifyContent="space-between" mt={3}>
+            <Button
+              disabled={activeStep === 0}
+              variant="outlined"
+              onClick={() => setActiveStep(activeStep - 1)}
+            >
               Previous
             </Button>
-          )}
-          {step < steps.length && (
-            <Button variant="contained" onClick={() => setStep(step + 1)}>
-              Next
-            </Button>
-          )}
-          {step === steps.length && (
-            <Button type="submit" variant="contained" color="primary">
-              {editId ? "Update Employee" : "Save Employee"}
-            </Button>
-          )}
-        </Box>
-      </form>
+
+            {activeStep < stepFields.length - 1 ? (
+              <Button
+                variant="contained"
+                onClick={() => setActiveStep(activeStep + 1)}
+              >
+                Next
+              </Button>
+            ) : (
+              <Button type="submit" variant="contained" color="primary">
+                {editId ? "Update Employee" : "Save Employee"}
+              </Button>
+            )}
+          </Box>
+        </form>
+      </Paper>
 
       {/* Employees Table */}
-      <Box mt={4}>
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Name</TableCell>
-                <TableCell>Email</TableCell>
-                <TableCell>Phone</TableCell>
-                <TableCell>Role</TableCell>
-                <TableCell>Actions</TableCell>
+      <TableContainer component={Paper}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>Name</TableCell>
+              <TableCell>Email</TableCell>
+              <TableCell>Phone</TableCell>
+              <TableCell>Designation</TableCell>
+              <TableCell>Actions</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {employees.map((emp) => (
+              <TableRow key={emp._id}>
+                <TableCell>{emp.name}</TableCell>
+                <TableCell>{emp.email}</TableCell>
+                <TableCell>{emp.phone}</TableCell>
+                <TableCell>{emp.designation || "-"}</TableCell>
+                <TableCell>
+                  <IconButton
+                    color="primary"
+                    onClick={() => setViewEmployee(emp)}
+                  >
+                    <VisibilityIcon />
+                  </IconButton>
+                  <IconButton color="primary" onClick={() => handleEdit(emp)}>
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton
+                    color="error"
+                    onClick={() => handleDelete(emp._id)}
+                  >
+                    <DeleteIcon />
+                  </IconButton>
+                </TableCell>
               </TableRow>
-            </TableHead>
-            <TableBody>
-              {employees.map((emp) => (
-                <TableRow key={emp._id}>
-                  <TableCell>{emp.name}</TableCell>
-                  <TableCell>{emp.email}</TableCell>
-                  <TableCell>{emp.phone}</TableCell>
-                  <TableCell>{emp.role || "-"}</TableCell>
-                  <TableCell>
-                    <IconButton color="primary" onClick={() => handleEdit(emp)}>
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton color="error" onClick={() => handleDelete(emp._id)}>
-                      <DeleteIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Box>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      
+    <Dialog
+  open={Boolean(viewEmployee)}
+  onClose={() => setViewEmployee(null)}
+  maxWidth="md"
+  fullWidth
+>
+  <DialogTitle>Employee Details</DialogTitle>
+  <DialogContent dividers>
+    {viewEmployee && (
+      <TableContainer>
+        <Table>
+          <TableBody>
+            {Object.entries(viewEmployee).map(([key, value]) => (
+              <TableRow key={key}>
+                <TableCell
+                  sx={{ fontWeight: "bold", textTransform: "capitalize" }}
+                >
+                  {key}
+                </TableCell>
+                <TableCell>{String(value || "-")}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    )}
+  </DialogContent>
+  <DialogActions>
+    <Button onClick={() => setViewEmployee(null)}>Close</Button>
+  </DialogActions>
+</Dialog>
+
     </Box>
   );
 };

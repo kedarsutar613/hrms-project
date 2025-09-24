@@ -13,6 +13,9 @@ import InvoiceMasterPage from "../Pages/SuperAdmin/Invoice";
 import Expenses from "../Pages/SuperAdmin/Expenses";
 import Role from "../Pages/SuperAdmin/Role";
 import Employe from "../Pages/HR/Employe";
+import Assets from "../Pages/HR/Asset";
+import Designations from "../Pages/HR/Designation";
+import Payroll from "../Components/HR/Payroll";
 
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
@@ -41,12 +44,15 @@ export default function AppRouter() {
         </Route>
 
       
-        <Route element={<ProtectedRoute allowedRoles={["HR"]} />}>
-          <Route element={<HRSidebarLayout />}>
-            <Route path="/hr-dashboard" element={<HRDashboard />} />
-            <Route path="/employe" element={<Employe />} />
-          </Route>
-        </Route>
+      <Route element={<ProtectedRoute allowedRoles={["HR"]} />}>
+  <Route element={<HRSidebarLayout />}>
+    <Route path="/hr-dashboard" element={<HRDashboard />} />
+    <Route path="/employe" element={<Employe />} />
+    <Route path="/assets" element={<Assets />} />
+    <Route path="/designations" element={<Designations />} />
+   < Route path="/payroll" element={<Payroll />} />
+  </Route>
+</Route>
 
         
         <Route path="*" element={<Navigate to="/login" replace />} />

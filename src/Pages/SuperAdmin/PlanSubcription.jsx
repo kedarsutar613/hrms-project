@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { PlanService } from "../../API/PlanSubcription.Service";
+import { PlanService } from "../../API/SuperAdmin/PlanSubcription.Service";
 
 const planService = new PlanService();
 
@@ -23,7 +23,7 @@ const PlanSubscription = () => {
     amount: "",
     features: "",
   });
-  const [editId, setEditId] = useState(null); // track edit plan
+  const [editId, setEditId] = useState(null); 
 
   useEffect(() => {
     fetchPlans();
@@ -96,7 +96,7 @@ const PlanSubscription = () => {
       try {
         await planService.deletePlan(id);
         fetchPlans();
-      } catch (err) {
+      } catch (err) {   
         console.error("Error deleting plan:", err.response?.data || err.message);
         alert(err.response?.data?.message || "Failed to delete plan");
       }

@@ -38,7 +38,7 @@ export class CompanyService extends BaseService {
   updateCompany = async (id, companyData) => {
     return this.callApi(
       `${this.resourceUrl}/companies/${id}`,
-      "PATCH",
+      "PUT",
       { "Content-Type": "application/json" },
       companyData
     );

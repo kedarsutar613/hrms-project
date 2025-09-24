@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { RoleService } from "../../API/Role.Service";
+import { RoleService } from "../../API/SuperAdmin/Role.Service";
 
 const roleService = new RoleService();
 

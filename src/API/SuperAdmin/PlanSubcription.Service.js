@@ -33,12 +33,11 @@ export class PlanService extends BaseService {
     return this.callApi(
       `${this.resourceUrl}/plans/${id}`,
       "PATCH", 
-      { "Content-Type": "application/json" },
+      { "Content-Type": "application/json" }, 
       planData
     );
   };
 
-  // Delete a plan by id
   deletePlan = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/plans/${id}`,

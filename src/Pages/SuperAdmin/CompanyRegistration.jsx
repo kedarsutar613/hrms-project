@@ -29,11 +29,57 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import axios from "axios";
 import { PlanService } from "../../API/SuperAdmin/PlanSubcription.Service";
 import { CompanyService } from "../../API/SuperAdmin/Company.Service";
+import { toast } from "react-toastify"; 
 
 const planService = new PlanService();
 const companyService = new CompanyService();
 
 const steps = ["Company Details", "Compliance & Documents", "Authorized Person"];
+
+
+const initialCompanyData = {
+  companyName: "",
+  address: "",
+  registrationYear: "",
+  registrationNo: "",
+  natureOfCompany: "",
+  email: "",
+  phoneNumber: "",
+  natureOfBusiness: "",
+  website: "",
+  logo: null,
+  plan: "",
+  leaveSetupType: "",
+  branch: "",
+  pfCoverageDate: "",
+  esiNumber: "",
+  ptRegCertificate: null,
+  ptEnrCertificateNumber: "",
+  pfRegionalOffice: "",
+  pensionCoverageDate: "",
+  esiLocalOffice: "",
+  ptoCircleNumber: "",
+  gstin: "",
+  tanRegNumber: "",
+  tdsCircle: "",
+  lwfRegNumber: "",
+  labourIdentification: "",
+  typeOfDeduction: "",
+  paoCode: "",
+  ddoCode: "",
+  ministryName: "",
+  paoRegNo: "",
+  ddoRegNo: "",
+  authorizedPersonName: "",
+  designation: "",
+  dob: "",
+  fathersName: "",
+  sex: "",
+  authorizedPersonAddress: "",
+  authorizedPersonPhone: "",
+  authorizedPersonEmail: "",
+  password: "",
+};
 
 const CompanyManagement = () => {
   const [plans, setPlans] = useState([]);
@@ -109,8 +155,51 @@ const CompanyManagement = () => {
       console.error("Error fetching companies:", err.message);
     }
   };
+console.log("Company Data alll:", companyData);
+  
+  const handleNext = () => setActiveStep((prev) => prev + 1);
+  const handleBack = () => setActiveStep((prev) => prev - 1);
 
-  const handleChange = (e) => {
+
+const handleSubmit = async (e) => {
+    e.preventDefault();
+    const formData = new FormData();
+
+    Object.entries(companyData).forEach(([key, value]) => {
+      // Only append a file if it's a new File object
+      if (key === "logo" || key === "ptRegCertificate") {
+        if (value instanceof File) {
+          formData.append(key, value);
+        }
+      } 
+      // For other fields, append them if they are not null/undefined
+      else if (value !== null && value !== undefined) {
+        formData.append(key, value);
+      }
+    });
+
+    try {
+      if (editId) {
+        await companyService.updateCompany(editId, formData);
+        toast.success("Company updated successfully!");
+      } else {
+        await companyService.addCompany(formData);
+        toast.success("Company added successfully!");
+      }
+      setCompanyData(initialCompanyData); // Reset form
+      setEditId(null);
+      fetchCompanies();
+      setActiveStep(0);
+    } catch (err) {
+      console.error("Error saving company:", err.response?.data || err.message);
+      toast.error(err.response?.data?.message || "Failed to save company");
+    }
+  };
+  console.log("Company Data before submit:", editId, companyData);
+
+
+
+ const handleChange = (e) => {
     const { name, value, files } = e.target;
     if (files) {
       setCompanyData((prev) => ({ ...prev, [name]: files[0] }));
@@ -119,133 +208,61 @@ const CompanyManagement = () => {
     }
   };
 
-  const handleNext = () => setActiveStep((prev) => prev + 1);
-  const handleBack = () => setActiveStep((prev) => prev - 1);
 
 
-const handleSubmit = async (e) => {
-  e.preventDefault(); 
 
-  try {
-    const formData = new FormData();
-    Object.entries(companyData).forEach(([key, value]) => {
-      if (value !== null && value !== undefined && value !== "") {
-        formData.append(key, value); 
-      }
-    });
 
-    if (editId) {
-      await companyService.updateCompany(editId, formData);
-      toast("✅ Company updated successfully!");
-    } else {
-      await companyService.addCompany(formData);
-      toast("✅ Company added successfully!");
-    }
+ const handleEdit = (company) => {
+    const formatDate = (dateString) => (dateString ? dateString.split("T")[0] : "");
 
-    setEditId(null);
     setCompanyData({
-      companyName: "",
-      address: "",
-      registrationYear: "",
-      registrationNo: "",
-      natureOfCompany: "",
-      email: "",
-      phoneNumber: "",
-      natureOfBusiness: "",
-      website: "",
-      logo: null,
-      plan: "",
-      leaveSetupType: "",
-      branch: "",
-      pfCoverageDate: "",
-      esiNumber: "",
-      ptRegCertificate: null,
-      ptEnrCertificateNumber: "",
-      pfRegionalOffice: "",
-      pensionCoverageDate: "",
-      esiLocalOffice: "",
-      ptoCircleNumber: "",
-      gstin: "",
-      tanRegNumber: "",
-      tdsCircle: "",
-      lwfRegNumber: "",
-      labourIdentification: "",
-      typeOfDeduction: "",
-      paoCode: "",
-      ddoCode: "",
-      ministryName: "",
-      paoRegNo: "",
-      ddoRegNo: "",
-      authorizedPersonName: "",
-      designation: "",
-      dob: "",
-      fathersName: "",
-      sex: "",
-      authorizedPersonAddress: "",
-      authorizedPersonPhone: "",
-      authorizedPersonEmail: "",
-      password: "",
+      companyName: company.companyName || "",
+      address: company.address || "",
+      registrationYear: company.registrationYear || "",
+      registrationNo: company.registrationNo || "",
+      natureOfCompany: company.natureOfCompany || "",
+      email: company.email || "",
+      phoneNumber: company.phoneNumber || "",
+      natureOfBusiness: company.natureOfBusiness || "",
+      website: company.website || "",
+      logo: company.logo || null, // Keep existing logo path
+      plan: company.plan?._id || company.plan || "",
+      leaveSetupType: company.leaveSetupType || "",
+      branch: company.branch || "",
+      pfCoverageDate: formatDate(company.pfCoverageDate),
+      esiNumber: company.esiNumber || "",
+      ptRegCertificate: company.ptRegCertificate || null, // Keep existing cert path
+      ptEnrCertificateNumber: company.ptEnrCertificateNumber || "",
+      pfRegionalOffice: company.pfRegionalOffice || "",
+      pensionCoverageDate: formatDate(company.pensionCoverageDate),
+      esiLocalOffice: company.esiLocalOffice || "",
+      ptoCircleNumber: company.ptoCircleNumber || "",
+      gstin: company.gstin || "",
+      tanRegNumber: company.tanRegNumber || "",
+      tdsCircle: company.tdsCircle || "",
+      lwfRegNumber: company.lwfRegNumber || "",
+      labourIdentification: company.labourIdentification || "",
+      typeOfDeduction: company.typeOfDeduction || "",
+      paoCode: company.paoCode || "",
+      ddoCode: company.ddoCode || "",
+      ministryName: company.ministryName || "",
+      paoRegNo: company.paoRegNo || "",
+      ddoRegNo: company.ddoRegNo || "",
+      authorizedPersonName: company.authorizedPersonName || "",
+      designation: company.designation || "",
+      dob: formatDate(company.dob),
+      fathersName: company.fathersName || "",
+      sex: company.sex || "",
+      authorizedPersonAddress: company.authorizedPersonAddress || "",
+      authorizedPersonPhone: company.authorizedPersonPhone || "",
+      authorizedPersonEmail: company.authorizedPersonEmail || "",
+      password: "", // Always clear password on edit
     });
 
-    fetchCompanies();
+    setEditId(company.company_id);
     setActiveStep(0);
-  } catch (err) { 
-    console.error("❌ Error saving company:", err.response?.data || err.message);
-    alert(err.response?.data?.message || "Failed to save company");
-  }
-};
+  };
 
-
-const handleEdit = (company) => {
-  setCompanyData({
-   
-   companyName: company.companyName || "",
-    address: company.address || "",
-    registrationYear: company.registrationYear || "",
-    registrationNo: company.registrationNo || "",
-    natureOfCompany: company.natureOfCompany || "",
-    email: company.email || "",
-    phoneNumber: company.phoneNumber || "",
-    natureOfBusiness: company.natureOfBusiness || "",
-    website: company.website || "",
-    logo: null, 
-    plan: company.plan?._id || company.plan || "",
-
-    leaveSetupType: company.leaveSetupType || "",
-    branch: company.branch || "",
-    pfCoverageDate: company.pfCoverageDate
-      ? company.pfCoverageDate.split("T")[0]
-      : "",
-    esiNumber: company.esiNumber || "",
-    ptRegCertificate: null, 
-    ptEnrCertificateNumber: company.ptEnrCertificateNumber || "",
-
-    gstin: company.gstin || "",
-    tanRegNumber: company.tanRegNumber || "",
-    tdsCircle: company.tdsCircle || "",
-    lwfRegNumber: company.lwfRegNumber || "",
-    labourIdentification: company.labourIdentification || "",
-    typeOfDeduction: company.typeOfDeduction || "",
-    paoCode: company.paoCode || "",
-    ddoCode: company.ddoCode || "",
-    ministryName: company.ministryName || "",
-    paoRegNo: company.paoRegNo || "",
-    ddoRegNo: company.ddoRegNo || "",
-
-    authorizedPersonName: company.authorizedPersonName || "",
-    designation: company.designation || "",
-    dob: company.dob ? company.dob.split("T")[0] : "",
-    fathersName: company.fathersName || "",
-    sex: company.sex || "",
-    authorizedPersonAddress: company.authorizedPersonAddress || "",
-    authorizedPersonPhone: company.authorizedPersonPhone || "",
-    authorizedPersonEmail: company.authorizedPersonEmail || "",
-    password: "",
-  });
-
-  setEditId(company._id);
-  setActiveStep(0); 
-};
 
 
 
@@ -261,6 +278,7 @@ const handleDelete = async (id) => {
     alert(err.response?.data?.message || "Failed to delete company");
   }
 };
+console.log("Selected Company:", selectedCompany);
 
   const handleView = (company) => setSelectedCompany(company);
   const handleClose = () => setSelectedCompany(null);
@@ -351,10 +369,10 @@ const handleDelete = async (id) => {
         />
       </Grid>
       <Grid item xs={12} sm={6}>
-        <Button variant="contained" component="label">
-          Upload Logo
-          <input type="file" hidden name="logo" onChange={handleChange} />
-        </Button>
+      <Button variant="contained" component="label">
+  Upload Logo
+  <input type="file" hidden name="logo" onChange={handleChange} />
+</Button>
       </Grid>
       <Grid item xs={12} sm={6}>
         <TextField
@@ -376,7 +394,7 @@ const handleDelete = async (id) => {
     </Grid>
   );
 
-  // Step 2
+
 const renderStep2 = () => (
   <Grid container spacing={2}>
     <Grid item xs={12} sm={6}>
@@ -419,9 +437,9 @@ const renderStep2 = () => (
     </Grid>
     <Grid item xs={12} sm={6}>
       <Button variant="contained" component="label" fullWidth>
-        Upload PT Reg Certificate
-        <input type="file" hidden name="ptRegCertificate" onChange={handleChange} />
-      </Button>
+  Upload PT Reg Certificate
+  <input type="file" hidden name="ptRegCertificate" onChange={handleChange} />
+</Button>
     </Grid>
     <Grid item xs={12} sm={6}>
       <TextField
@@ -433,7 +451,7 @@ const renderStep2 = () => (
       />
     </Grid>
 
-    {/* ✅ New statutory fields start here */}
+   
     <Grid item xs={12} sm={6}>
       <TextField
         label="GSTIN"
