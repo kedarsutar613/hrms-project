@@ -1,4 +1,5 @@
 import { BaseService } from "../base.service";
+import axios from "axios";
 
 export class CompanyService extends BaseService {
   constructor() {

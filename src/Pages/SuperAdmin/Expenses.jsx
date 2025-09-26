@@ -14,9 +14,13 @@ import {
   Paper,
   IconButton,
   MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { ExpensesService } from "../../API/SuperAdmin/Expenses.services";
 import { FirmMasterService } from "../../API/SuperAdmin/Firm.Service";
 
@@ -36,13 +40,25 @@ const Expenses = () => {
   const [expenses, setExpenses] = useState([]);
   const [firms, setFirms] = useState([]);
   const [editId, setEditId] = useState(null);
+  const [selectedExpense, setSelectedExpense] = useState(null); // For View modal
 
-  // Fetch firms and expenses on mount
   useEffect(() => {
     fetchFirms();
     fetchExpenses();
   }, []);
 
+  const API_BASE_URL = "https://backend.revo.co.in";
+  const getImageUrl = (filePath) => {
+    if (!filePath) {
+      return "https://placehold.co/600x400/EEE/31343C?text=No+Image";
+    }
+
+    const cleanedPath = filePath.replace(/\\/g, "/");
+
+    const relativePath = cleanedPath.replace("public/", "");
+
+    return `${API_BASE_URL}/${relativePath}`;
+  };
   const fetchFirms = async () => {
     try {
       const response = await firmService.getFirm();
@@ -50,7 +66,6 @@ const Expenses = () => {
       const firmsArray = Array.isArray(data) ? data : [data];
       setFirms(firmsArray);
 
-      // Set default selected firm if formData.firm is empty
       if (firmsArray.length > 0 && !formData.firm) {
         setFormData((prev) => ({ ...prev, firm: firmsArray[0]._id }));
       }
@@ -66,10 +81,13 @@ const Expenses = () => {
       const expensesArray = Array.isArray(data) ? data : [data];
       setExpenses(expensesArray);
     } catch (err) {
-      console.error("Error fetching expenses:", err.response?.data || err.message);
+      console.error(
+        "Error fetching expenses:",
+        err.response?.data || err.message
+      );
     }
   };
-
+  console.log("dd", expenses);
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -78,22 +96,6 @@ const Expenses = () => {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     setFormData((prev) => ({ ...prev, receiptPhoto: file }));
-  };
-
-  const openReceipt = async (url) => {
-    try {
-      const token = localStorage.getItem("token"); // your auth token
-      const res = await fetch(url, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error("Failed to fetch image");
-      const blob = await res.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      window.open(blobUrl, "_blank");
-    } catch (err) {
-      console.error("Error opening receipt:", err);
-      alert("Cannot open receipt. Please try again.");
-    }
   };
 
   const handleSubmit = async (e) => {
@@ -105,9 +107,8 @@ const Expenses = () => {
       fd.append("date", formData.date);
       fd.append("payee", formData.payee);
       fd.append("amount", String(formData.amount));
-      if (formData.receiptPhoto) {
+      if (formData.receiptPhoto)
         fd.append("receiptPhoto", formData.receiptPhoto);
-      }
 
       if (editId) {
         await expensesService.updateexpenses(editId, fd, {
@@ -133,7 +134,10 @@ const Expenses = () => {
       fetchExpenses();
     } catch (err) {
       console.error("Error saving expense:", err.response?.data || err.message);
-      alert("Save failed: " + (err.response?.data?.message || "Internal Server Error"));
+      alert(
+        "Save failed: " +
+          (err.response?.data?.message || "Internal Server Error")
+      );
     }
   };
 
@@ -155,9 +159,20 @@ const Expenses = () => {
         await expensesService.deleteexpenses(id);
         fetchExpenses();
       } catch (err) {
-        console.error("Error deleting expense:", err.response?.data || err.message);
+        console.error(
+          "Error deleting expense:",
+          err.response?.data || err.message
+        );
       }
     }
+  };
+
+  const handleView = (expense) => {
+    setSelectedExpense(expense);
+  };
+
+  const handleCloseView = () => {
+    setSelectedExpense(null);
   };
 
   return (
@@ -166,9 +181,9 @@ const Expenses = () => {
         {editId ? "Update Expense" : "Add Expense"}
       </Typography>
 
+      {/* Expense Form */}
       <form onSubmit={handleSubmit}>
         <Grid container spacing={2} mb={2}>
-          {/* Firm Dropdown */}
           <Grid item xs={12} sm={6}>
             <TextField
               select
@@ -182,16 +197,13 @@ const Expenses = () => {
               <MenuItem value="" disabled>
                 Select Firm
               </MenuItem>
-              {firms.length > 0 &&
-                firms.map((firm) => (
-                  <MenuItem key={firm._id} value={firm._id}>
-                    {firm.firmName}
-                  </MenuItem>
-                ))}
+              {firms.map((firm) => (
+                <MenuItem key={firm._id} value={firm._id}>
+                  {firm.firmName}
+                </MenuItem>
+              ))}
             </TextField>
           </Grid>
-
-          {/* Category */}
           <Grid item xs={12} sm={6}>
             <TextField
               label="Category"
@@ -202,8 +214,6 @@ const Expenses = () => {
               required
             />
           </Grid>
-
-          {/* Date */}
           <Grid item xs={12} sm={6}>
             <TextField
               label="Date"
@@ -216,8 +226,6 @@ const Expenses = () => {
               required
             />
           </Grid>
-
-          {/* Payee */}
           <Grid item xs={12} sm={6}>
             <TextField
               label="Payee"
@@ -228,8 +236,6 @@ const Expenses = () => {
               required
             />
           </Grid>
-
-          {/* Amount */}
           <Grid item xs={12} sm={6}>
             <TextField
               label="Amount"
@@ -241,26 +247,16 @@ const Expenses = () => {
               required
             />
           </Grid>
-
-          {/* Receipt Photo */}
           <Grid item xs={12} sm={6}>
             <Button variant="outlined" component="label" fullWidth>
-              {formData.receiptPhoto ? "Change Receipt Photo" : "Upload Receipt Photo"}
+              {formData.receiptPhoto
+                ? "Change Receipt Photo"
+                : "Upload Receipt Photo"}
               <input type="file" hidden onChange={handleFileChange} />
             </Button>
-            {formData.receiptPhoto ? (
+            {formData.receiptPhoto && (
               <Typography mt={1}>{formData.receiptPhoto.name}</Typography>
-            ) : editId && expenses.find((e) => e._id === editId)?.receiptPhoto ? (
-              <Typography mt={1}>
-                <a
-                  href={expenses.find((e) => e._id === editId).receiptPhoto}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View existing photo
-                </a>
-              </Typography>
-            ) : null}
+            )}
           </Grid>
         </Grid>
 
@@ -280,7 +276,6 @@ const Expenses = () => {
                 <TableCell>Date</TableCell>
                 <TableCell>Payee</TableCell>
                 <TableCell>Amount</TableCell>
-                <TableCell>Receipt Photo</TableCell>
                 <TableCell>Actions</TableCell>
               </TableRow>
             </TableHead>
@@ -293,21 +288,23 @@ const Expenses = () => {
                   <TableCell>{expense.payee}</TableCell>
                   <TableCell>₹{expense.amount}</TableCell>
                   <TableCell>
-                    {expense.receiptPhoto && (
-                      <Button
-                        variant="text"
-                        onClick={() => openReceipt(expense.receiptPhoto)}
-                      >
-                        View
-                      </Button>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <IconButton color="primary" onClick={() => handleEdit(expense)}>
+                    <IconButton
+                      color="primary"
+                      onClick={() => handleEdit(expense)}
+                    >
                       <EditIcon />
                     </IconButton>
-                    <IconButton color="error" onClick={() => handleDelete(expense._id)}>
+                    <IconButton
+                      color="error"
+                      onClick={() => handleDelete(expense._id)}
+                    >
                       <DeleteIcon />
+                    </IconButton>
+                    <IconButton
+                      color="info"
+                      onClick={() => handleView(expense)}
+                    >
+                      <VisibilityIcon />
                     </IconButton>
                   </TableCell>
                 </TableRow>
@@ -316,6 +313,82 @@ const Expenses = () => {
           </Table>
         </TableContainer>
       </Box>
+
+      <Dialog
+        open={!!selectedExpense}
+        onClose={handleCloseView}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>Expense Details</DialogTitle>
+        <DialogContent>
+          {selectedExpense && (
+            <Box>
+              {/* Image on top */}
+              {selectedExpense.receiptPhoto ? (
+                <Box mb={2} textAlign="center">
+                  <img
+                    src={getImageUrl(selectedExpense.receiptPhoto)}
+                    alt="Receipt"
+                    style={{
+                      maxWidth: "100%",
+                      height: "auto",
+                      borderRadius: 4,
+                    }}
+                    onError={(e) => {
+                      e.target.onerror = null; // prevent looping
+                      e.target.src =
+                        "https://placehold.co/600x400/EEE/31343C?text=Image+Not+Found";
+                    }}
+                  />
+                </Box>
+              ) : (
+                <Typography mb={2} align="center">
+                  No Image
+                </Typography>
+              )}
+
+              {/* Table with other details */}
+              <Table size="small">
+                <TableBody>
+                  <TableRow>
+                    <TableCell>
+                      <strong>Firm</strong>
+                    </TableCell>
+                    <TableCell>
+                      {selectedExpense.firm?.firmName || "N/A"}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>
+                      <strong>Category</strong>
+                    </TableCell>
+                    <TableCell>{selectedExpense.category}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>
+                      <strong>Date</strong>
+                    </TableCell>
+                    <TableCell>{selectedExpense.date?.split("T")[0]}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>
+                      <strong>Payee</strong>
+                    </TableCell>
+                    <TableCell>{selectedExpense.payee}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>
+                      <strong>Amount</strong>
+                    </TableCell>
+                    <TableCell>₹{selectedExpense.amount}</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </Box>
+          )}
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };

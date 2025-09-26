@@ -452,7 +452,42 @@ const renderStep2 = () => (
         onChange={handleChange}
       />
     </Grid>
-
+ <Grid item xs={12} sm={6}>
+      <TextField
+        label="PF Regional Office"
+        name="pfRegionalOffice"
+        fullWidth
+        value={companyData.pfRegionalOffice}
+        onChange={handleChange}
+      />
+    </Grid>
+     <Grid item xs={12} sm={6}>
+      <TextField
+        label="Pension Coverage Date"
+        name="pensionCoverageDate"
+        fullWidth
+        value={companyData.pensionCoverageDate}
+        onChange={handleChange}
+      />
+    </Grid>
+     <Grid item xs={12} sm={6}>
+      <TextField
+        label="ESI Local Office"
+        name="esiLocalOffice"
+        fullWidth
+        value={companyData.esiLocalOffice}
+        onChange={handleChange}
+      />
+    </Grid>
+     <Grid item xs={12} sm={6}>
+      <TextField
+        label="PTO Circle Number"
+        name="ptoCircleNumber"
+        fullWidth
+        value={companyData.ptoCircleNumber}
+        onChange={handleChange}
+      />
+    </Grid>
    
     <Grid item xs={12} sm={6}>
       <TextField
@@ -598,15 +633,23 @@ const renderStep2 = () => (
           onChange={handleChange}
         />
       </Grid>
-      <Grid item xs={12} sm={6}>
-        <TextField
-          label="Sex"
-          name="sex"
-          fullWidth
-          value={companyData.sex}
-          onChange={handleChange}
-        />
-      </Grid>
+    <Grid item xs={12} sm={6}>
+  <TextField
+    select
+    label="Sex"
+    name="sex"
+    fullWidth
+    value={companyData.sex}
+    onChange={handleChange}
+    required
+  >
+    <MenuItem value="">Select Sex</MenuItem> 
+    <MenuItem value="Male">Male</MenuItem>
+    <MenuItem value="Female">Female</MenuItem>
+    <MenuItem value="Other">Other</MenuItem>
+  </TextField>
+</Grid>
+
       <Grid item xs={12} sm={6}>
         <TextField
           label="Authorized Person Address"

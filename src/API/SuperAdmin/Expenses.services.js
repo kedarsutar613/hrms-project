@@ -1,4 +1,5 @@
 import { BaseService } from "../base.service";
+import axios from "axios";
 
 export class ExpensesService extends BaseService {
   constructor() {
@@ -8,17 +9,13 @@ export class ExpensesService extends BaseService {
       process.env.REACT_APP_API_BASE_URL ||
       "";
   }
-
-  
-  addexpenses = async (planData) => {
-    return this.callApi(
-      `${this.resourceUrl}/expenses`,
-      "POST",
-      { "Content-Type": "application/json" },
-      planData
-    );
-  };
-
+addexpenses = async (formData) => {
+    // DO NOT set 'Content-Type'. Axios and the browser will handle it.
+    return axios.post(`${this.resourceUrl}/expenses`, formData, {
+      // If you need to send auth tokens, add them here
+      // headers: { Authorization: Bearer ${this.getToken()} } 
+    });
+  };
  
   getexpenses = async () => {
     return this.callApi(
@@ -29,14 +26,18 @@ export class ExpensesService extends BaseService {
   };
 
 
-  updateexpenses = async (id, planData) => {
-    return this.callApi(
-      `${this.resourceUrl}/expenses/${id}`,
-      "PATCH", 
-      { "Content-Type": "application/json" },
-      planData
-    );
-  };
+updateexpenses = async (id, formData) => {
+
+  return axios.patch(`${this.resourceUrl}/expenses/${id}`, formData, {
+  
+    headers: {
+      ...(localStorage.getItem("token")
+        ? { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        : {}),
+    },
+  });
+};
+
 
   // Delete a plan by id
   deleteexpenses = async (id) => {
