@@ -32,6 +32,7 @@ const Employee = () => {
   const [activeStep, setActiveStep] = useState(0);
 
   const [formData, setFormData] = useState({
+    // Personal
     name: "",
     address: "",
     email: "",
@@ -46,6 +47,9 @@ const Employee = () => {
     religion: "",
     aadhaarNumber: "",
     photo: "",
+    password: "",
+
+    // Finance
     bankName: "",
     branch: "",
     ifscCode: "",
@@ -55,9 +59,12 @@ const Employee = () => {
     accountType: "",
     bankRefNumber: "",
     pfNumber: "",
+    esiNumber: "",
     uan: "",
     esicIpNumber: "",
     mcwfNumber: "",
+
+    // Family & Nominee
     nomineeName: "",
     nomineeAddress: "",
     nomineeRelation: "",
@@ -65,13 +72,16 @@ const Employee = () => {
     residingWithEmployee: "",
     isNominee: "",
     nomineePercentage: "",
+
+    // Company
     companyName: "",
     location: "",
     designation: "",
     from: "",
     to: "",
     remark: "",
-    document: "",
+
+    // Documents
     PreviousSalarySlip: "",
     Resume: "",
     AadhaarCard: "",
@@ -90,14 +100,12 @@ const Employee = () => {
     try {
       const response = await employeService.getEmploye();
       const data = response?.data || response;
-   
       setEmployees(Array.isArray(data) ? data : [data]);
     } catch (err) {
       console.error("Error fetching employees:", err);
     }
   };
- 
-console.log(employees);
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -135,6 +143,7 @@ console.log(employees);
       religion: "",
       aadhaarNumber: "",
       photo: "",
+      password: "",
       bankName: "",
       branch: "",
       ifscCode: "",
@@ -144,6 +153,7 @@ console.log(employees);
       accountType: "",
       bankRefNumber: "",
       pfNumber: "",
+      esiNumber: "",
       uan: "",
       esicIpNumber: "",
       mcwfNumber: "",
@@ -160,7 +170,6 @@ console.log(employees);
       from: "",
       to: "",
       remark: "",
-      document: "",
       PreviousSalarySlip: "",
       Resume: "",
       AadhaarCard: "",
@@ -186,7 +195,9 @@ console.log(employees);
     }
   };
 
+
   const stepFields = [
+    
     [
       "name",
       "address",
@@ -198,51 +209,49 @@ console.log(employees);
       "maritalStatus",
       "bloodGroup",
       "caste",
-    ],
-    [
       "nationality",
       "religion",
       "aadhaarNumber",
       "photo",
+      "password",
+    ],
+    
+    [
       "bankName",
       "branch",
       "ifscCode",
       "bankAddress",
       "accountNumber",
       "paymentMode",
-    ],
-    [
       "accountType",
       "bankRefNumber",
       "pfNumber",
+      "esiNumber",
       "uan",
       "esicIpNumber",
       "mcwfNumber",
+    ],
+    // Family & Nominee
+    [
       "nomineeName",
       "nomineeAddress",
       "nomineeRelation",
       "nomineeDOB",
-    ],
-    [
       "residingWithEmployee",
       "isNominee",
       "nomineePercentage",
-      "companyName",
-      "location",
-      "designation",
-      "from",
-      "to",
-      "remark",
-      "document",
     ],
+    // Company
+    ["companyName", "location", "designation", "from", "to", "remark"],
+    // Documents
     ["PreviousSalarySlip", "Resume", "AadhaarCard", "PAN"],
   ];
 
   const stepLabels = [
-    "Personal Details",
-    "Bank Details",
-    "Nominee Details",
-    "Work Details",
+    "Personal",
+    "Finance",
+    "Family & Nominee",
+    "Company",
     "Documents",
   ];
 
@@ -265,17 +274,33 @@ console.log(employees);
 
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} mt={2}>
-            {currentFields.map((field) => (
-              <Grid item xs={12} sm={6} key={field}>
-                <TextField
-                  label={field}
-                  name={field}
-                  value={formData[field]}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-            ))}
+            {currentFields.map((field) => {
+              const isDateField = [
+                "dateOfBirth",
+                "dateOfJoining",
+                "nomineeDOB",
+                "from",
+                "to",
+              ].includes(field);
+
+              return (
+                <Grid item xs={12} sm={6} key={field}>
+                  <TextField
+                    label={field}
+                    name={field}
+                    type={isDateField ? "date" : "text"}
+                    value={
+                      isDateField && formData[field]
+                        ? formData[field].split("T")[0]
+                        : formData[field] || ""
+                    }
+                    onChange={handleChange}
+                    fullWidth
+                    InputLabelProps={isDateField ? { shrink: true } : {}}
+                  />
+                </Grid>
+              );
+            })}
           </Grid>
 
           <Box display="flex" justifyContent="space-between" mt={3}>
@@ -299,7 +324,7 @@ console.log(employees);
                 {editId ? "Update Employee" : "Save Employee"}
               </Button>
             )}
-          </Box>
+          </Box>  
         </form>
       </Paper>
 
@@ -345,39 +370,51 @@ console.log(employees);
         </Table>
       </TableContainer>
 
-      
-    <Dialog
-  open={Boolean(viewEmployee)}
-  onClose={() => setViewEmployee(null)}
-  maxWidth="md"
-  fullWidth
->
-  <DialogTitle>Employee Details</DialogTitle>
-  <DialogContent dividers>
-    {viewEmployee && (
-      <TableContainer>
-        <Table>
-          <TableBody>
-            {Object.entries(viewEmployee).map(([key, value]) => (
-              <TableRow key={key}>
-                <TableCell
-                  sx={{ fontWeight: "bold", textTransform: "capitalize" }}
-                >
-                  {key}
-                </TableCell>
-                <TableCell>{String(value || "-")}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    )}
-  </DialogContent>
-  <DialogActions>
-    <Button onClick={() => setViewEmployee(null)}>Close</Button>
-  </DialogActions>
-</Dialog>
-
+      {/* View Employee Dialog */}
+      <Dialog
+        open={Boolean(viewEmployee)}
+        onClose={() => setViewEmployee(null)}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle>Employee Details</DialogTitle>
+        <DialogContent dividers>
+          {viewEmployee && (
+            <TableContainer>
+              <Table>
+                <TableBody>
+                  {Object.entries(viewEmployee).map(([key, value]) => {
+                    const isDateField = [
+                      "dateOfBirth",
+                      "dateOfJoining",
+                      "nomineeDOB",
+                      "from",
+                      "to",
+                    ].includes(key);
+                    return (
+                      <TableRow key={key}>
+                        <TableCell
+                          sx={{ fontWeight: "bold", textTransform: "capitalize" }}
+                        >
+                          {key}
+                        </TableCell>
+                        <TableCell>
+                          {isDateField && value
+                            ? new Date(value).toLocaleDateString()
+                            : String(value || "-")}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setViewEmployee(null)}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

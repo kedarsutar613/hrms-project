@@ -32,7 +32,7 @@ export class FirmMasterService extends BaseService {
   updateFirm = async (id, planData) => {
     return this.callApi(
       `${this.resourceUrl}/firmMaster/${id}`,
-      "PATCH", 
+      "PUT", 
       { "Content-Type": "application/json" },
       planData
     );

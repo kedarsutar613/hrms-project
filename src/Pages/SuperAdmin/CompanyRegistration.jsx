@@ -151,12 +151,12 @@ const CompanyManagement = () => {
     try {
       const response = await companyService.getCompanies();
       setCompanies(response?.data || []);
+      console.log("Fetched companiesddd:", response?.data); 
     } catch (err) {
       console.error("Error fetching companies:", err.message);
     }
   };
-console.log("Company Data alll:", companyData);
-  
+
   const handleNext = () => setActiveStep((prev) => prev + 1);
   const handleBack = () => setActiveStep((prev) => prev - 1);
 
@@ -172,7 +172,7 @@ const handleSubmit = async (e) => {
           formData.append(key, value);
         }
       } 
-      // For other fields, append them if they are not null/undefined
+     
       else if (value !== null && value !== undefined) {
         formData.append(key, value);
       }
@@ -225,7 +225,7 @@ const handleSubmit = async (e) => {
       phoneNumber: company.phoneNumber || "",
       natureOfBusiness: company.natureOfBusiness || "",
       website: company.website || "",
-      logo: company.logo || null, // Keep existing logo path
+      logo: company.logo || null, 
       plan: company.plan?._id || company.plan || "",
       leaveSetupType: company.leaveSetupType || "",
       branch: company.branch || "",
@@ -278,6 +278,8 @@ const handleDelete = async (id) => {
     alert(err.response?.data?.message || "Failed to delete company");
   }
 };
+
+console.log("id to delete:", editId);
 console.log("Selected Company:", selectedCompany);
 
   const handleView = (company) => setSelectedCompany(company);
@@ -712,7 +714,7 @@ const renderStep2 = () => (
                 <IconButton onClick={() => handleEdit(c)} color="primary">
                   <EditIcon />
                 </IconButton>
-                <IconButton onClick={() => handleDelete(c._id)} color="error">
+                <IconButton onClick={() => handleDelete(company)} color="error">
                   <DeleteIcon />
                 </IconButton>
               </TableCell>

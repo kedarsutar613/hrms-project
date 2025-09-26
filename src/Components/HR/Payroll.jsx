@@ -24,6 +24,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { PayrollService } from "../../API/HR Services/Payroll.Service";
+import { data } from "react-router-dom";
 
 const payrollService = new PayrollService();
 
@@ -54,13 +55,15 @@ const PayrollComponents = () => {
 
   const fetchComponents = async () => {
     try {
-      const response = await payrollService.getComponents();
+      const response = await payrollService.getPayroll();
+      console.log("Fetched components:", response);
       const data = response?.data || response;
       setComponents(Array.isArray(data) ? data : [data]);
     } catch (err) {
       console.error("Error fetching components:", err);
     }
   };
+
   // Handle input change
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -76,11 +79,11 @@ const PayrollComponents = () => {
     try {
       if (editId) {
         console.log("Updating component:", formData, "ID:", editId);
-        await payrollService.updateComponent(editId, formData);
+        await payrollService.updatePayroll(editId, formData);
         setEditId(null);
       } else {
         console.log("Adding component:", formData);
-        await payrollService.addComponent(formData);
+        await payrollService.addPayroll(formData);
       }
 
       // Reset form
@@ -126,7 +129,7 @@ const PayrollComponents = () => {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this component?")) {
       try {
-        await payrollService.deleteComponent(id);
+        await payrollService.deletePayroll(id);
         fetchComponents();
       } catch (err) {
         console.error("Error deleting component:", err.response?.data || err.message);

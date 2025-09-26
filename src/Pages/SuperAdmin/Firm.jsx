@@ -13,12 +13,22 @@ import {
   TableRow,
   Paper,
   IconButton,
+  Stepper,
+  Step,
+  StepLabel,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { FirmMasterService } from "../../API/SuperAdmin/Firm.Service";
 
 const firmService = new FirmMasterService();
+
+const steps = ["Basic Info", "Address Info", "Bank & Tax Info"];
 
 const FirmMasterPage = () => {
   const [firmData, setFirmData] = useState({
@@ -41,6 +51,10 @@ const FirmMasterPage = () => {
 
   const [firms, setFirms] = useState([]);
   const [editId, setEditId] = useState(null);
+  const [activeStep, setActiveStep] = useState(0);
+
+  // For view dialog
+  const [viewFirm, setViewFirm] = useState(null);
 
   useEffect(() => {
     fetchFirms();
@@ -55,7 +69,7 @@ const FirmMasterPage = () => {
       console.error("Error fetching firm:", err.response?.data || err.message);
     }
   };
-
+console.log(firms);
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFirmData((prev) => ({ ...prev, [name]: value }));
@@ -80,7 +94,11 @@ const FirmMasterPage = () => {
       otherDetails: "",
     });
     setEditId(null);
+    setActiveStep(0);
   };
+
+  const handleNext = () => setActiveStep((prev) => prev + 1);
+  const handleBack = () => setActiveStep((prev) => prev - 1);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -98,24 +116,9 @@ const FirmMasterPage = () => {
   };
 
   const handleEdit = (firm) => {
-    setFirmData({
-      firmName: firm.firmName || "",
-      clientName: firm.clientName || "",
-      gstin: firm.gstin || "",
-      pan: firm.pan || "",
-      address: firm.address || "",
-      billingAddress: firm.billingAddress || "",
-      industry: firm.industry || "",
-      contactPerson: firm.contactPerson || "",
-      phoneNo: firm.phoneNo || "",
-      bankName: firm.bankName || "",
-      accountNumber: firm.accountNumber || "",
-      currency: firm.currency || "",
-      defaultTax: firm.defaultTax || "",
-      otherLicense: firm.otherLicense || "",
-      otherDetails: firm.otherDetails || "",
-    });
+    setFirmData({ ...firm });
     setEditId(firm._id);
+    setActiveStep(0);
   };
 
   const handleDelete = async (id) => {
@@ -135,204 +138,194 @@ const FirmMasterPage = () => {
         {editId ? "Update Firm" : "Add Firm"}
       </Typography>
 
-<form onSubmit={handleSubmit}>
-  <Grid container spacing={2} mb={2}>
-    {/* 4 fields in a row on desktop, 2 fields in a row on mobile */}
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="Firm Name"
-        name="firmName"
-        value={firmData.firmName}
-        onChange={handleChange}
-        fullWidth
-        required
-      />
-    </Grid>
+      {/* Stepper */}
+      <Stepper activeStep={activeStep} alternativeLabel>
+        {steps.map((label) => (
+          <Step key={label}>
+            <StepLabel>{label}</StepLabel>
+          </Step>
+        ))}
+      </Stepper>
 
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="Client Name"
-        name="clientName"
-        value={firmData.clientName}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
+      {/* Stepper Form */}
+      <form onSubmit={handleSubmit}>
+        <Grid container spacing={2} mt={2}>
+          {activeStep === 0 && (
+            <>
+              <Grid item xs={6}>
+                <TextField
+                  label="Firm Name"
+                  name="firmName"
+                  value={firmData.firmName}
+                  onChange={handleChange}
+                  fullWidth
+                  required
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  label="Client Name"
+                  name="clientName"
+                  value={firmData.clientName}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  label="GSTIN"
+                  name="gstin"
+                  value={firmData.gstin}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  label="PAN"
+                  name="pan"
+                  value={firmData.pan}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+            </>
+          )}
 
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="GSTIN"
-        name="gstin"
-        value={firmData.gstin}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
+          {activeStep === 1 && (
+            <>
+              <Grid item xs={12}>
+                <TextField
+                  label="Address"
+                  name="address"
+                  value={firmData.address}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  label="Billing Address"
+                  name="billingAddress"
+                  value={firmData.billingAddress}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  label="Industry"
+                  name="industry"
+                  value={firmData.industry}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  label="Contact Person"
+                  name="contactPerson"
+                  value={firmData.contactPerson}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  label="Phone No"
+                  name="phoneNo"
+                  value={firmData.phoneNo}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+            </>
+          )}
 
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="PAN"
-        name="pan"
-        value={firmData.pan}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
+          {activeStep === 2 && (
+            <>
+              <Grid item xs={6}>
+                <TextField
+                  label="Bank Name"
+                  name="bankName"
+                  value={firmData.bankName}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  label="Account Number"
+                  name="accountNumber"
+                  value={firmData.accountNumber}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  label="Currency"
+                  name="currency"
+                  value={firmData.currency}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  label="Default Tax (%)"
+                  name="defaultTax"
+                  type="number"
+                  value={firmData.defaultTax}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              </Grid>
+            </>
+          )}
 
-    {/* Full-width rows */}
-    <Grid item xs={12}>
-      <TextField
-        label="Address"
-        name="address"
-        value={firmData.address}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
+        
+        </Grid>
 
-    <Grid item xs={12}>
-      <TextField
-        label="Billing Address"
-        name="billingAddress"
-        value={firmData.billingAddress}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
-
-    {/* Continue 4 per row */}
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="Industry"
-        name="industry"
-        value={firmData.industry}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
-
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="Contact Person"
-        name="contactPerson"
-        value={firmData.contactPerson}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
-
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="Phone No"
-        name="phoneNo"
-        value={firmData.phoneNo}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
-
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="Bank Name"
-        name="bankName"
-        value={firmData.bankName}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
-
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="Account Number"
-        name="accountNumber"
-        value={firmData.accountNumber}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
-
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="Currency"
-        name="currency"
-        value={firmData.currency}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
-
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="Default Tax (%)"
-        name="defaultTax"
-        type="number"
-        value={firmData.defaultTax}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
-
-    <Grid item xs={6} sm={3}>
-      <TextField
-        label="Other License"
-        name="otherLicense"
-        value={firmData.otherLicense}
-        onChange={handleChange}
-        fullWidth
-      />
-    </Grid>
-
-    {/* Full width textarea */}
-    <Grid item xs={12}>
-      <TextField
-        label="Other Details"
-        name="otherDetails"
-        value={firmData.otherDetails}
-        onChange={handleChange}
-        fullWidth
-        multiline
-        rows={2}
-      />
-    </Grid>
-  </Grid>
-
-  <Button type="submit" variant="contained" color="primary">
-    {editId ? "Update Firm" : "Add Firm"}
-  </Button>
-  {editId && (
-    <Button
-      onClick={resetForm}
-      variant="outlined"
-      color="secondary"
-      style={{ marginLeft: "10px" }}
-    >
-      Cancel
-    </Button>
-  )}
-</form>
-
+        {/* Navigation Buttons */}
+        <Box mt={2}>
+          {activeStep > 0 && (
+            <Button onClick={handleBack} variant="outlined" sx={{ mr: 2 }}>
+              Back
+            </Button>
+          )}
+          {activeStep < steps.length - 1 ? (
+            <Button onClick={handleNext} variant="contained">
+              Next
+            </Button>
+          ) : (
+            <Button type="submit" variant="contained" color="primary">
+              {editId ? "Update Firm" : "Add Firm"}
+            </Button>
+          )}
+          {editId && (
+            <Button
+              onClick={resetForm}
+              variant="outlined"
+              color="secondary"
+              sx={{ ml: 2 }}
+            >
+              Cancel
+            </Button>
+          )}
+        </Box>
+      </form>
 
       {/* Table */}
       <Box mt={4} sx={{ overflowX: "auto" }}>
         <TableContainer component={Paper}>
-          <Table sx={{ minWidth: 1200 }}>
+          <Table sx={{ minWidth: 800 }}>
             <TableHead>
               <TableRow>
                 <TableCell>Firm Name</TableCell>
                 <TableCell>Client Name</TableCell>
                 <TableCell>GSTIN</TableCell>
                 <TableCell>PAN</TableCell>
-                <TableCell>Address</TableCell>
-                <TableCell>Billing Address</TableCell>
-                <TableCell>Industry</TableCell>
-                <TableCell>Contact Person</TableCell>
-                <TableCell>Phone No</TableCell>
-                <TableCell>Bank Name</TableCell>
-                <TableCell>Account Number</TableCell>
-                <TableCell>Currency</TableCell>
-                <TableCell>Default Tax</TableCell>
-                <TableCell>Other License</TableCell>
-                <TableCell>Other Details</TableCell>
                 <TableCell>Actions</TableCell>
               </TableRow>
             </TableHead>
@@ -343,19 +336,11 @@ const FirmMasterPage = () => {
                   <TableCell>{firm.clientName}</TableCell>
                   <TableCell>{firm.gstin}</TableCell>
                   <TableCell>{firm.pan}</TableCell>
-                  <TableCell>{firm.address}</TableCell>
-                  <TableCell>{firm.billingAddress}</TableCell>
-                  <TableCell>{firm.industry}</TableCell>
-                  <TableCell>{firm.contactPerson}</TableCell>
-                  <TableCell>{firm.phoneNo}</TableCell>
-                  <TableCell>{firm.bankName}</TableCell>
-                  <TableCell>{firm.accountNumber}</TableCell>
-                  <TableCell>{firm.currency}</TableCell>
-                  <TableCell>{firm.defaultTax}</TableCell>
-                  <TableCell>{firm.otherLicense}</TableCell>
-                  <TableCell>{firm.otherDetails}</TableCell>
                   <TableCell>
-                    <IconButton color="primary" onClick={() => handleEdit(firm)}>
+                    <IconButton
+                      color="primary"
+                      onClick={() => handleEdit(firm)}
+                    >
                       <EditIcon />
                     </IconButton>
                     <IconButton
@@ -364,6 +349,12 @@ const FirmMasterPage = () => {
                     >
                       <DeleteIcon />
                     </IconButton>
+                    <IconButton
+                      onClick={() => setViewFirm(firm)}
+                      color="info"
+                    >
+                      <VisibilityIcon />
+                    </IconButton>
                   </TableCell>
                 </TableRow>
               ))}
@@ -371,6 +362,61 @@ const FirmMasterPage = () => {
           </Table>
         </TableContainer>
       </Box>
+
+      {/* View Dialog */}
+     <Dialog open={!!viewFirm} onClose={() => setViewFirm(null)} maxWidth="md" fullWidth>
+  <DialogTitle>Firm Details</DialogTitle>
+  <DialogContent dividers>
+    {viewFirm && (
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell><b>Address</b></TableCell>
+            <TableCell>{viewFirm.address}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell><b>Billing Address</b></TableCell>
+            <TableCell>{viewFirm.billingAddress}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell><b>Industry</b></TableCell>
+            <TableCell>{viewFirm.industry}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell><b>Contact Person</b></TableCell>
+            <TableCell>{viewFirm.contactPerson}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell><b>Phone No</b></TableCell>
+            <TableCell>{viewFirm.phoneNo}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell><b>Bank Name</b></TableCell>
+            <TableCell>{viewFirm.bankName}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell><b>Account Number</b></TableCell>
+            <TableCell>{viewFirm.accountNumber}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell><b>Currency</b></TableCell>
+            <TableCell>{viewFirm.currency}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell><b>Default Tax</b></TableCell>
+            <TableCell>{viewFirm.defaultTax}</TableCell>
+          </TableRow>
+         
+        </TableBody>
+      </Table>
+    )}
+  </DialogContent>
+  <DialogActions>
+    <Button onClick={() => setViewFirm(null)} variant="contained">
+      Close
+    </Button>
+  </DialogActions>
+</Dialog>
     </Box>
   );
 };

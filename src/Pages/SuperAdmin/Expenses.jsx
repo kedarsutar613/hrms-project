@@ -18,8 +18,10 @@ import {
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { ExpensesService } from "../../API/SuperAdmin/Expenses.services";
+import { FirmMasterService } from "../../API/SuperAdmin/Firm.Service";
 
 const expensesService = new ExpensesService();
+const firmService = new FirmMasterService();
 
 const Expenses = () => {
   const [formData, setFormData] = useState({
@@ -35,47 +37,65 @@ const Expenses = () => {
   const [firms, setFirms] = useState([]);
   const [editId, setEditId] = useState(null);
 
-  
+  // Fetch firms and expenses on mount
   useEffect(() => {
+    fetchFirms();
     fetchExpenses();
   }, []);
+
+  const fetchFirms = async () => {
+    try {
+      const response = await firmService.getFirm();
+      const data = response?.data || response;
+      const firmsArray = Array.isArray(data) ? data : [data];
+      setFirms(firmsArray);
+
+      // Set default selected firm if formData.firm is empty
+      if (firmsArray.length > 0 && !formData.firm) {
+        setFormData((prev) => ({ ...prev, firm: firmsArray[0]._id }));
+      }
+    } catch (err) {
+      console.error("Error fetching firms:", err.response?.data || err.message);
+    }
+  };
 
   const fetchExpenses = async () => {
     try {
       const response = await expensesService.getexpenses();
       const data = response?.data || response;
       const expensesArray = Array.isArray(data) ? data : [data];
-
       setExpenses(expensesArray);
-
-      // Extract unique firms safely
-      const uniqueFirms = Array.from(
-        new Map(
-          expensesArray
-            .filter((e) => e.firm)
-            .map((e) => [e.firm._id, e.firm])
-        ).values()
-      );
-
-      setFirms(uniqueFirms);
     } catch (err) {
       console.error("Error fetching expenses:", err.response?.data || err.message);
     }
   };
 
-  // Handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Handle file change
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     setFormData((prev) => ({ ...prev, receiptPhoto: file }));
   };
 
-  // Handle form submit (add/update)
+  const openReceipt = async (url) => {
+    try {
+      const token = localStorage.getItem("token"); // your auth token
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("Failed to fetch image");
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, "_blank");
+    } catch (err) {
+      console.error("Error opening receipt:", err);
+      alert("Cannot open receipt. Please try again.");
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -85,20 +105,24 @@ const Expenses = () => {
       fd.append("date", formData.date);
       fd.append("payee", formData.payee);
       fd.append("amount", String(formData.amount));
-
       if (formData.receiptPhoto) {
         fd.append("receiptPhoto", formData.receiptPhoto);
       }
 
       if (editId) {
-        await expensesService.updateexpenses(editId, fd);
+        await expensesService.updateexpenses(editId, fd, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
         setEditId(null);
       } else {
-        await expensesService.addexpenses(fd);
+        await expensesService.addexpenses(fd, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
       }
 
+      // Reset form
       setFormData({
-        firm: "",
+        firm: firms.length > 0 ? firms[0]._id : "",
         category: "",
         date: "",
         payee: "",
@@ -113,10 +137,9 @@ const Expenses = () => {
     }
   };
 
-  // Handle edit click
   const handleEdit = (expense) => {
     setFormData({
-      firm: expense.firm?._id || "",
+      firm: expense.firm?._id || (firms.length > 0 ? firms[0]._id : ""),
       category: expense.category || "",
       date: expense.date ? expense.date.split("T")[0] : "",
       payee: expense.payee || "",
@@ -126,7 +149,6 @@ const Expenses = () => {
     setEditId(expense._id);
   };
 
-  // Handle delete
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this expense?")) {
       try {
@@ -157,11 +179,15 @@ const Expenses = () => {
               fullWidth
               required
             >
-              {firms.map((firm) => (
-                <MenuItem key={firm._id} value={firm._id}>
-                  {firm.name}
-                </MenuItem>
-              ))}
+              <MenuItem value="" disabled>
+                Select Firm
+              </MenuItem>
+              {firms.length > 0 &&
+                firms.map((firm) => (
+                  <MenuItem key={firm._id} value={firm._id}>
+                    {firm.firmName}
+                  </MenuItem>
+                ))}
             </TextField>
           </Grid>
 
@@ -224,10 +250,10 @@ const Expenses = () => {
             </Button>
             {formData.receiptPhoto ? (
               <Typography mt={1}>{formData.receiptPhoto.name}</Typography>
-            ) : editId && expenses.find(e => e._id === editId)?.receiptPhoto ? (
+            ) : editId && expenses.find((e) => e._id === editId)?.receiptPhoto ? (
               <Typography mt={1}>
                 <a
-                  href={expenses.find(e => e._id === editId).receiptPhoto}
+                  href={expenses.find((e) => e._id === editId).receiptPhoto}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -243,7 +269,7 @@ const Expenses = () => {
         </Button>
       </form>
 
-     
+      {/* Expenses Table */}
       <Box mt={4} sx={{ overflowX: "auto" }}>
         <TableContainer component={Paper}>
           <Table sx={{ minWidth: 900 }}>
@@ -261,20 +287,19 @@ const Expenses = () => {
             <TableBody>
               {expenses.map((expense) => (
                 <TableRow key={expense._id}>
-                  <TableCell>{expense.firm?.name}</TableCell>
+                  <TableCell>{expense.firm?.firmName}</TableCell>
                   <TableCell>{expense.category}</TableCell>
                   <TableCell>{expense.date?.split("T")[0]}</TableCell>
                   <TableCell>{expense.payee}</TableCell>
                   <TableCell>₹{expense.amount}</TableCell>
                   <TableCell>
                     {expense.receiptPhoto && (
-                      <a
-                        href={expense.receiptPhoto}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <Button
+                        variant="text"
+                        onClick={() => openReceipt(expense.receiptPhoto)}
                       >
                         View
-                      </a>
+                      </Button>
                     )}
                   </TableCell>
                   <TableCell>
