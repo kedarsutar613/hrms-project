@@ -18,6 +18,7 @@ import BarChartIcon from "@mui/icons-material/BarChart";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import WidgetsIcon from "@mui/icons-material/Widgets";
+
 import PeopleIcon from "@mui/icons-material/People";
 import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
@@ -54,6 +55,7 @@ export default function SidebarLayout() {
             background: "#fff",
             borderRight: "1px solid #eee",
             marginTop: "-50px",
+            height:"720px"
           },
         }}
       >
@@ -77,20 +79,20 @@ export default function SidebarLayout() {
 
         {/* Navigation */}
         <Box sx={{ px: 2, py: 1 }}>
-          <Typography
+          {/* <Typography
             variant="caption"
             fontWeight="bold"
             sx={{ color: "#888", mb: 1, display: "block" }}
           >
             Navigation
-          </Typography>
+          </Typography> */}
 
           <ListItemButton
             onClick={() => navigate("/dashboard")}
             selected={location.pathname === "/dashboard"}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
-              <WidgetsIcon />
+              <DashboardIcon />
             </ListItemIcon>
             <ListItemText primary="Dashboard" />
           </ListItemButton>
@@ -229,47 +231,10 @@ export default function SidebarLayout() {
           </ListItemButton>
         </Box>
 
-        <Divider />
+        
 
         {/* Admin Panel */}
-        {role === "SUPER-ADMIN" && (
-          <Box sx={{ px: 2, py: 1 }}>
-            <Typography variant="caption" fontWeight="bold" sx={{ color: "#888", mb: 1, display: "block" }}>
-              Admin Panel
-            </Typography>
-            {/* <List>
-              <ListItemButton
-                onClick={() => navigate("/hospital")}
-                selected={location.pathname === "/hospital"}
-              >
-                <ListItemIcon sx={{ minWidth: 35 }}>
-                  <LocalHospitalIcon />
-                </ListItemIcon>
-                <ListItemText primary="Hospital" />
-              </ListItemButton>
-
-              <ListItemButton
-                onClick={() => navigate("/helpdesk")}
-                selected={location.pathname === "/helpdesk"}
-              >
-                <ListItemIcon sx={{ minWidth: 35 }}>
-                  <HelpOutlineIcon />
-                </ListItemIcon>
-                <ListItemText primary="Helpdesk" />
-              </ListItemButton>
-
-              <ListItemButton
-                onClick={() => navigate("/crm")}
-                selected={location.pathname === "/crm"}
-              >
-                <ListItemIcon sx={{ minWidth: 35 }}>
-                  <BusinessIcon />
-                </ListItemIcon>
-                <ListItemText primary="Project & CRM" />
-              </ListItemButton>
-            </List> */}
-          </Box>
-        )}
+      
       </Drawer>
 
       {/* Main Content */}

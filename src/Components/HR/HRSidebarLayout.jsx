@@ -75,15 +75,15 @@ export default function HRSidebarLayout() {
         <Toolbar />
 
         {/* Navigation */}
-        <Box sx={{ px: 2, py: 1 }}>
-          <Typography
-            variant="caption"
-            fontWeight="bold"
-            marginTop="-55px"
-            sx={{ color: "#888", mb: 1, display: "block" }}
-          >
-            Navigation  HR
-          </Typography>
+        <Box sx={{ px: 2, py: 1,marginTop:"-60px" }}>
+            {/* <Typography
+              variant="caption"
+              fontWeight="bold"
+              marginTop="-55px"
+              sx={{ color: "#888", mb: 1, display: "block" }}
+            >
+              Navigation HR
+            </Typography> */}
 
           <ListItemButton
             onClick={() => navigate("/hr-dashboard")}
@@ -96,51 +96,50 @@ export default function HRSidebarLayout() {
           </ListItemButton>
 
           {/* Masters Menu */}
-         
-            <>
-              <ListItemButton onClick={() => navigate("/employe")}
-                selected={location.pathname === "/employe"}>
-                <ListItemIcon sx={{ minWidth: 35 }}>
-                  <DashboardIcon />
-                </ListItemIcon>
-                <ListItemText primary="Masters" />
-                {/* {openMaster ? <ExpandLess /> : <ExpandMore />} */}
-              </ListItemButton>
 
-            
-            </>
-        
+          <>
+            <ListItemButton
+              onClick={() => navigate("/employe")}
+              selected={location.pathname === "/employe"}
+            >
+              <ListItemIcon sx={{ minWidth: 35 }}>
+                <DashboardIcon />
+              </ListItemIcon>
+              <ListItemText primary="Masters" />
+              {/* {openMaster ? <ExpandLess /> : <ExpandMore />} */}
+            </ListItemButton>
+          </>
 
-         
+          <ListItemButton
+            onClick={() => navigate("/assets")}
+            selected={location.pathname === "/assets"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="Assets" />
+          </ListItemButton>
 
-<ListItemButton onClick={() => navigate("/assets")}
-  selected={location.pathname === "/assets"}>
-  <ListItemIcon sx={{ minWidth: 35 }}>
-    <DashboardIcon />
-  </ListItemIcon>
-  <ListItemText primary="Assets" />
-</ListItemButton>
+          <ListItemButton
+            onClick={() => navigate("/designations")}
+            selected={location.pathname === "/designations"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <DashboardIcon />
+            </ListItemIcon>
+            <ListItemText primary="Designations" />
+          </ListItemButton>
 
-     <ListItemButton onClick={() => navigate("/designations")}
-  selected={location.pathname === "/designations"}>
-  <ListItemIcon sx={{ minWidth: 35 }}>
-    <DashboardIcon />
-  </ListItemIcon>
-  <ListItemText primary="Designations" />
-</ListItemButton>
-
-<ListItemButton onClick={() => navigate("/payroll")}
-  selected={location.pathname === "/payroll"}>
-  <ListItemIcon sx={{ minWidth: 35 }}>
-    <DashboardIcon />
-  </ListItemIcon>
-  <ListItemText primary="Payroll" />
-</ListItemButton>
+          <ListItemButton
+            onClick={() => navigate("/payroll")}
+            selected={location.pathname === "/payroll"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <DashboardIcon />
+            </ListItemIcon>
+            <ListItemText primary="Payroll" />
+          </ListItemButton>
         </Box>
-
-        <Divider />
-
-     
       </Drawer>
 
       {/* Main Content */}

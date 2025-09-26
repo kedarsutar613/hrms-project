@@ -8,15 +8,48 @@ import {
   Avatar,
   Badge,
   InputBase,
+  Menu,
+  MenuItem,
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
 import SearchIcon from "@mui/icons-material/Search";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import MailIcon from "@mui/icons-material/Mail";
 import LanguageIcon from "@mui/icons-material/Language";
+import { AuthService } from "../API/Auth.service"; 
 
 export default function AppHeader() {
   const [anchorEl, setAnchorEl] = useState(null);
+  const authService = new AuthService();
+
+  const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
+  const handleMenuClose = () => setAnchorEl(null);
+
+  const clearAllStorage = () => {
+    // Clear localStorage
+    localStorage.clear();
+
+    // Clear sessionStorage
+    sessionStorage.clear();
+
+    // Clear all cookies
+    document.cookie.split(";").forEach((c) => {
+      document.cookie = c
+        .replace(/^ +/, "")
+        .replace(/=.*/, `=;expires=${new Date().toUTCString()};path=/`);
+    });
+  };
+
+  const handleLogout = async () => {
+    try {
+      await authService.logout(); // call logout API
+    } catch (error) {
+      console.error("Logout failed:", error);
+    } finally {
+      clearAllStorage(); // remove cookies and storage
+      handleMenuClose();
+      window.location.href = "/login"; // redirect to login page
+    }
+  };
 
   return (
     <AppBar
@@ -61,11 +94,6 @@ export default function AppHeader() {
             HRMS
           </Typography>
 
-          {/* Sidebar toggle */}
-          {/* <IconButton color="inherit">
-            <MenuIcon />
-          </IconButton> */}
-
           {/* Search bar */}
           <Box
             sx={{
@@ -75,7 +103,7 @@ export default function AppHeader() {
               "&:hover": { backgroundColor: "rgba(255,255,255,0.3)" },
               ml: 1,
               width: "400px",
-              marginLeft:"250px",
+              marginLeft: "250px",
               display: "flex",
               alignItems: "center",
               px: 1,
@@ -108,11 +136,25 @@ export default function AppHeader() {
             </Badge>
           </IconButton>
 
-          <Avatar
-            alt="Profile"
-            src="https://randomuser.me/api/portraits/women/44.jpg"
-            sx={{ width: 35, height: 35 }}
-          />
+          {/* Profile Avatar */}
+          <IconButton onClick={handleMenuOpen}>
+            <Avatar
+              alt="Profile"
+              src="https://randomuser.me/api/portraits/women/44.jpg"
+              sx={{ width: 35, height: 35 }}
+            />
+          </IconButton>
+
+          {/* Dropdown Menu */}
+          <Menu
+            anchorEl={anchorEl}
+            open={Boolean(anchorEl)}
+            onClose={handleMenuClose}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            transformOrigin={{ vertical: "top", horizontal: "right" }}
+          >
+            <MenuItem onClick={handleLogout}>Logout</MenuItem>
+          </Menu>
         </Box>
       </Toolbar>
     </AppBar>
