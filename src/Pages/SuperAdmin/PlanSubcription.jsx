@@ -185,7 +185,7 @@ const PlanSubscription = () => {
     </Button>
   </form>
 
-  <Box mt={5}>
+  {/* <Box mt={5}>
     <Typography variant="h6" mb={2} sx={{ fontWeight: 700, color: "#555" }}>
       Plan List
     </Typography>
@@ -248,7 +248,7 @@ const PlanSubscription = () => {
         </Grid>
       ))}
     </Grid>
-  </Box>
+  </Box> */}
 </Box>
 
   );

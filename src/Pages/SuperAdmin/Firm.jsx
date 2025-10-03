@@ -5,28 +5,17 @@ import {
   Button,
   Typography,
   Grid,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  IconButton,
   Stepper,
   Step,
   StepLabel,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
+  MenuItem,
+  Paper
 } from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
-import VisibilityIcon from "@mui/icons-material/Visibility";
 import { FirmMasterService } from "../../API/SuperAdmin/Firm.Service";
+import { CompanyService } from "../../API/SuperAdmin/Company.Service";
 
 const firmService = new FirmMasterService();
+const companyService = new CompanyService();
 
 const steps = ["Basic Info", "Address Info", "Bank & Tax Info"];
 
@@ -36,14 +25,21 @@ const FirmMasterPage = () => {
     clientName: "",
     gstin: "",
     pan: "",
-    address: "",
-    billingAddress: "",
-    industry: "",
-    contactPerson: "",
-    phoneNo: "",
+    flat: "",
+    premiseOrBuilding: "",
+    roadStreetLane: "",
+    areaLocation: "",
+    townCityDistrict: "",
+    pincode: "",
+    state: "",
+    phoneNumber: "",
+    email: "",
+    currency: "",
+    status: "Active",
     bankName: "",
     accountNumber: "",
-    currency: "",
+    ifscCode: "",
+    gstPercentage: 0,
     defaultTax: "",
     otherLicense: "",
     otherDetails: "",
@@ -52,13 +48,22 @@ const FirmMasterPage = () => {
   const [firms, setFirms] = useState([]);
   const [editId, setEditId] = useState(null);
   const [activeStep, setActiveStep] = useState(0);
-
-  // For view dialog
-  const [viewFirm, setViewFirm] = useState(null);
+  const [companies, setCompanies] = useState([]);
 
   useEffect(() => {
     fetchFirms();
+    fetchCompanies();
   }, []);
+
+  const fetchCompanies = async () => {
+    try {
+      const response = await companyService.getCompanies();
+      setCompanies(response?.data || []);
+    } catch (err) {
+      console.error(err);
+      setCompanies([]);
+    }
+  };
 
   const fetchFirms = async () => {
     try {
@@ -66,13 +71,36 @@ const FirmMasterPage = () => {
       const data = response?.data || response;
       setFirms(Array.isArray(data) ? data : [data]);
     } catch (err) {
-      console.error("Error fetching firm:", err.response?.data || err.message);
+      console.error(err);
     }
   };
-console.log(firms);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFirmData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleCompanySelect = (e) => {
+    const selectedName = e.target.value;
+    const selectedCompany = companies.find((c) => c.name === selectedName);
+
+    if (selectedCompany) {
+      setFirmData((prev) => ({
+        ...prev,
+        firmName: selectedCompany.name,
+        gstin: selectedCompany.gstin || "",
+        pan: selectedCompany.pan || "",
+        flat: selectedCompany.flat || "",
+        premiseOrBuilding: selectedCompany.premiseOrBuilding || "",
+        roadStreetLane: selectedCompany.roadStreetLane || "",
+        areaLocation: selectedCompany.areaLocation || "",
+        townCityDistrict: selectedCompany.townCityDistrict || "",
+        pincode: selectedCompany.pincode || "",
+        state: selectedCompany.state || "",
+      }));
+    } else {
+      setFirmData((prev) => ({ ...prev, firmName: selectedName }));
+    }
   };
 
   const resetForm = () => {
@@ -81,14 +109,21 @@ console.log(firms);
       clientName: "",
       gstin: "",
       pan: "",
-      address: "",
-      billingAddress: "",
-      industry: "",
-      contactPerson: "",
-      phoneNo: "",
+      flat: "",
+      premiseOrBuilding: "",
+      roadStreetLane: "",
+      areaLocation: "",
+      townCityDistrict: "",
+      pincode: "",
+      state: "",
+      phoneNumber: "",
+      email: "",
+      currency: "",
+      status: "Active",
       bankName: "",
       accountNumber: "",
-      currency: "",
+      ifscCode: "",
+      gstPercentage: 0,
       defaultTax: "",
       otherLicense: "",
       otherDetails: "",
@@ -99,24 +134,67 @@ console.log(firms);
 
   const handleNext = () => setActiveStep((prev) => prev + 1);
   const handleBack = () => setActiveStep((prev) => prev - 1);
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      if (editId) {
-        await firmService.updateFirm(editId, firmData);
-      } else {
-        await firmService.addFirm(firmData);
-      }
-      resetForm();
-      fetchFirms();
-    } catch (err) {
-      console.error("Error saving firm:", err.response?.data || err.message);
+
+  if (!firmData.firmName || !firmData.bankName || !firmData.accountNumber || !firmData.ifscCode) {
+    alert("Company, Bank Name, Account Number, and IFSC Code are required.");
+    return;
+  }
+
+  try {
+    // Find selected company object
+    const selectedCompany = companies.find(c => c.name === firmData.firmName);
+
+    const payload = {
+      company: selectedCompany ? selectedCompany._id : null, 
+      clientName: firmData.clientName,
+      gstin: firmData.gstin,
+      pan: firmData.pan,
+      flat: firmData.flat,
+      premiseOrBuilding: firmData.premiseOrBuilding,
+      roadStreetLane: firmData.roadStreetLane,
+      areaLocation: firmData.areaLocation,
+      townCityDistrict: firmData.townCityDistrict,
+      pincode: firmData.pincode,
+      state: firmData.state,
+      phoneNo: firmData.phoneNumber,
+      email: firmData.email,
+      currency: firmData.currency,
+      status: firmData.status,
+      bankName: firmData.bankName,
+      accountNumber: firmData.accountNumber,
+      ifsc: firmData.ifscCode,
+      gstPercentage: Number(firmData.gstPercentage),
+      defaultTax: firmData.defaultTax,
+      otherLicense: firmData.otherLicense,
+      otherDetails: firmData.otherDetails,
+    };
+
+    console.log("Payload to send:", payload);
+
+    if (editId) {
+      await firmService.updateFirm(editId, payload);
+    } else {
+      await firmService.addFirm(payload);
     }
-  };
+
+    resetForm();
+    fetchFirms();
+  } catch (err) {
+    console.error(err.response?.data || err.message);
+    alert(err.response?.data?.message || "Error saving firm. Check form fields.");
+  }
+};
 
   const handleEdit = (firm) => {
-    setFirmData({ ...firm });
+    setFirmData({
+      ...firm,
+      ifscCode: firm.ifsc || "",
+      phoneNumber: firm.phoneNo || "",
+      gstPercentage: firm.gstPercentage || 0,
+    });
     setEditId(firm._id);
     setActiveStep(0);
   };
@@ -127,18 +205,23 @@ console.log(firms);
         await firmService.deleteFirm(id);
         fetchFirms();
       } catch (err) {
-        console.error("Error deleting firm:", err.response?.data || err.message);
+        console.error(err);
       }
     }
   };
 
   return (
+    
     <Box p={3}>
-      <Typography variant="h5" mb={2}>
+         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+              <Typography variant="h5" mb={2}>
         {editId ? "Update Firm" : "Add Firm"}
       </Typography>
-
-      {/* Stepper */}
+                 
+                  <Button variant="outlined" onClick={() => setView("list")}>View All Firm</Button>
+              </Box>
+  
+<Paper elevation={3} sx={{p: 3}}>
       <Stepper activeStep={activeStep} alternativeLabel>
         {steps.map((label) => (
           <Step key={label}>
@@ -147,277 +230,315 @@ console.log(firms);
         ))}
       </Stepper>
 
-      {/* Stepper Form */}
-      <form onSubmit={handleSubmit}>
-        <Grid container spacing={2} mt={2}>
-          {activeStep === 0 && (
-            <>
-              <Grid item xs={6}>
-                <TextField
-                  label="Firm Name"
-                  name="firmName"
-                  value={firmData.firmName}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  label="Client Name"
-                  name="clientName"
-                  value={firmData.clientName}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  label="GSTIN"
-                  name="gstin"
-                  value={firmData.gstin}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  label="PAN"
-                  name="pan"
-                  value={firmData.pan}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-            </>
-          )}
-
-          {activeStep === 1 && (
-            <>
-              <Grid item xs={12}>
-                <TextField
-                  label="Address"
-                  name="address"
-                  value={firmData.address}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-              <Grid item xs={12}>
-                <TextField
-                  label="Billing Address"
-                  name="billingAddress"
-                  value={firmData.billingAddress}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  label="Industry"
-                  name="industry"
-                  value={firmData.industry}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  label="Contact Person"
-                  name="contactPerson"
-                  value={firmData.contactPerson}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  label="Phone No"
-                  name="phoneNo"
-                  value={firmData.phoneNo}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-            </>
-          )}
-
-          {activeStep === 2 && (
-            <>
-              <Grid item xs={6}>
-                <TextField
-                  label="Bank Name"
-                  name="bankName"
-                  value={firmData.bankName}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  label="Account Number"
-                  name="accountNumber"
-                  value={firmData.accountNumber}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  label="Currency"
-                  name="currency"
-                  value={firmData.currency}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  label="Default Tax (%)"
-                  name="defaultTax"
-                  type="number"
-                  value={firmData.defaultTax}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-            </>
-          )}
-
-        
-        </Grid>
-
-        {/* Navigation Buttons */}
-        <Box mt={2}>
-          {activeStep > 0 && (
-            <Button onClick={handleBack} variant="outlined" sx={{ mr: 2 }}>
-              Back
-            </Button>
-          )}
-          {activeStep < steps.length - 1 ? (
-            <Button onClick={handleNext} variant="contained">
-              Next
-            </Button>
-          ) : (
-            <Button type="submit" variant="contained" color="primary">
-              {editId ? "Update Firm" : "Add Firm"}
-            </Button>
-          )}
-          {editId && (
-            <Button
-              onClick={resetForm}
-              variant="outlined"
-              color="secondary"
-              sx={{ ml: 2 }}
-            >
-              Cancel
-            </Button>
-          )}
-        </Box>
-      </form>
-
-      {/* Table */}
-      <Box mt={4} sx={{ overflowX: "auto" }}>
-        <TableContainer component={Paper}>
-          <Table sx={{ minWidth: 800 }}>
-            <TableHead>
-              <TableRow>
-                <TableCell>Firm Name</TableCell>
-                <TableCell>Client Name</TableCell>
-                <TableCell>GSTIN</TableCell>
-                <TableCell>PAN</TableCell>
-                <TableCell>Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {firms.map((firm) => (
-                <TableRow key={firm._id}>
-                  <TableCell>{firm.firmName}</TableCell>
-                  <TableCell>{firm.clientName}</TableCell>
-                  <TableCell>{firm.gstin}</TableCell>
-                  <TableCell>{firm.pan}</TableCell>
-                  <TableCell>
-                    <IconButton
-                      color="primary"
-                      onClick={() => handleEdit(firm)}
-                    >
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton
-                      color="error"
-                      onClick={() => handleDelete(firm._id)}
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                    <IconButton
-                      onClick={() => setViewFirm(firm)}
-                      color="info"
-                    >
-                      <VisibilityIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Box>
-
-      {/* View Dialog */}
-     <Dialog open={!!viewFirm} onClose={() => setViewFirm(null)} maxWidth="md" fullWidth>
-  <DialogTitle>Firm Details</DialogTitle>
-  <DialogContent dividers>
-    {viewFirm && (
-      <Table>
-        <TableBody>
-          <TableRow>
-            <TableCell><b>Address</b></TableCell>
-            <TableCell>{viewFirm.address}</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell><b>Billing Address</b></TableCell>
-            <TableCell>{viewFirm.billingAddress}</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell><b>Industry</b></TableCell>
-            <TableCell>{viewFirm.industry}</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell><b>Contact Person</b></TableCell>
-            <TableCell>{viewFirm.contactPerson}</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell><b>Phone No</b></TableCell>
-            <TableCell>{viewFirm.phoneNo}</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell><b>Bank Name</b></TableCell>
-            <TableCell>{viewFirm.bankName}</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell><b>Account Number</b></TableCell>
-            <TableCell>{viewFirm.accountNumber}</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell><b>Currency</b></TableCell>
-            <TableCell>{viewFirm.currency}</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell><b>Default Tax</b></TableCell>
-            <TableCell>{viewFirm.defaultTax}</TableCell>
-          </TableRow>
-         
-        </TableBody>
-      </Table>
+     <form onSubmit={handleSubmit}>
+  <Grid container spacing={2} mt={2}>
+    {/* Step 0: Basic Info */}
+    {activeStep === 0 && (
+      <>
+        <Grid item>
+  <label htmlFor="firmName" style={{ marginBottom: '8px', display: 'block' }}>
+    Company Name
+  </label>
+  <TextField
+    id="firmName"
+    name="firmName"
+    select
+    value={firmData.firmName}
+    onChange={handleCompanySelect}
+    variant="outlined"
+    sx={{
+      width: '330px',
+      '& .MuiInputBase-root': { height: '40px' },
+      '& .MuiOutlinedInput-input': { padding: '8px' }
+    }}
+  >
+    {companies.length > 0 ? (
+      companies.map((company) => (
+        <MenuItem key={company._id} value={company.name}>
+          {company.name}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>No companies found</MenuItem>
     )}
-  </DialogContent>
-  <DialogActions>
-    <Button onClick={() => setViewFirm(null)} variant="contained">
-      Close
-    </Button>
-  </DialogActions>
-</Dialog>
+  </TextField>
+</Grid>
+
+
+      <Grid item>
+  <label htmlFor="clientName" style={{ marginBottom: '8px', display: 'block' }}>Client Name</label>
+  <TextField
+    id="clientName"
+    name="clientName"
+    value={firmData.clientName}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+    required
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="gstPercentage" style={{ marginBottom: '8px', display: 'block' }}>GST %</label>
+  <TextField
+    id="gstPercentage"
+    name="gstPercentage"
+    select
+    value={firmData.gstPercentage}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  >
+    {[0, 5, 12, 18, 28].map((val) => (
+      <MenuItem key={val} value={val}>
+        {val}%
+      </MenuItem>
+    ))}
+  </TextField>
+</Grid>
+
+<Grid item>
+  <label htmlFor="gstin" style={{ marginBottom: '8px', display: 'block' }}>GSTIN</label>
+  <TextField
+    id="gstin"
+    name="gstin"
+    value={firmData.gstin}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="pan" style={{ marginBottom: '8px', display: 'block' }}>PAN</label>
+  <TextField
+    id="pan"
+    name="pan"
+    value={firmData.pan}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+      </>
+    )}
+
+    {/* Step 1: Address Info */}
+    {activeStep === 1 && (
+      <>
+   <Grid item>
+  <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Flat</label>
+  <TextField
+    id="flat"
+    name="flat"
+    value={firmData.flat}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="premiseOrBuilding" style={{ marginBottom: '8px', display: 'block' }}>Premise/Building</label>
+  <TextField
+    id="premiseOrBuilding"
+    name="premiseOrBuilding"
+    value={firmData.premiseOrBuilding}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="roadStreetLane" style={{ marginBottom: '8px', display: 'block' }}>Road/Street/Lane</label>
+  <TextField
+    id="roadStreetLane"
+    name="roadStreetLane"
+    value={firmData.roadStreetLane}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="areaLocation" style={{ marginBottom: '8px', display: 'block' }}>Area/Location</label>
+  <TextField
+    id="areaLocation"
+    name="areaLocation"
+    value={firmData.areaLocation}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="townCityDistrict" style={{ marginBottom: '8px', display: 'block' }}>Town/City/District</label>
+  <TextField
+    id="townCityDistrict"
+    name="townCityDistrict"
+    value={firmData.townCityDistrict}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="pincode" style={{ marginBottom: '8px', display: 'block' }}>Pincode</label>
+  <TextField
+    id="pincode"
+    name="pincode"
+    value={firmData.pincode}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="state" style={{ marginBottom: '8px', display: 'block' }}>State</label>
+  <TextField
+    id="state"
+    name="state"
+    value={firmData.state}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+      </>
+    )}
+
+    {/* Step 2: Bank & Tax Info */}
+    {activeStep === 2 && (
+      <>
+      <Grid item>
+  <label htmlFor="bankName" style={{ marginBottom: '8px', display: 'block' }}>Bank Name</label>
+  <TextField
+    id="bankName"
+    name="bankName"
+    value={firmData.bankName}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+    required
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="accountNumber" style={{ marginBottom: '8px', display: 'block' }}>Account Number</label>
+  <TextField
+    id="accountNumber"
+    name="accountNumber"
+    value={firmData.accountNumber}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+    required
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="ifscCode" style={{ marginBottom: '8px', display: 'block' }}>IFSC Code</label>
+  <TextField
+    id="ifscCode"
+    name="ifscCode"
+    value={firmData.ifscCode}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+    required
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="phoneNumber" style={{ marginBottom: '8px', display: 'block' }}>Phone Number</label>
+  <TextField
+    id="phoneNumber"
+    name="phoneNumber"
+    value={firmData.phoneNumber}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="email" style={{ marginBottom: '8px', display: 'block' }}>Email</label>
+  <TextField
+    id="email"
+    name="email"
+    value={firmData.email}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="currency" style={{ marginBottom: '8px', display: 'block' }}>Currency</label>
+  <TextField
+    id="currency"
+    name="currency"
+    value={firmData.currency}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  />
+</Grid>
+
+<Grid item>
+  <label htmlFor="status" style={{ marginBottom: '8px', display: 'block' }}>Status</label>
+  <TextField
+    id="status"
+    select
+    name="status"
+    value={firmData.status}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+  >
+    <MenuItem value="Active">Active</MenuItem>
+    <MenuItem value="Inactive">Inactive</MenuItem>
+  </TextField>
+</Grid>
+
+      </>
+    )}
+  </Grid>
+
+  {/* Navigation Buttons */}
+  <Box mt={2}>
+    {activeStep > 0 && (
+      <Button onClick={handleBack} variant="outlined" sx={{ mr: 2 }}>
+        Back
+      </Button>
+    )}
+    {activeStep < steps.length - 1 ? (
+      <Button onClick={handleNext} variant="contained">
+        Next
+      </Button>
+    ) : (
+      <Button type="submit" variant="contained" color="primary">
+        {editId ? "Update Firm" : "Add Firm"}
+      </Button>
+    )}
+    {editId && (
+      <Button onClick={resetForm} variant="outlined" color="secondary" sx={{ ml: 2 }}>
+        Cancel
+      </Button>
+    )}
+  </Box>
+  
+</form>
+</Paper>
     </Box>
+    
   );
 };
 

@@ -10,15 +10,14 @@ export class CompanyService extends BaseService {
       "";
   }
 
-  addCompany = async (companyData) => {
-    return this.callApi(
-      `${this.resourceUrl}/companies`,
-      "POST",
-      { "Content-Type": "application/json" },
-      companyData
-    );
-  };
 
+
+    addCompany = async (companyData) => {
+   
+    return axios.post(`${this.resourceUrl}/companies`, companyData, {
+     
+    });
+  };
    getCompanies = async () => {
     return this.callApi(
       `${this.resourceUrl}/companies`,

@@ -99,72 +99,154 @@ const QuotationMasterPage = () => {
 
   return (
     <Box p={3}>
-      <Typography variant="h5" mb={2}>
-        {editId ? "Update Quotation" : "Add Quotation"}
-      </Typography>
-
+        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                    <Typography variant="h5" mb={2}>
+              {editId ? "Update Quatation" : "Add Quatation"}
+            </Typography>
+                       
+                        <Button variant="outlined" onClick={() => setView("list")}>View All Quatation</Button>
+                    </Box>
       {/* Form */}
+      <Paper elevation={3} sx={{p: 3}}>
       <form onSubmit={handleSubmit}>
-        <Grid container spacing={2} mb={2}>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              label="Client Firm"
-              name="clientFirm"
-              value={quotationData.clientFirm}
-              onChange={handleChange}
-              fullWidth
-              required
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              label="Services"
-              name="services"
-              value={quotationData.services}
-              onChange={handleChange}
-              fullWidth
-              multiline
-            />
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField
-              label="Rate"
-              name="rate"
-              type="number"
-              value={quotationData.rate}
-              onChange={handleChange}
-              fullWidth
-            />
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField
-              label="Tax (%)"
-              name="tax"
-              type="number"
-              value={quotationData.tax}
-              onChange={handleChange}
-              fullWidth
-            />
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField
-              label="Validity"
-              name="validity"
-              value={quotationData.validity}
-              onChange={handleChange}
-              fullWidth
-              placeholder="e.g. 30 Days"
-            />
-          </Grid>
-        </Grid>
+      <Grid container spacing={2} mb={2}>
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="gstExemption" style={{ marginBottom: "8px", display: "block" }}>
+      GST Exemption
+    </label>
+    <TextField
+      id="gstExemption"
+      name="gstExemption"
+      value={quotationData.gstExemption || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{
+        width: "330px",
+        "& .MuiInputBase-root": { height: "40px" },
+        "& .MuiOutlinedInput-input": { padding: "8px" },
+      }}
+    />
+  </Grid>
+
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="status" style={{ marginBottom: "8px", display: "block" }}>
+      Status
+    </label>
+    <TextField
+      id="status"
+      name="status"
+      value={quotationData.status || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{
+        width: "330px",
+        "& .MuiInputBase-root": { height: "40px" },
+        "& .MuiOutlinedInput-input": { padding: "8px" },
+      }}
+    />
+  </Grid>
+
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="clientFirm" style={{ marginBottom: "8px", display: "block" }}>
+      Client Firm
+    </label>
+    <TextField
+      id="clientFirm"
+      name="clientFirm"
+      value={quotationData.clientFirm || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{
+        width: "330px",
+        "& .MuiInputBase-root": { height: "40px" },
+        "& .MuiOutlinedInput-input": { padding: "8px" },
+      }}
+    />
+  </Grid>
+
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="services" style={{ marginBottom: "8px", display: "block" }}>
+      Services
+    </label>
+    <TextField
+      id="services"
+      name="services"
+      value={quotationData.services || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{
+        width: "330px",
+        "& .MuiInputBase-root": { height: "40px" },
+        "& .MuiOutlinedInput-input": { padding: "8px" },
+      }}
+    />
+  </Grid>
+
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="rate" style={{ marginBottom: "8px", display: "block" }}>
+      Rate
+    </label>
+    <TextField
+      id="rate"
+      name="rate"
+      type="number"
+      value={quotationData.rate || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{
+        width: "330px",
+        "& .MuiInputBase-root": { height: "40px" },
+        "& .MuiOutlinedInput-input": { padding: "8px" },
+      }}
+    />
+  </Grid>
+
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="tax" style={{ marginBottom: "8px", display: "block" }}>
+      Tax (%)
+    </label>
+    <TextField
+      id="tax"
+      name="tax"
+      type="number"
+      value={quotationData.tax || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{
+        width: "330px",
+        "& .MuiInputBase-root": { height: "40px" },
+        "& .MuiOutlinedInput-input": { padding: "8px" },
+      }}
+    />
+  </Grid>
+
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="validity" style={{ marginBottom: "8px", display: "block" }}>
+      Validity
+    </label>
+    <TextField
+      id="validity"
+      name="validity"
+      value={quotationData.validity || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{
+        width: "330px",
+        "& .MuiInputBase-root": { height: "40px" },
+        "& .MuiOutlinedInput-input": { padding: "8px" },
+      }}
+    />
+  </Grid>
+</Grid>
+
 
         <Button type="submit" variant="contained" color="primary">
           {editId ? "Update Quotation" : "Add Quotation"}
         </Button>
       </form>
-
+</Paper>
       {/* Table */}
-      <Box mt={4} sx={{ overflowX: "auto" }}>
+      {/* <Box mt={4} sx={{ overflowX: "auto" }}>
         <TableContainer component={Paper}>
           <Table sx={{ minWidth: 800 }}>
             <TableHead>
@@ -198,7 +280,7 @@ const QuotationMasterPage = () => {
             </TableBody>
           </Table>
         </TableContainer>
-      </Box>
+      </Box> */}
     </Box>
   );
 };

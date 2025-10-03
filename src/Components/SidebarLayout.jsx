@@ -9,7 +9,6 @@ import {
   ListItemText,
   Toolbar,
   Typography,
-  Divider,
   Collapse,
 } from "@mui/material";
 import DashboardIcon from "@mui/icons-material/Dashboard";
@@ -17,12 +16,8 @@ import AssessmentIcon from "@mui/icons-material/Assessment";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
-import WidgetsIcon from "@mui/icons-material/Widgets";
-
 import PeopleIcon from "@mui/icons-material/People";
-import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
-import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
-import BusinessIcon from "@mui/icons-material/Business";
+
 import AppHeader from "../Components/AppHeader";
 
 const drawerWidth = 240;
@@ -44,6 +39,7 @@ export default function SidebarLayout() {
 
   return (
     <Box sx={{ display: "flex" }}>
+      {/* Sidebar Drawer */}
       <Drawer
         variant="permanent"
         sx={{
@@ -54,8 +50,8 @@ export default function SidebarLayout() {
             boxSizing: "border-box",
             background: "#fff",
             borderRight: "1px solid #eee",
-            marginTop: "-50px",
-            height:"720px"
+            height: "100vh", // Full viewport height
+            top: 0,
           },
         }}
       >
@@ -71,22 +67,15 @@ export default function SidebarLayout() {
           }}
         >
           <Typography variant="h6" fontWeight="bold">
-            Gradient able
+            Gradient Able
           </Typography>
         </Box>
 
         <Toolbar />
 
-        {/* Navigation */}
+        {/* Navigation List */}
         <Box sx={{ px: 2, py: 1 }}>
-          {/* <Typography
-            variant="caption"
-            fontWeight="bold"
-            sx={{ color: "#888", mb: 1, display: "block" }}
-          >
-            Navigation
-          </Typography> */}
-
+          {/* Dashboard */}
           <ListItemButton
             onClick={() => navigate("/dashboard")}
             selected={location.pathname === "/dashboard"}
@@ -158,7 +147,7 @@ export default function SidebarLayout() {
             </>
           )}
 
-    
+          {/* Billing Menu */}
           {role === "SUPER-ADMIN" && (
             <>
               <ListItemButton onClick={() => setOpenBilling(!openBilling)}>
@@ -188,9 +177,9 @@ export default function SidebarLayout() {
                     onClick={() => navigate("/quotation")}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                      <AssessmentIcon fontSize="small"/>
+                      <AssessmentIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Quotation"/>
+                    <ListItemText primary="Quotation" />
                   </ListItemButton>
 
                   <ListItemButton
@@ -219,7 +208,7 @@ export default function SidebarLayout() {
             </>
           )}
 
-          
+          {/* Reports */}
           <ListItemButton
             onClick={() => navigate("/users")}
             selected={location.pathname === "/users"}
@@ -230,15 +219,18 @@ export default function SidebarLayout() {
             <ListItemText primary="Reports" />
           </ListItemButton>
         </Box>
-
-        
-
-        {/* Admin Panel */}
-      
       </Drawer>
 
       {/* Main Content */}
-      <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          p: 3,
+          minHeight: "100vh", // Fill full height
+          backgroundColor: "#f5f5f5",
+        }}
+      >
         <AppHeader />
         <Toolbar />
         <Outlet />

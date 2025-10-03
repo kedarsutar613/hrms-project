@@ -55,7 +55,7 @@ export default function AppHeader() {
     <AppBar
       position="fixed"
       sx={{
-        background: "linear-gradient(90deg, #4481eb, #04befe)",
+        background: "linear-gradient(90deg, #00a592, #04befe)",
         zIndex: (theme) => theme.zIndex.drawer + 1,
         boxShadow: "none",
       }}

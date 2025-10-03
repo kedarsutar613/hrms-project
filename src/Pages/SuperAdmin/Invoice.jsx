@@ -103,135 +103,221 @@ const InvoiceMasterPage = () => {
   };
 
   return (
-    <Box p={3}>
-      <Typography variant="h5" mb={2}>
-        {editId ? "Update Invoice" : "Add Invoice"}
-      </Typography>
+  <Box p={3}>
+     <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                        <Typography variant="h5" mb={2}>
+                 
+                </Typography>
+                           
+                            <Button variant="outlined" onClick={() => setView("list")}>View All InVoice</Button>
+                        </Box>
+  <Typography variant="h5" mb={2}>
+    {editId ? "Update Invoice" : "Add Invoice"}
+  </Typography>
 
-      {/* Form */}
-      <form onSubmit={handleSubmit}>
-        <Grid container spacing={2} mb={2}>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              label="Client"
-              name="client"
-              value={invoiceData.client}
-              onChange={handleChange}
-              fullWidth
-              required
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              label="Firm"
-              name="firm"
-              value={invoiceData.firm}
-              onChange={handleChange}
-              fullWidth
-              required
-            />
-          </Grid>
-          <Grid item xs={12}>
-            <TextField
-              label="Items"
-              name="items"
-              value={invoiceData.items}
-              onChange={handleChange}
-              fullWidth
-              multiline
-              required
-            />
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField
-              label="Amount"
-              name="amount"
-              type="number"
-              value={invoiceData.amount}
-              onChange={handleChange}
-              fullWidth
-              required
-            />
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField
-              label="Tax (%)"
-              name="tax"
-              type="number"
-              value={invoiceData.tax}
-              onChange={handleChange}
-              fullWidth
-            />
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField
-              label="Due Date"
-              name="dueDate"
-              type="date"
-              value={invoiceData.dueDate}
-              onChange={handleChange}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
-          </Grid>
-       <Grid item xs={12} sm={6}>
+  {/* Form */}
+   <Paper elevation={3} sx={{p: 3}}>
+  <form onSubmit={handleSubmit}>
+     <Grid item xs={12}>
+        <Typography variant="h6">Bill To</Typography>
+      </Grid>
+    <Grid container spacing={2} mb={2}>
+      {/* Bill To */}
+     
+
+     <Grid item xs={12} sm={6}>
+  <label htmlFor="recipientName" style={{ marginBottom: "8px", display: "block" }}>
+    Recipient Name
+  </label>
   <TextField
-    label="Payments"
-    name="payments"
-    value={invoiceData.payments}
+    id="recipientName"
+    name="recipientName"
+    value={invoiceData.billTo?.recipientName || ""}
     onChange={handleChange}
-    fullWidth
+    variant="outlined"
+    sx={{
+      width: "330px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
   />
 </Grid>
 
-        </Grid>
+    <Grid item xs={12} sm={6}>
+  <label htmlFor="recipientName" style={{ marginBottom: "8px", display: "block" }}>
+    Recipient Name
+  </label>
+  <TextField
+    id="recipientName"
+    name="billTo.recipientName"
+    value={invoiceData.billTo?.recipientName || ""}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{
+      width: "330px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+  />
+</Grid>
 
-        <Button type="submit" variant="contained" color="primary">
-          {editId ? "Update Invoice" : "Add Invoice"}
-        </Button>
-      </form>
 
-      {/* Table */}
-      <Box mt={4} sx={{ overflowX: "auto" }}>
-        <TableContainer component={Paper}>
-          <Table sx={{ minWidth: 900 }}>
-            <TableHead>
-              <TableRow>
-                <TableCell>Client</TableCell>
-                <TableCell>Firm</TableCell>
-                <TableCell>Items</TableCell>
-                <TableCell>Amount</TableCell>
-                <TableCell>Tax</TableCell>
-                <TableCell>Due Date</TableCell>
-                <TableCell>Payments</TableCell>
-                <TableCell>Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {invoices.map((invoice) => (
-                <TableRow key={invoice._id}>
-                  <TableCell>{invoice.client}</TableCell>
-                  <TableCell>{invoice.firm}</TableCell>
-                  <TableCell>{invoice.items}</TableCell>
-                  <TableCell>₹{invoice.amount}</TableCell>
-                  <TableCell>{invoice.tax}%</TableCell>
-                  <TableCell>{invoice.dueDate}</TableCell>
-                  <TableCell>{invoice.payments}</TableCell>
-                  <TableCell>
-                    <IconButton color="primary" onClick={() => handleEdit(invoice)}>
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton color="error" onClick={() => handleDelete(invoice._id)}>
-                      <DeleteIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Box>
-    </Box>
+  {/* City */}
+<Grid item xs={12} sm={6}>
+  <label htmlFor="billTo.city" style={{ marginBottom: "8px", display: "block" }}>
+    City
+  </label>
+  <TextField
+    id="billTo.city"
+    name="billTo.city"
+    value={invoiceData.billTo?.city || ""}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{
+      width: "330px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+  />
+</Grid>
+
+{/* Zip Code */}
+<Grid item xs={12} sm={6}>
+  <label htmlFor="billTo.zipCode" style={{ marginBottom: "8px", display: "block" }}>
+    Zip Code
+  </label>
+  <TextField
+    id="billTo.zipCode"
+    name="billTo.zipCode"
+    value={invoiceData.billTo?.zipCode || ""}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{
+      width: "330px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+  />
+</Grid>
+
+{/* State */}
+<Grid item xs={12} sm={6}>
+  <label htmlFor="billTo.state" style={{ marginBottom: "8px", display: "block" }}>
+    State
+  </label>
+  <TextField
+    id="billTo.state"
+    name="billTo.state"
+    value={invoiceData.billTo?.state || ""}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{
+      width: "330px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+  />
+</Grid>
+
+    
+
+      {/* Ship To */}
+      <Grid item xs={12} sm={6} marginRight={55}>
+        <Typography variant="h6">Ship To</Typography>
+      </Grid>
+
+{/* BILL TO Section */}
+<Grid container spacing={2}>
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="billTo.recipientName" style={{ marginBottom: "8px", display: "block" }}>
+      Recipient Name
+    </label>
+    <TextField
+      id="billTo.recipientName"
+      name="billTo.recipientName"
+      value={invoiceData.billTo?.recipientName || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" }, "& .MuiOutlinedInput-input": { padding: "8px" } }}
+    />
+  </Grid>
+
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="billTo.street" style={{ marginBottom: "8px", display: "block" }}>
+      Street
+    </label>
+    <TextField
+      id="billTo.street"
+      name="billTo.street"
+      value={invoiceData.billTo?.street || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" }, "& .MuiOutlinedInput-input": { padding: "8px" } }}
+    />
+  </Grid>
+
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="billTo.city" style={{ marginBottom: "8px", display: "block" }}>
+      City
+    </label>
+    <TextField
+      id="billTo.city"
+      name="billTo.city"
+      value={invoiceData.billTo?.city || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" }, "& .MuiOutlinedInput-input": { padding: "8px" } }}
+    />
+  </Grid>
+
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="billTo.zipCode" style={{ marginBottom: "8px", display: "block" }}>
+      Zip Code
+    </label>
+    <TextField
+      id="billTo.zipCode"
+      name="billTo.zipCode"
+      value={invoiceData.billTo?.zipCode || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" }, "& .MuiOutlinedInput-input": { padding: "8px" } }}
+    />
+  </Grid>
+
+  <Grid item xs={12} sm={6}>
+    <label htmlFor="billTo.state" style={{ marginBottom: "8px", display: "block" }}>
+      State
+    </label>
+    <TextField
+      id="billTo.state"
+      name="billTo.state"
+      value={invoiceData.billTo?.state || ""}
+      onChange={handleChange}
+      variant="outlined"
+      sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" }, "& .MuiOutlinedInput-input": { padding: "8px" } }}
+    />
+  </Grid>
+</Grid>
+
+     
+      {/* Items */}
+   
+      {/* Totals */}
+     
+     
+      
+    
+
+     
+    </Grid>
+
+    <Button type="submit" variant="contained" color="primary">
+      {editId ? "Update Invoice" : "Add Invoice"}
+    </Button>
+  </form>
+  </Paper>
+</Box>
+
   );
 };
 
