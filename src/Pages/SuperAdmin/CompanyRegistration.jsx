@@ -113,65 +113,20 @@ const CompanyManagement = () => {
   const [contrtrycode, setCountrycode] = useState([]); 
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setCompanyData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    const { name, value, type, files } = e.target;
+    if (type === "file") {
+      setCompanyData((prev) => ({
+        ...prev,
+        [name]: files[0],
+      }));
+    } else {
+      setCompanyData((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    }
   };
 const payload = {
-  code: companyData.code,
-  cin: companyData.cin,
-  name: companyData.name,
-  flat: companyData.flat,
-  premiseOrBuilding: companyData.premiseOrBuilding,
-  roadStreetLane: companyData.roadStreetLane,
-  areaLocation: companyData.areaLocation,
-  townCityDistrict: companyData.townCityDistrict,
-  pincode: companyData.pincode,
-  state: companyData.state,
-  typeOfCompany: companyData.typeOfCompany,
-  pan: companyData.pan,
-  tan: companyData.tan,
-  registrationYear: companyData.registrationYear,
-  registrationNo: companyData.registrationNo,
-   countryCodePhoneNo: `${companyData.countryCode || ""}${companyData.phone || ""}`,
-  email: companyData.email,
-  website: companyData.website,
-  pfNumber: companyData.pfNumber,
-  pfCoverageDate: companyData.pfCoverageDate,
-  esicNumber: companyData.esicNumber,
-  esicCoverageDate: companyData.esicCoverageDate,
-  ptRegCertificateNumber: companyData.ptRegCertificateNumber,
-  ptEnrCertificateNumber: companyData.ptEnrCertificateNumber,
-  plan: companyData.plan,
-  leaveSetupType: companyData.leaveSetupType,
-  responsiblePerson: companyData.responsiblePerson,
-  authorizedPersonName: companyData.authorizedPersonName,
-  designation: companyData.designation,
-  dateOfBirth: companyData.dateOfBirth,
-  sex: companyData.sex,
-  authPersonFlat: companyData.authPersonFlat,
-  authPersonPremiseOrBuilding: companyData.authPersonPremiseOrBuilding,
-  authPersonRoadStreetLane: companyData.authPersonRoadStreetLane,
-  authPersonAreaLocation: companyData.authPersonAreaLocation,
-  authPersonTownCityDistrict: companyData.authPersonTownCityDistrict,
-  authPersonPincode: companyData.authPersonPincode,
-  authPersonState: companyData.authPersonState,
- 
-  authPersonCountryCodePhone: `${companyData.authPersonCountryCode || ""}${companyData.authPersonPhone || ""}`,
-  authPersonEmail: companyData.authPersonEmail,
-  authPersonPAN: companyData.authPersonPAN,
-  gstin: companyData.gstin,
-  typeOfDeductor: companyData.typeOfDeductor,
-  tdsCircle: companyData.tdsCircle,
-  tanRegNo: companyData.tanRegNo,
-  ainOfPAO_TO_CDDO: companyData.ainOfPAO_TO_CDDO,
-  lwfRegNumber: companyData.lwfRegNumber,
-  labourIdentificationNo: companyData.labourIdentificationNo,
-  branchOrDivision: companyData.branchOrDivision,
-  principleEmployerName: companyData.principleEmployerName,
-  principleEmployerAddress: companyData.principleEmployerAddress,
 };
 
 
@@ -245,62 +200,18 @@ const validatePAN = (pan) => {
 const handleSubmit = async (e) => {
   e.preventDefault();
   
-  // Create payload with latest companyData
-  const payload = {
-    code: companyData.code,
-    cin: companyData.cin,
-    name: companyData.name,
-    flat: companyData.flat,
-    premiseOrBuilding: companyData.premiseOrBuilding,
-    roadStreetLane: companyData.roadStreetLane,
-    areaLocation: companyData.areaLocation,
-    townCityDistrict: companyData.townCityDistrict,
-    pincode: companyData.pincode,
-    state: companyData.stateCode,
-    typeOfCompany: companyData.typeOfCompany,
-    pan: companyData.pan,
-    tan: companyData.tan,
-    registrationYear: companyData.registrationYear,
-    registrationNo: companyData.registrationNo,
-    countryCodePhoneNo: `${companyData.countryCode || ""}${companyData.phone || ""}`,
-    email: companyData.email,
-    website: companyData.website,
-    pfNumber: companyData.pfNumber,
-    pfCoverageDate: companyData.pfCoverageDate,
-    esicNumber: companyData.esicNumber,
-    esicCoverageDate: companyData.esicCoverageDate,
-    ptRegCertificateNumber: companyData.ptRegCertificateNumber,
-    ptEnrCertificateNumber: companyData.ptEnrCertificateNumber,
-    plan: companyData.plan,
-    leaveSetupType: companyData.leaveSetupType,
-    responsiblePerson: companyData.responsiblePerson,
-    authorizedPersonName: companyData.authorizedPersonName,
-    designation: companyData.designation,
-    dateOfBirth: companyData.dateOfBirth,
-    sex: companyData.sex,
-    authPersonFlat: companyData.authPersonFlat,
-    authPersonPremiseOrBuilding: companyData.authPersonPremiseOrBuilding,
-    authPersonRoadStreetLane: companyData.authPersonRoadStreetLane,
-    authPersonAreaLocation: companyData.authPersonAreaLocation,
-    authPersonTownCityDistrict: companyData.authPersonTownCityDistrict,
-    authPersonPincode: companyData.authPersonPincode,
-    authPerson: companyData.authPersonState,
-    authPersonPAN: companyData.authPersonPAN,
-    authPersonCountryCodePhone: `${companyData.authPersonCountryCode || ""}${companyData.authPersonPhone || ""}`,
-    authPersonEmail: companyData.authPersonEmail,
-    gstin: companyData.gstin,
-    typeOfDeductor: companyData.typeOfDeductor,
-    tdsCircle: companyData.tdsCircle,
-    tanRegNo: companyData.tanRegNo,
-    ainOfPAO_TO_CDDO: companyData.ainOfPAO_TO_CDDO,
-    lwfRegNumber: companyData.lwfRegNumber,
-    labourIdentificationNo: companyData.labourIdentificationNo,
-    branchOrDivision: companyData.branchOrDivision,
-    principleEmployerName: companyData.principleEmployerName,
-    principleEmployerAddress: companyData.principleEmployerAddress,
-  };
+  const formData = new FormData();
+  // Append all companyData fields to formData
+  for (const key in companyData) {
+    if (companyData[key]) {
+      formData.append(key, companyData[key]);
+    }
+  }
+  // Combine phone numbers before appending
+  formData.append('countryCodePhoneNo', `${companyData.countryCode || ""}${companyData.phone || ""}`);
+  formData.append('authPersonCountryCodePhone', `${companyData.authPersonCountryCode || ""}${companyData.authPersonPhone || ""}`);
 
-  console.log("Payload before submit:", payload);
+  console.log("Payload before submit:", formData);
   
   // Validate PAN
   if (companyData.pan && !validatePAN(companyData.pan)) {
@@ -319,13 +230,13 @@ const handleSubmit = async (e) => {
  try {
   if (editId) {
     console.log("Updating company with ID:", editId);
-    console.log("Update payload:", payload);
-    await companyService.updateCompany(editId, payload);
+    console.log("Update payload:", formData);
+    await companyService.updateCompany(editId, formData);
     toast.success("Company updated successfully!");
   } else {
     console.log("Adding new company");
-    console.log("Add payload:", payload);
-    await companyService.addCompany(payload); // Fixed method name
+    console.log("Add payload:", formData);
+    await companyService.addCompany(formData); // Fixed method name
     toast.success("Company added successfully!");
   }
   // ... rest of your code
@@ -502,13 +413,13 @@ const renderStep1 = () => (
     id="state"
     name="state"
     select
-    value={companyData.stateCode || ""} 
+    value={companyData.state || ""} 
     onChange={(e) => {
       const selectedStateCode = e.target.value;
 
       setCompanyData((prev) => ({
         ...prev,
-        stateCode: selectedStateCode, 
+        state: selectedStateCode, 
         district: "", 
       }));
 
@@ -713,9 +624,9 @@ const renderStep1 = () => (
           {/* Country Code */}
           <TextField
             select
-            id="authPersonCountryCode"
-            name="authPersonCountryCode"
-            value={companyData.authPersonCountryCode || ""}
+            id="countryCode"
+            name="countryCode"
+            value={companyData.countryCode || ""}
             onChange={handleChange}
             sx={{ 
               width: "120px", 
@@ -732,9 +643,9 @@ const renderStep1 = () => (
 
           {/* Phone Number */}
           <TextField
-            id="authPersonPhone"
-            name="authPersonPhone"
-            value={companyData.authPersonPhone || ""}
+            id="phone"
+            name="phone"
+            value={companyData.phone || ""}
             onChange={handleChange}
             sx={{ 
               width: "200px", 
@@ -747,11 +658,11 @@ const renderStep1 = () => (
 
 
         <Grid item>
-        <label htmlFor="authPersonEmail" style={{ marginBottom: '8px', display: 'block' }}>Email</label>
+        <label htmlFor="email" style={{ marginBottom: '8px', display: 'block' }}>Email</label>
         <TextField
-          id="authPersonEmail"
-          name="authPersonEmail"
-          value={companyData.authPersonEmail}
+          id="email"
+          name="email"
+          value={companyData.email}
           variant="outlined"
           onChange={handleChange}
           sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
