@@ -29,7 +29,7 @@ export class QuotationService extends BaseService {
   updateQuotation = async (id, quotationData) => {
     return this.callApi(
       `${this.resourceUrl}/quotations/${id}`,
-      "PATCH",
+      "PUT",
       { "Content-Type": "application/json" },
       quotationData
     );

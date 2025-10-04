@@ -9,10 +9,23 @@ import {
   Step,
   StepLabel,
   MenuItem,
-  Paper
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  IconButton,
+  Dialog,
 } from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete"; 
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { FirmMasterService } from "../../API/SuperAdmin/Firm.Service";
 import { CompanyService } from "../../API/SuperAdmin/Company.Service";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const firmService = new FirmMasterService();
 const companyService = new CompanyService();
@@ -49,6 +62,10 @@ const FirmMasterPage = () => {
   const [editId, setEditId] = useState(null);
   const [activeStep, setActiveStep] = useState(0);
   const [companies, setCompanies] = useState([]);
+  const [view, setView] = useState("form"); 
+  const [openListModal, setOpenListModal] = useState(false);
+   const [selectedFirm, setSelectedFirm] = useState(null);
+
 
   useEffect(() => {
     fetchFirms();
@@ -64,16 +81,20 @@ const FirmMasterPage = () => {
       setCompanies([]);
     }
   };
+const fetchFirms = async () => {
+  try {
+    const response = await firmService.getFirm();
+    console.log("Full response:", response);
 
-  const fetchFirms = async () => {
-    try {
-      const response = await firmService.getFirm();
-      const data = response?.data || response;
-      setFirms(Array.isArray(data) ? data : [data]);
-    } catch (err) {
-      console.error(err);
-    }
-  };
+    // If using Axios, response.data usually contains the array
+    const data = response?.data || response; 
+    console.log("Data to set in state:", data);
+
+    setFirms(Array.isArray(data) ? data : [data]);
+  } catch (err) {
+    console.error("Error fetching firms:", err);
+  }
+};
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -138,46 +159,30 @@ const handleSubmit = async (e) => {
   e.preventDefault();
 
 
-  if (!firmData.firmName || !firmData.bankName || !firmData.accountNumber || !firmData.ifscCode) {
-    alert("Company, Bank Name, Account Number, and IFSC Code are required.");
-    return;
-  }
 
   try {
     // Find selected company object
     const selectedCompany = companies.find(c => c.name === firmData.firmName);
 
-    const payload = {
-      company: selectedCompany ? selectedCompany._id : null, 
-      clientName: firmData.clientName,
-      gstin: firmData.gstin,
-      pan: firmData.pan,
-      flat: firmData.flat,
-      premiseOrBuilding: firmData.premiseOrBuilding,
-      roadStreetLane: firmData.roadStreetLane,
-      areaLocation: firmData.areaLocation,
-      townCityDistrict: firmData.townCityDistrict,
-      pincode: firmData.pincode,
-      state: firmData.state,
-      phoneNo: firmData.phoneNumber,
-      email: firmData.email,
-      currency: firmData.currency,
-      status: firmData.status,
-      bankName: firmData.bankName,
-      accountNumber: firmData.accountNumber,
-      ifsc: firmData.ifscCode,
-      gstPercentage: Number(firmData.gstPercentage),
-      defaultTax: firmData.defaultTax,
-      otherLicense: firmData.otherLicense,
-      otherDetails: firmData.otherDetails,
-    };
+ const payload = {
+  company: selectedCompany ? selectedCompany._id : null,
+  bankName: firmData.bankName,
+  gstSlab: `${firmData.gstPercentage}%`,   // build string like "0%", "5%", etc.
+  accountNumber: firmData.accountNumber,
+  ifscCode: firmData.ifscCode,
+  currency: firmData.currency,
+  status: firmData.status,
+};
+
 
     console.log("Payload to send:", payload);
 
     if (editId) {
       await firmService.updateFirm(editId, payload);
+      toast.success("Firm updated successfully!");
     } else {
       await firmService.addFirm(payload);
+        toast.success("Firm added successfully!");
     }
 
     resetForm();
@@ -188,16 +193,35 @@ const handleSubmit = async (e) => {
   }
 };
 
-  const handleEdit = (firm) => {
-    setFirmData({
-      ...firm,
-      ifscCode: firm.ifsc || "",
-      phoneNumber: firm.phoneNo || "",
-      gstPercentage: firm.gstPercentage || 0,
-    });
-    setEditId(firm._id);
-    setActiveStep(0);
-  };
+ const handleEdit = (firm) => {
+  setFirmData({
+    firmName: firm.company?.name || "",
+    clientName: firm.clientName || "",
+    gstin: firm.company?.gstin || "",
+    pan: firm.company?.pan || "",
+    flat: firm.company?.flat || "",
+    premiseOrBuilding: firm.company?.premiseOrBuilding || "",
+    roadStreetLane: firm.company?.roadStreetLane || "",
+    areaLocation: firm.company?.areaLocation || "",
+    townCityDistrict: firm.company?.townCityDistrict || "",
+    pincode: firm.company?.pincode || "",
+    state: firm.company?.state || "",
+    phoneNumber: firm.phoneNo || "",
+    email: firm.company?.email || "",
+    currency: firm.currency || "",
+    status: firm.status || "Active",
+    bankName: firm.bankName || "",
+    accountNumber: firm.accountNumber || "",
+    ifscCode: firm.ifsc || "",
+    gstPercentage: firm.gstPercentage || 0,
+    defaultTax: firm.defaultTax || "",
+    otherLicense: firm.otherLicense || "",
+    otherDetails: firm.otherDetails || "",
+  });
+  setEditId(firm._id);
+  setActiveStep(0);
+};
+
 
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this firm?")) {
@@ -218,7 +242,11 @@ const handleSubmit = async (e) => {
         {editId ? "Update Firm" : "Add Firm"}
       </Typography>
                  
-                  <Button variant="outlined" onClick={() => setView("list")}>View All Firm</Button>
+ <Button variant="outlined" onClick={() => setOpenListModal(true)}>
+  View All Firm
+</Button>
+
+
               </Box>
   
 <Paper elevation={3} sx={{p: 3}}>
@@ -537,6 +565,137 @@ const handleSubmit = async (e) => {
   
 </form>
 </Paper>
+  <ToastContainer
+    position="top-right"
+    autoClose={3000}
+    hideProgressBar={false}
+    newestOnTop
+    closeOnClick
+    rtl={false}
+    pauseOnFocusLoss
+    draggable
+    pauseOnHover
+  />
+   <Dialog open={openListModal} onClose={() => setOpenListModal(false)} maxWidth="md" fullWidth>
+        <Box p={3}>
+          <Typography variant="h6" mb={2}>
+            All Firms
+          </Typography>
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Company Name</TableCell>
+                  
+                  <TableCell>GST %</TableCell>
+                  <TableCell>Status</TableCell>
+                  <TableCell>Action</TableCell>
+                </TableRow>
+              </TableHead>
+             <TableBody>
+  {firms.map((firm) => (
+    <TableRow key={firm._id}>
+      <TableCell>{firm.company?.name}</TableCell>
+   
+      <TableCell>{firm.gstSlab}</TableCell>
+      <TableCell>{firm.status}</TableCell>
+      <TableCell>
+        <IconButton onClick={() => { handleEdit(firm); setOpenListModal(false); }}>
+          <EditIcon />
+        </IconButton>
+        <IconButton onClick={() => handleDelete(firm._id)}>
+          <DeleteIcon />
+        </IconButton>
+        <IconButton onClick={() => setSelectedFirm(firm)}>
+          <VisibilityIcon />
+        </IconButton>
+      </TableCell>
+    </TableRow>
+  ))}
+</TableBody>
+
+            </Table>
+          </TableContainer>
+          <Box mt={2} display="flex" justifyContent="flex-end">
+            <Button onClick={() => setOpenListModal(false)} variant="outlined">
+              Close
+            </Button>
+          </Box>
+        </Box>
+      </Dialog>
+
+      {/* Firm Details Dialog */}
+      <Dialog open={!!selectedFirm} onClose={() => setSelectedFirm(null)} maxWidth="sm" fullWidth>
+        <Box p={3}>
+          <Typography variant="h6" mb={2}>
+            Firm Details
+          </Typography>
+          {selectedFirm && (
+            <TableContainer>
+              <Table>
+                <TableBody>
+  <TableRow>
+    <TableCell><b>Company Name</b></TableCell>
+    <TableCell>{selectedFirm.company?.name}</TableCell>
+  </TableRow>
+  <TableRow>
+    <TableCell><b>Email</b></TableCell>
+    <TableCell>{selectedFirm.company.email}</TableCell>
+  </TableRow>
+  <TableRow>
+    <TableCell><b>Phone</b></TableCell>
+    <TableCell>{selectedFirm.company.countryCodePhoneNo}</TableCell>
+  </TableRow>
+  <TableRow>
+    <TableCell><b>GSTIN</b></TableCell>
+    <TableCell>{selectedFirm.company.gstin}</TableCell>
+  </TableRow>
+  <TableRow>
+    <TableCell><b>PAN</b></TableCell>
+    <TableCell>{selectedFirm.company.pan}</TableCell>
+  </TableRow>
+  <TableRow>
+    <TableCell><b>Bank Name</b></TableCell>
+    <TableCell>{selectedFirm.bankName}</TableCell>
+  </TableRow>
+  <TableRow>
+    <TableCell><b>Account Number</b></TableCell>
+    <TableCell>{selectedFirm.accountNumber}</TableCell>
+  </TableRow>
+  <TableRow>
+    <TableCell><b>IFSC</b></TableCell>
+    <TableCell>{selectedFirm.ifscCode}</TableCell>
+  </TableRow>
+  <TableRow>
+    <TableCell><b>Currency</b></TableCell>
+    <TableCell>{selectedFirm.currency}</TableCell>
+  </TableRow>
+  <TableRow>
+    <TableCell><b>Address</b></TableCell>
+    <TableCell>
+      {`${selectedFirm.company.flat || ""}, ${selectedFirm.company.premiseOrBuilding || ""}, 
+      ${selectedFirm.company.roadStreetLane || ""}, ${selectedFirm.company.areaLocation || ""}, 
+      ${selectedFirm.company.townCityDistrict || ""}, ${selectedFirm.company.state || ""}, 
+      ${selectedFirm.company.pincode || ""}`}
+    </TableCell>
+  </TableRow>
+  <TableRow>
+    <TableCell><b>Status</b></TableCell>
+    <TableCell>{selectedFirm.status}</TableCell>
+  </TableRow>
+</TableBody>
+
+              </Table>
+            </TableContainer>
+          )}
+          <Box mt={2} display="flex" justifyContent="flex-end">
+            <Button onClick={() => setSelectedFirm(null)} variant="outlined">
+              Close
+            </Button>
+          </Box>
+        </Box>
+      </Dialog>
+
     </Box>
     
   );
