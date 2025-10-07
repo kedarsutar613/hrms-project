@@ -1,4 +1,5 @@
 import { BaseService } from "../base.service";
+import axios from "axios";
 
 export class EmployeService extends BaseService {
   constructor() {
@@ -10,14 +11,14 @@ export class EmployeService extends BaseService {
   }
 
   // Add new plan
-  addEmploye = async (planData) => {
-    return this.callApi(
-      `${this.resourceUrl}/employees`,
-      "POST",
-      { "Content-Type": "application/json" },
-      planData
-    );
+  addEmploye = async (formData) => {
+    return axios.post(`${this.resourceUrl}/employees`, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
   };
+
 
   // Get all plans
   getEmploye = async () => {

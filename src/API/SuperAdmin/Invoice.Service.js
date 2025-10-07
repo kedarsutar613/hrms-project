@@ -1,6 +1,6 @@
 import { BaseService } from "../base.service";
 
-// Make sure class name matches what you import
+
 export class InvoiceService extends BaseService {
   constructor() {
     super();
@@ -10,7 +10,6 @@ export class InvoiceService extends BaseService {
       "";
   }
 
-  // Add new quotation
   addInvoice = async (quotationData) => {
     return this.callApi(
       `${this.resourceUrl}/invoices`,

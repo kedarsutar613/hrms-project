@@ -136,7 +136,7 @@ const Expenses = () => {
       console.error("Error saving expense:", err.response?.data || err.message);
       alert(
         "Save failed: " +
-          (err.response?.data?.message || "Internal Server Error")
+        (err.response?.data?.message || "Internal Server Error")
       );
     }
   };
@@ -265,10 +265,9 @@ const Expenses = () => {
         </Button>
       </form>
 
-      {/* Expenses Table */}
-     
 
-              
+
+
     </Box>
   );
 };

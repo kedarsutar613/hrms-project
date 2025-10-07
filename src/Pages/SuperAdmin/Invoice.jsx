@@ -13,7 +13,26 @@ import {
   TableRow,
   Paper,
   IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TablePagination,
+  InputAdornment,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  FormHelperText,
+  Divider,
+  Card,
+  CardContent,
+  CardHeader,
+  Chip,
+  Tooltip,
+  CircularProgress,
 } from "@mui/material";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { InvoiceService } from "../../API/SuperAdmin/Invoice.Service";
@@ -54,6 +73,9 @@ const InvoiceMasterPage = () => {
   ]);
 
 
+
+  const [openListModal, setOpenListModal] = useState(false);
+  const [selectdInvoice, setSelectedInvoice] = useState(null);
 
 
   const [invoices, setInvoices] = useState([]);
@@ -131,8 +153,6 @@ const InvoiceMasterPage = () => {
         items,
       };
 
-      console.log("Submitting Invoice Data:", payload);
-
       if (editId) {
         await invoiceService.updateInvoice(editId, payload);
         setEditId(null);
@@ -164,29 +184,30 @@ const InvoiceMasterPage = () => {
     }
   };
 
-const handleEdit = (invoice) => {
-  setInvoiceData({
-    client: invoice.client,
-    firm: invoice.firm,
-    dueDate: invoice.dueDate,
-    terms: invoice.terms,
-    taxRate: invoice.taxRate,
-    subTotal: invoice.subTotal,
-    total: invoice.total,
-    balanceDue: invoice.balanceDue,
-    billTo: invoice.billTo || {},
-    shipTo: invoice.shipTo || {},
-  });
-  setItems(invoice.items || [{ description: "", details: "", quantity: 0, rate: 0, amount: 0 }]);
-  setEditId(invoice._id);
-  setView("form"); // switch to form view
-};
+  const handleEdit = (invoice) => {
+    setInvoiceData({
+      client: invoice.client,
+      firm: invoice.firm,
+      dueDate: invoice.dueDate,
+      terms: invoice.terms,
+      taxRate: invoice.taxRate,
+      subTotal: invoice.subTotal,
+      total: invoice.total,
+      balanceDue: invoice.balanceDue,
+      billTo: invoice.billTo || {},
+      shipTo: invoice.shipTo || {},
+    });
+    setItems(invoice.items || [{ description: "", details: "", quantity: 0, rate: 0, amount: 0 }]);
+    setEditId(invoice._id);
+    setView("form"); 
+  };
 
 
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this invoice?")) {
       try {
         await invoiceService.deleteInvoice(id);
+        toast.success("Invoice delete successfully!")
         fetchInvoices();
       } catch (err) {
         console.error("Error deleting invoice:", err.response?.data || err.message);
@@ -213,15 +234,9 @@ const handleEdit = (invoice) => {
         <Typography variant="h5" mb={2}>
 
         </Typography>
-<Button
-  variant="outlined"
-  onClick={() => {
-    fetchInvoices(); // Load invoices first
-    setView("list"); // Switch to list view
-  }}
->
-  View All Invoices
-</Button>
+        <Button variant="outlined" onClick={() => { setOpenListModal(true); fetchInvoices(); }}>
+          View All Quotation
+        </Button>
 
 
 
@@ -275,7 +290,7 @@ const handleEdit = (invoice) => {
 
 
           <Grid item xs={12} >
-            <Typography variant="h6"  marginTop={3}>Bill To</Typography>
+            <Typography variant="h6" marginTop={3}>Bill To</Typography>
           </Grid>
           <Grid container spacing={2} mb={2} marginTop={2}>
             {/* Bill To */}
@@ -604,104 +619,104 @@ const handleEdit = (invoice) => {
           </Box>
         </form>
         <Box p={3}>
-  
 
-  {view === "list" && (
-    <Box>
-      <Box mb={2}>
-        <Button variant="outlined" onClick={() => setView("form")}>
-          Back to Form
-        </Button>
-      </Box>
-      <TableContainer component={Paper} sx={{ mt: 1 }}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Invoice Number</TableCell>
-              <TableCell>Client</TableCell>
-              <TableCell>Due Date</TableCell>
-              <TableCell>Total</TableCell>
-              <TableCell>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {invoices.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} align="center">
-                  No invoices found
-                </TableCell>
-              </TableRow>
-            )}
-            {invoices.map((inv) => (
-              <TableRow key={inv._id}>
-                <TableCell>{inv.invoiceNumber}</TableCell>
-                <TableCell>{inv.client}</TableCell>
-                <TableCell>{inv.dueDate}</TableCell>
-                <TableCell>{inv.total}</TableCell>
-                <TableCell>
-                  <IconButton onClick={() => handleEdit(inv)} color="primary">
-                    <EditIcon />
-                  </IconButton>
-                  <IconButton onClick={() => handleDelete(inv._id)} color="error">
-                    <DeleteIcon />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </Box>
-  )}
-</Box>
-      </Paper>
-{view === "list" && (
-  <Box>
-    <Box mb={2}>
-      <Button variant="outlined" onClick={() => setView("form")}>
-        Back to Form
-      </Button>
-    </Box>
-    <TableContainer component={Paper} sx={{ mt: 1 }}>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>Invoice Number</TableCell>
-            <TableCell>Client</TableCell>
-            <TableCell>Due Date</TableCell>
-            <TableCell>Total</TableCell>
-            <TableCell>Actions</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {invoices.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={5} align="center">
-                No invoices found
-              </TableCell>
-            </TableRow>
+
+          {view === "list" && (
+            <Box>
+              <Box mb={2}>
+                <Button variant="outlined" onClick={() => setView("form")}>
+                  Back to Form
+                </Button>
+              </Box>
+              <TableContainer component={Paper} sx={{ mt: 1 }}>
+                <Table>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Invoice Number</TableCell>
+                      <TableCell>Client</TableCell>
+                      <TableCell>Due Date</TableCell>
+                      <TableCell>Total</TableCell>
+                      <TableCell>Actions</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {invoices.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={5} align="center">
+                          No invoices found
+                        </TableCell>
+                      </TableRow>
+                    )}
+                    {invoices.map((inv) => (
+                      <TableRow key={inv._id}>
+                        <TableCell>{inv.invoiceNumber}</TableCell>
+                        <TableCell>{inv.client}</TableCell>
+                        <TableCell>{inv.dueDate}</TableCell>
+                        <TableCell>{inv.total}</TableCell>
+                        <TableCell>
+                          <IconButton onClick={() => handleEdit(inv)} color="primary">
+                            <EditIcon />
+                          </IconButton>
+                          <IconButton onClick={() => handleDelete(inv._id)} color="error">
+                            <DeleteIcon />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Box>
           )}
-          {invoices.map((inv) => (
-            <TableRow key={inv._id}>
-              <TableCell>{inv.invoiceNumber}</TableCell>
-              <TableCell>{inv.client}</TableCell>
-              <TableCell>{inv.dueDate}</TableCell>
-              <TableCell>{inv.total}</TableCell>
-              <TableCell>
-                <IconButton onClick={() => handleEdit(inv)} color="primary">
-                  <EditIcon />
-                </IconButton>
-                <IconButton onClick={() => handleDelete(inv._id)} color="error">
-                  <DeleteIcon />
-                </IconButton>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
-  </Box>
-)}
+        </Box>
+      </Paper>
+      {view === "list" && (
+        <Box>
+          <Box mb={2}>
+            <Button variant="outlined" onClick={() => setView("form")}>
+              Back to Form
+            </Button>
+          </Box>
+          <TableContainer component={Paper} sx={{ mt: 1 }}>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Invoice Number</TableCell>
+                  <TableCell>Client</TableCell>
+                  <TableCell>Due Date</TableCell>
+                  <TableCell>Total</TableCell>
+                  <TableCell>Actions</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {invoices.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} align="center">
+                      No invoices found
+                    </TableCell>
+                  </TableRow>
+                )}
+                {invoices.map((inv) => (
+                  <TableRow key={inv._id}>
+                    <TableCell>{inv.invoiceNumber}</TableCell>
+                    <TableCell>{inv.client}</TableCell>
+                    <TableCell>{inv.dueDate}</TableCell>
+                    <TableCell>{inv.total}</TableCell>
+                    <TableCell>
+                      <IconButton onClick={() => handleEdit(inv)} color="primary">
+                        <EditIcon />
+                      </IconButton>
+                      <IconButton onClick={() => handleDelete(inv._id)} color="error">
+                        <DeleteIcon />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Box>
+      )}
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -715,8 +730,135 @@ const handleEdit = (invoice) => {
       />
 
 
+      <Dialog
+        open={openListModal}
+        onClose={() => setOpenListModal(false)}
+        maxWidth="md"
+        fullWidth
+      >
+        <Box p={3}>
+          <Typography variant="h6" mb={2}>
+            All Invoices
+          </Typography>
+
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Client Name</TableCell>
+                  <TableCell>Owner</TableCell>
+                  <TableCell>Status</TableCell>
+                  <TableCell>Invoice Date</TableCell>
+                  <TableCell>Action</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {invoices.map((inv) => (
+                  <TableRow key={inv._id}>
+                    <TableCell>{inv.clientName?.name}</TableCell>
+                    <TableCell>{inv.invoiceOwner}</TableCell>
+                    <TableCell>{inv.invoiceStatus}</TableCell>
+                    <TableCell>{inv.invoiceDate}</TableCell>
+                    <TableCell>
+                      <Button onClick={() => {
+                        handleEdit(inv);
+                        setOpenListModal(false); // close dialog
+                      }}>
+                        <EditIcon />
+                      </Button>
+
+                      <Button onClick={() => handleDelete(inv._id)}>
+                        <DeleteIcon />
+                      </Button>
+                      <Button onClick={() => setSelectedInvoice(inv)}>
+                        <VisibilityIcon />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Box>
+      </Dialog>
 
 
+      <Dialog
+        open={!!selectdInvoice}
+        onClose={() => setSelectedInvoice(null)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <Box p={3}>
+          <Typography variant="h6" mb={2}>
+            Invoice Details
+          </Typography>
+
+          {selectdInvoice && (
+            <TableContainer>
+              <Table>
+                <TableBody>
+                  <TableRow>
+                    <TableCell><b>Client Name</b></TableCell>
+                    <TableCell>{selectdInvoice.clientName?.name || "-"}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>Owner</b></TableCell>
+                    <TableCell>{selectdInvoice.invoiceOwner}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>Status</b></TableCell>
+                    <TableCell>{selectdInvoice.invoiceStatus}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>Invoice Date</b></TableCell>
+                    <TableCell>{selectdInvoice.invoiceDate}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>Due Date</b></TableCell>
+                    <TableCell>{selectdInvoice.dueDate}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>Tax %</b></TableCell>
+                    <TableCell>{selectdInvoice.taxPercentage}</TableCell>
+                  </TableRow>
+
+                  {selectdInvoice.items?.map((item, idx) => (
+                    <React.Fragment key={idx}>
+                      <TableRow>
+                        <TableCell><b>Item {idx + 1}</b></TableCell>
+                        <TableCell>{item.productOrServiceName}</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell>Unit</TableCell>
+                        <TableCell>{item.unit}</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell>Rate</TableCell>
+                        <TableCell>{item.rate}</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell>Quantity</TableCell>
+                        <TableCell>{item.quantity}</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell>Amount</TableCell>
+                        <TableCell>{item.amount}</TableCell>
+                      </TableRow>
+                    </React.Fragment>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
+
+          <Box mt={2} display="flex" justifyContent="flex-end">
+            <Button onClick={() => setSelectedInvoice(null)} variant="outlined">
+              Close
+            </Button>
+          </Box>
+        </Box>
+      </Dialog>
 
 
     </Box>

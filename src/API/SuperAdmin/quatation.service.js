@@ -10,7 +10,7 @@ export class QuotationService extends BaseService {
       "";
   }
 
- 
+
   addQuotation = async (quotationData) => {
     return this.callApi(
       `${this.resourceUrl}/quotations`,
@@ -25,7 +25,7 @@ export class QuotationService extends BaseService {
     return this.callApi(`${this.resourceUrl}/quotations`, "GET", this.headers);
   };
 
-  // Update a quotation by id
+  
   updateQuotation = async (id, quotationData) => {
     return this.callApi(
       `${this.resourceUrl}/quotations/${id}`,
@@ -38,10 +38,10 @@ export class QuotationService extends BaseService {
 
   deleteQuotation = async (id) => {
     return this.callApi(
-      `${this.resourceUrl}/quotations/${id}`, 
+      `${this.resourceUrl}/quotations/${id}`,
       "DELETE",
       { "Content-Type": "application/json" },
-      {} 
+      {}
     );
   };
 }

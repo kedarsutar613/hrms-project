@@ -56,7 +56,7 @@ export default function HRSidebarLayout() {
           },
         }}
       >
-        {/* App Title */}
+
         <Box
           sx={{
             display: "flex",
@@ -75,8 +75,8 @@ export default function HRSidebarLayout() {
         <Toolbar />
 
         {/* Navigation */}
-        <Box sx={{ px: 2, py: 1,marginTop:"-60px" }}>
-            {/* <Typography
+        <Box sx={{ px: 2, py: 1, marginTop: "-60px" }}>
+          {/* <Typography
               variant="caption"
               fontWeight="bold"
               marginTop="-55px"

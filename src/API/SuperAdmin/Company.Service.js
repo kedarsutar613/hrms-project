@@ -19,7 +19,8 @@ export class CompanyService extends BaseService {
       headers: this.getAuthHeaders(), // Use a helper to get auth headers if needed
     });
   };
-   getCompanies = async () => {
+   
+getCompanies = async () => {
     return this.callApi(
       `${this.resourceUrl}/companies`,
       "GET",
