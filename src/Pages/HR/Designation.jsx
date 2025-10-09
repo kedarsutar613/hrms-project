@@ -5,218 +5,387 @@ import {
   Button,
   Typography,
   Grid,
-  Paper,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  Paper,
   IconButton,
+  MenuItem,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
+  Card,
+  CardContent,
+  FormControl,
+  FormControlLabel,
+  Checkbox
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import CloseIcon from "@mui/icons-material/Close";
 import { DesignationService } from "../../API/HR Services/Designation.service";
+import { DepartmentService } from "../../API/HR Services/Department.service";
+import { toast,ToastContainer } from "react-toastify";
+
 
 const designationService = new DesignationService();
+const departmentService = new DepartmentService();
+const initialDesignationData = {
+  name: "",
+  department: "", // Department ObjectId
+  designationId: "",
+  description: ""
+};
 
 const Designations = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    departmentId: "",
-    department: "",
-  });
-  const [designations, setDesignations] = useState([]);
-  const [editId, setEditId] = useState(null);
-  const [viewDesignation, setViewDesignation] = useState(null);
+  const [designationData, setDesignationData] = useState(initialDesignationData);
+   const [designations, setDesignations] = useState([]);
+   const [departments, setDepartments] = useState([]);
+   const [editId, setEditId] = useState(null);
+   const [view, setView] = useState("list"); // 'form' or 'list'
+   const [selectedDesignation, setSelectedDesignation] = useState(null);
+   const [openListModal, setOpenListModal] = useState(false);
+   const [loading, setLoading] = useState();
 
-  // Fetch designations on mount
-  useEffect(() => {
+ useEffect(() => {
     fetchDesignations();
+    fetchDepartments();
   }, []);
 
-  const fetchDesignations = async () => {
-    try {
-      const response = await designationService.getDesignations();
-      const data = response?.data || response;
-      setDesignations(Array.isArray(data) ? data : [data]);
-    } catch (err) {
-      console.error("Error fetching designations:", err);
-    }
-  };
-
-  // Handle input change
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: name === "departmentId" ? Number(value) : value,
-    }));
+    setDesignationData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Handle form submit (Add or Update)
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      console.log("Submitting formData:", formData, "editId:", editId);
 
+ 
+ const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    // Validate required fields
+    if (!designationData.name) {
+      toast.error("Please enter designation name");
+      return;
+    }
+    if (!designationData.department) {
+      toast.error("Please select a department");
+      return;
+    }
+    
+    // Prepare data with proper types
+    const payload = {
+      name: designationData.name,
+      department: designationData.department, // Department ObjectId
+      designationId: designationData.designationId || "",
+      description: designationData.description || ""
+    };
+    
+    // console.log("Sending payload:", payload);
+    
+    try {
       if (editId) {
-        // Update designation using correct ID field
-        await designationService.updateDesignations(editId, formData);
-        console.log("Updated designation with ID:", editId);
+        await designationService.updateDesignations(editId, payload);
+        toast.success("Designation updated successfully!");
         setEditId(null);
       } else {
-        const response = await designationService.addDesignation(formData);
-        console.log("Added new designation:", response.data);
+        await designationService.addDesignation(payload);
+        toast.success("Designation added successfully!");
       }
-
-      // Reset form
-      setFormData({ name: "", departmentId: "", department: "" });
-
-      // Refresh list
-      fetchDesignations();
+      setDesignationData(initialDesignationData);
+      await fetchDesignations();
+      setView("list");
     } catch (err) {
-      console.error(
-        "Error saving designation:",
-        err.response?.data || err.message
-      );
+      console.error("Full error:", err);
+      console.error("Error response:", err.response);
+      const errorMessage = err.response?.data?.message || err.response?.data?.error || "Failed to save designation";
+      toast.error(errorMessage);
     }
   };
 
-  // Handle edit click
-  const handleEdit = (designation) => {
-    setFormData({
-      name: designation.name,
-      departmentId: designation.departmentId,
-      department: designation.department,
-    });
 
-    // Use backend ID field (designationId)
-    setEditId(designation.designationId);
+
+ const fetchDesignations = async () => {
+    try {
+      const response = await designationService.getDesignations();
+      // console.log("Full response from API:", response);
+      
+      const data = response?.data;
+      if (Array.isArray(data)) {
+        setDesignations(data);
+      } else if (data && typeof data === 'object') {
+        setDesignations([data]);
+      } else {
+        setDesignations([]);
+      }
+    } catch (err) {
+      console.error("Error fetching designations:", err);
+      toast.error("Failed to fetch designations");
+      setDesignations([]);
+    }
   };
 
-  // Handle delete click
-  const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this designation?")) {
+   const fetchDepartments = async () => {
+      try {
+        const response = await departmentService.getDepartments();
+        setDepartments(response?.data || []);
+      } catch (err) {
+        console.error("Error fetching departments:", err);
+        toast.error("Failed to fetch departments");
+      }
+    };
+
+ const handleEdit = (designation) => {
+  // Extract department _id from populated department
+  const departmentId =
+    typeof designation.department === "object"
+      ? designation.department?._id || ""
+      : designation.department || "";
+
+  setDesignationData({
+    name: designation.name || "",
+    department: departmentId,
+    designationId: designation.designationId || "",
+    description: designation.description || "",
+  });
+
+  setEditId(designation._id);
+
+  // Close the list dialog
+  setOpenListModal(false);
+
+  // Optional: switch to form view if you have a view state
+  setView("form");
+};
+
+
+ const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this designation?")) return;
       try {
         await designationService.deleteDesignations(id);
+      toast.success("Designation deleted successfully!");
         fetchDesignations();
       } catch (err) {
-        console.error(
-          "Error deleting designation:",
-          err.response?.data || err.message
-        );
-      }
+      console.error("Error deleting designation:", err.response?.data || err.message);
+      toast.error(err.response?.data?.message || "Failed to delete designation");
     }
   };
+    const handleView = (designation) => {
+    // console.log("View clicked for designation:", designation);
+    setSelectedDesignation(designation);
+  };
+
+  const handleClose = () => {
+    // console.log("Closing dialog");
+    setSelectedDesignation(null);
+  };
+
+
+
 
   return (
-    <Box p={3}>
-      <Typography variant="h5" mb={2}>
-        {editId ? "Update Designation" : "Add Designation"}
-      </Typography>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
+      {/* Header */}
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Typography variant="h5">
+          {editId ? "Update Salary" : "Add Salary"}
+        </Typography>
+        <Button
+          variant="outlined"
+          onClick={() => {
+            setOpenListModal(true);
+            fetchSalaryList();
+          }}
+        >
+          View All Designation
+        </Button>
+      </Box>
 
       {/* Form */}
-      <Paper sx={{ p: 3, mb: 4 }}>
-        <form onSubmit={handleSubmit}>
-          <Grid container spacing={2}>
-            {["name", "departmentId", "department"].map((field) => (
-              <Grid item xs={12} sm={6} key={field}>
-                <TextField
-                  label={field}
-                  name={field}
-                  type={field === "departmentId" ? "number" : "text"}
-                  value={formData[field]}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                />
-              </Grid>
-            ))}
-          </Grid>
+     <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}>
+  <Typography variant="h5" fontWeight="bold" gutterBottom>
+    Designation Form
+  </Typography>
 
-          <Box display="flex" justifyContent="flex-end" mt={3}>
-            <Button type="submit" variant="contained" color="primary">
-              {editId ? "Update" : "Add"}
-            </Button>
-          </Box>
-        </form>
-      </Paper>
+  <form onSubmit={handleSubmit}>
+    <Grid container spacing={2} alignItems="center">
+      {/* Name */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Name
+        </Typography>
+        <TextField
+          fullWidth
+          name="name"
+          value={designationData.name}
+          onChange={handleChange}
+          variant="outlined"
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+          required
+        />
+      </Grid>
 
-      {/* Table */}
-      <TableContainer component={Paper}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Name</TableCell>
-              <TableCell>Department ID</TableCell>
-              <TableCell>Department</TableCell>
-              <TableCell>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {designations.map((designation) => (
-              <TableRow key={designation.designationId}>
-                <TableCell>{designation.name}</TableCell>
-                <TableCell>{designation.departmentId}</TableCell>
-                <TableCell>{designation.department}</TableCell>
+      {/* Department */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Department
+        </Typography>
+        <TextField
+          select
+          fullWidth
+          name="department"
+          value={designationData.department || ""}
+          onChange={handleChange}
+          variant="outlined"
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+          required
+        >
+          <MenuItem value="">Select Department</MenuItem>
+          {departments.map((department) => (
+            <MenuItem key={department._id} value={department._id}>
+              {department.name} {department.departmentId ? `(${department.departmentId})` : ""}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Grid>
+
+      {/* Designation ID */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Designation ID
+        </Typography>
+        <TextField
+          fullWidth
+          name="designationId"
+          value={designationData.designationId}
+          onChange={handleChange}
+          variant="outlined"
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+          required
+        />
+      </Grid>
+
+      {/* Description */}
+      <Grid item xs={12} sm={6}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Description
+        </Typography>
+        <TextField
+          fullWidth
+          name="description"
+          value={designationData.description || ""}
+          onChange={handleChange}
+          variant="outlined"
+          multiline
+          rows={3}
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '80px' }, // Adjust height for multiline
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+        />
+      </Grid>
+
+      {/* Active Status */}
+      
+
+      {/* Submit Button */}
+      <Grid item xs={12} sx={{ display: "flex", justifyContent: "flex-end" }}>
+        <Button
+          type="submit"
+          variant="contained"
+          color="primary"
+          sx={{ mt: 2, px: 8, py: 1 }}
+          disabled={loading}
+        >
+          {loading ? "Saving..." : editId ? "Update Designation" : "Save Designation"}
+        </Button>
+      </Grid>
+    </Grid>
+  </form>
+</Paper>
+
+
+      {/* Salary List Modal */}
+     <Dialog
+  open={openListModal}
+  onClose={() => setOpenListModal(false)}
+  maxWidth="md"
+  fullWidth
+>
+  <DialogTitle>
+    All Designations
+    <IconButton
+      aria-label="close"
+      onClick={() => setOpenListModal(false)}
+      sx={{ position: 'absolute', right: 8, top: 8 }}
+    >
+      <CloseIcon />
+    </IconButton>
+  </DialogTitle>
+
+  <DialogContent dividers>
+    <TableContainer component={Paper}>
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell>Designation Name</TableCell>
+            <TableCell>Department</TableCell>
+            <TableCell>Designation ID</TableCell>
+            <TableCell>Description</TableCell>
+            <TableCell>Actions</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {Array.isArray(designations) && designations.length > 0 ? (
+            designations.map((designation) => (
+              <TableRow key={designation._id}>
+                <TableCell>{designation.name || "-"}</TableCell>
                 <TableCell>
-                  <IconButton
-                    color="primary"
-                    onClick={() => setViewDesignation(designation)}
-                  >
-                    <VisibilityIcon />
-                  </IconButton>
-                  <IconButton
-                    color="primary"
-                    onClick={() => handleEdit(designation)}
-                  >
+                  {designation.department?.name || designation.department || "-"}
+                </TableCell>
+                <TableCell>{designation.designationId || "-"}</TableCell>
+                <TableCell>{designation.description || "-"}</TableCell>
+                <TableCell>
+                  <IconButton onClick={() => handleEdit(designation)} color="primary">
                     <EditIcon />
                   </IconButton>
-                  <IconButton
-                    color="error"
-                    onClick={() => handleDelete(designation.designationId)}
-                  >
+                  <IconButton onClick={() => handleDelete(designation._id)} color="error">
                     <DeleteIcon />
                   </IconButton>
                 </TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-
-      {/* View Dialog */}
-      <Dialog
-        open={Boolean(viewDesignation)}
-        onClose={() => setViewDesignation(null)}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle>Designation Details</DialogTitle>
-        <DialogContent dividers>
-          {viewDesignation && (
-            <Table>
-              <TableBody>
-                {["name", "departmentId", "department"].map((key) => (
-                  <TableRow key={key}>
-                    <TableCell sx={{ fontWeight: "bold" }}>{key}</TableCell>
-                    <TableCell>{viewDesignation[key] ?? "-"}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={5} align="center">
+                No designations found
+              </TableCell>
+            </TableRow>
           )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setViewDesignation(null)}>Close</Button>
-        </DialogActions>
-      </Dialog>
+        </TableBody>
+      </Table>
+    </TableContainer>
+  </DialogContent>
+</Dialog>
+
+      <ToastContainer position="top-right" autoClose={3000} />
     </Box>
   );
 };

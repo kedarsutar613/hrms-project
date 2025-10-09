@@ -32,6 +32,11 @@ export default function HRSidebarLayout() {
   const [openMaster, setOpenMaster] = useState(false);
   const [openBilling, setOpenBilling] = useState(false);
 
+
+   const handleMasterClick = () => {
+    setOpenMaster(!openMaster);
+  };
+
   // Get user role safely
   let role;
   try {
@@ -105,7 +110,7 @@ export default function HRSidebarLayout() {
               <ListItemIcon sx={{ minWidth: 35 }}>
                 <DashboardIcon />
               </ListItemIcon>
-              <ListItemText primary="Masters" />
+              <ListItemText primary="Employe" />
               {/* {openMaster ? <ExpandLess /> : <ExpandMore />} */}
             </ListItemButton>
           </>
@@ -130,7 +135,21 @@ export default function HRSidebarLayout() {
             <ListItemText primary="Designations" />
           </ListItemButton>
 
+          <List>
+      {/* Master */}
+      <ListItemButton onClick={handleMasterClick}>
+        <ListItemIcon sx={{ minWidth: 35 }}>
+          <DashboardIcon />
+        </ListItemIcon>
+        <ListItemText primary="Master" />
+        {openMaster ? <ExpandLess /> : <ExpandMore />}
+      </ListItemButton>
+
+      <Collapse in={openMaster} timeout="auto" unmountOnExit>
+        <List component="div" disablePadding>
+          {/* Payroll Sub-item */}
           <ListItemButton
+            sx={{ pl: 4 }}
             onClick={() => navigate("/payroll")}
             selected={location.pathname === "/payroll"}
           >
@@ -139,6 +158,52 @@ export default function HRSidebarLayout() {
             </ListItemIcon>
             <ListItemText primary="Payroll" />
           </ListItemButton>
+
+          {/* Salary Sub-item */}
+          <ListItemButton
+            sx={{ pl: 4 }}
+            onClick={() => navigate("/salary")}
+            selected={location.pathname === "/salary"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <DashboardIcon />
+            </ListItemIcon>
+            <ListItemText primary="Salary" />
+          </ListItemButton>
+        </List>
+      </Collapse>
+    </List>
+
+          <ListItemButton
+            onClick={() => navigate("/salary-template")}
+            selected={location.pathname === "/salary-template"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <DashboardIcon />
+            </ListItemIcon>
+            <ListItemText primary="Salary-template" />
+          </ListItemButton>
+
+          <ListItemButton
+            onClick={() => navigate("/department")}
+            selected={location.pathname === "/department"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <DashboardIcon />
+            </ListItemIcon>
+            <ListItemText primary="Department" />
+          </ListItemButton>
+
+           <ListItemButton
+            onClick={() => navigate("/genrate-payroll")}
+            selected={location.pathname === "/genrate-payroll"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="Genrate Payroll" />
+          </ListItemButton>
+
         </Box>
       </Drawer>
 

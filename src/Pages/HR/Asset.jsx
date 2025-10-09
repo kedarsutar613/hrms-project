@@ -5,14 +5,15 @@ import {
   Button,
   Typography,
   Grid,
-  Paper,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  Paper,
   IconButton,
+  MenuItem,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -21,209 +22,475 @@ import {
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import CloseIcon from "@mui/icons-material/Close";
 import { AssetService } from "../../API/HR Services/Asset.Service"; 
+import { EmployeService } from "../../API/HR Services/Employee.service";
+import { toast, ToastContainer } from "react-toastify";
 
 const assetService = new AssetService();
+const employeeService = new EmployeService();
+
+const initialAssetData = {
+  category: "",
+  modelName: "",
+  manufacturer: "",
+  serialNumber: "",
+  allocatedTo: "",
+  purchaseCost: "",
+  vendorName: "",
+  allocationDate: new Date().toISOString().split("T")[0],
+  warrantyExpiry: "",
+  force: false,
+};
 
 const Assets = () => {
-  // Form data
-  const [formData, setFormData] = useState({
-    category: "",
-    modelName: "",
-    manufacturer: "",
-    serialNumber: "",
-    allocatedTo: "",
-    purchaseCost: "",
-    vendorName: "",
-    force: true,
-  });
-
+  const [assetData, setAssetData] = useState(initialAssetData);
   const [assets, setAssets] = useState([]);
+  const [employees, setEmployees] = useState([]);
   const [editId, setEditId] = useState(null);
-  const [viewAsset, setViewAsset] = useState(null);
+    const [selectedAsset, setSelectedAsset] = useState(null);
+  const [listDialogOpen, setListDialogOpen] = useState(false); // Dialog state
 
-  // Fetch assets on mount
   useEffect(() => {
     fetchAssets();
+    fetchEmployees();
   }, []);
 
   const fetchAssets = async () => {
     try {
       const response = await assetService.getAssets();
-      const data = response?.data || response;
-      setAssets(Array.isArray(data) ? data : [data]);
+      const data = response?.data;
+      if (Array.isArray(data)) setAssets(data);
+      else if (data && typeof data === "object") setAssets([data]);
+      else setAssets([]);
     } catch (err) {
-      console.error("Error fetching assets:", err);
+      console.error(err);
+      toast.error("Failed to fetch assets");
+      setAssets([]);
+    }
+  };
+
+  const fetchEmployees = async () => {
+    try {
+      const data = await employeeService.getEmploye();
+      if (Array.isArray(data)) setEmployees(data);
+      else if (data && typeof data === "object") setEmployees([data]);
+      else setEmployees([]);
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to fetch employees");
+      setEmployees([]);
     }
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    // convert purchaseCost to number
-    if (name === "purchaseCost") {
-      setFormData({ ...formData, [name]: value.replace(/\D/, "") });
-    } else {
-      setFormData({ ...formData, [name]: value });
-    }
+    setAssetData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!assetData.category) return toast.error("Please select a category");
+    if (!assetData.modelName) return toast.error("Please enter model name");
+    if (!assetData.manufacturer) return toast.error("Please enter manufacturer");
+    if (!assetData.allocatedTo) return toast.error("Please select an employee");
 
-    // Prepare payload
-    const payload = {
-      ...formData,
-      purchaseCost: Number(formData.purchaseCost),
-      force: true,
-    };
+    const payload = { ...assetData, purchaseCost: Number(assetData.purchaseCost) || 0 };
 
     try {
       if (editId) {
         await assetService.updateAssets(editId, payload);
+        toast.success("Asset updated successfully!");
         setEditId(null);
       } else {
         await assetService.addAssets(payload);
+        toast.success("Asset added successfully!");
       }
-
-      // Reset form
-      setFormData({
-        category: "",
-        modelName: "",
-        manufacturer: "",
-        serialNumber: "",
-        allocatedTo: "",
-        purchaseCost: "",
-        vendorName: "",
-        force: true,
-      });
-
+      setAssetData(initialAssetData);
       fetchAssets();
     } catch (err) {
-      console.error("Error saving asset:", err);
+      console.error(err);
+      toast.error(err.response?.data?.message || "Failed to save asset");
+    }
+  };
+
+ 
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this asset?")) return;
+    try {
+      await assetService.deleteAssets(id);
+      toast.success("Asset deleted successfully!");
+      fetchAssets();
+    } catch (err) {
+      console.error(err);
+      toast.error(err.response?.data?.message || "Failed to delete asset");
     }
   };
 
   const handleEdit = (asset) => {
-    setFormData({
-      ...asset,
+    // Format dates for input fields
+    const formatDate = (dateString) => {
+      if (!dateString) return "";
+      return new Date(dateString).toISOString().split('T')[0];
+    };
+    
+    // Extract employee _id from populated allocatedTo
+    const allocatedToId = typeof asset.allocatedTo === 'object' 
+      ? asset.allocatedTo?._id || "" 
+      : asset.allocatedTo || "";
+      
+    setAssetData({
+      category: asset.category || "",
+      modelName: asset.modelName || "",
+      manufacturer: asset.manufacturer || "",
+      serialNumber: asset.serialNumber || "",
+      allocatedTo: allocatedToId,
       purchaseCost: asset.purchaseCost || "",
-      force: asset.force ?? true,
+      vendorName: asset.vendorName || "",
+      allocationDate: formatDate(asset.allocationDate),
+      warrantyExpiry: formatDate(asset.warrantyExpiry),
+      force: true
     });
     setEditId(asset._id);
+      setListDialogOpen(false);
+    setView("form");
+  };
+  const handleView = (asset) => {
+    console.log("View clicked for asset:", asset);
+    setSelectedAsset(asset);
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this asset?")) {
-      try {
-        await assetService.deleteAssets(id);
-        fetchAssets();
-      } catch (err) {
-        console.error("Error deleting asset:", err);
-      }
-    }
-  };
+  const categoryOptions = ["Laptop", "Mobile", "Desktop", "Furniture", "Vehicle", "Others"];
 
   return (
-    <Box p={3}>
-      <Typography variant="h5" mb={2}>
-        {editId ? "Update Asset" : "Add Asset"}
-      </Typography>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Typography variant="h5">{editId ? "Update Asset" : "Add Asset"}</Typography>
+        <Button
+          variant="outlined"
+          onClick={() => setListDialogOpen(true)} // Open dialog on click
+        >
+          View All Assets
+        </Button>
+      </Box>
 
-      {/* Asset Form */}
-      <Paper sx={{ p: 3, mb: 4 }}>
-        <form onSubmit={handleSubmit}>
-          <Grid container spacing={2}>
-            {[
-              "category",
-              "modelName",
-              "manufacturer",
-              "serialNumber",
-              "allocatedTo",
-              "purchaseCost",
-              "vendorName",
-            ].map((field) => (
-              <Grid item xs={12} sm={6} key={field}>
-                <TextField
-                  label={field}
-                  name={field}
-                  value={formData[field]}
-                  onChange={handleChange}
-                  fullWidth
-                  type={field === "purchaseCost" ? "number" : "text"}
-                />
-              </Grid>
-            ))}
-          </Grid>
+     {/* Form */}
+<Paper elevation={3} sx={{ p: 3, mb: 3 }}>
+  <form onSubmit={handleSubmit}>
+    <Grid container spacing={2}>
+      {/* Category */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Category
+        </Typography>
+        <TextField
+          select
+          fullWidth
+          name="category"
+          value={assetData.category}
+          onChange={handleChange}
+          variant="outlined"
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+          required
+        >
+          <MenuItem value="">Select Category</MenuItem>
+          {categoryOptions.map((option) => (
+            <MenuItem key={option} value={option}>
+              {option}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Grid>
 
-          <Box display="flex" justifyContent="flex-end" mt={3}>
-            <Button type="submit" variant="contained" color="primary">
-              {editId ? "Update Asset" : "Save Asset"}
-            </Button>
-          </Box>
-        </form>
-      </Paper>
+      {/* Model Name */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Model Name
+        </Typography>
+        <TextField
+          fullWidth
+          name="modelName"
+          value={assetData.modelName}
+          onChange={handleChange}
+          variant="outlined"
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+          required
+        />
+      </Grid>
 
-      {/* Assets Table */}
-      <TableContainer component={Paper}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Category</TableCell>
-              <TableCell>Model</TableCell>
-              <TableCell>Serial No.</TableCell>
-              <TableCell>Allocated To</TableCell>
-              <TableCell>Vendor</TableCell>
-              <TableCell>Cost</TableCell>
-              <TableCell>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {assets.map((asset) => (
-              <TableRow key={asset._id}>
-                <TableCell>{asset.category}</TableCell>
-                <TableCell>{asset.modelName}</TableCell>
-                <TableCell>{asset.serialNumber}</TableCell>
-                <TableCell>{asset.allocatedTo}</TableCell>
-                <TableCell>{asset.vendorName}</TableCell>
-                <TableCell>{asset.purchaseCost}</TableCell>
-                <TableCell>
-                  <IconButton color="primary" onClick={() => setViewAsset(asset)}>
-                    <VisibilityIcon />
-                  </IconButton>
-                  <IconButton color="primary" onClick={() => handleEdit(asset)}>
-                    <EditIcon />
-                  </IconButton>
-                  <IconButton color="error" onClick={() => handleDelete(asset._id)}>
-                    <DeleteIcon />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+      {/* Manufacturer */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Manufacturer
+        </Typography>
+        <TextField
+          fullWidth
+          name="manufacturer"
+          value={assetData.manufacturer}
+          onChange={handleChange}
+          variant="outlined"
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+          required
+        />
+      </Grid>
 
-      {/* View Asset Dialog */}
-      <Dialog open={Boolean(viewAsset)} onClose={() => setViewAsset(null)} maxWidth="sm" fullWidth>
-        <DialogTitle>Asset Details</DialogTitle>
+      {/* Serial Number */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Serial Number
+        </Typography>
+        <TextField
+          fullWidth
+          name="serialNumber"
+          value={assetData.serialNumber}
+          onChange={handleChange}
+          variant="outlined"
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+        />
+      </Grid>
+
+      {/* Allocated To */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Allocated To
+        </Typography>
+        <TextField
+          select
+          fullWidth
+          name="allocatedTo"
+          value={assetData.allocatedTo}
+          onChange={handleChange}
+          variant="outlined"
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+          required
+        >
+          <MenuItem value="">Select Employee</MenuItem>
+          {employees.map((emp) => (
+            <MenuItem key={emp._id} value={emp._id}>
+              {emp.name || `${emp.firstName || ""} ${emp.lastName || ""}`.trim()}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Grid>
+
+      {/* Purchase Cost */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Purchase Cost
+        </Typography>
+        <TextField
+          fullWidth
+          name="purchaseCost"
+          value={assetData.purchaseCost}
+          onChange={handleChange}
+          variant="outlined"
+          type="number"
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+        />
+      </Grid>
+
+      {/* Vendor Name */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Vendor Name
+        </Typography>
+        <TextField
+          fullWidth
+          name="vendorName"
+          value={assetData.vendorName}
+          onChange={handleChange}
+          variant="outlined"
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+        />
+      </Grid>
+
+      {/* Allocation Date */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Allocation Date
+        </Typography>
+        <TextField
+          fullWidth
+          name="allocationDate"
+          type="date"
+          value={assetData.allocationDate}
+          onChange={handleChange}
+          variant="outlined"
+          InputLabelProps={{ shrink: true }}
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+        />
+      </Grid>
+
+      {/* Warranty Expiry */}
+      <Grid item xs={12} sm={4}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Warranty Expiry
+        </Typography>
+        <TextField
+          fullWidth
+          name="warrantyExpiry"
+          type="date"
+          value={assetData.warrantyExpiry}
+          onChange={handleChange}
+          variant="outlined"
+          InputLabelProps={{ shrink: true }}
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+        />
+      </Grid>
+    </Grid>
+
+    <Box display="flex" justifyContent="flex-end" mt={3}>
+      <Button type="submit" variant="contained" color="primary">
+        {editId ? "Update Asset" : "Save Asset"}
+      </Button>
+    </Box>
+  </form>
+</Paper>
+
+
+      {/* Assets List Dialog */}
+      <Dialog fullWidth maxWidth="lg" open={listDialogOpen} onClose={() => setListDialogOpen(false)}>
+        <DialogTitle>
+          All Assets
+          <IconButton
+            aria-label="close"
+            onClick={() => setListDialogOpen(false)}
+            sx={{ position: "absolute", right: 8, top: 8 }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
         <DialogContent dividers>
-          {viewAsset && (
+          <TableContainer component={Paper}>
             <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Asset ID</TableCell>
+                  <TableCell>Category</TableCell>
+                  <TableCell>Model Name</TableCell>
+                  <TableCell>Manufacturer</TableCell>
+                  <TableCell>Serial Number</TableCell>
+                  <TableCell>Allocated To</TableCell>
+                  <TableCell>Purchase Cost</TableCell>
+                  <TableCell>Actions</TableCell>
+                </TableRow>
+              </TableHead>
               <TableBody>
-                {Object.entries(viewAsset).map(([key, value]) => (
-                  <TableRow key={key}>
-                    <TableCell sx={{ fontWeight: "bold" }}>{key}</TableCell>
-                    <TableCell>{String(value ?? "-")}</TableCell>
+                {assets.length > 0 ? (
+                  assets.map((asset) => (
+                    <TableRow key={asset._id}>
+                      <TableCell>{asset.assetId || "-"}</TableCell>
+                      <TableCell>{asset.category || "-"}</TableCell>
+                      <TableCell>{asset.modelName || "-"}</TableCell>
+                      <TableCell>{asset.manufacturer || "-"}</TableCell>
+                      <TableCell>{asset.serialNumber || "-"}</TableCell>
+                      <TableCell>{asset.allocatedTo?.name || `${asset.allocatedTo?.firstName || ""} ${asset.allocatedTo?.lastName || ""}`.trim() || "-"}</TableCell>
+                      <TableCell>₹{Number(asset.purchaseCost || 0).toFixed(2)}</TableCell>
+                      <TableCell>
+                          <IconButton onClick={() => handleView(asset)} color="info"><VisibilityIcon /></IconButton>
+                        <IconButton onClick={() => handleEdit(asset)} color="primary">
+                          <EditIcon />
+                        </IconButton>
+                        <IconButton onClick={() => handleDelete(asset._id)} color="error">
+                          <DeleteIcon />
+                        </IconButton>
+                        
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={8} align="center">
+                      No assets found
+                    </TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
-          )}
+          </TableContainer>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setViewAsset(null)}>Close</Button>
-        </DialogActions>
       </Dialog>
+
+
+<Dialog open={!!selectedAsset} onClose={() => setSelectedAsset(null)} maxWidth="lg" fullWidth>
+          <DialogTitle>
+            <Box display="flex" justifyContent="space-between" alignItems="center">
+              <Typography variant="h6">Asset Details</Typography>
+              <IconButton onClick={() => setSelectedAsset(null)} size="small"><CloseIcon /></IconButton>
+            </Box>
+          </DialogTitle>
+          <DialogContent>
+            {selectedAsset && (
+              <TableContainer>
+                <Table>
+                  <TableBody>
+                    {[
+                      { label: "Asset ID", value: selectedAsset.assetId },
+                      { label: "Category", value: selectedAsset.category },
+                      { label: "Model Name", value: selectedAsset.modelName },
+                      { label: "Manufacturer", value: selectedAsset.manufacturer },
+                      { label: "Serial Number", value: selectedAsset.serialNumber },
+                      { label: "Allocated To", value: selectedAsset.allocatedTo?.name || `${selectedAsset.allocatedTo?.firstName || ""} ${selectedAsset.allocatedTo?.lastName || ""}`.trim() || "-" },
+                      { label: "Purchase Cost", value: `₹${Number(selectedAsset.purchaseCost || 0).toFixed(2)}` },
+                      { label: "Vendor Name", value: selectedAsset.vendorName },
+                      { label: "Allocation Date", value: selectedAsset.allocationDate ? new Date(selectedAsset.allocationDate).toLocaleDateString() : "-" },
+                      { label: "Warranty Expiry", value: selectedAsset.warrantyExpiry ? new Date(selectedAsset.warrantyExpiry).toLocaleDateString() : "-" },
+                      { label: "Return Date", value: selectedAsset.returnDate ? new Date(selectedAsset.returnDate).toLocaleDateString() : "Active" },
+                      { label: "Created At", value: selectedAsset.createdAt ? new Date(selectedAsset.createdAt).toLocaleDateString() : "-" },
+                      { label: "Updated At", value: selectedAsset.updatedAt ? new Date(selectedAsset.updatedAt).toLocaleDateString() : "-" },
+                    ].map((field, idx) => (
+                      <TableRow key={idx}>
+                        <TableCell sx={{ fontWeight: 600, width: "40%" }}>{field.label}</TableCell>
+                        <TableCell>{field.value || "-"}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setSelectedAsset(null)} variant="contained" color="primary">Close</Button>
+          </DialogActions>
+        </Dialog>
+      <ToastContainer position="top-right" autoClose={3000} />
     </Box>
   );
 };

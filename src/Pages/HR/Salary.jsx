@@ -1,0 +1,358 @@
+import React, { useState, useEffect } from "react";
+import {
+  Box,
+  TextField,
+  MenuItem,
+  Checkbox,
+  FormControlLabel,
+  Button,
+  Typography,
+  Grid,
+  Paper,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  IconButton,
+} from "@mui/material";
+import { Edit, Delete } from "@mui/icons-material";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { SalaryService } from "../../API/HR Services/SalaryService";
+
+const salaryService = new SalaryService();
+
+const Salary = () => {
+  const [formData, setFormData] = useState({
+    componentName: "",
+    type: "",
+    basedOn: "",
+    taxable: false,
+    status: false,
+  });
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [editId, setEditId] = useState(null);
+
+  // Salary list modal
+  const [salaryList, setSalaryList] = useState([]);
+  const [openListModal, setOpenListModal] = useState(false);
+
+  // Handle input change
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    if (name === "componentType") {
+      setFormData((prev) => ({ ...prev, type: value }));
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
+  };
+
+  // Handle checkbox change
+  const handleCheckboxChange = (e) => {
+    const { name, checked } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: checked }));
+  };
+
+ 
+  // Submit form for Add / Update
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage("");
+
+    const payload = {
+      componentName: formData.componentName,
+      type: formData.type.toLowerCase(),
+      basedOn: formData.basedOn.toLowerCase(),
+      taxable: formData.taxable,
+      status: formData.status ? "Active" : "Inactive",
+    };
+
+    try {
+      if (editId) {
+        // Update
+        await salaryService.updateSalaryComponent(editId, payload);
+        toast.success("Salary component updated successfully!");
+      } else {
+        // Add
+        await salaryService.addSalaryComponent(payload);
+        toast.success("Salary component added successfully!");
+      }
+
+      // Reset form
+      setFormData({
+        componentName: "",
+        type: "",
+        basedOn: "",
+        taxable: false,
+        status: false,
+      });
+      setEditId(null);
+
+      // Refresh list if modal is open
+      if (openListModal) fetchSalaryList();
+    } catch (error) {
+      console.error("API Error:", error);
+      setMessage(error?.message || "Something went wrong");
+      toast.error(message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+useEffect(() => {
+  
+  fetchSalaryList();
+}, []); 
+
+// Fetch salary list
+const fetchSalaryList = async () => {
+  try {
+    setLoading(true);
+    const res = await salaryService.getSalaryComponents();
+
+    console.log("Full API Response:", res); 
+    console.log("Data inside response:", res.data || res); // Logs actual salary array
+
+    
+    if (res && Array.isArray(res.data)) {
+      setSalaryList(res.data);
+    } else if (Array.isArray(res)) {
+      setSalaryList(res);
+    } else {
+      setSalaryList([]);
+    }
+  } catch (err) {
+    console.error("Error fetching salary list:", err);
+    setSalaryList([]);
+  } finally {
+    setLoading(false);
+  }
+};
+
+  // Handle Edit click
+  const handleEdit = (item) => {
+    setFormData({
+      componentName: item.componentName,
+      type: item.type,
+      basedOn: item.basedOn,
+      taxable: item.taxable,
+      status: item.status === "Active",
+    });
+    setEditId(item.id);
+    setOpenListModal(false);
+  };
+
+
+const handleDelete = async (_id) => {
+  if (!_id) return toast.error("Invalid ID");
+  if (!window.confirm("Are you sure you want to delete this salary component?")) return;
+
+  try {
+    await salaryService.deleteSalaryComponent(_id);
+    setSalaryList((prev) => prev.filter((item) => item._id !== _id));
+    toast.success("Deleted successfully!");
+  } catch (err) {
+    console.error("Error deleting salary component:", err);
+    toast.error(err?.response?.data?.message || "Delete failed!");
+  }
+};
+
+
+
+
+
+
+  return (
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
+      {/* Header */}
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Typography variant="h5">
+          {editId ? "Update Salary" : "Add Salary"}
+        </Typography>
+        <Button
+          variant="outlined"
+          onClick={() => {
+            setOpenListModal(true);
+            fetchSalaryList();
+          }}
+        >
+          View All Salary
+        </Button>
+      </Box>
+
+      {/* Form */}
+      <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}>
+       
+
+        <form onSubmit={handleSubmit}>
+          <Grid >
+        <Grid container spacing={2} alignItems="center">
+  {/* Component Name */}
+  <Grid item xs={12} sm={4}>
+    <Typography variant="body2" sx={{ mb: 1 }}>
+      Component Name
+    </Typography>
+    <TextField
+      fullWidth
+      name="componentName"
+      value={formData.componentName}
+      onChange={handleChange}
+      variant="outlined"
+        sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+      required
+    />
+  </Grid>
+
+  {/* Component Type */}
+  <Grid item xs={12} sm={4}>
+    <Typography variant="body2" sx={{ mb: 1 }}>
+      Component Type
+    </Typography>
+    <TextField
+      select
+      fullWidth
+      name="componentType"
+      value={formData.type || ""}
+      onChange={handleChange}
+      variant="outlined"
+        sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+      required
+    >
+      <MenuItem value="">Select Type</MenuItem>
+      <MenuItem value="Earning">Earning</MenuItem>
+      <MenuItem value="Deduction">Deduction</MenuItem>
+    </TextField>
+  </Grid>
+
+  {/* Based On */}
+  <Grid item xs={12} sm={4}>
+    <Typography variant="body2" sx={{ mb: 1 }}>
+      Based On
+    </Typography>
+    <TextField
+      select
+      fullWidth
+      name="basedOn"
+      value={formData.basedOn || ""}
+      onChange={handleChange}
+      variant="outlined"
+     sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+      required
+    >
+      <MenuItem value="">Select Option</MenuItem>
+      <MenuItem value="Basic">Basic</MenuItem>
+      <MenuItem value="Gross">Gross</MenuItem>
+      <MenuItem value="Net">Net</MenuItem>
+    </TextField>
+  </Grid>
+</Grid>
+
+
+            {/* Taxable */}
+            <Grid item xs={12} sm={3}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={formData.taxable}
+                    onChange={handleCheckboxChange}
+                    name="taxable"
+                  />
+                }
+                label="Taxable"
+              />
+            </Grid>
+
+            {/* Status */}
+            <Grid item xs={12} sm={3}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={formData.status}
+                    onChange={handleCheckboxChange}
+                    name="status"
+                  />
+                }
+                label="Active"
+              />
+            </Grid>
+
+            {/* Submit */}
+            <Grid item xs={12} sx={{ display: "flex", justifyContent: "flex-end" }}>
+              <Button
+                type="submit"
+                variant="contained"
+                color="primary"
+                sx={{ mt: 2, px: 8, py: 1 }}
+                disabled={loading}
+              >
+                {loading ? "Saving..." : editId ? "Update Component" : "Save Component"}
+              </Button>
+            </Grid>
+          </Grid>
+        </form>
+      </Paper>
+
+      {/* Salary List Modal */}
+      <Dialog open={openListModal} onClose={() => setOpenListModal(false)} maxWidth="md" fullWidth>
+        <DialogTitle>All Salary Components</DialogTitle>
+        <DialogContent>
+          <TableContainer component={Paper}>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Name</TableCell>
+                  <TableCell>Type</TableCell>
+                  <TableCell>Based On</TableCell>
+                  <TableCell>Taxable</TableCell>
+                  <TableCell>Status</TableCell>
+                  <TableCell align="center">Actions</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {salaryList.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={6} align="center">
+                      No data found
+                    </TableCell>
+                  </TableRow>
+                )}
+                {salaryList.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell>{item.componentName}</TableCell>
+                    <TableCell>{item.type}</TableCell>
+                    <TableCell>{item.basedOn}</TableCell>
+                    <TableCell>{item.taxable ? "Yes" : "No"}</TableCell>
+                    <TableCell>{item.status}</TableCell>
+                    <TableCell align="center">
+                      <IconButton color="primary" onClick={() => handleEdit(item)}>
+                        <Edit />
+                      </IconButton>
+                      <IconButton color="error" onClick={() => handleDelete(item._id)}>
+                        <Delete />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenListModal(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
+
+      <ToastContainer position="top-right" autoClose={3000} />
+    </Box>
+  );
+};
+
+export default Salary;

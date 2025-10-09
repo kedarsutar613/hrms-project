@@ -15,7 +15,11 @@ import Role from "../Pages/SuperAdmin/Role";
 import Employe from "../Pages/HR/Employe";
 import Assets from "../Pages/HR/Asset";
 import Designations from "../Pages/HR/Designation";
-import Payroll from "../Components/HR/Payroll";
+import Payroll from "../Pages/HR/Payroll";
+import Salary from "../Pages/HR/Salary";
+import SalaryTemplate from "../Pages/HR/SalaryTemplate";
+import Departments from "../Pages/HR/Departments";
+import GeneratePayroll from "../Pages/HR/GeneratePayroll";
 
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
@@ -51,6 +55,12 @@ export default function AppRouter() {
     <Route path="/assets" element={<Assets />} />
     <Route path="/designations" element={<Designations />} />
    < Route path="/payroll" element={<Payroll />} />
+   <Route path="/salary" element={<Salary />} />
+   <Route path="/salary-template" element={<SalaryTemplate />} />
+   <Route path="/department" element={<Departments/>}/>
+   <Route path="/genrate-payroll" element={<GeneratePayroll/>}/>
+   
+   
   </Route>
 </Route>
 
