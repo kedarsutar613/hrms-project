@@ -42,7 +42,7 @@ export class DepartmentService extends BaseService {
     return this.callApi(
       `${this.resourceUrl}/departments`,
       "POST",
-      { "Content-Type": "application/json" },
+      this.headers,
       departmentData
     );
   };
@@ -52,7 +52,7 @@ export class DepartmentService extends BaseService {
     return this.callApi(
       `${this.resourceUrl}/departments/${id}`,
       "PUT",
-      { "Content-Type": "application/json" },
+      this.headers,
       departmentData
     );
   };
@@ -62,7 +62,7 @@ export class DepartmentService extends BaseService {
     return this.callApi(
       `${this.resourceUrl}/departments/${id}`,
       "DELETE",
-      { "Content-Type": "application/json" },
+     this.headers,
       {}
     );
   };

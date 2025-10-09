@@ -20,7 +20,7 @@ export class DesignationService extends BaseService {
     return this.callApi(
       `${this.resourceUrl}/designations`,
       "POST",
-      { "Content-Type": "application/json" },
+     this.headers,
       planData
     );
   };
