@@ -20,7 +20,7 @@ import {
   DialogContent,
   IconButton, Icon
 } from "@mui/material";
-
+import { InputAdornment } from "@mui/material";
 import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
@@ -114,21 +114,51 @@ function SalaryTemplate() {
   };
 
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+ const handleChange = (e) => {
+  const { name, value } = e.target;
+  setFormData((prev) => ({ ...prev, [name]: value }));
+
+  // If totalGross changed, recalc all fixedValues
+  if (name === "totalGross") {
+    const total = parseFloat(value) || 0;
+    const updatedItems = items.map((item) => {
+      const percentage = parseFloat(item.percentageOfGross) || 0;
+      return { ...item, fixedValue: (total * percentage / 100).toFixed(2) };
+    });
+    setItems(updatedItems);
+  }
+};
+
 
   const handleCheckboxChange = (e) => {
     const { checked } = e.target;
     setFormData((prev) => ({ ...prev, status: checked ? "Active" : "Inactive" }));
   };
+const handleItemChange = (index, field, value) => {
+  const updatedItems = [...items];
+  const totalGross = parseFloat(formData.totalGross) || 0;
 
-  const handleItemChange = (index, field, value) => {
-    const updatedItems = [...items];
+  if (field === "percentageOfGross") {
+    // If percentage changes, update fixedValue
+    const percentage = parseFloat(value) || 0;
+    updatedItems[index].percentageOfGross = value;
+    updatedItems[index].fixedValue = (totalGross * percentage / 100).toFixed(2);
+  } else if (field === "fixedValue") {
+    // If fixedValue changes, update percentage
+    const fixed = parseFloat(value) || 0;
+    updatedItems[index].fixedValue = value;
+    updatedItems[index].percentageOfGross = totalGross
+      ? ((fixed / totalGross) * 100).toFixed(2)
+      : 0;
+  } else {
+    // For other fields like componentName
     updatedItems[index][field] = value;
-    setItems(updatedItems);
-  };
+  }
+
+  setItems(updatedItems);
+};
+
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -277,20 +307,26 @@ function SalaryTemplate() {
             </Grid>
 
             {/* Total Gross */}
-            <Grid item>
-              <label style={{ marginBottom: "8px", display: "block" }}>Total Gross</label>
-              <TextField
-
-                id="totalGross"
-                name="totalGross"
-                type="number"
-                value={formData.totalGross}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-                required
-              />
-            </Grid>
+          <Grid item>
+  <label style={{ marginBottom: "8px", display: "block" }}>Total Gross</label>
+  <TextField
+    id="totalGross"
+    name="totalGross"
+    type="number"
+    value={formData.totalGross}
+    onChange={handleChange}
+    variant="outlined"
+    required
+    sx={{
+      width: '330px',
+      '& .MuiInputBase-root': { height: '40px' },
+      '& .MuiOutlinedInput-input': { padding: '8px' }
+    }}
+    InputProps={{
+      startAdornment: <InputAdornment position="start">₹</InputAdornment>, // Rs symbol at the start
+    }}
+  />
+</Grid>
 
             {/* Components Table */}
             <Grid item xs={12}>
@@ -303,38 +339,49 @@ function SalaryTemplate() {
                       <TableCell>Fixed Amount</TableCell>
                     </TableRow>
                   </TableHead>
-                  <TableBody>
-                    {items.map((item, index) => (
-                      <TableRow key={index}>
-                        <TableCell>
-                          <TextField
-                            value={item.componentName}
-                            onChange={(e) => handleItemChange(index, "componentName", e.target.value)}
-                            variant="outlined"
-                            size="small"
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <TextField
-                            type="number"
-                            value={item.percentageOfGross}
-                            onChange={(e) => handleItemChange(index, "percentageOfGross", e.target.value)}
-                            variant="outlined"
-                            size="small"
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <TextField
-                            type="number"
-                            value={item.fixedValue}
-                            onChange={(e) => handleItemChange(index, "fixedValue", e.target.value)}
-                            variant="outlined"
-                            size="small"
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
+        <TableBody>
+  {items.map((item, index) => (
+    <TableRow key={index}>
+      <TableCell>
+        <TextField
+          value={item.componentName}
+          onChange={(e) => handleItemChange(index, "componentName", e.target.value)}
+          variant="outlined"
+          size="small"
+        />
+      </TableCell>
+
+      <TableCell>
+  <TextField
+    type="number"
+    value={item.percentageOfGross}
+    onChange={(e) => handleItemChange(index, "percentageOfGross", e.target.value)}
+    variant="outlined"
+    size="small"
+    InputProps={{
+      endAdornment: <InputAdornment position="end">%</InputAdornment>
+    }}
+  />
+</TableCell>
+
+     
+<TableCell>
+  <TextField
+    type="number"
+    value={item.fixedValue}
+    onChange={(e) => handleItemChange(index, "fixedValue", e.target.value)}
+    variant="outlined"
+    size="small"
+    InputProps={{
+      startAdornment: <InputAdornment position="start">₹</InputAdornment>
+    }}
+  />
+</TableCell>
+    </TableRow>
+  ))}
+</TableBody>
+
+
                 </Table>
               </TableContainer>
             </Grid>
@@ -365,6 +412,33 @@ function SalaryTemplate() {
                   />
                 </LocalizationProvider>
               </Grid>
+<Grid item xs={12} sm={6}>
+  <label style={{ marginBottom: "8px", display: "block" }}>Effective To</label>
+  <LocalizationProvider dateAdapter={AdapterDayjs}>
+    <DatePicker
+      value={formData.effectiveTo ? dayjs(formData.effectiveTo) : null} // use a separate field
+      onChange={(newValue) =>
+        setFormData((prev) => ({
+          ...prev,
+          effectiveTo: newValue ? dayjs(newValue).format("YYYY-MM-DD") : "", // update separate field
+        }))
+      }
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          sx={{
+            width: '330px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+          required
+        />
+      )}
+    />
+  </LocalizationProvider>
+</Grid>
+
+
 
               {/* Status Checkbox */}
               <Grid item xs={12} sm={6} sx={{ display: "flex", alignItems: "center" }}>

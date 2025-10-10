@@ -34,6 +34,18 @@ export class EmployeService extends BaseService {
       this.headers
     );
   };
+getEmployeByDesignation = async (designationId) => {
+  if (!designationId) {
+    return []; // return empty array if no designationId
+  }
+
+  return this.callApi(
+    `${this.resourceUrl}/employees/designation/${designationId}`,
+    "GET",
+    this.headers
+  );
+};
+
 
   // Update a plan by id
   updateEmploye = async (id, planData) => {

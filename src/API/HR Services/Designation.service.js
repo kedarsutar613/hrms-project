@@ -34,12 +34,20 @@ export class DesignationService extends BaseService {
     );
   };
 
+   getDesignationsByDepartment = async (departmentId) => {
+    return this.callApi(
+      `${this.resourceUrl}/designations/department/${departmentId}`,
+      "GET",
+      this.headers
+    );
+  };
+
   // Update a plan by id
   updateDesignations = async (id, planData) => {
     return this.callApi(
       `${this.resourceUrl}/designations/${id}`,
       "PUT", 
-      { "Content-Type": "application/json" },
+        this.headers,
       planData
     );
   };
