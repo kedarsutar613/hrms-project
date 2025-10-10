@@ -143,6 +143,16 @@ const Employee = () => {
   const [designations, setDesignations] = useState([]);
   const [salaryTemplates, setSalaryTemplates] = useState([]);
 
+  // Helpers to map state codes <-> names
+  const getStateNameByCode = (code) => {
+    const s = states.find((x) => x.stateCode === code);
+    return s?.stateName || code || "";
+  };
+  const getStateCodeByName = (name) => {
+    const s = states.find((x) => x.stateName === name);
+    return s?.stateCode || name || "";
+  };
+
 
   const handleChange = (e) => {
     const { name, value, type, files } = e.target;
@@ -183,10 +193,10 @@ const Employee = () => {
       const formControl = el.closest('.MuiFormControl-root');
       const gridItem = formControl?.parentElement;
       const labelEl = gridItem?.querySelector('label');
-      const labelText = labelEl?.textContent?.trim();
-      if (labelText) {
-        el.setAttribute('placeholder', `Enter ${labelText}`);
-      }
+      // const labelText = labelEl?.textContent?.trim();
+      // if (labelText) {
+      //   el.setAttribute('placeholder', `Enter ${labelText}`);
+      // }
     };
     const inputs = form.querySelectorAll('input, textarea');
     inputs.forEach((inp) => setPlaceholder(inp));
@@ -241,22 +251,31 @@ const Employee = () => {
   const fetchDesignations = async () => {
     try {
       const res = await desigService.getDesignations();
+      console.log("dd",res)
       setDesignations(res?.data || []);
     } catch (err) {
       console.error("Error fetching designations:", err.message);
     }
   };
-  const fetchSalaryTemplates = async (designationId) => {
-    try {
-      if (!designationId) { setSalaryTemplates([]); return; }
-      const res = await salaryTemplateService.getTemplatesByDesignation(designationId);
-      const list = Array.isArray(res) ? res : res?.data || [];
-      setSalaryTemplates(list);
-    } catch (err) {
-      console.error("Error fetching salary templates:", err.message);
+  
+const fetchSalaryTemplates = async (designationId) => {
+  try {
+    if (!designationId) {
       setSalaryTemplates([]);
+      return;
     }
-  };
+
+    const res = await salaryTemplateService.getTemplatesByDesignation(designationId);
+    console.log("Fetched Templates for designation:", designationId, res);
+
+    const list = Array.isArray(res) ? res : res?.data || [];
+    setSalaryTemplates(list);
+  } catch (err) {
+    console.error("Error fetching salary templates:", err.message);
+    setSalaryTemplates([]);
+  }
+};
+
   const fetchCompanies = async () => {
     try {
       const response = await employeService.getEmploye();
@@ -333,7 +352,7 @@ const handleSubmit = async (e) => {
     city: employData.permTownCityDistrict,
     pin: employData.permPincode,
     district: employData.townCityDistrict, // if separate for perm, adjust here
-    state: employData.permState
+    state: getStateNameByCode(employData.permState)
   };
   const residentialAddress = employData.resSameAsPerm ? {
     flat: employData.permFlat,
@@ -343,7 +362,7 @@ const handleSubmit = async (e) => {
     city: employData.permTownCityDistrict,
     pin: employData.permPincode,
     district: employData.townCityDistrict,
-    state: employData.permState
+    state: getStateNameByCode(employData.permState)
   } : {
     flat: employData.flat,
     building: employData.building,
@@ -352,7 +371,7 @@ const handleSubmit = async (e) => {
     city: employData.city,
     pin: employData.pin,
     district: employData.townCityDistrict,
-    state: employData.state
+    state: getStateNameByCode(employData.state)
   };
 
   // Finance details align to EmployeeFinance model
@@ -1006,7 +1025,7 @@ const handleDeleteFamily = (index) => {
       name="permState"
       select
       value={employData.permState || ""}
-      onChange={(e) => {
+        onChange={(e) => {
         const selectedState = e.target.value;
         setEmployData(prev => ({
           ...prev,
@@ -1182,13 +1201,11 @@ const handleDeleteFamily = (index) => {
               value={employData.state || ""}
               onChange={(e) => {
                 const selectedStateCode = e.target.value;
-
                 setEmployData((prev) => ({
                   ...prev,
                   state: selectedStateCode,
                   district: "",
                 }));
-
                 fetchDistricts(selectedStateCode);
               }}
               variant="outlined"
@@ -1282,23 +1299,26 @@ const handleDeleteFamily = (index) => {
 
       <Grid item>
         <label htmlFor="designation" style={{ marginBottom: '8px', display: 'block' }}>Designation</label>
-        <TextField
-          select
-          id="designation"
-          name="designation"
-          value={employData.designation || ""}
-          onChange={(e) => {
-            handleChange(e);
-            const val = e.target.value;
-            fetchSalaryTemplates(val);
-            setEmployData(prev => ({ ...prev, salaryTemplate: "" }));
-          }}
-          sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
-        >
-          {designations.map(g => (
-            <MenuItem key={g._id} value={g._id}>{g.name || g.designationName}</MenuItem>
-          ))}
-        </TextField>
+       <TextField
+  select
+  id="designation"
+  name="designation"
+  value={employData.designation || ""}
+  onChange={(e) => {
+    handleChange(e); // updates employData.designation
+    const designationId = e.target.value; // 👈 this is g._id
+    fetchSalaryTemplates(designationId); // 👈 pass id to API
+    setEmployData((prev) => ({ ...prev, salaryTemplate: "" }));
+  }}
+  sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" } }}
+>
+  {designations.map((g) => (
+    <MenuItem key={g._id} value={g._id}>
+      {g.name || g.designationName}
+    </MenuItem>
+  ))}
+</TextField>
+
       </Grid>
 
         {/* Date of Birth */}
@@ -1774,29 +1794,27 @@ const handleDeleteFamily = (index) => {
 
   const renderStep2 = () => (
     <Grid container spacing={3}>
-      <Grid container spacing={3} marginTop={-1}>
-        <Grid item>
-          <label htmlFor="salaryTemplate" style={{ marginBottom: '8px', display: 'block' }}>Salary Template</label>
-          <TextField
-            select
-            id="salaryTemplate"
-            name="salaryTemplate"
-            value={employData.salaryTemplate || ""}
-            onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-          >
-            {salaryTemplates.length > 0 ? (
-              salaryTemplates.map((t) => (
-                <MenuItem key={t._id} value={t._id}>{t.templateName}</MenuItem>
-              ))
-            ) : (
-              <MenuItem disabled>{employData.designation ? 'No templates for designation' : 'Select designation first'}</MenuItem>
-            )}
-          </TextField>
-        </Grid>
-      </Grid>
       {/* Row 6 - Bank Details */}
       <Grid container spacing={3} marginTop={-1}>
+        <Grid item>
+            <label htmlFor="salaryTemplate" style={{ marginBottom: '8px', display: 'block' }}>Salary Template</label>
+            <TextField
+              select
+              id="salaryTemplate"
+              name="salaryTemplate"
+              value={employData.salaryTemplate || ""}
+              onChange={handleChange}
+              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            >
+              {salaryTemplates.length > 0 ? (
+                salaryTemplates.map((t) => (
+                  <MenuItem key={t._id} value={t._id}>{t.templateName}</MenuItem>
+                ))
+              ) : (
+                <MenuItem disabled>{employData.designation ? 'No templates for designation' : 'Select designation first'}</MenuItem>
+              )}
+            </TextField>
+          </Grid>
         <Grid item>
           <label htmlFor="bankName" style={{ marginBottom: '8px', display: 'block' }}>Bank Name</label>
           <TextField
@@ -1817,7 +1835,10 @@ const handleDeleteFamily = (index) => {
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
-        <Grid item>
+      </Grid>
+
+      <Grid container spacing={3} marginTop={-1}>
+      <Grid item>
           <label htmlFor="bankIFSC" style={{ marginBottom: '8px', display: 'block' }}>Bank IFSC</label>
           <TextField
             id="bankIFSC"
@@ -1827,9 +1848,6 @@ const handleDeleteFamily = (index) => {
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
-      </Grid>
-
-      <Grid container spacing={3} marginTop={-1}>
         <Grid item>
           <label htmlFor="bankAddress" style={{ marginBottom: '8px', display: 'block' }}>Bank Address</label>
           <TextField
@@ -1850,7 +1868,10 @@ const handleDeleteFamily = (index) => {
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
-        <Grid item>
+      </Grid>
+
+      <Grid container spacing={3} marginTop={-1}>
+      <Grid item>
           <label htmlFor="salaryAccountNumber" style={{ marginBottom: '8px', display: 'block' }}>Salary A/C Number</label>
           <TextField
             id="salaryAccountNumber"
@@ -1860,9 +1881,6 @@ const handleDeleteFamily = (index) => {
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
-      </Grid>
-
-      <Grid container spacing={3} marginTop={-1}>
         <Grid item>
           <label htmlFor="paymentMode" style={{ marginBottom: '8px', display: 'block' }}>Payment Mode</label>
           <TextField
@@ -1893,7 +1911,11 @@ const handleDeleteFamily = (index) => {
             <MenuItem value="Salary">Salary</MenuItem>
           </TextField>
         </Grid>
-        <Grid item>
+      </Grid>
+
+      {/* Row 7 - LIC Details */}
+      <Grid container spacing={3} marginTop={-1}>
+      <Grid item>
           <label htmlFor="bankRefNo" style={{ marginBottom: '8px', display: 'block' }}>Bank Ref No</label>
           <TextField
             id="bankRefNo"
@@ -1903,10 +1925,6 @@ const handleDeleteFamily = (index) => {
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
-      </Grid>
-
-      {/* Row 7 - LIC Details */}
-      <Grid container spacing={3} marginTop={-1}>
         <Grid item>
           <label htmlFor="wardCircleRange" style={{ marginBottom: '8px', display: 'block' }}>Ward/Circle/Range</label>
           <TextField
@@ -1927,6 +1945,10 @@ const handleDeleteFamily = (index) => {
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
+       
+
+        {/* Row 8 - LIC Extra */}
+        <Grid container spacing={3} marginTop={-1}>
         <Grid item>
           <label htmlFor="policyTerm" style={{ marginBottom: '8px', display: 'block' }}>Policy Term</label>
           <TextField
@@ -1937,9 +1959,6 @@ const handleDeleteFamily = (index) => {
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
-
-        {/* Row 8 - LIC Extra */}
-        <Grid container spacing={3} marginTop={-1}>
           <Grid item>
             <label htmlFor="licId" style={{ marginBottom: '8px', display: 'block' }}>LIC ID</label>
             <TextField
@@ -3299,7 +3318,11 @@ const handleDeleteFamily = (index) => {
       </Box>
       <Paper elevation={3} sx={{ p: 3 }}>
         <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
-          {steps.map((label) => (<Step key={label}><StepLabel>{label}</StepLabel></Step>))}
+          {steps.map((label, index) => (
+            <Step key={label}>
+              <StepLabel onClick={() => setActiveStep(index)} sx={{ cursor: 'pointer' }}>{label}</StepLabel>
+            </Step>
+          ))}
         </Stepper>
 
         <form

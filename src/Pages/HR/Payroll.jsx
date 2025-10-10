@@ -395,7 +395,7 @@ const PayrollComponents = () => {
           type="submit"
           variant="contained"
           color="primary"
-          sx={{ mt: 2, px: 8, py: 1 }}
+          sx={{ mt: 2, px: 8, py: 1,ml:50 }}
         >
           {editId ? "Update" : "Add"}
         </Button>

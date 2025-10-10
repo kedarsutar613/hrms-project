@@ -469,8 +469,8 @@ const handleItemChange = (index, field, value) => {
                     height: "50px", // set button height here
                     px: 6, // horizontal padding
                     py: 0.5, // vertical padding
-                    marginLeft: 55,
-                    marginTop: 5,
+                    marginLeft: 105,
+                    marginTop: 3,
 
                     borderRadius: 1.5,
                     textTransform: "none",

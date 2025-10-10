@@ -14,7 +14,7 @@ export class AssetService extends BaseService {
     return this.callApi(
       `${this.resourceUrl}/assets`,
       "POST",
-      { "Content-Type": "application/json" },
+      this.headers,
       planData
     );
   };
@@ -33,7 +33,7 @@ export class AssetService extends BaseService {
     return this.callApi(
       `${this.resourceUrl}/assets/${id}`,
       "PATCH", 
-      { "Content-Type": "application/json" },
+      this.headers,
       planData
     );
   };
@@ -43,7 +43,7 @@ export class AssetService extends BaseService {
     return this.callApi(
       `${this.resourceUrl}/assets/${id}`,
       "DELETE",
-      { "Content-Type": "application/json" },
+     this.headers,
       {} 
     );
   };

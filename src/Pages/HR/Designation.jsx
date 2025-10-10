@@ -192,7 +192,7 @@ const Designations = () => {
       {/* Header */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h5">
-          {editId ? "Update Salary" : "Add Salary"}
+          {editId ? "Update Designation Form" : "Add Designation Form"}
         </Typography>
         <Button
           variant="outlined"
@@ -207,9 +207,7 @@ const Designations = () => {
 
       {/* Form */}
      <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}>
-  <Typography variant="h5" fontWeight="bold" gutterBottom>
-    Designation Form
-  </Typography>
+ 
 
   <form onSubmit={handleSubmit}>
     <Grid container spacing={2} alignItems="center">
@@ -311,7 +309,7 @@ const Designations = () => {
           type="submit"
           variant="contained"
           color="primary"
-          sx={{ mt: 2, px: 8, py: 1 }}
+          sx={{ mt: 6, px: 8, py: 1,ml:55 }}
           disabled={loading}
         >
           {loading ? "Saving..." : editId ? "Update Designation" : "Save Designation"}

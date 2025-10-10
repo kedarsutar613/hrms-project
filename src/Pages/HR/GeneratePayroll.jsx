@@ -14,11 +14,13 @@ import { EmployeService } from "../../API/HR Services/Employee.service";
 import { GeneratePayrollService } from "../../API/HR Services/GeneratePayroll.Service";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { SalaryTemplateService } from "../../API/HR Services/SalaryTemplate.Service";
 
 const employeService = new EmployeService();
 const designationService = new DesignationService();
 const departmentService = new DepartmentService();
 const payrollService = new GeneratePayrollService();
+const salaryTemplateService = new SalaryTemplateService();
 
 function GeneratePayroll() {
   const [formData, setFormData] = useState({
@@ -50,21 +52,38 @@ function GeneratePayroll() {
     if (!departmentId) return setDesignations([]);
     try {
       const response = await designationService.getDesignationsByDepartment(departmentId);
+      console.log("Designations for department", departmentId, response);
       setDesignations(Array.isArray(response?.data) ? response.data : []);
     } catch {
       setDesignations([]);
     }
   };
 
-  const fetchEmployeesByDesignation = async (designationId) => {
-    if (!designationId) return setEmployees([]);
-    try {
-      const response = await employeService.getEmployeByDesignation(designationId);
-      setEmployees(Array.isArray(response) ? response : []);
-    } catch {
-      setEmployees([]);
+const fetchEmployeesByDesignation = async (designationId) => {
+  console.log("Selected Designation ID:", designationId);
+
+  if (!designationId) {
+    setEmployees([]);
+    return;
+  }
+
+  try {
+    const response = await employeService.getEmployeesByDesignation(designationId);
+console.log("sd",response)
+    const data = Array.isArray(response) ? response : response?.data || [];
+    if (data.length === 0) {
+      console.warn("⚠️ No employees found for this designation.");
+    } else {
+      console.log("✅ Employees fetched:", data);
     }
-  };
+
+    setEmployees(data);
+  } catch (err) {
+    console.error("❌ Error fetching employees:", err);
+    setEmployees([]);
+  }
+};
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -205,25 +224,34 @@ function GeneratePayroll() {
     <label htmlFor="designation" style={{ marginBottom: "8px", display: "block" }}>
       Designation
     </label>
-    <TextField
-      select
-      fullWidth
-      name="designation"
-      value={formData.designation}
-      onChange={handleDesignationChange}
-      required
-      disabled={!formData.department}
-      sx={{
-        width: '330px',
-        '& .MuiInputBase-root': { height: '40px' },
-        '& .MuiOutlinedInput-input': { padding: '8px' }
-      }}
-    >
-      <MenuItem value="">Select Designation</MenuItem>
-      {designations.map((desig) => (
-        <MenuItem key={desig._id} value={desig._id}>{desig.name}</MenuItem>
-      ))}
-    </TextField>
+   <TextField
+  select
+  fullWidth
+  name="designation"
+  value={formData.designation || ""}
+  onChange={(e) => {
+    const designationId = e.target.value; // 👈 this will be desig._id
+    setFormData((prev) => ({ ...prev, designation: designationId }));
+
+    // Fetch employees/templates for that designation
+    fetchEmployeesByDesignation(designationId);
+  }}
+  required
+  disabled={!formData.department}
+  sx={{
+    width: "330px",
+    "& .MuiInputBase-root": { height: "40px" },
+    "& .MuiOutlinedInput-input": { padding: "8px" },
+  }}
+>
+  <MenuItem value="">Select Designation</MenuItem>
+  {designations.map((desig) => (
+    <MenuItem key={desig._id} value={desig._id}>
+      {desig.name || desig.designationName}
+    </MenuItem>
+  ))}
+</TextField>
+
   </Grid>
 
   {/* Employee */}
@@ -265,7 +293,7 @@ function GeneratePayroll() {
       variant="contained"
       color="primary"
       disabled={loading}
-      sx={{ mt: 2, borderRadius: 2, width: '200px', height: '50px',ml:20 }}
+      sx={{ mt: 2, width: '200px', height: '50px',ml:20 }}
     >
       {loading ? "Generating..." : "Generate Payroll"}
     </Button>

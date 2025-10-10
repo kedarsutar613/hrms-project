@@ -44,6 +44,14 @@ export class EmployeService extends BaseService {
     );
   };
 
+  getEmployeesByDesignation = async (designationId) => {
+    return this.callApi(
+      `${this.resourceUrl}/employees/designation/${designationId}`,
+      "GET",
+      this.headers
+    );
+  };
+
   // Update employee (multipart/form-data). Backend expects nested objects, so send dot-notation for addresses only.
   updateEmploye = async (id, formData) => {
     return axios.put(`${this.resourceUrl}/employees/${id}`, formData, {
