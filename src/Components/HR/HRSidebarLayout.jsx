@@ -204,6 +204,18 @@ export default function HRSidebarLayout() {
             <ListItemText primary="Genrate Payroll" />
           </ListItemButton>
 
+
+           <ListItemButton
+            onClick={() => navigate("/payslip")}
+            selected={location.pathname === "/payslip"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="PaySlip" />
+          </ListItemButton>
+
+
         </Box>
       </Drawer>
 

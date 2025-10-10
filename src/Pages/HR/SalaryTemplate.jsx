@@ -20,6 +20,7 @@ import {
   DialogContent,
   IconButton, Icon
 } from "@mui/material";
+
 import { InputAdornment } from "@mui/material";
 import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -76,6 +77,7 @@ function SalaryTemplate() {
         componentName: comp.componentName,
         percentageOfGross: "",
         fixedValue: "",
+        status : comp.status, // default to Active if not present
       }));
       setItems(initialItems);
 
@@ -160,38 +162,44 @@ const handleItemChange = (index, field, value) => {
 
 
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const payload = {
-        templateName: formData.templateName,
-        applicableFor: [formData.applicableFor], // wrap in array
-        totalGross: parseFloat(formData.totalGross),
-        effectiveFrom: formData.templateDate
-          ? dayjs(formData.templateDate).toISOString()
-          : null,
-        status: formData.status,
-        components: items.map((item) => ({
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const payload = {
+      templateName: formData.templateName,
+      applicableFor: [formData.applicableFor], // wrap in array
+      totalGross: parseFloat(formData.totalGross),
+      effectiveFrom: formData.templateDate
+        ? dayjs(formData.templateDate).toISOString()
+        : null,
+      status: formData.status,
+      components: items
+        .filter((item) => item.status === "Active") // ✅ only active rows
+        .map((item) => ({
           component: item.componentId, // backend key
           percentageOfGross: parseFloat(item.percentageOfGross) || 0,
           fixedValue: parseFloat(item.fixedValue) || 0,
         })),
-      };
+    };
 
-      if (editId) {
-        await salaryTemplateService.updateSalaryTemplate(editId, payload);
-        toast.success("Salary template updated successfully!");
-      } else {
-        await salaryTemplateService.addSalaryTemplate(payload);
-        toast.success("Salary template saved successfully!");
-      }
-      setEditId(null); // reset after save
-      fetchSalaryList(); // refr
-    } catch (error) {
-      console.error("Error saving template:", error);
-      toast.error("Failed to save salary template!");
+    console.log("Submitting payload:", payload);
+
+    if (editId) {
+      await salaryTemplateService.updateSalaryTemplate(editId, payload);
+      toast.success("Salary template updated successfully!");
+    } else {
+      await salaryTemplateService.addSalaryTemplate(payload);
+      toast.success("Salary template saved successfully!");
     }
-  };
+
+    setEditId(null); // reset after save
+    fetchSalaryList(); // refresh
+  } catch (error) {
+    console.error("Error saving template:", error);
+    toast.error("Failed to save salary template!");
+  }
+};
+
 
   const handleEdit = async (salary) => {
     // If salaryComponents is empty, fetch first
@@ -340,7 +348,7 @@ const handleItemChange = (index, field, value) => {
                     </TableRow>
                   </TableHead>
         <TableBody>
-  {items.map((item, index) => (
+  {items.filter((salary) => salary.status === "Active").map((item, index) => (
     <TableRow key={index}>
       <TableCell>
         <TextField
@@ -359,24 +367,20 @@ const handleItemChange = (index, field, value) => {
     variant="outlined"
     size="small"
     InputProps={{
-      endAdornment: <InputAdornment position="end">%</InputAdornment>
+      endAdornment: <InputAdornment position="end">%</InputAdornment>, // % symbol at the end
     }}
   />
 </TableCell>
 
-     
-<TableCell>
-  <TextField
-    type="number"
-    value={item.fixedValue}
-    onChange={(e) => handleItemChange(index, "fixedValue", e.target.value)}
-    variant="outlined"
-    size="small"
-    InputProps={{
-      startAdornment: <InputAdornment position="start">₹</InputAdornment>
-    }}
-  />
-</TableCell>
+      <TableCell>
+        <TextField
+          type="number"
+          value={item.fixedValue}
+          onChange={(e) => handleItemChange(index, "fixedValue", e.target.value)}
+          variant="outlined"
+          size="small"
+        />
+      </TableCell>
     </TableRow>
   ))}
 </TableBody>
