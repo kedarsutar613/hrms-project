@@ -175,7 +175,7 @@ const handleDelete = async (_id) => {
       {/* Header */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h5">
-          {editId ? "Update Salary" : "Add Salary"}
+          {editId ? "Update Salary Component" : "Add Salary Component"}
         </Typography>
         <Button
           variant="outlined"
@@ -198,7 +198,7 @@ const handleDelete = async (_id) => {
   {/* Component Name */}
   <Grid item xs={12} sm={4}>
     <Typography variant="body2" sx={{ mb: 1 }}>
-      Component Name
+      Component Name<span style={{ color: 'red' }}>*</span>
     </Typography>
     <TextField
       fullWidth

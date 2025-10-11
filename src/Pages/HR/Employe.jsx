@@ -897,7 +897,10 @@ const handleDeleteFamily = (index) => {
       <Grid container spacing={3} justifyContent="flex-start">
         {/* Code */}
         <Grid item>
-          <label htmlFor="aadhaarNumber" style={{ marginBottom: '8px', display: 'block' }}>AadhaarNumber</label>
+         <label htmlFor="aadhaarNumber" style={{ marginBottom: '8px', display: 'block' }}>
+  Aadhaar Number<span style={{ color: 'red' }}>*</span>
+</label>
+
           <TextField
             id="aadhaarNumber"
             name="aadhaarNumber"
@@ -910,7 +913,7 @@ const handleDeleteFamily = (index) => {
 
       
         <Grid item>
-          <label htmlFor="code" style={{ marginBottom: '8px', display: 'block' }}>Code</label>
+          <label htmlFor="code" style={{ marginBottom: '8px', display: 'block' }}>Code<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="code"
             name="code"
@@ -921,10 +924,21 @@ const handleDeleteFamily = (index) => {
           />
         </Grid>
 
-
+   {/* Internal ID */}
+        <Grid item>
+          <label htmlFor="internalId" style={{ marginBottom: '8px', display: 'block' }}>Internal ID<span style={{ color: 'red' }}>*</span></label>
+          <TextField
+            id="internalId"
+            name="internalId"
+            value={employData.internalId || ""}
+            onChange={handleChange}
+            variant="outlined"
+            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+          />
+        </Grid>
         {/* Name */}
         <Grid item>
-          <label htmlFor="companyName" style={{ marginBottom: '8px', display: 'block' }}>Name</label>
+          <label htmlFor="companyName" style={{ marginBottom: '8px', display: 'block' }}>Employee Name<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="name"
             name="name"
@@ -993,7 +1007,7 @@ const handleDeleteFamily = (index) => {
     />
   </Grid>
   <Grid item>
-     <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>City / District</label>
+     <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>City</label>
     <TextField
       id="permTownCityDistrict"
       name="permTownCityDistrict"
@@ -1270,7 +1284,7 @@ const handleDeleteFamily = (index) => {
 
         {/* Email */}
       <Grid item>
-          <label htmlFor="email" style={{ marginBottom: '8px', display: 'block' }}>Email</label>
+          <label htmlFor="email" style={{ marginBottom: '8px', display: 'block' }}>Email<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="email"
             name="email"
@@ -1282,7 +1296,7 @@ const handleDeleteFamily = (index) => {
         </Grid>
 
       <Grid item>
-        <label htmlFor="department" style={{ marginBottom: '8px', display: 'block' }}>Department</label>
+        <label htmlFor="department" style={{ marginBottom: '8px', display: 'block' }}>Department<span style={{ color: 'red' }}>*</span></label>
         <TextField
           select
           id="department"
@@ -1298,7 +1312,7 @@ const handleDeleteFamily = (index) => {
       </Grid>
 
       <Grid item>
-        <label htmlFor="designation" style={{ marginBottom: '8px', display: 'block' }}>Designation</label>
+        <label htmlFor="designation" style={{ marginBottom: '8px', display: 'block' }}>Designation<span style={{ color: 'red' }}>*</span></label>
        <TextField
   select
   id="designation"
@@ -1338,7 +1352,7 @@ const handleDeleteFamily = (index) => {
 
         {/* PAN */}
         <Grid item>
-          <label htmlFor="pan" style={{ marginBottom: '8px', display: 'block' }}>PAN</label>
+          <label htmlFor="pan" style={{ marginBottom: '8px', display: 'block' }}>PAN Number</label>
           <TextField
             id="pan"
             name="pan"
@@ -1351,7 +1365,7 @@ const handleDeleteFamily = (index) => {
 
         {/* NASSCOM Reg No */}
         <Grid item>
-          <label htmlFor="nasscomRegNo" style={{ marginBottom: '8px', display: 'block' }}>NASSCOM Reg No</label>
+          <label htmlFor="nasscomRegNo" style={{ marginBottom: '8px', display: 'block' }}>NASSCOM Reg Number</label>
           <TextField
             id="nasscomRegNo"
             name="nasscomRegNo"
@@ -1492,7 +1506,7 @@ const handleDeleteFamily = (index) => {
 
         {/* No of Dependents */}
         <Grid item>
-          <label htmlFor="noOfDependents" style={{ marginBottom: '8px', display: 'block' }}>No of Dependents</label>
+          <label htmlFor="noOfDependents" style={{ marginBottom: '8px', display: 'block' }}>Number of Dependents</label>
           <TextField
             id="noOfDependents"
             name="noOfDependents"
@@ -1516,7 +1530,7 @@ const handleDeleteFamily = (index) => {
           />
         </Grid>
          <Grid item>
-          <label htmlFor="spouse" style={{ marginBottom: '8px', display: 'block' }}>Phone</label>
+          <label htmlFor="spouse" style={{ marginBottom: '8px', display: 'block' }}>Phone Number<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="phone"
             name="phone"
@@ -1528,18 +1542,7 @@ const handleDeleteFamily = (index) => {
         </Grid>
 
 
-        {/* Internal ID */}
-        <Grid item>
-          <label htmlFor="internalId" style={{ marginBottom: '8px', display: 'block' }}>Internal ID</label>
-          <TextField
-            id="internalId"
-            name="internalId"
-            value={employData.internalId || ""}
-            onChange={handleChange}
-            variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
-          />
-        </Grid>
+
 
         {/* Notice Period */}
         <Grid item>
@@ -1556,7 +1559,7 @@ const handleDeleteFamily = (index) => {
 
         {/* Joining Date */}
         <Grid item>
-          <label htmlFor="joiningDate" style={{ marginBottom: '8px', display: 'block' }}>Joining Date</label>
+          <label htmlFor="joiningDate" style={{ marginBottom: '8px', display: 'block' }}>Joining Date<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="joiningDate"
             name="joiningDate"
@@ -1643,7 +1646,7 @@ const handleDeleteFamily = (index) => {
         </Grid>
 
       <Grid item>
-  <label htmlFor="photo" style={{ marginBottom: '8px', display: 'block' }}>Employe Photo</label>
+  <label htmlFor="photo" style={{ marginBottom: '8px', display: 'block' }}>Employe Photo<span style={{ color: 'red' }}>*</span></label>
   
   <Button
     variant="contained"
@@ -1797,7 +1800,7 @@ const handleDeleteFamily = (index) => {
       {/* Row 6 - Bank Details */}
       <Grid container spacing={3} marginTop={-1}>
         <Grid item>
-            <label htmlFor="salaryTemplate" style={{ marginBottom: '8px', display: 'block' }}>Salary Template</label>
+            <label htmlFor="salaryTemplate" style={{ marginBottom: '8px', display: 'block' }}>Salary Template<span style={{ color: 'red' }}>*</span></label>
             <TextField
               select
               id="salaryTemplate"
@@ -1816,7 +1819,7 @@ const handleDeleteFamily = (index) => {
             </TextField>
           </Grid>
         <Grid item>
-          <label htmlFor="bankName" style={{ marginBottom: '8px', display: 'block' }}>Bank Name</label>
+          <label htmlFor="bankName" style={{ marginBottom: '8px', display: 'block' }}>Bank Name<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="bankName"
             name="bankName"
@@ -1839,7 +1842,7 @@ const handleDeleteFamily = (index) => {
 
       <Grid container spacing={3} marginTop={-1}>
       <Grid item>
-          <label htmlFor="bankIFSC" style={{ marginBottom: '8px', display: 'block' }}>Bank IFSC</label>
+          <label htmlFor="bankIFSC" style={{ marginBottom: '8px', display: 'block' }}>Bank IFSC<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="bankIFSC"
             name="bankIFSC"
@@ -2408,7 +2411,7 @@ const handleDeleteFamily = (index) => {
     bgcolor="#f9f9f9"
   >
     <Grid item xs={12} sm={6}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Qualification</label>
+      <label style={{ marginBottom: "8px", display: "block" }}>Qualification<span style={{ color: 'red' }}>*</span></label>
       <TextField
         value={edu.qualification}
         onChange={(e) => handleEducationChange(index, "qualification", e.target.value)}
@@ -2489,7 +2492,7 @@ const handleDeleteFamily = (index) => {
 
 
           <Grid item xs={12} sm={6}>
-            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Name</label>
+            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Nominee Name<span style={{ color: 'red' }}>*</span></label>
             <TextField
 
               value={nominee.name}
@@ -2540,7 +2543,7 @@ const handleDeleteFamily = (index) => {
           </Grid>
 
           <Grid item xs={12} sm={4}>
-            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Relation with Employee</label>
+            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Relation with Employee<span style={{ color: 'red' }}>*</span></label>
             <TextField
 
               value={nominee.relationWithEmployee}
@@ -2690,7 +2693,7 @@ const handleDeleteFamily = (index) => {
     bgcolor="#f9f9f9"
   >
     <Grid item xs={12} sm={6}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Name</label>
+      <label style={{ marginBottom: "8px", display: "block" }}>Family Member Name<span style={{ color: 'red' }}>*</span></label>
       <TextField
         value={member.name}
         onChange={(e) => handleFamilyChange(index, "name", e.target.value)}
@@ -2726,7 +2729,7 @@ const handleDeleteFamily = (index) => {
     </Grid>
 
     <Grid item xs={12} sm={4}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Relation with Employee</label>
+      <label style={{ marginBottom: "8px", display: "block" }}>Relation with Employee<span style={{ color: 'red' }}>*</span></label>
       <TextField
         value={member.relationWithEmployee}
         onChange={(e) => handleFamilyChange(index, "relationWithEmployee", e.target.value)}
@@ -2867,7 +2870,7 @@ const handleDeleteFamily = (index) => {
                             <TableCell>{selectedCompany.department?.name || selectedCompany.department?.departmentName || "-"}</TableCell>
                           </TableRow>
                           <TableRow>
-                            <TableCell sx={{ fontWeight: 600 }}>Designation</TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>Designation<span style={{ color: 'red' }}>*</span></TableCell>
                             <TableCell>{selectedCompany.designation?.name || selectedCompany.designation?.designationName || "-"}</TableCell>
                           </TableRow>
                           {/* Additional Personal & Employment Details */}
@@ -3025,7 +3028,7 @@ const handleDeleteFamily = (index) => {
                             <TableCell>{selectedCompany.financeDetails?.pfNumber || "-"}</TableCell>
                           </TableRow>
                           <TableRow>
-                            <TableCell>PF Joining Date</TableCell>
+                            <TableCell>PF Joining Date<span style={{ color: 'red' }}>*</span></TableCell>
                             <TableCell>{selectedCompany.financeDetails?.pfJoiningDate ? String(selectedCompany.financeDetails.pfJoiningDate).split('T')[0] : '-'}</TableCell>
                           </TableRow>
                           <TableRow>
@@ -3288,7 +3291,7 @@ const handleDeleteFamily = (index) => {
 
 
               {companies.length === 0 && (
-                <TableRow><TableCell colSpan={5} align="center">No companies found</TableCell></TableRow>
+                <TableRow><TableCell colSpan={5} align="center">No employe found</TableCell></TableRow>
               )}
             </TableBody>
           </Table>
@@ -3313,8 +3316,8 @@ const handleDeleteFamily = (index) => {
 
     <Box p={3}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h5">{editId ? "Update Company" : "Add Company"}</Typography>
-        <Button variant="outlined" onClick={() => setView("list")}>View All Companies</Button>
+        <Typography variant="h5">{editId ? "Update Employee" : "Add Employee"}</Typography>
+        <Button variant="outlined" onClick={() => setView("list")}>View All Employes</Button>
       </Box>
       <Paper elevation={3} sx={{ p: 3 }}>
         <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
@@ -3359,7 +3362,7 @@ const handleDeleteFamily = (index) => {
               >
                 {activeStep === steps.length - 1
                   ? editId
-                    ? "Update Company"
+                    ? "Update Empolye"
                     : "Submit"
                   : "Next"}
               </Button>

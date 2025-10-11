@@ -146,14 +146,22 @@ const handleEdit = (department) => {
   setView("form");
 };
 
-
 const handleDelete = async (_id) => {
   if (!_id) return toast.error("Invalid ID");
-  if (!window.confirm("Are you sure you want to delete this salary component?")) return;
+
+  // Confirm before deleting
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this salary component?"
+  );
+  if (!confirmDelete) return;
 
   try {
-    await salaryService.deleteSalaryComponent(_id);
-    setSalaryList((prev) => prev.filter((item) => item._id !== _id));
+    // Delete API call
+    await departmentService.deleteDepartment(_id);
+
+    // Update local list after successful delete
+    setSalaryList((prevList) => prevList.filter((item) => item._id !== _id));
+
     toast.success("Deleted successfully!");
   } catch (err) {
     console.error("Error deleting salary component:", err);
@@ -195,7 +203,7 @@ const handleDelete = async (_id) => {
       {/* Name */}
       <Grid item xs={12} sm={6}>
         <Typography variant="body2" sx={{ mb: 1 }}>
-          Name
+         Department Name<span style={{ color: 'red' }}>*</span>
         </Typography>
         <TextField
           fullWidth
@@ -215,7 +223,7 @@ const handleDelete = async (_id) => {
       {/* Department ID */}
       <Grid item xs={12} sm={6}>
         <Typography variant="body2" sx={{ mb: 1 }}>
-          Department ID
+          Department ID<span style={{ color: 'red' }}>*</span>
         </Typography>
         <TextField
           fullWidth

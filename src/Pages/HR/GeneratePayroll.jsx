@@ -136,16 +136,17 @@ console.log("sd",response)
 
   return (
     <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
-      <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
-        <Typography variant="h5" fontWeight="bold" mb={2}>
+       <Typography variant="h5" fontWeight="bold" mb={2}>
           Generate Payroll
         </Typography>
+      <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
+        
         <form onSubmit={handleSubmit}>
          <Grid container spacing={3}>
   {/* Month */}
   <Grid item xs={12} sm={4}>
     <label htmlFor="month" style={{ marginBottom: "8px", display: "block" }}>
-      Month
+      Month<span style={{ color: 'red' }}>*</span>
     </label>
     <TextField
       select
@@ -176,7 +177,7 @@ console.log("sd",response)
   {/* Year */}
   <Grid item xs={12} sm={4}>
     <label htmlFor="year" style={{ marginBottom: "8px", display: "block" }}>
-      Year
+      Year<span style={{ color: 'red' }}>*</span>
     </label>
     <TextField
       type="number"
@@ -257,7 +258,7 @@ console.log("sd",response)
   {/* Employee */}
   <Grid item xs={12} sm={4}>
     <label htmlFor="employee" style={{ marginBottom: "8px", display: "block" }}>
-      Employee
+      Employee<span style={{ color: 'red' }}>*</span>
     </label>
     <TextField
       select

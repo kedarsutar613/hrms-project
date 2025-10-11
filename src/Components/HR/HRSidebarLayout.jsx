@@ -31,11 +31,24 @@ export default function HRSidebarLayout() {
   const location = useLocation();
   const [openMaster, setOpenMaster] = useState(false);
   const [openBilling, setOpenBilling] = useState(false);
+  const [openOrg, setOpenOrg] = useState(false);
+  const [openPayroll, setOpenPayroll] = useState(false);
+  const [openFinance, setOpenFinance] = useState(false);
+  const [openHR, setOpenHR] = useState(false);
+  const handleOrgClick = () => setOpenOrg(!openOrg);
 
+  const handlePayrollClick = () => setOpenPayroll(!openPayroll);
+ 
 
-   const handleMasterClick = () => {
+  const handleMasterClick = () => {
     setOpenMaster(!openMaster);
   };
+  const handleFinanceClick = () => {
+  setOpenFinance(!openFinance);
+};
+const handleHRClick = () => {
+  setOpenHR(!openHR);
+}
 
   // Get user role safely
   let role;
@@ -102,118 +115,189 @@ export default function HRSidebarLayout() {
 
           {/* Masters Menu */}
 
-          <>
-            <ListItemButton
-              onClick={() => navigate("/employe")}
-              selected={location.pathname === "/employe"}
-            >
-              <ListItemIcon sx={{ minWidth: 35 }}>
-                <DashboardIcon />
-              </ListItemIcon>
-              <ListItemText primary="Employe" />
-              {/* {openMaster ? <ExpandLess /> : <ExpandMore />} */}
+          <List>
+            <ListItemButton onClick={handleOrgClick}>
+              <ListItemText
+                primary={
+                  <Typography variant="h6" fontWeight="bold">
+                    Organization
+                  </Typography>
+                }
+              />
+              {openOrg ? <ExpandLess /> : <ExpandMore />}
             </ListItemButton>
-          </>
 
-          <ListItemButton
-            onClick={() => navigate("/assets")}
-            selected={location.pathname === "/assets"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
-            </ListItemIcon>
-            <ListItemText primary="Assets" />
-          </ListItemButton>
+            <Collapse in={openOrg} timeout="auto" unmountOnExit>
+              <List component="div" disablePadding>
+                <ListItemButton
+                  sx={{ pl: 4 }}
+                  onClick={() => navigate("/employe")}
+                  selected={location.pathname === "/employe"}
+                >
+                  <ListItemIcon sx={{ minWidth: 35 }}>
+                    <DashboardIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Employee" />
+                </ListItemButton>
 
-          <ListItemButton
-            onClick={() => navigate("/designations")}
-            selected={location.pathname === "/designations"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <DashboardIcon />
-            </ListItemIcon>
-            <ListItemText primary="Designations" />
-          </ListItemButton>
+                <ListItemButton
+                  sx={{ pl: 4 }}
+                  onClick={() => navigate("/assets")}
+                  selected={location.pathname === "/assets"}
+                >
+                  <ListItemIcon sx={{ minWidth: 35 }}>
+                    <AssessmentIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Assets Allocation" />
+                </ListItemButton>
+
+                <ListItemButton
+                  sx={{ pl: 4 }}
+                  onClick={() => navigate("/designations")}
+                  selected={location.pathname === "/designations"}
+                >
+                  <ListItemIcon sx={{ minWidth: 35 }}>
+                    <DashboardIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Designations" />
+                </ListItemButton>
+
+                <ListItemButton
+                  sx={{ pl: 4 }}
+                  onClick={() => navigate("/department")}
+                  selected={location.pathname === "/department"}
+                >
+                  <ListItemIcon sx={{ minWidth: 35 }}>
+                    <DashboardIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Department" />
+                </ListItemButton>
+              </List>
+            </Collapse>
+          </List>
+
+
+
 
           <List>
-      {/* Master */}
-      <ListItemButton onClick={handleMasterClick}>
+            {/* Top-level Payroll */}
+            <ListItemButton onClick={handlePayrollClick}>
+              <ListItemText
+                primary={
+                  <Typography variant="h6" fontWeight="bold">
+                    Payroll
+                  </Typography>
+                }
+              />
+              {openPayroll ? <ExpandLess /> : <ExpandMore />}
+            </ListItemButton>
+            <Collapse in={openPayroll} timeout="auto" unmountOnExit> <List component="div" disablePadding> <ListItemButton onClick={handleMasterClick} sx={{ pl: 4 }} > <ListItemText primary={<Typography variant="subtitle1" fontWeight="bold"> Master </Typography>} /> {openMaster ? <ExpandLess /> : <ExpandMore />} </ListItemButton> {/* Collapse: Sub-items (Payroll & Salary) */} <Collapse in={openMaster} timeout="auto" unmountOnExit> <List component="div" disablePadding> <ListItemButton sx={{ pl: 8 }} onClick={() => navigate("/payroll")} selected={location.pathname === "/payroll"} > <ListItemIcon sx={{ minWidth: 35 }}> <DashboardIcon /> </ListItemIcon> <ListItemText primary="Payroll" /> </ListItemButton> <ListItemButton sx={{ pl: 8 }} onClick={() => navigate("/salary")} selected={location.pathname === "/salary"} > <ListItemIcon sx={{ minWidth: 35 }}> <DashboardIcon /> </ListItemIcon> <ListItemText primary="Salary" /> </ListItemButton> </List> </Collapse> </List> </Collapse>
+
+            {/* Collapse: Sub-items directly under Payroll */}
+            <Collapse in={openPayroll} timeout="auto" unmountOnExit>
+              <List component="div" disablePadding>
+                <ListItemButton
+                  sx={{ pl: 4 }}
+                  onClick={() => navigate("/salary-template")}
+                  selected={location.pathname === "/salary-template"}
+                >
+                  <ListItemIcon sx={{ minWidth: 35 }}>
+                    <DashboardIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Salary-template" />
+                </ListItemButton>
+
+                <ListItemButton
+                  sx={{ pl: 4 }}
+                  onClick={() => navigate("/genrate-payroll")}
+                  selected={location.pathname === "/genrate-payroll"}
+                >
+                  <ListItemIcon sx={{ minWidth: 35 }}>
+                    <AssessmentIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Generate Payroll" />
+                </ListItemButton>
+
+                <ListItemButton
+                  sx={{ pl: 4 }}
+                  onClick={() => navigate("/payslip")}
+                  selected={location.pathname === "/payslip"}
+                >
+                  <ListItemIcon sx={{ minWidth: 35 }}>
+                    <AssessmentIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="PaySlip" />
+                </ListItemButton>
+              </List>
+            </Collapse>
+          </List>
+
+        
+<List>
+  {/* Top-level Finance */}
+  <ListItemButton onClick={handleHRClick}>
+    <ListItemText
+      primary={
+        <Typography variant="h6" fontWeight="bold">
+       HR Module
+        </Typography>
+      }
+    />
+    {openFinance ? <ExpandLess /> : <ExpandMore />}
+  </ListItemButton>
+
+  {/* Collapse: Sub-items under Finance */}
+  <Collapse in={openHR} timeout="auto" unmountOnExit>
+    <List component="div" disablePadding>
+      <ListItemButton
+        sx={{ pl: 4 }}
+        onClick={() => navigate("/finance")}
+        selected={location.pathname === "/finance"}
+      >
         <ListItemIcon sx={{ minWidth: 35 }}>
-          <DashboardIcon />
+          <AssessmentIcon />
         </ListItemIcon>
-        <ListItemText primary="Master" />
-        {openMaster ? <ExpandLess /> : <ExpandMore />}
+        <ListItemText primary="Finance" />
       </ListItemButton>
-
-      <Collapse in={openMaster} timeout="auto" unmountOnExit>
-        <List component="div" disablePadding>
-          {/* Payroll Sub-item */}
-          <ListItemButton
-            sx={{ pl: 4 }}
-            onClick={() => navigate("/payroll")}
-            selected={location.pathname === "/payroll"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <DashboardIcon />
-            </ListItemIcon>
-            <ListItemText primary="Payroll" />
-          </ListItemButton>
-
-          {/* Salary Sub-item */}
-          <ListItemButton
-            sx={{ pl: 4 }}
-            onClick={() => navigate("/salary")}
-            selected={location.pathname === "/salary"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <DashboardIcon />
-            </ListItemIcon>
-            <ListItemText primary="Salary" />
-          </ListItemButton>
-        </List>
-      </Collapse>
     </List>
-
-          <ListItemButton
-            onClick={() => navigate("/salary-template")}
-            selected={location.pathname === "/salary-template"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <DashboardIcon />
-            </ListItemIcon>
-            <ListItemText primary="Salary-template" />
-          </ListItemButton>
-
-          <ListItemButton
-            onClick={() => navigate("/department")}
-            selected={location.pathname === "/department"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <DashboardIcon />
-            </ListItemIcon>
-            <ListItemText primary="Department" />
-          </ListItemButton>
-
-           <ListItemButton
-            onClick={() => navigate("/genrate-payroll")}
-            selected={location.pathname === "/genrate-payroll"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
-            </ListItemIcon>
-            <ListItemText primary="Genrate Payroll" />
-          </ListItemButton>
+  </Collapse>
+</List>
 
 
-           <ListItemButton
-            onClick={() => navigate("/payslip")}
-            selected={location.pathname === "/payslip"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
-            </ListItemIcon>
-            <ListItemText primary="PaySlip" />
-          </ListItemButton>
+
+         
+<List>
+  {/* Top-level Finance */}
+  <ListItemButton onClick={handleFinanceClick}>
+    <ListItemText
+      primary={
+        <Typography variant="h6" fontWeight="bold">
+          Finance
+        </Typography>
+      }
+    />
+    {openFinance ? <ExpandLess /> : <ExpandMore />}
+  </ListItemButton>
+
+  {/* Collapse: Sub-items under Finance */}
+  <Collapse in={openFinance} timeout="auto" unmountOnExit>
+    <List component="div" disablePadding>
+      <ListItemButton
+        sx={{ pl: 4 }}
+        onClick={() => navigate("/finance")}
+        selected={location.pathname === "/finance"}
+      >
+        <ListItemIcon sx={{ minWidth: 35 }}>
+          <AssessmentIcon />
+        </ListItemIcon>
+        <ListItemText primary="Finance" />
+      </ListItemButton>
+    </List>
+  </Collapse>
+</List>
+
+
+       
 
 
         </Box>

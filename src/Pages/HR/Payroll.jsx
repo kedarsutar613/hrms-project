@@ -166,7 +166,7 @@ const PayrollComponents = () => {
       {/* Component Code */}
       <Grid item xs={12} sm={4}>
         <Typography variant="body2" sx={{ mb: 1 }}>
-          Component Code
+          Component Code<span style={{ color: 'red' }}>*</span>
         </Typography>
         <TextField
           fullWidth
@@ -186,7 +186,7 @@ const PayrollComponents = () => {
       {/* Component Name */}
       <Grid item xs={12} sm={4}>
         <Typography variant="body2" sx={{ mb: 1 }}>
-          Component Name
+          Component Name<span style={{ color: 'red' }}>*</span>
         </Typography>
         <TextField
           fullWidth
@@ -225,33 +225,42 @@ const PayrollComponents = () => {
           <MenuItem value="">Select Type</MenuItem>
           <MenuItem value="Earning">Earning</MenuItem>
           <MenuItem value="Deduction">Deduction</MenuItem>
+            <MenuItem value="Deduction">Reimbursement</MenuItem>
+            <MenuItem value="Deduction">Employer</MenuItem>
+            <MenuItem value="Deduction">Contribution</MenuItem>
         </TextField>
       </Grid>
 
       {/* Calculation Type */}
-      <Grid item xs={12} sm={4}>
-        <Typography variant="body2" sx={{ mb: 1 }}>
-          Calculation Type
-        </Typography>
-        <TextField
-          fullWidth
-          name="calculationType"
-          value={formData.calculationType || ""}
-          onChange={handleChange}
-          variant="outlined"
-          sx={{
-            width: '330px',
-            '& .MuiInputBase-root': { height: '40px' },
-            '& .MuiOutlinedInput-input': { padding: '8px' },
-          }}
-          required
-        />
-      </Grid>
+    <Grid item xs={12} sm={4}>
+  <Typography variant="body2" sx={{ mb: 1 }}>
+    Calculation Type
+  </Typography>
+  <TextField
+    select
+    fullWidth
+    name="calculationType"
+    value={formData.calculationType || ""}
+    onChange={handleChange}
+    variant="outlined"
+    required
+    sx={{
+      width: "330px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+  >
+    <MenuItem value="">Select Calculation Type</MenuItem>
+    <MenuItem value="Percentage of Gross">Percentage of Gross</MenuItem>
+    <MenuItem value="Fixed Amount">Fixed Amount</MenuItem>
+    <MenuItem value="Formula">Formula</MenuItem>
+  </TextField>
+</Grid>
 
       {/* Value */}
       <Grid item xs={12} sm={4}>
         <Typography variant="body2" sx={{ mb: 1 }}>
-          Value
+          Value<span style={{ color: 'red' }}>*</span>
         </Typography>
         <TextField
           fullWidth
@@ -270,84 +279,109 @@ const PayrollComponents = () => {
       </Grid>
 
       {/* Taxability */}
-      <Grid item xs={12} sm={4}>
-        <Typography variant="body2" sx={{ mb: 1 }}>
-          Taxability
-        </Typography>
-        <TextField
-          fullWidth
-          name="taxability"
-          value={formData.taxability || ""}
-          onChange={handleChange}
-          variant="outlined"
-          sx={{
-            width: '330px',
-            '& .MuiInputBase-root': { height: '40px' },
-            '& .MuiOutlinedInput-input': { padding: '8px' },
-          }}
-          required
-        />
-      </Grid>
+    <Grid item xs={12} sm={4}>
+  <Typography variant="body2" sx={{ mb: 1 }}>
+    Taxability
+  </Typography>
+  <TextField
+    select
+    fullWidth
+    name="taxability"
+    value={formData.taxability || ""}
+    onChange={handleChange}
+    variant="outlined"
+    required
+    sx={{
+      width: "330px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+  >
+    <MenuItem value="">Select Taxability</MenuItem>
+    <MenuItem value="Taxable">Taxable</MenuItem>
+    <MenuItem value="Exempt">Exempt</MenuItem>
+    <MenuItem value="Partially Exempt">Partially Exempt</MenuItem>
+  </TextField>
+</Grid>
 
-      {/* Rounding Rule */}
-      <Grid item xs={12} sm={4}>
-        <Typography variant="body2" sx={{ mb: 1 }}>
-          Rounding Rule
-        </Typography>
-        <TextField
-          fullWidth
-          name="roundingRule"
-          value={formData.roundingRule || ""}
-          onChange={handleChange}
-          variant="outlined"
-          sx={{
-            width: '330px',
-            '& .MuiInputBase-root': { height: '40px' },
-            '& .MuiOutlinedInput-input': { padding: '8px' },
-          }}
-          required
-        />
-      </Grid>
+
+    <Grid item xs={12} sm={4}>
+  <Typography variant="body2" sx={{ mb: 1 }}>
+    Rounding Rule
+  </Typography>
+  <TextField
+    select
+    fullWidth
+    name="roundingRule"
+    value={formData.roundingRule || ""}
+    onChange={handleChange}
+    variant="outlined"
+    required
+    sx={{
+      width: "330px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+  >
+    <MenuItem value="">Select Rounding Rule</MenuItem>
+    <MenuItem value="No Rounding">No Rounding</MenuItem>
+    <MenuItem value="Round to Nearest 1">Round to Nearest 1</MenuItem>
+    <MenuItem value="Round to Nearest 10">Round to Nearest 10</MenuItem>
+    <MenuItem value="Round to Nearest 100">Round to Nearest 100</MenuItem>
+  </TextField>
+</Grid>
 
       {/* Pay Frequency */}
       <Grid item xs={12} sm={4}>
-        <Typography variant="body2" sx={{ mb: 1 }}>
-          Pay Frequency
-        </Typography>
-        <TextField
-          fullWidth
-          name="payFrequency"
-          value={formData.payFrequency || ""}
-          onChange={handleChange}
-          variant="outlined"
-          sx={{
-            width: '330px',
-            '& .MuiInputBase-root': { height: '40px' },
-            '& .MuiOutlinedInput-input': { padding: '8px' },
-          }}
-          required
-        />
-      </Grid>
+  <Typography variant="body2" sx={{ mb: 1 }}>
+    Pay Frequency
+  </Typography>
+  <TextField
+    select
+    fullWidth
+    name="payFrequency"
+    value={formData.payFrequency || ""}
+    onChange={handleChange}
+    variant="outlined"
+    required
+    sx={{
+      width: "330px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+  >
+    <MenuItem value="">Select Pay Frequency</MenuItem>
+    <MenuItem value="Monthly">Monthly</MenuItem>
+    <MenuItem value="Ad-hoc">Ad-hoc</MenuItem>
+  </TextField>
+</Grid>
 
-      {/* Status */}
-      <Grid item xs={12} sm={4}>
-        <Typography variant="body2" sx={{ mb: 1 }}>
-          Status
-        </Typography>
-        <TextField
-          fullWidth
-          name="status"
-          value={formData.status || ""}
-          onChange={handleChange}
-          variant="outlined"
-          sx={{
-            width: '330px',
-            '& .MuiInputBase-root': { height: '40px' },
-            '& .MuiOutlinedInput-input': { padding: '8px' },
-          }}
-          required
-        />
-      </Grid>
+
+     {/* Status */}
+<Grid item xs={12} sm={4}>
+  <Typography variant="body2" sx={{ mb: 1 }}>
+    Status
+  </Typography>
+  <TextField
+    select
+    fullWidth
+    name="status"
+    value={formData.status || ""}
+    onChange={handleChange}
+    variant="outlined"
+    required
+    sx={{
+      width: "330px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+  >
+    <MenuItem value="">Select Status</MenuItem>
+    <MenuItem value="Active">Active</MenuItem>
+    <MenuItem value="Inactive">Inactive</MenuItem>
+  </TextField>
+</Grid>
+
 
       {/* Checkboxes */}
       <Grid item xs={12} sm={4}>

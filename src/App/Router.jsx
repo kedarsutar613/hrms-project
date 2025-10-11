@@ -21,6 +21,7 @@ import SalaryTemplate from "../Pages/HR/SalaryTemplate";
 import Departments from "../Pages/HR/Departments";
 import GeneratePayroll from "../Pages/HR/GeneratePayroll";
 import PaySlip from "../Pages/HR/PaySlip";
+import Finance from "../Pages/HR/Finance";
 
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
@@ -61,6 +62,7 @@ export default function AppRouter() {
    <Route path="/department" element={<Departments/>}/>
    <Route path="/genrate-payroll" element={<GeneratePayroll/>}/>
     <Route path="/payslip" element={<PaySlip/>}/>
+    <Route path="/finance" element={<Finance/>}/>
    
    
   </Route>
