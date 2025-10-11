@@ -251,13 +251,13 @@ const handleHRClick = () => {
     <List component="div" disablePadding>
       <ListItemButton
         sx={{ pl: 4 }}
-        onClick={() => navigate("/finance")}
-        selected={location.pathname === "/finance"}
+        onClick={() => navigate("/document-verification")}
+        selected={location.pathname === "/document-verification"}
       >
         <ListItemIcon sx={{ minWidth: 35 }}>
           <AssessmentIcon />
         </ListItemIcon>
-        <ListItemText primary="Finance" />
+        <ListItemText primary="Document Verification" />
       </ListItemButton>
     </List>
   </Collapse>
