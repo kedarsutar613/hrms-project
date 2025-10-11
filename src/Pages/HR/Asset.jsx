@@ -50,7 +50,13 @@ const Assets = () => {
   const [editId, setEditId] = useState(null);
     const [selectedAsset, setSelectedAsset] = useState(null);
   const [listDialogOpen, setListDialogOpen] = useState(false); // Dialog state
-
+const [confirmationModal, setConfirmationModal] = useState({
+    open: false,
+    message: "",
+    category: "",
+    serialNumber: "",
+    employeeName: ""
+  });
   useEffect(() => {
     fetchAssets();
     fetchEmployees();
@@ -90,12 +96,40 @@ const Assets = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!assetData.category) return toast.error("Please select a category");
-    if (!assetData.modelName) return toast.error("Please enter model name");
-    if (!assetData.manufacturer) return toast.error("Please enter manufacturer");
-    if (!assetData.allocatedTo) return toast.error("Please select an employee");
 
-    const payload = { ...assetData, purchaseCost: Number(assetData.purchaseCost) || 0 };
+    // Validate required fields
+    if (!assetData.category) {
+      toast.error("Please select a category");
+      return;
+    }
+    if (!assetData.modelName) {
+      toast.error("Please enter model name");
+      return;
+    }
+    if (!assetData.manufacturer) {
+      toast.error("Please enter manufacturer");
+      return;
+    }
+    if (!assetData.allocatedTo) {
+      toast.error("Please select an employee");
+      return;
+    }
+    
+    // Prepare data with proper types
+    const payload = {
+      category: assetData.category,
+      modelName: assetData.modelName,
+      manufacturer: assetData.manufacturer,
+      serialNumber: assetData.serialNumber || "",
+      allocatedTo: assetData.allocatedTo, // Employee ObjectId
+      purchaseCost: Number(assetData.purchaseCost) || 0,
+      vendorName: assetData.vendorName || "",
+      allocationDate: assetData.allocationDate,
+      warrantyExpiry: assetData.warrantyExpiry || "",
+      force: assetData.force
+    };
+    
+    console.log("Sending payload:", payload);
 
     try {
       if (editId) {
@@ -107,10 +141,72 @@ const Assets = () => {
         toast.success("Asset added successfully!");
       }
       setAssetData(initialAssetData);
-      fetchAssets();
+      await fetchAssets();
+      setView("list");
     } catch (err) {
-      console.error(err);
-      toast.error(err.response?.data?.message || "Failed to save asset");
+      console.error("Full error:", err);
+      console.error("Error response:", err.response);
+      
+      // Check if it's a conflict error (409 status)
+      if (err.response?.status === 409 && err.response?.data?.message?.includes("already has")) {
+        // Get employee name for the confirmation modal
+        const selectedEmployee = employees.find(emp => emp._id === assetData.allocatedTo);
+        const employeeName = selectedEmployee?.name || 
+          (selectedEmployee?.firstName ? `${selectedEmployee.firstName} ${selectedEmployee.lastName || ""}`.trim() : "Unknown");
+        
+        // Show confirmation modal
+        setConfirmationModal({
+          open: true,
+          message: `This person has already allocated this ${assetData.category} asset, are you want to allocate again this asset (${assetData.category}${assetData.serialNumber ? ` - ${assetData.serialNumber}` : ""})?`,
+          category: assetData.category,
+          serialNumber: assetData.serialNumber,
+          employeeName: employeeName
+        });
+        return;
+      }
+      
+      const errorMessage = err.response?.data?.message || err.response?.data?.error || "Failed to save asset";
+      toast.error(errorMessage);
+    }
+  };
+
+    const handleConfirmationYes = async () => {
+    // Set force to true and retry the submission
+    setAssetData(prev => ({ ...prev, force: true }));
+    
+    // Close the confirmation modal
+    setConfirmationModal(prev => ({ ...prev, open: false }));
+    
+    // Retry the submission with force: true
+    const payload = {
+      category: assetData.category,
+      modelName: assetData.modelName,
+      manufacturer: assetData.manufacturer,
+      serialNumber: assetData.serialNumber || "",
+      allocatedTo: assetData.allocatedTo,
+      purchaseCost: Number(assetData.purchaseCost) || 0,
+      vendorName: assetData.vendorName || "",
+      allocationDate: assetData.allocationDate,
+      warrantyExpiry: assetData.warrantyExpiry || "",
+      force: true
+    };
+    
+    try {
+      if (editId) {
+        await assetService.updateAssets(editId, payload);
+        toast.success("Asset updated successfully!");
+        setEditId(null);
+      } else {
+        await assetService.addAssets(payload);
+        toast.success("Asset added successfully!");
+      }
+      setAssetData(initialAssetData);
+      await fetchAssets();
+      setView("list");
+    } catch (err) {
+      console.error("Error after confirmation:", err);
+      // const errorMessage = err.response?.data?.message || err.response?.data?.error || "Failed to save asset";
+      // toast.error(errorMessage);
     }
   };
 
@@ -159,6 +255,11 @@ const Assets = () => {
   const handleView = (asset) => {
     console.log("View clicked for asset:", asset);
     setSelectedAsset(asset);
+  };
+   const handleConfirmationNo = () => {
+    // Close the confirmation modal without saving
+    setConfirmationModal(prev => ({ ...prev, open: false }));
+    toast.info("Asset allocation cancelled");
   };
 
   const categoryOptions = ["Laptop", "Mobile", "Desktop", "Furniture", "Vehicle", "Others"];
@@ -490,8 +591,45 @@ const Assets = () => {
             <Button onClick={() => setSelectedAsset(null)} variant="contained" color="primary">Close</Button>
           </DialogActions>
         </Dialog>
+
+           <Dialog open={confirmationModal.open} onClose={handleConfirmationNo} maxWidth="sm" fullWidth>
+                <DialogTitle>
+                  <Typography variant="h6" color="warning.main">
+                    ⚠️ Duplicate Asset Allocation
+                  </Typography>
+                </DialogTitle>
+                <DialogContent>
+                  <Typography variant="body1" sx={{ mt: 2 }}>
+                    {confirmationModal.message}
+                  </Typography>
+                  <Box sx={{ mt: 2, p: 2, bgcolor: "#f5f5f5", borderRadius: 1 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      <strong>Employee:</strong> {confirmationModal.employeeName}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      <strong>Category:</strong> {confirmationModal.category}
+                    </Typography>
+                    {confirmationModal.serialNumber && (
+                      <Typography variant="body2" color="text.secondary">
+                        <strong>Serial Number:</strong> {confirmationModal.serialNumber}
+                      </Typography>
+                    )}
+                  </Box>
+                </DialogContent>
+                <DialogActions>
+                  <Button onClick={handleConfirmationNo} variant="outlined" color="secondary">
+                    No, Cancel
+                  </Button>
+                  <Button onClick={handleConfirmationYes} variant="contained" color="warning">
+                    Yes, Allocate Anyway
+                  </Button>
+                </DialogActions>
+              </Dialog>
       <ToastContainer position="top-right" autoClose={3000} />
+
+      
     </Box>
+    
   );
 };
 

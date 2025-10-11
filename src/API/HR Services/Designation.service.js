@@ -52,13 +52,11 @@ export class DesignationService extends BaseService {
     );
   };
 
-  // Delete a plan by id
   deleteDesignations = async (id) => {
     return this.callApi(
-      `${this.resourceUrl}/designations/${id}`,
+      `${this.resourceUrl}/designations/${id}`, // 👈 check this route
       "DELETE",
-      { "Content-Type": "application/json" },
-      {} 
-    );
+      this.headers,
+        );
   };
 }

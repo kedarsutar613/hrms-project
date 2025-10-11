@@ -570,6 +570,7 @@ const handleSubmit = async (e) => {
         resignationLetterDate: formatDate(full.resignsLetterDate),
         lastWorkingDate: formatDate(full.resignDateLWD),
         reason: full.reasonForLeaving || "",
+        dateOfDeath: formatDate(full.dateOfDeath),
         reimbursementApplicable: full.isReimbursementApplicable ? 'Yes' : 'No',
         // Permanent Address
         permFlat: full.permanentAddress?.flat || "",
@@ -2989,13 +2990,22 @@ const handleDeleteFamily = (index) => {
                           {selectedCompany.photo && (
                             <TableRow>
                               <TableCell sx={{ fontWeight: 600 }}>Photo</TableCell>
-                              <TableCell>{<img src={selectedCompany.photo?.replace(/^public\//, "/")} alt="Photo" style={{ maxWidth: "100px" }} />}</TableCell>
+                             <TableCell>
+                                   {selectedCompany.photo? (
+                                      <a href={`https://backend.revo.co.in/${selectedCompany.photo.replace(/^public[\\/]+/, '')}`} target="_blank" rel="noreferrer">View Photo</a>
+                                    ) : '-'}
+                               </TableCell>
                             </TableRow>
                           )}
                           {selectedCompany.familyPhoto && (
                             <TableRow>
                               <TableCell sx={{ fontWeight: 600 }}>Family Photo</TableCell>
-                              <TableCell>{<img src={selectedCompany.familyPhoto?.replace(/^public\//, "/")} alt="Family Photo" style={{ maxWidth: "100px" }} />}</TableCell>
+                             <TableCell>
+                                {selectedCompany.familyPhoto? (
+                                      <a href={`https://backend.revo.co.in/${selectedCompany.photo.replace(/^public[\\/]+/, '')}`} target="_blank" rel="noreferrer">View Family Photo</a>
+                                    ) : '-'}
+                                
+                                </TableCell>
                             </TableRow>
                           )}
 

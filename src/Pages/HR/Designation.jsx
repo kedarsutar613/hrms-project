@@ -163,19 +163,22 @@ const Designations = () => {
 };
 
 
- const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this designation?")) return;
-      try {
-        await designationService.deleteDesignations(id);
-      toast.success("Designation deleted successfully!");
-        fetchDesignations();
-      } catch (err) {
-      console.error("Error deleting designation:", err.response?.data || err.message);
-      toast.error(err.response?.data?.message || "Failed to delete designation");
-    }
-  };
+const handleDelete = async (id) => {
+  if (!window.confirm("Are you sure you want to delete this designation?")) return;
+
+  try {
+    await designationService.deleteDesignations(id); 
+    console.log("fg",id)
+    toast.success("Designation deleted successfully!");
+    fetchDesignations(); // refresh table
+  } catch (err) {
+    console.error("Error deleting designation:", err.response?.data || err.message);
+    toast.error(err.response?.data?.message || "Failed to delete designation");
+  }
+};
+
     const handleView = (designation) => {
-    // console.log("View clicked for designation:", designation);
+    
     setSelectedDesignation(designation);
   };
 
@@ -198,7 +201,7 @@ const Designations = () => {
           variant="outlined"
           onClick={() => {
             setOpenListModal(true);
-            fetchSalaryList();
+             fetchDesignations();
           }}
         >
           View All Designation
@@ -294,7 +297,7 @@ const Designations = () => {
           rows={3}
           sx={{
             width: '330px',
-            '& .MuiInputBase-root': { height: '80px' }, // Adjust height for multiline
+            '& .MuiInputBase-root': { height: '80px' }, 
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
         />
@@ -364,9 +367,9 @@ const Designations = () => {
                   <IconButton onClick={() => handleEdit(designation)} color="primary">
                     <EditIcon />
                   </IconButton>
-                  <IconButton onClick={() => handleDelete(designation._id)} color="error">
-                    <DeleteIcon />
-                  </IconButton>
+                 <IconButton onClick={() => handleDelete(designation._id)} color="error">
+  <DeleteIcon />
+</IconButton>
                 </TableCell>
               </TableRow>
             ))
