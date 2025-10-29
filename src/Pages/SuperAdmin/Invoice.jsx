@@ -46,11 +46,15 @@ const InvoiceMasterPage = () => {
     client: "",
     firm: "",
     dueDate: "",
+    invoiceDate: "",
     terms: "",
     taxRate: 0,
     subTotal: 0,
     total: 0,
     balanceDue: 0,
+    pan: "",
+    tan: "",
+    gst:"",
     billTo: {
       recipientName: "",
       street: "",
@@ -62,8 +66,9 @@ const InvoiceMasterPage = () => {
       recipientName: "",
       street: "",
       city: "",
-      zipCode: "",
+      
       state: "",
+      district: "",      //
     },
   });
 
@@ -169,7 +174,11 @@ const InvoiceMasterPage = () => {
         billTo: { recipientName: "", street: "", city: "", zipCode: "", state: "" },
         shipTo: { recipientName: "", street: "", city: "", zipCode: "", state: "" },
         dueDate: "",
+        invoiceDate: "",
         terms: "",
+        pan: "",
+        tan: "",
+        gst: "",
         taxRate: 0,
         subTotal: 0,
         total: 0,
@@ -189,7 +198,11 @@ const InvoiceMasterPage = () => {
       client: invoice.client,
       firm: invoice.firm,
       dueDate: invoice.dueDate,
+      invoiceDate: invoice.invoiceDate,
       terms: invoice.terms,
+      pan: invoice.pan,
+      tan: invoice.tan,
+      gst: invoice.gst,
       taxRate: invoice.taxRate,
       subTotal: invoice.subTotal,
       total: invoice.total,
@@ -268,6 +281,25 @@ const InvoiceMasterPage = () => {
                 InputLabelProps={{ shrink: true }}
               />
             </Grid>
+             <Grid item xs={12} sm={6}>
+              <label htmlFor="dueDate" style={{ marginBottom: "8px", display: "block" }}>
+               InvoiceDate
+              </label>
+              <TextField
+                id="invoiceDate"
+                name="invoiceDate"
+                type="date"
+                value={invoiceData.invoiceDate || ""}
+                onChange={handleChange}
+                variant="outlined"
+                sx={{
+                  width: "330px",
+                  "& .MuiInputBase-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                }}
+                InputLabelProps={{ shrink: true }}
+              />
+            </Grid>
 
             <Grid item xs={12} sm={6}>
               <label htmlFor="terms" style={{ marginBottom: "8px", display: "block" }}>
@@ -277,6 +309,57 @@ const InvoiceMasterPage = () => {
                 id="terms"
                 name="terms"
                 value={invoiceData.terms || ""}
+                onChange={handleChange}
+                variant="outlined"
+                sx={{
+                  width: "330px",
+                  "& .MuiInputBase-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                }}
+              />
+            </Grid>
+              <Grid item xs={12} sm={6}>
+              <label htmlFor="terms" style={{ marginBottom: "8px", display: "block" }}>
+              GST
+              </label>
+              <TextField
+                id="gst"
+                name="gst"
+                value={invoiceData.gst || ""}
+                onChange={handleChange}
+                variant="outlined"
+                sx={{
+                  width: "330px",
+                  "& .MuiInputBase-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                }}
+              />
+            </Grid>
+              <Grid item xs={12} sm={6}>
+              <label htmlFor="terms" style={{ marginBottom: "8px", display: "block" }}>
+                PAN
+              </label>
+              <TextField
+                id="pan"
+                name="pan"
+                value={invoiceData.pan || ""}
+                onChange={handleChange}
+                variant="outlined"
+                sx={{
+                  width: "330px",
+                  "& .MuiInputBase-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                }}
+              />
+            </Grid>
+              <Grid item xs={12} sm={6}>
+              <label htmlFor="terms" style={{ marginBottom: "8px", display: "block" }}>
+              TAN
+              </label>
+              <TextField
+                id="tan"
+                name="tan"
+                value={invoiceData.tan || ""}
                 onChange={handleChange}
                 variant="outlined"
                 sx={{
@@ -301,7 +384,7 @@ const InvoiceMasterPage = () => {
                 Recipient Name
               </label>
               <TextField
-                label="Recipient Name"
+               
                 name="billTo.recipientName"
                 value={invoiceData.billTo?.recipientName || ""}
                 onChange={handleChange}
@@ -315,7 +398,7 @@ const InvoiceMasterPage = () => {
                 Street
               </label>
               <TextField
-                label="Street"
+                
                 name="billTo.street"
                 value={invoiceData.billTo?.street || ""}
                 onChange={handleChange}
@@ -345,7 +428,7 @@ const InvoiceMasterPage = () => {
             </Grid>
 
             {/* Zip Code */}
-            <Grid item xs={12} sm={6}>
+            {/* <Grid item xs={12} sm={6}>
               <label htmlFor="billTo.zipCode" style={{ marginBottom: "8px", display: "block" }}>
                 Zip Code
               </label>
@@ -361,7 +444,7 @@ const InvoiceMasterPage = () => {
                   "& .MuiOutlinedInput-input": { padding: "8px" },
                 }}
               />
-            </Grid>
+            </Grid> */}
 
             {/* State */}
             <Grid item xs={12} sm={6}>
@@ -385,8 +468,8 @@ const InvoiceMasterPage = () => {
 
 
             {/* Ship To */}
-            <Grid item xs={12} sm={6} marginRight={55}>
-              <Typography variant="h6">Ship To</Typography>
+            <Grid  sm={6} marginRight={70} marginTop={10} marginLeft={-43}>
+              <Typography variant="h6">Contact Details</Typography>
             </Grid>
 
             {/* BILL TO Section */}
@@ -396,7 +479,7 @@ const InvoiceMasterPage = () => {
                   Recipient Name
                 </label>
                 <TextField
-                  label="Recipient Name"
+                
                   name="shipTo.recipientName"
                   value={invoiceData.shipTo?.recipientName || ""}
                   onChange={handleChange}
@@ -407,10 +490,10 @@ const InvoiceMasterPage = () => {
 
               <Grid item xs={12} sm={6}>
                 <label htmlFor="billTo.street" style={{ marginBottom: "8px", display: "block" }}>
-                  Street
+               Building/Street
                 </label>
                 <TextField
-                  label="Street"
+                  
                   name="shipTo.street"
                   value={invoiceData.shipTo?.street || ""}
                   onChange={handleChange}
@@ -424,7 +507,7 @@ const InvoiceMasterPage = () => {
                   City
                 </label>
                 <TextField
-                  label="City"
+                 
                   name="shipTo.city"
                   value={invoiceData.shipTo?.city || ""}
                   onChange={handleChange}
@@ -435,12 +518,12 @@ const InvoiceMasterPage = () => {
 
               <Grid item xs={12} sm={6}>
                 <label htmlFor="billTo.zipCode" style={{ marginBottom: "8px", display: "block" }}>
-                  Zip Code
+                 District
                 </label>
                 <TextField
-                  label="Zip Code"
-                  name="shipTo.zipCode"
-                  value={invoiceData.shipTo?.zipCode || ""}
+                  
+                  name="shipTo.district"
+                  value={invoiceData.shipTo?.district || ""}
                   onChange={handleChange}
                   variant="outlined"
                   sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" }, "& .MuiOutlinedInput-input": { padding: "8px" } }}
@@ -452,9 +535,37 @@ const InvoiceMasterPage = () => {
                   State
                 </label>
                 <TextField
-                  label="State"
+                
                   name="shipTo.state"
                   value={invoiceData.shipTo?.state || ""}
+                  onChange={handleChange}
+                  variant="outlined"
+                  sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" }, "& .MuiOutlinedInput-input": { padding: "8px" } }}
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={6}>
+                <label htmlFor="billTo.state" style={{ marginBottom: "8px", display: "block" }}>
+               Email
+                </label>
+                <TextField
+                
+                  name="shipTo.email"
+                  value={invoiceData.shipTo?.email || ""}
+                  onChange={handleChange}
+                  variant="outlined"
+                  sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" }, "& .MuiOutlinedInput-input": { padding: "8px" } }}
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={6}>
+                <label htmlFor="billTo.state" style={{ marginBottom: "8px", display: "block" }}>
+            Phone Number
+                </label>
+                <TextField
+                
+                  name="shipTo.email"
+                  value={invoiceData.shipTo?.phone || ""}
                   onChange={handleChange}
                   variant="outlined"
                   sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" }, "& .MuiOutlinedInput-input": { padding: "8px" } }}
@@ -463,85 +574,105 @@ const InvoiceMasterPage = () => {
             </Grid>
           </Grid>
           <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Descriotion</TableCell>
-                  <TableCell>Details</TableCell>
-                  <TableCell>Quantity</TableCell>
-                  <TableCell>Rate</TableCell>
-                  <TableCell>Amount</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {items.map((item, index) => (
-                  <TableRow key={index}>
-                    <TableCell>
-                      <TextField
-                        value={item.description}
-                        onChange={(e) => handleItemChange(index, "description", e.target.value)}
-                        variant="outlined"
-                        size="small"
-                      />
-                    </TableCell>
+        <Table>
+  <TableHead>
+    <TableRow>
+      <TableCell>Description</TableCell>
+      <TableCell>Details</TableCell>
+      <TableCell>Quantity</TableCell>
+      <TableCell>Rate</TableCell>
+      <TableCell>Tax (%)</TableCell>
+      <TableCell>Amount</TableCell>
+    </TableRow>
+  </TableHead>
 
-                    <TableCell>
-                      <TextField
-                        value={item.details}                     // <-- changed
-                        onChange={(e) => handleItemChange(index, "details", e.target.value)} // <-- changed
-                        variant="outlined"
-                        size="small"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <TextField
-                        type="number"
-                        value={item.quantity}
-                        onChange={(e) => handleItemChange(index, "quantity", e.target.value)} // ✅ use "quantity"
-                        variant="outlined"
-                        size="small"
-                      />
+  <TableBody>
+    {items.map((item, index) => (
+      <TableRow key={index}>
+        <TableCell>
+          <TextField
+            value={item.description}
+            onChange={(e) => handleItemChange(index, "description", e.target.value)}
+            variant="outlined"
+            size="small"
+          />
+        </TableCell>
 
-                    </TableCell>
-                    <TableCell>
-                      <TextField
-                        type="number"
-                        value={item.rate}
-                        onChange={(e) => handleItemChange(index, "rate", e.target.value)}
-                        variant="outlined"
-                        size="small"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <TextField
-                        type="number"
-                        value={item.amount}
-                        onChange={(e) => handleItemChange(index, "quantity", e.target.value)}
-                        variant="outlined"
-                        size="small"
-                      />
-                    </TableCell>
+        <TableCell>
+          <TextField
+            value={item.details}
+            onChange={(e) => handleItemChange(index, "details", e.target.value)}
+            variant="outlined"
+            size="small"
+          />
+        </TableCell>
 
-                  </TableRow>
-                ))}
-                <TableRow>
-                  <TableCell colSpan={6}>
-                    <Button variant="outlined" onClick={handleAddRow}>
-                      + Add New
-                    </Button>
+        <TableCell>
+          <TextField
+            type="number"
+            value={item.quantity}
+            onChange={(e) => handleItemChange(index, "quantity", e.target.value)}
+            variant="outlined"
+            size="small"
+          />
+        </TableCell>
 
-                  </TableCell>
+        <TableCell>
+          <TextField
+            type="number"
+            value={item.rate}
+            onChange={(e) => handleItemChange(index, "rate", e.target.value)}
+            variant="outlined"
+            size="small"
+          />
+        </TableCell>
 
-                </TableRow>
-              </TableBody>
+        {/* ✅ NEW Tax column */}
+        <TableCell>
+          <TextField
+            type="number"
+            value={item.tax}
+            onChange={(e) => handleItemChange(index, "tax", e.target.value)}
+            variant="outlined"
+            size="small"
+          />
+        </TableCell>
 
-            </Table>
+        {/* ✅ Calculated Amount */}
+        <TableCell>
+          <TextField
+            type="number"
+            value={(
+              (item.quantity || 0) *
+              (item.rate || 0) *
+              (1 + (item.tax || 0) / 100)
+            ).toFixed(2)}
+            variant="outlined"
+            size="small"
+            InputProps={{
+              readOnly: true,
+            }}
+          />
+        </TableCell>
+      </TableRow>
+    ))}
+
+    <TableRow>
+      <TableCell colSpan={6}>
+        <Button variant="outlined" onClick={handleAddRow}>
+          + Add New
+        </Button>
+      </TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+
 
             <Grid container spacing={2} mt={2}>
               {/* Sub Total */}
               <Grid item xs={12} sm={3}>
                 <TextField
-                  label="Sub Total"
+                  label="Total"
                   value={invoiceData.subTotal ? invoiceData.subTotal.toFixed(2) : "0.00"}
                   InputProps={{ readOnly: true }}
                   variant="outlined"
@@ -556,7 +687,7 @@ const InvoiceMasterPage = () => {
               {/* Tax Rate */}
               <Grid item xs={12} sm={3}>
                 <TextField
-                  label="Tax Rate (%)"
+                  label="Tax Total"
                   type="number"
                   value={invoiceData.taxRate || 0}
                   onChange={(e) =>
@@ -577,7 +708,7 @@ const InvoiceMasterPage = () => {
               {/* Total */}
               <Grid item xs={12} sm={3}>
                 <TextField
-                  label="Total"
+                  label=" Sub Total"
                   value={invoiceData.total ? invoiceData.total.toFixed(2) : "0.00"}
                   InputProps={{ readOnly: true }}
                   variant="outlined"

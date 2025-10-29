@@ -23,6 +23,9 @@ import GeneratePayroll from "../Pages/HR/GeneratePayroll";
 import PaySlip from "../Pages/HR/PaySlip";
 import Finance from "../Pages/HR/Finance";
 import DocumentVerifiction from "../Pages/HR/DocumentVerifiction";
+import NotificationsPage from "../Pages/HR/NotificationsPage";
+import ClaimRequest from "../Pages/HR/ClaimRequest";
+import Configuration from "../Pages/HR/Configuration";
 
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
@@ -65,8 +68,9 @@ export default function AppRouter() {
     <Route path="/payslip" element={<PaySlip/>}/>
     <Route path="/finance" element={<Finance/>}/>
      <Route path="/document-verification" element={<DocumentVerifiction/>}/>
-   
-   
+   <Route path="/notifications" element={<NotificationsPage/>}/>
+   <Route path="/claim-request" element={<ClaimRequest/>}/>
+   <Route path="/configuration" element={<Configuration/>}/>
   </Route>
 </Route>
 

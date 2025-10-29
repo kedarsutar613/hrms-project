@@ -15,11 +15,14 @@ import SearchIcon from "@mui/icons-material/Search";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import MailIcon from "@mui/icons-material/Mail";
 import LanguageIcon from "@mui/icons-material/Language";
-import { AuthService } from "../../API/Auth.service"; 
+import { AuthService } from "../../API/Auth.service";
+import { useNavigate } from "react-router-dom";
+
 
 export default function AppHeader() {
   const [anchorEl, setAnchorEl] = useState(null);
   const authService = new AuthService();
+  const navigate = useNavigate();
 
   // Open avatar menu
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
@@ -122,11 +125,12 @@ export default function AppHeader() {
             <LanguageIcon />
           </IconButton>
 
-          <IconButton color="inherit">
+          <IconButton color="inherit" onClick={() => navigate("/notifications")}>
             <Badge variant="dot" color="error">
               <NotificationsIcon />
             </Badge>
           </IconButton>
+
 
           <IconButton color="inherit">
             <Badge variant="dot" color="success">
@@ -143,7 +147,7 @@ export default function AppHeader() {
             />
           </IconButton>
 
-        
+
           <Menu
             anchorEl={anchorEl}
             open={Boolean(anchorEl)}

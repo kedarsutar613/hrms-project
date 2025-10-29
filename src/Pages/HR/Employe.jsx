@@ -34,12 +34,13 @@ import { DesignationService } from "../../API/HR Services/Designation.service";
 import { PlanService } from "../../API/SuperAdmin/PlanSubcription.Service";
 import { SalaryTemplateService } from "../../API/HR Services/SalaryTemplate.Service";
 
-import {EmployeService} from "../../API/HR Services/Employee.service"
+import { EmployeService } from "../../API/HR Services/Employee.service"
 
 import { toast } from "react-toastify";
 import { LocationService } from "../../API/SuperAdmin/Location.service";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css"
+import { Bolt } from "@mui/icons-material";
 
 
 
@@ -53,7 +54,7 @@ const deptService = new DepartmentService();
 const desigService = new DesignationService();
 
 
-const steps = ["Employe", "Finace", "Other", "Nominee", "Family"];
+const steps = ["Employee", "Finance","Salary", "Qualification", "Family", "Nominee"];
 
 const initialCompanyData = {
   code: "",
@@ -123,6 +124,7 @@ const initialCompanyData = {
   authPersonPAN: "",
   countryCode: "",
   phone: "",
+  basicFixed: 0,
 };
 
 
@@ -153,21 +155,51 @@ const Employee = () => {
     return s?.stateCode || name || "";
   };
 
+const handleChange = (e) => {
+  const { name, value, type, files } = e.target;
 
-  const handleChange = (e) => {
-    const { name, value, type, files } = e.target;
-    if (type === "file") {
-      setEmployData((prev) => ({
-        ...prev,
-        [name]: files[0],
-      }));
-    } else {
-      setEmployData((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
-    }
-  };
+  if (type === "file") {
+    setEmployData((prev) => ({
+      ...prev,
+      [name]: files[0],
+    }));
+  } else {
+    setEmployData((prev) => {
+      const updated = { ...prev, [name]: value };
+
+      // 🧮 Auto calculate Yearly = Monthly × 12
+      if (name === "monthlySalary") {
+        const monthly = parseFloat(value) || 0;
+        updated.yearlySalary = Math.round(monthly * 12);
+      }
+
+      // 🧮 Auto calculate Monthly = Yearly ÷ 12
+      if (name === "yearlySalary") {
+        const yearly = parseFloat(value) || 0;
+        updated.monthlySalary = Math.round(yearly / 12);
+      }
+
+      // 🧮 PF Calculation (Employee & Employer)
+      const basicFixed = parseFloat(prev.basicFixed) || 0;
+      if (basicFixed > 0) {
+        if (basicFixed > 15000) {
+          updated.employeePF = 1800;
+          updated.employerPf = 1800;
+        } else {
+          const pf = Math.round(basicFixed * 0.12);
+          updated.employeePF = pf;
+          updated.employerPf = pf;
+        }
+      }
+
+      return updated;
+    });
+  }
+};
+
+
+
+
   const payload = {
   };
 
@@ -251,30 +283,30 @@ const Employee = () => {
   const fetchDesignations = async () => {
     try {
       const res = await desigService.getDesignations();
-      console.log("dd",res)
+      console.log("dd", res)
       setDesignations(res?.data || []);
     } catch (err) {
       console.error("Error fetching designations:", err.message);
     }
   };
-  
-const fetchSalaryTemplates = async (designationId) => {
-  try {
-    if (!designationId) {
+
+  const fetchSalaryTemplates = async (designationId) => {
+    try {
+      if (!designationId) {
+        setSalaryTemplates([]);
+        return;
+      }
+
+      const res = await salaryTemplateService.getTemplatesByDesignation(designationId);
+      console.log("Fetched Templates for designation:", designationId, res);
+
+      const list = Array.isArray(res) ? res : res?.data || [];
+      setSalaryTemplates(list);
+    } catch (err) {
+      console.error("Error fetching salary templates:", err.message);
       setSalaryTemplates([]);
-      return;
     }
-
-    const res = await salaryTemplateService.getTemplatesByDesignation(designationId);
-    console.log("Fetched Templates for designation:", designationId, res);
-
-    const list = Array.isArray(res) ? res : res?.data || [];
-    setSalaryTemplates(list);
-  } catch (err) {
-    console.error("Error fetching salary templates:", err.message);
-    setSalaryTemplates([]);
-  }
-};
+  };
 
   const fetchCompanies = async () => {
     try {
@@ -295,234 +327,243 @@ const fetchSalaryTemplates = async (designationId) => {
     return panRegex.test(pan.toUpperCase());
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  const formData = new FormData();
+    const formData = new FormData();
 
-  // Files
-  if (employData.employeePhoto) formData.append("photo", employData.employeePhoto);
-  if (employData.familyPhoto) formData.append("familyPhoto", employData.familyPhoto);
+    // Files
+    if (employData.employeePhoto) formData.append("photo", employData.employeePhoto);
+    if (employData.familyPhoto) formData.append("familyPhoto", employData.familyPhoto);
 
-  // Core employee fields (align to backend Employee model)
-  const core = {
-    name: employData.name,
-    code: employData.code,
-    internalId: employData.internalId,
-    email: employData.email,
-    phone: employData.phone,
-    dateOfBirth: employData.dateOfBirth,
-    gender: employData.gender,
-    bloodGroup: employData.bloodGroup,
-    identityMark: employData.identityMark,
-    nationality: employData.nationality,
-    fathersName: employData.fatherName,
-    mothersName: employData.motherName,
-    maritalStatus: employData.maritalStatus,
-    dateOfMarriage: employData.dateOfMarriage,
-    spouse: employData.spouse,
-    numberOfDependents: employData.noOfDependents,
-    aadhaarNumber: employData.aadhaarNumber,
-    pan: employData.pan,
-    nasscomRegNo: employData.nasscomRegNo,
-    caste: employData.caste,
-    religion: employData.religion,
-    joiningDate: employData.joiningDate,
-    department: employData.department, // expects ObjectId
-    designation: employData.designation, // expects ObjectId
-    probationPeriod: employData.probationPeriod,
-    confirmationDate: employData.confirmationDate,
-    noticePeriod: employData.noticePeriod,
-    appraisalDate: employData.appraisalDate,
-    commitmentCompletionDate: employData.commitmentCompletionDate,
-    resignsLetterDate: employData.resignationLetterDate,
-    resignDateLWD: employData.lastWorkingDate,
-    reasonForLeaving: employData.reason,
-    dateOfDeath: employData.dateOfDeath,
-    // map UI flag to backend field name
-    isReimbursementApplicable: employData.reimbursementApplicable === 'Yes'
-  };
+    // Core employee fields (align to backend Employee model)
+    const core = {
+      name: employData.name,
+      code: employData.code,
+      // internalId: employData.internalId,
+      email: employData.email,
+      phone: employData.phone,
+      dateOfBirth: employData.dateOfBirth,
+      gender: employData.gender,
+      bloodGroup: employData.bloodGroup,
+      identityMark: employData.identityMark,
+      nationality: employData.nationality,
+      fathersName: employData.fatherName,
+      mothersName: employData.motherName,
+      maritalStatus: employData.maritalStatus,
+      dateOfMarriage: employData.dateOfMarriage,
+      spouse: employData.spouse,
+      numberOfDependents: employData.noOfDependents,
+      aadhaarNumber: employData.aadhaarNumber,
+      pan: employData.pan,
+      nasscomRegNo: employData.nasscomRegNo,
+      caste: employData.caste,
+      religion: employData.religion,
+      joiningDate: employData.joiningDate,
+      department: employData.department, // expects ObjectId
+      designation: employData.designation, // expects ObjectId
+      probationPeriod: employData.probationPeriod,
+      confirmationDate: employData.confirmationDate,
+      noticePeriod: employData.noticePeriod,
+      appraisalDate: employData.appraisalDate,
+      commitmentCompletionDate: employData.commitmentCompletionDate,
+      resignsLetterDate: employData.resignationLetterDate,
+      resignDateLWD: employData.lastWorkingDate,
+      reasonForLeaving: employData.reason,
+      dateOfDeath: employData.dateOfDeath,
+      // map UI flag to backend field name
+      isReimbursementApplicable: employData.reimbursementApplicable === 'Yes'
+    };
 
-  // Permanent and Residential Address mapping to backend schema
-  const permanentAddress = {
-    flat: employData.permFlat,
-    building: employData.permPremiseOrBuilding,
-    road: employData.permRoadStreetLane,
-    area: employData.permAreaLocation,
-    city: employData.permTownCityDistrict,
-    pin: employData.permPincode,
-    district: employData.townCityDistrict, // if separate for perm, adjust here
-    state: getStateNameByCode(employData.permState)
-  };
-  const residentialAddress = employData.resSameAsPerm ? {
-    flat: employData.permFlat,
-    building: employData.permPremiseOrBuilding,
-    road: employData.permRoadStreetLane,
-    area: employData.permAreaLocation,
-    city: employData.permTownCityDistrict,
-    pin: employData.permPincode,
-    district: employData.townCityDistrict,
-    state: getStateNameByCode(employData.permState)
-  } : {
-    flat: employData.flat,
-    building: employData.building,
-    road: employData.road,
-    area: employData.area,
-    city: employData.city,
-    pin: employData.pin,
-    district: employData.townCityDistrict,
-    state: getStateNameByCode(employData.state)
-  };
+    // Permanent and Residential Address mapping to backend schema
+    const permanentAddress = {
+      flat: employData.permFlat,
+      building: employData.permPremiseOrBuilding,
+      road: employData.permRoadStreetLane,
+      area: employData.permAreaLocation,
+      city: employData.permTownCityDistrict,
+      pin: employData.permPincode,
+      district: employData.townCityDistrict, // if separate for perm, adjust here
+      state: getStateNameByCode(employData.permState)
+    };
+    const residentialAddress = employData.resSameAsPerm ? {
+      flat: employData.permFlat,
+      building: employData.permPremiseOrBuilding,
+      road: employData.permRoadStreetLane,
+      area: employData.permAreaLocation,
+      city: employData.permTownCityDistrict,
+      pin: employData.permPincode,
+      district: employData.townCityDistrict,
+      state: getStateNameByCode(employData.permState)
+    } : {
+      flat: employData.flat,
+      building: employData.building,
+      road: employData.road,
+      area: employData.area,
+      city: employData.city,
+      pin: employData.pin,
+      district: employData.townCityDistrict,
+      state: getStateNameByCode(employData.state)
+    };
 
-  // Finance details align to EmployeeFinance model
-  const financeDetails = {
-    bankName: employData.bankName,
-    bankBranch: employData.bankBranch,
-    bankIFSC: employData.bankIFSC,
-    address: employData.bankAddress,
-    nameAsPerAccount: employData.nameAsPerAccount,
-    salaryAccountNumber: employData.salaryAccountNumber,
-    // normalize to backend enum values
-    paymentMode: employData.paymentMode === 'Transfer' ? 'Bank Transfer' : employData.paymentMode,
-    accountType: employData.accountType === 'Salary' ? 'Savings' : employData.accountType,
-    bankRefNo: employData.bankRefNo,
-    wardCircleRange: employData.wardCircleRange,
-    licPolicyNumber: employData.licPolicyNumber,
-    policyTerm: employData.policyTerm,
-    licId: employData.licId,
-    annualRenewalDate: employData.annualRenewalDate,
-    isHraApplicable: employData.hraApplicable === 'Yes',
-    isBonusApplicable: employData.bonusApplicable === 'Yes',
-    isGratuityApplicable: employData.gratuityApplicable === 'Yes',
-    isLwfApplicable: employData.lwfApplicable === 'Yes',
-    pfApplicable: employData.pfApplicable,
-    isRegisteredInPMRPY: employData.registeredInPMRPY === 'Yes',
-    isAlreadyMemberOfPF: Boolean(employData.pfMember),
-    pfJoiningDate: employData.pfJoiningDate,
-    pfNumber: employData.pfNumber,
-    pfLastDate: employData.pfLastDate,
-    uan: employData.uan,
-    isPensionApplicable: employData.pensionApplicable === 'Yes',
-    isPensionOnHigherWages: employData.pensionOnHigherWages === 'Yes',
-    isEsiApplicable: employData.esiApplicable === 'Yes',
-    esiJoiningDate: employData.esiJoiningDate,
-    esiNumber: employData.esiNumber,
-    esiLastDate: employData.esiLastDate,
-    educationalQualification: employData.educationalQualification,
-    nationality: employData.nationality,
-    isPhysicallyHandicapped: employData.physicallyHandicapped === 'Yes',
-    category: employData.category,
-    noLimit: employData.noLimit === 'Yes',
-    salaryTemplate: employData.salaryTemplate // expects ObjectId
-  };
+    // Finance details align to EmployeeFinance model
+    const financeDetails = {
+      bankName: employData.bankName,
+      bankBranch: employData.bankBranch,
+      bankIFSC: employData.bankIFSC,
+      address: employData.bankAddress,
+      nameAsPerAccount: employData.nameAsPerAccount,
+      salaryAccountNumber: employData.salaryAccountNumber,
+      // normalize to backend enum values
+      paymentMode: employData.paymentMode === 'Transfer' ? 'Bank Transfer' : employData.paymentMode,
+      accountType: employData.accountType === 'Salary' ? 'Savings' : employData.accountType,
+      bankRefNo: employData.bankRefNo,
+      wardCircleRange: employData.wardCircleRange,
+      licPolicyNumber: employData.licPolicyNumber,
+      policyTerm: employData.policyTerm,
+      licId: employData.licId,
+      annualRenewalDate: employData.annualRenewalDate,
+      isHraApplicable: employData.hraApplicable === 'Yes',
+      isBonusApplicable: employData.bonusApplicable === 'Yes',
+      isGratuityApplicable: employData.gratuityApplicable === 'Yes',
+      isLwfApplicable: employData.lwfApplicable === 'Yes',
+      pfApplicable: employData.pfApplicable,
+      isRegisteredInPMRPY: employData.registeredInPMRPY === 'Yes',
+      isAlreadyMemberOfPF: Boolean(employData.pfMember),
+      pfJoiningDate: employData.pfJoiningDate,
+      pfNumber: employData.pfNumber,
+      pfLastDate: employData.pfLastDate,
+      uan: employData.uan,
+      isPensionApplicable: employData.pensionApplicable === 'Yes',
+      isPensionOnHigherWages: employData.pensionOnHigherWages === 'Yes',
+      isEsiApplicable: employData.esiApplicable === 'Yes',
+      esiJoiningDate: employData.esiJoiningDate,
+      esiNumber: employData.esiNumber,
+      esiLastDate: employData.esiLastDate,
+      educationalQualification: employData.educationalQualification,
+      nationality: employData.nationality,
+      isPhysicallyHandicapped: employData.physicallyHandicapped === 'Yes',
+      category: employData.category,
+      noLimit: employData.noLimit === 'Yes',
+      salaryTemplate: employData.salaryTemplate ,
+       monthlySalary: employData.monthlySalary || 0,
+  yearlySalary: employData.yearlySalary || 0,
+  employeePF: employData.employeePF || 0,
+  employeeESIC: employData.employeeESIC || 0,
+  mlwf: employData.mlwf || 0,
+  employerPf: employData.employerPf || 0,
+  employerESIC: employData.employerESIC || 0,
+  bonus: employData.bonus || 0,
+  ctc: employData.ctc || 0,
+    };
 
-  // Other details align to EmployeeOther model
-  const otherDetails = {
-    recruitmentAgency: employData.recruitmentAgency,
-    workLocation: employData.workLocation,
-    companyVehicle: employData.companyVehicle,
-    corpCreditCardNumber: employData.corpCreditCard,
-    laptops: employData.laptops ? [employData.laptops] : [],
-    bankMandate: employData.bankMandate,
-    // coerce to allowed enum values
-    employmentStatus: ['Active','Inactive','On Notice','Terminated'].includes(employData.employmentStatus)
-      ? employData.employmentStatus
-      : undefined,
-    transportRoute: employData.transportRoute,
-    educationalDetails: (Array.isArray(education) ? education : []).map((e, idx) => ({
+    // Other details align to EmployeeOther model
+    const otherDetails = {
+      recruitmentAgency: employData.recruitmentAgency,
+      workLocation: employData.workLocation,
+      companyVehicle: employData.companyVehicle,
+      corpCreditCardNumber: employData.corpCreditCard,
+      laptops: employData.laptops ? [employData.laptops] : [],
+      bankMandate: employData.bankMandate,
+      // coerce to allowed enum values
+      employmentStatus: ['Active', 'Inactive', 'On Notice', 'Terminated'].includes(employData.employmentStatus)
+        ? employData.employmentStatus
+        : undefined,
+      transportRoute: employData.transportRoute,
+      educationalDetails: (Array.isArray(education) ? education : []).map((e, idx) => ({
+        srNo: idx + 1,
+        qualification: e.qualification,
+        university: e.university,
+        subject: e.subject,
+        year: e.year ? Number(e.year) : undefined,
+        percentage: e.percentage
+      }))
+    };
+
+    // Family details align to EmployeeFamily model
+    const familyDetails = (Array.isArray(familyMembers) ? familyMembers : []).map((m, idx) => ({
       srNo: idx + 1,
-      qualification: e.qualification,
-      university: e.university,
-      subject: e.subject,
-      year: e.year ? Number(e.year) : undefined,
-      percentage: e.percentage
-    }))
+      name: m.name,
+      relation: m.relationWithEmployee,
+      dateOfBirth: m.dateOfBirth,
+      isResidingWith: m.residingWithEmployee === 'Yes' || m.residingWithEmployee === true,
+      aadhaarNumber: m.aadhaarNumber,
+      address: m.address,
+      district: m.district,
+      state: m.state
+    }));
+
+    // Nominee details align to EmployeeNominee model
+    const nomineeDetails = (Array.isArray(nominees) ? nominees : []).map((n, idx) => ({
+      srNo: idx + 1,
+      name: n.name,
+      relation: n.relationWithEmployee,
+      dateOfBirth: n.dateOfBirth,
+      maritalStatus: n.maritalStatus,
+      religion: n.religion,
+      fatherOrHusbandName: n.fatherOrHusbandName,
+      isResidingWith: n.residingWithEmployee === 'Yes' || n.residingWithEmployee === true,
+      aadhaarNumber: n.aadhaarNumber,
+      address: n.address,
+      district: n.district,
+      state: n.state,
+      pin: n.pin,
+      gratuityProportion: n.proportionToPratuity,
+      guardianName: n.guardianName,
+      guardianAddress: n.guardianAddress,
+      guardianRelationWithNominee: n.relationWithNominee
+    }));
+
+    // Append to FormData
+    Object.entries(core).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") formData.append(k, v);
+    });
+
+    // Send address fields as dotted keys so backend doesn't need changes
+    Object.entries(permanentAddress).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") formData.append(`permanentAddress.${k}`, v);
+    });
+    Object.entries(residentialAddress).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") formData.append(`residentialAddress.${k}`, v);
+    });
+
+    // For create: send nested JSON payloads; for update: skip (backend update expects objects, not JSON strings)
+    if (!editId) {
+      if (financeDetails.salaryTemplate) {
+        formData.append('financeDetails', JSON.stringify(financeDetails));
+      }
+      formData.append('otherDetails', JSON.stringify(otherDetails));
+      formData.append('familyDetails', JSON.stringify(familyDetails));
+      formData.append('nomineeDetails', JSON.stringify(nomineeDetails));
+    }
+
+    // Debug
+    try {
+      const dbg = {};
+      formData.forEach((v, k) => { dbg[k] = v instanceof File ? `(File: ${v.name})` : v; });
+      console.log('Employee FormData', dbg);
+    } catch { }
+
+    try {
+      if (!editId && !financeDetails.salaryTemplate) {
+        toast.error("Please select a Salary Template in Finance section");
+        return;
+      }
+      if (editId) {
+        await employeService.updateEmploye(editId, formData);
+        toast.success("Employee updated successfully!");
+      } else {
+        await employeService.addEmploye(formData);
+        toast.success("Employee added successfully!");
+      }
+      await fetchCompanies();
+      setView('list');
+    } catch (err) {
+      console.error("Full error object:", err);
+      console.error("Error response:", err.response);
+      toast.error(err.response?.data?.message || "Failed to save employee");
+    }
   };
-
-  // Family details align to EmployeeFamily model
-  const familyDetails = (Array.isArray(familyMembers) ? familyMembers : []).map((m, idx) => ({
-    srNo: idx + 1,
-    name: m.name,
-    relation: m.relationWithEmployee,
-    dateOfBirth: m.dateOfBirth,
-    isResidingWith: m.residingWithEmployee === 'Yes' || m.residingWithEmployee === true,
-    aadhaarNumber: m.aadhaarNumber,
-    address: m.address,
-    district: m.district,
-    state: m.state
-  }));
-
-  // Nominee details align to EmployeeNominee model
-  const nomineeDetails = (Array.isArray(nominees) ? nominees : []).map((n, idx) => ({
-    srNo: idx + 1,
-    name: n.name,
-    relation: n.relationWithEmployee,
-    dateOfBirth: n.dateOfBirth,
-    maritalStatus: n.maritalStatus,
-    religion: n.religion,
-    fatherOrHusbandName: n.fatherOrHusbandName,
-    isResidingWith: n.residingWithEmployee === 'Yes' || n.residingWithEmployee === true,
-    aadhaarNumber: n.aadhaarNumber,
-    address: n.address,
-    district: n.district,
-    state: n.state,
-    pin: n.pin,
-    gratuityProportion: n.proportionToPratuity,
-    guardianName: n.guardianName,
-    guardianAddress: n.guardianAddress,
-    guardianRelationWithNominee: n.relationWithNominee
-  }));
-
-  // Append to FormData
-  Object.entries(core).forEach(([k, v]) => {
-    if (v !== undefined && v !== null && v !== "") formData.append(k, v);
-  });
-
-  // Send address fields as dotted keys so backend doesn't need changes
-  Object.entries(permanentAddress).forEach(([k, v]) => {
-    if (v !== undefined && v !== null && v !== "") formData.append(`permanentAddress.${k}`, v);
-  });
-  Object.entries(residentialAddress).forEach(([k, v]) => {
-    if (v !== undefined && v !== null && v !== "") formData.append(`residentialAddress.${k}`, v);
-  });
-
-  // For create: send nested JSON payloads; for update: skip (backend update expects objects, not JSON strings)
-  if (!editId) {
-    if (financeDetails.salaryTemplate) {
-  formData.append('financeDetails', JSON.stringify(financeDetails));
-    }
-  formData.append('otherDetails', JSON.stringify(otherDetails));
-  formData.append('familyDetails', JSON.stringify(familyDetails));
-  formData.append('nomineeDetails', JSON.stringify(nomineeDetails));
-  }
-
-  // Debug
-  try {
-    const dbg = {};
-    formData.forEach((v, k) => { dbg[k] = v instanceof File ? `(File: ${v.name})` : v; });
-    console.log('Employee FormData', dbg);
-  } catch {}
-
-  try {
-    if (!editId && !financeDetails.salaryTemplate) {
-      toast.error("Please select a Salary Template in Finance section");
-      return;
-    }
-    if (editId) {
-      await employeService.updateEmploye(editId, formData);
-      toast.success("Employee updated successfully!");
-    } else {
-      await employeService.addEmploye(formData);
-      toast.success("Employee added successfully!");
-    }
-    await fetchCompanies();
-    setView('list');
-  } catch (err) {
-    console.error("Full error object:", err);
-    console.error("Error response:", err.response);
-    toast.error(err.response?.data?.message || "Failed to save employee");
-  }
-};
 
 
 
@@ -759,37 +800,37 @@ const handleSubmit = async (e) => {
 
 
 
-const [education, setEducation] = useState([
-  {
-    qualification: "",
-    university: "",
-    subject: "",
-    year: "",
-    percentage: "",
-  },
-]);
-
-
-const handleEducationChange = (index, field, value) => {
-  const updated = [...education];
-  updated[index][field] = value;
-  setEducation(updated);
-};
-
-
-const handleAddEducation = () => {
-  setEducation([
-    ...education,
-    { qualification: "", university: "", subject: "", year: "", percentage: "" },
+  const [education, setEducation] = useState([
+    {
+      qualification: "",
+      university: "",
+      subject: "",
+      year: "",
+      percentage: "",
+    },
   ]);
-};
 
-// 4. Delete row
-const handleDeleteEducation = (index) => {
-  const updated = [...education];
-  updated.splice(index, 1);
-  setEducation(updated);
-};
+
+  const handleEducationChange = (index, field, value) => {
+    const updated = [...education];
+    updated[index][field] = value;
+    setEducation(updated);
+  };
+
+
+  const handleAddEducation = () => {
+    setEducation([
+      ...education,
+      { qualification: "", university: "", subject: "", year: "", percentage: "" },
+    ]);
+  };
+
+  // 4. Delete row
+  const handleDeleteEducation = (index) => {
+    const updated = [...education];
+    updated.splice(index, 1);
+    setEducation(updated);
+  };
 
   const handleDelete = async (id) => {
     if (!id) {
@@ -811,30 +852,7 @@ const handleDeleteEducation = (index) => {
   };
 
   // State
-const [familyMembers, setFamilyMembers] = useState([
-  {
-    name: "",
-    address: "",
-    district: "",
-    state: "",
-    relationWithEmployee: "",
-    dateOfBirth: "",
-    residingWithEmployee: "",
-    aadhaarNumber: "",
-  },
-]);
-
-// Handle change
-const handleFamilyChange = (index, field, value) => {
-  const updated = [...familyMembers];
-  updated[index][field] = value;
-  setFamilyMembers(updated);
-};
-
-// Add new
-const handleAddFamily = () => {
-  setFamilyMembers([
-    ...familyMembers,
+  const [familyMembers, setFamilyMembers] = useState([
     {
       name: "",
       address: "",
@@ -846,14 +864,48 @@ const handleAddFamily = () => {
       aadhaarNumber: "",
     },
   ]);
+
+
+  // 👉 Helper: Calculate PF (Employee + Employer)
+const computePF = (basicFixed) => {
+  const basic = Number(basicFixed) || 0;
+  if (basic <= 0) return 0;
+  return basic > 15000 ? 1800 : Math.round(basic * 0.12);
 };
 
-// Delete row
-const handleDeleteFamily = (index) => {
-  const updated = [...familyMembers];
-  updated.splice(index, 1);
-  setFamilyMembers(updated);
-};
+
+
+
+  // Handle change
+  const handleFamilyChange = (index, field, value) => {
+    const updated = [...familyMembers];
+    updated[index][field] = value;
+    setFamilyMembers(updated);
+  };
+
+  // Add new
+  const handleAddFamily = () => {
+    setFamilyMembers([
+      ...familyMembers,
+      {
+        name: "",
+        address: "",
+        district: "",
+        state: "",
+        relationWithEmployee: "",
+        dateOfBirth: "",
+        residingWithEmployee: "",
+        aadhaarNumber: "",
+      },
+    ]);
+  };
+
+  // Delete row
+  const handleDeleteFamily = (index) => {
+    const updated = [...familyMembers];
+    updated.splice(index, 1);
+    setFamilyMembers(updated);
+  };
 
 
   const handleView = async (row) => {
@@ -869,7 +921,7 @@ const handleDeleteFamily = (index) => {
           if (templateObj && templateObj.templateName) {
             full.salaryTemplate = { templateName: templateObj.templateName };
           }
-        } catch {}
+        } catch { }
       }
       setSelectedCompany(full);
     } catch (e) {
@@ -889,7 +941,7 @@ const handleDeleteFamily = (index) => {
     updated.splice(index, 1);
     setNominees(updated);
   };
-  
+
 
 
   const renderStep1 = () => (
@@ -898,9 +950,9 @@ const handleDeleteFamily = (index) => {
       <Grid container spacing={3} justifyContent="flex-start">
         {/* Code */}
         <Grid item>
-         <label htmlFor="aadhaarNumber" style={{ marginBottom: '8px', display: 'block' }}>
-  Aadhaar Number<span style={{ color: 'red' }}>*</span>
-</label>
+          <label htmlFor="aadhaarNumber" style={{ marginBottom: '8px', display: 'block' }}>
+            Aadhaar Number<span style={{ color: 'red' }}>*</span>
+          </label>
 
           <TextField
             id="aadhaarNumber"
@@ -908,11 +960,11 @@ const handleDeleteFamily = (index) => {
             value={employData.aadhaarNumber}
             variant="outlined"
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
 
-      
+
         <Grid item>
           <label htmlFor="code" style={{ marginBottom: '8px', display: 'block' }}>Code<span style={{ color: 'red' }}>*</span></label>
           <TextField
@@ -921,12 +973,12 @@ const handleDeleteFamily = (index) => {
             value={employData.code}
             variant="outlined"
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '100px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
 
-   {/* Internal ID */}
-        <Grid item>
+        {/* Internal ID */}
+        {/* <Grid item>
           <label htmlFor="internalId" style={{ marginBottom: '8px', display: 'block' }}>Internal ID<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="internalId"
@@ -934,9 +986,9 @@ const handleDeleteFamily = (index) => {
             value={employData.internalId || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '100px', '& .MuiInputBase-root': { height: '40px' } }}
           />
-        </Grid>
+        </Grid> */}
         {/* Name */}
         <Grid item>
           <label htmlFor="companyName" style={{ marginBottom: '8px', display: 'block' }}>Employee Name<span style={{ color: 'red' }}>*</span></label>
@@ -956,9 +1008,28 @@ const handleDeleteFamily = (index) => {
         </Grid>
       </Grid>
 
-     <label htmlFor="permFlat" style={{ marginBottom: '8px', display: 'block' }}>Permanent Address</label>
-<Grid container spacing={3} marginTop={-1}>
-  <Grid item>
+  <div
+  style={{
+    display: 'block', 
+    marginTop: '-10px',
+    marginLeft: '0',  
+    marginBottom: '2px',
+    fontSize: '18px',
+    fontWeight: 700,
+    color: '#444',
+    textAlign: 'left', 
+    width: '100%',
+  }}
+>
+  Permanent Address
+</div>
+
+
+
+
+
+
+      {/* <Grid item>
      <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Flat</label>
     <TextField
       id="permFlat"
@@ -967,22 +1038,10 @@ const handleDeleteFamily = (index) => {
       variant="outlined"
       onChange={handleChange}
   
-      sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+      sx={{ width: '180px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
     />
-  </Grid>
-  <Grid item>
-     <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Building</label>
-    <TextField
-      id="permPremiseOrBuilding"
-      name="permPremiseOrBuilding"
-      value={employData.permPremiseOrBuilding}
-      variant="outlined"
-      onChange={handleChange}
-     
-      sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-    />
-  </Grid>
-  <Grid item>
+  </Grid> */}
+      {/* <Grid item>
      <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Road</label>
     <TextField
       id="permRoadStreetLane"
@@ -991,103 +1050,116 @@ const handleDeleteFamily = (index) => {
       variant="outlined"
       onChange={handleChange}
 
-      sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+      sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
     />
-  </Grid>
-  <Grid container spacing={3} marginTop={-1}>
-  <Grid item>
-     <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Area</label>
-    <TextField
-      id="permAreaLocation"
-      name="permAreaLocation"
-      value={employData.permAreaLocation}
-      variant="outlined"
-      onChange={handleChange}
-     
-      sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-    />
-  </Grid>
-  <Grid item>
-     <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>City</label>
-    <TextField
-      id="permTownCityDistrict"
-      name="permTownCityDistrict"
-      value={employData.permTownCityDistrict}
-      variant="outlined"
-      onChange={handleChange}
-   
-      sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-    />
-  </Grid>
-  <Grid item>
-      <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>PIN</label>
-    <TextField
-      id="permPincode"
-      name="permPincode"
-      value={employData.permPincode}
-      variant="outlined"
-      onChange={handleChange}
-      
-      sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-    />
-  </Grid>
-  </Grid>
-   <Grid container spacing={3} marginTop={-1}>
-  <Grid item>
-  <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>State</label>
-    <TextField
-      id="permState"
-      name="permState"
-      select
-      value={employData.permState || ""}
-        onChange={(e) => {
-        const selectedState = e.target.value;
-        setEmployData(prev => ({
-          ...prev,
-          permState: selectedState,
-          permTownCityDistrict: "",
-        }));
-        fetchDistricts(selectedState);
-      }}
-    
-      sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-    >
-      {states.map(s => <MenuItem key={s.stateCode} value={s.stateCode}>{s.stateName}</MenuItem>)}
-    </TextField>
-  </Grid>
-            <Grid item>
-  <label htmlFor="townCityDistrict" style={{ marginBottom: '8px', display: 'block' }}>
-    District
-  </label>
-  <TextField
-    id="townCityDistrict"
-    name="townCityDistrict"
-    select
-    value={employData.townCityDistrict || ""}
-    onChange={handleChange}
-    variant="outlined"
-    sx={{
-      width: '330px',
-      '& .MuiInputBase-root': { height: '40px' },
-      '& .MuiOutlinedInput-input': { padding: '8px' },
-    }}
-  >
-    {districts.length > 0 ? (
-      districts.map((district, index) => (
-        <MenuItem key={index} value={district}>
-          {district}
-        </MenuItem>
-      ))
-    ) : (
-      <MenuItem disabled>Select a state first</MenuItem>
-    )}
-  </TextField>
-</Grid>
+  </Grid> */}
+      <Grid item>
+        <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Flat / Building Name</label>
+        <TextField
+          id="permPremiseOrBuilding"
+          name="permPremiseOrBuilding"
+          value={employData.permPremiseOrBuilding}
+          variant="outlined"
+          onChange={handleChange}
 
-</Grid>
-</Grid>
+          sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+        />
+      </Grid>
 
-      <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Residential Address</label>
+      {/* <Grid container  marginTop={-1}> */}
+      <Grid item>
+        <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Area</label>
+        <TextField
+          id="permAreaLocation"
+          name="permAreaLocation"
+          value={employData.permAreaLocation}
+          variant="outlined"
+          onChange={handleChange}
+
+          sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+        />
+      </Grid>
+      <Grid item>
+        <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>City</label>
+        <TextField
+          id="permTownCityDistrict"
+          name="permTownCityDistrict"
+          value={employData.permTownCityDistrict}
+          variant="outlined"
+          onChange={handleChange}
+
+          sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+        />
+      </Grid>
+      <Grid item>
+        <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>PIN</label>
+        <TextField
+          id="permPincode"
+          name="permPincode"
+          value={employData.permPincode}
+          variant="outlined"
+          onChange={handleChange}
+
+          sx={{ width: '100px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+        />
+      </Grid>
+
+
+      <Grid item>
+        <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>State</label>
+        <TextField
+          id="permState"
+          name="permState"
+          select
+          value={employData.permState || ""}
+          onChange={(e) => {
+            const selectedState = e.target.value;
+            setEmployData(prev => ({
+              ...prev,
+              permState: selectedState,
+              permTownCityDistrict: "",
+            }));
+            fetchDistricts(selectedState);
+          }}
+
+          sx={{ width: '180px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+        >
+          {states.map(s => <MenuItem key={s.stateCode} value={s.stateCode}>{s.stateName}</MenuItem>)}
+        </TextField>
+      </Grid>
+      <Grid item>
+        <label htmlFor="townCityDistrict" style={{ marginBottom: '5px', display: 'block' ,marginTop: '-14px' }}>
+          District
+        </label>
+        <TextField
+          id="townCityDistrict"
+          name="townCityDistrict"
+          select
+          value={employData.townCityDistrict || ""}
+          onChange={handleChange}
+          variant="outlined"
+          sx={{
+            width: '170px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+        >
+          {districts.length > 0 ? (
+            districts.map((district, index) => (
+              <MenuItem key={index} value={district}>
+                {district}
+              </MenuItem>
+            ))
+          ) : (
+            <MenuItem disabled>Select a state first</MenuItem>
+          )}
+        </TextField>
+      </Grid>
+
+
+
+      <label htmlFor="flat" style={{ marginBottom: '2px', display: 'block', marginTop: "70px", marginLeft: "-190px", fontSize: '18px',
+      fontWeight: 700, }}>Residential Address</label>
       <FormControlLabel
         control={
           <Checkbox
@@ -1125,10 +1197,10 @@ const handleDeleteFamily = (index) => {
           />
         }
         label="Same as Permanent Address"
-        sx={{ mb: 1 }}
+        sx={{ mb: 1, mt: "60px", marginLeft: "20px" }}
       />
 
-      <Grid container spacing={3} marginTop={-1}>
+      <Grid container spacing={3} marginTop={-3}>
 
         <Grid item>
           <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Flat</label>
@@ -1138,7 +1210,7 @@ const handleDeleteFamily = (index) => {
             value={employData.flat}
             variant="outlined"
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
 
@@ -1150,7 +1222,7 @@ const handleDeleteFamily = (index) => {
             value={employData.building}
             variant="outlined"
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
         <Grid item>
@@ -1161,51 +1233,49 @@ const handleDeleteFamily = (index) => {
             value={employData.road}
             variant="outlined"
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
 
-        <Grid container spacing={3} marginTop={-1}>
-          <Grid item >
-            <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Area</label>
-            <TextField
-              id="area"
-              name="area"
-              value={employData.area}
-              variant="outlined"
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            />
-          </Grid>
-          <Grid item>
-            <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>City</label>
-            <TextField
-              id="city"
-              name="city"
-              value={employData.city}
-              variant="outlined"
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            />
-          </Grid>
-          <Grid item>
-            <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>PIN</label>
-            <TextField
-              id="pin"
-              name="pin"
-              value={employData.pin}
-              variant="outlined"
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            />
-          </Grid>
+        <Grid item >
+          <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Area</label>
+          <TextField
+            id="area"
+            name="area"
+            value={employData.area}
+            variant="outlined"
+            onChange={handleChange}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+          />
+        </Grid>
+        <Grid item>
+          <label htmlFor="flat" style={{ marginBottom: '5px', display: 'block',marginTop:'-16px' }}>City</label>
+          <TextField
+            id="city"
+            name="city"
+            value={employData.city}
+            variant="outlined"
+            onChange={handleChange}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+          />
+        </Grid>
+        <Grid item>
+          <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-16px' }}>PIN</label>
+          <TextField
+            id="pin"
+            name="pin"
+            value={employData.pin}
+            variant="outlined"
+            onChange={handleChange}
+            sx={{ width: '100px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+          />
         </Grid>
 
         <Grid container spacing={3} marginTop={-1}>
           <Grid item>
             <label
               htmlFor="state"
-              style={{ marginBottom: "8px", display: "block" }}
+              style={{ marginBottom: "8px", display: "block",marginTop:'-10px' }}
             >
               State
             </label>
@@ -1225,7 +1295,7 @@ const handleDeleteFamily = (index) => {
               }}
               variant="outlined"
               sx={{
-                width: "330px",
+                width: "230px",
                 "& .MuiInputBase-root": { height: "40px" },
                 "& .MuiOutlinedInput-input": { padding: "8px" },
               }}
@@ -1244,101 +1314,102 @@ const handleDeleteFamily = (index) => {
 
 
 
-        <Grid item>
-  <label htmlFor="townCityDistrict" style={{ marginBottom: '8px', display: 'block' }}>
-    District
-  </label>
-  <TextField
-    id="townCityDistrict"
-    name="townCityDistrict"
-    select
-    value={employData.townCityDistrict || ""}
-    onChange={handleChange}
-    variant="outlined"
-    sx={{
-      width: '330px',
-      '& .MuiInputBase-root': { height: '40px' },
-      '& .MuiOutlinedInput-input': { padding: '8px' },
-    }}
-  >
-    {districts.length > 0 ? (
-      districts.map((district, index) => (
-        <MenuItem key={index} value={district}>
-          {district}
-        </MenuItem>
-      ))
-    ) : (
-      <MenuItem disabled>Select a state first</MenuItem>
-    )}
-  </TextField>
-</Grid>
+          <Grid item>
+            <label htmlFor="townCityDistrict" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-10px'}}>
+              District
+            </label>
+            <TextField
+              id="townCityDistrict"
+              name="townCityDistrict"
+              select
+              value={employData.townCityDistrict || ""}
+              onChange={handleChange}
+              variant="outlined"
+              sx={{
+                width: '230px',
+                '& .MuiInputBase-root': { height: '40px' },
+                '& .MuiOutlinedInput-input': { padding: '8px' },
+              }}
+            >
+              {districts.length > 0 ? (
+                districts.map((district, index) => (
+                  <MenuItem key={index} value={district}>
+                    {district}
+                  </MenuItem>
+                ))
+              ) : (
+                <MenuItem disabled>Select a state first</MenuItem>
+              )}
+            </TextField>
+          </Grid>
 
 
         </Grid>
       </Grid>
 
 
-      <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Employee / HR Details</label>
+      <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' ,fontSize: '18px',
+      fontWeight: 700,}}>Employee / HR Details</label>
       <Grid container spacing={3} marginTop={-1}>
 
         {/* Extra Employee / HR Fields */}
 
         {/* Email */}
-      <Grid item>
-          <label htmlFor="email" style={{ marginBottom: '8px', display: 'block' }}>Email<span style={{ color: 'red' }}>*</span></label>
+        <Grid item>
+          <label htmlFor="email" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-8px'}}>Email<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="email"
             name="email"
             value={employData.email || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
 
-      <Grid item>
-        <label htmlFor="department" style={{ marginBottom: '8px', display: 'block' }}>Department<span style={{ color: 'red' }}>*</span></label>
-        <TextField
-          select
-          id="department"
-          name="department"
-          value={employData.department || ""}
-          onChange={handleChange}
-          sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
-        >
-          {departments.map(d => (
-            <MenuItem key={d._id} value={d._id}>{d.name || d.departmentName}</MenuItem>
-          ))}
-        </TextField>
-      </Grid>
+        <Grid item>
+          <label htmlFor="department" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-8px'}}>Department<span style={{ color: 'red' }}>*</span></label>
+          <TextField
+            select
+            id="department"
+            name="department"
+            value={employData.department || ""}
+            onChange={handleChange}
+            sx={{ width: '180px', '& .MuiInputBase-root': { height: '40px' } }}
+          >
+            {departments.map(d => (
+              <MenuItem key={d._id} value={d._id}>{d.name || d.departmentName}</MenuItem>
+            ))}
+          </TextField>
+        </Grid>
 
-      <Grid item>
-        <label htmlFor="designation" style={{ marginBottom: '8px', display: 'block' }}>Designation<span style={{ color: 'red' }}>*</span></label>
-       <TextField
-  select
-  id="designation"
-  name="designation"
-  value={employData.designation || ""}
-  onChange={(e) => {
-    handleChange(e); // updates employData.designation
-    const designationId = e.target.value; // 👈 this is g._id
-    fetchSalaryTemplates(designationId); // 👈 pass id to API
-    setEmployData((prev) => ({ ...prev, salaryTemplate: "" }));
-  }}
-  sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" } }}
->
-  {designations.map((g) => (
-    <MenuItem key={g._id} value={g._id}>
-      {g.name || g.designationName}
-    </MenuItem>
-  ))}
-</TextField>
+        <Grid item>
+          <label htmlFor="designation" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-8px'}}>Designation<span style={{ color: 'red' }}>*</span></label>
+          <TextField
+            select
+            id="designation"
+            name="designation"
+            value={employData.designation || ""}
+            onChange={(e) => {
+              handleChange(e); // updates employData.designation
+              const designationId = e.target.value; // 👈 this is g._id
+              fetchSalaryTemplates(designationId); // 👈 pass id to API
+              setEmployData((prev) => ({ ...prev, salaryTemplate: "" }));
+            }}
+            sx={{ width: "240px", "& .MuiInputBase-root": { height: "40px" } }}
+          >
+            {designations.map((g) => (
+              <MenuItem key={g._id} value={g._id}>
+                {g.name || g.designationName}
+              </MenuItem>
+            ))}
+          </TextField>
 
-      </Grid>
+        </Grid>
 
         {/* Date of Birth */}
         <Grid item>
-          <label htmlFor="dateOfBirth" style={{ marginBottom: '8px', display: 'block' }}>Date of Birth</label>
+          <label htmlFor="dateOfBirth" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-8px'}}>Date of Birth</label>
           <TextField
             id="dateOfBirth"
             name="dateOfBirth"
@@ -1347,46 +1418,46 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             variant="outlined"
             InputLabelProps={{ shrink: true }}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '160px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* PAN */}
         <Grid item>
-          <label htmlFor="pan" style={{ marginBottom: '8px', display: 'block' }}>PAN Number</label>
+          <label htmlFor="pan" style={{ marginBottom: '8px', display: 'block',marginTop:'-8px' }}>PAN Number</label>
           <TextField
             id="pan"
             name="pan"
             value={employData.pan || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '160px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* NASSCOM Reg No */}
         <Grid item>
-          <label htmlFor="nasscomRegNo" style={{ marginBottom: '8px', display: 'block' }}>NASSCOM Reg Number</label>
+          <label htmlFor="nasscomRegNo" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px'}}>NASSCOM Reg Number</label>
           <TextField
             id="nasscomRegNo"
             name="nasscomRegNo"
             value={employData.nasscomRegNo || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '190px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Gender */}
         <Grid item>
-          <label htmlFor="gender" style={{ marginBottom: '8px', display: 'block' }}>Gender</label>
+          <label htmlFor="gender" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px'}}>Gender</label>
           <TextField
             select
             id="gender"
             name="gender"
             value={employData.gender || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '180px', '& .MuiInputBase-root': { height: '40px' } }}
           >
             <MenuItem value="Male">Male</MenuItem>
             <MenuItem value="Female">Female</MenuItem>
@@ -1396,14 +1467,14 @@ const handleDeleteFamily = (index) => {
 
         {/* Marital Status */}
         <Grid item>
-          <label htmlFor="maritalStatus" style={{ marginBottom: '8px', display: 'block' }}>Marital Status</label>
+          <label htmlFor="maritalStatus" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px'}}>Marital Status</label>
           <TextField
             select
             id="maritalStatus"
             name="maritalStatus"
             value={employData.maritalStatus || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '180px', '& .MuiInputBase-root': { height: '40px' } }}
           >
             <MenuItem value="Single">Single</MenuItem>
             <MenuItem value="Married">Married</MenuItem>
@@ -1414,31 +1485,31 @@ const handleDeleteFamily = (index) => {
 
         {/* Father's Name */}
         <Grid item>
-          <label htmlFor="fatherName" style={{ marginBottom: '8px', display: 'block' }}>Father's Name</label>
+          <label htmlFor="fatherName" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px' }}>Father's Name</label>
           <TextField
             id="fatherName"
             name="fatherName"
             value={employData.fatherName || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '210px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Mother's Name */}
         <Grid item>
-          <label htmlFor="motherName" style={{ marginBottom: '8px', display: 'block' }}>Mother's Name</label>
+          <label htmlFor="motherName" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px' }}>Mother's Name</label>
           <TextField
             id="motherName"
             name="motherName"
             value={employData.motherName || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '210px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
-        {/* Caste */}
+        {/* Caste
         <Grid item>
           <label htmlFor="caste" style={{ marginBottom: '8px', display: 'block' }}>Caste</label>
           <TextField
@@ -1449,50 +1520,91 @@ const handleDeleteFamily = (index) => {
             variant="outlined"
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
           />
-        </Grid>
+        </Grid> */}
 
         {/* Religion */}
         <Grid item>
-          <label htmlFor="religion" style={{ marginBottom: '8px', display: 'block' }}>Religion</label>
+          <label htmlFor="religion" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px' }}>Religion</label>
           <TextField
             id="religion"
             name="religion"
             value={employData.religion || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '180px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Blood Group */}
         <Grid item>
-          <label htmlFor="bloodGroup" style={{ marginBottom: '8px', display: 'block' }}>Blood Group</label>
+          <label
+            htmlFor="bloodGroup"
+            style={{
+              marginBottom: '8px',
+              display: 'block',
+              fontWeight: 500,
+              color: '#444',
+              marginTop:'-14px' 
+            }}
+          >
+            Blood Group
+          </label>
+
           <TextField
+            select
             id="bloodGroup"
             name="bloodGroup"
             value={employData.bloodGroup || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
-          />
+            fullWidth
+            sx={{
+              width: '150px',
+              '& .MuiInputBase-root': { height: '40px' },
+              '& .MuiOutlinedInput-input': { padding: '8px' },
+            }}
+          >
+            <MenuItem value="">Select Blood Group</MenuItem>
+            <MenuItem value="A+">A+</MenuItem>
+            <MenuItem value="A-">A-</MenuItem>
+            <MenuItem value="B+">B+</MenuItem>
+            <MenuItem value="B-">B-</MenuItem>
+            <MenuItem value="AB+">AB+</MenuItem>
+            <MenuItem value="AB-">AB-</MenuItem>
+            <MenuItem value="O+">O+</MenuItem>
+            <MenuItem value="O-">O-</MenuItem>
+          </TextField>
         </Grid>
 
         {/* Nationality */}
-        <Grid item>
-          <label htmlFor="nationality" style={{ marginBottom: '8px', display: 'block' }}>Nationality</label>
-          <TextField
-            id="nationality"
-            name="nationality"
-            value={employData.nationality || ""}
-            onChange={handleChange}
-            variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
-          />
-        </Grid>
+       <Grid item>
+  <label
+    htmlFor="nationality"
+    style={{ marginBottom: '8px', display: 'block',marginTop:'-14px'  }}
+  >
+    Nationality
+  </label>
+  <TextField
+    select
+    id="nationality"
+    name="nationality"
+    value={employData.nationality || ""}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{
+      width: '180px',
+      '& .MuiInputBase-root': { height: '40px' },
+    }}
+  >
+    <MenuItem value="Indian">Indian</MenuItem>
+    <MenuItem value="Non-Indian">Non-Indian</MenuItem>
+  </TextField>
+</Grid>
+
 
         {/* Date of Marriage */}
         <Grid item>
-          <label htmlFor="dateOfMarriage" style={{ marginBottom: '8px', display: 'block' }}>Date of Marriage</label>
+          <label htmlFor="dateOfMarriage" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px' }}>Date of Marriage</label>
           <TextField
             id="dateOfMarriage"
             name="dateOfMarriage"
@@ -1501,44 +1613,46 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             variant="outlined"
             InputLabelProps={{ shrink: true }}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '180px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
-        {/* No of Dependents */}
-        <Grid item>
-          <label htmlFor="noOfDependents" style={{ marginBottom: '8px', display: 'block' }}>Number of Dependents</label>
-          <TextField
-            id="noOfDependents"
-            name="noOfDependents"
-            value={employData.noOfDependents || ""}
-            onChange={handleChange}
-            variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
-          />
-        </Grid>
 
         {/* Spouse */}
         <Grid item>
-          <label htmlFor="spouse" style={{ marginBottom: '8px', display: 'block' }}>Spouse</label>
+          <label htmlFor="spouse" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px' }}>Spouse</label>
           <TextField
             id="spouse"
             name="spouse"
             value={employData.spouse || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '220px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
-         <Grid item>
-          <label htmlFor="spouse" style={{ marginBottom: '8px', display: 'block' }}>Phone Number<span style={{ color: 'red' }}>*</span></label>
+
+        {/* No of Dependents */}
+        <Grid item>
+          <label htmlFor="noOfDependents" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px' }}>Number of Dependents</label>
+          <TextField
+            id="noOfDependents"
+            name="noOfDependents"
+            value={employData.noOfDependents || ""}
+            onChange={handleChange}
+            variant="outlined"
+            sx={{ width: '190px', '& .MuiInputBase-root': { height: '40px' } }}
+          />
+        </Grid>
+
+        <Grid item>
+          <label htmlFor="spouse" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px' }}>Phone Number<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="phone"
             name="phone"
             value={employData.phone || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
@@ -1547,20 +1661,20 @@ const handleDeleteFamily = (index) => {
 
         {/* Notice Period */}
         <Grid item>
-          <label htmlFor="noticePeriod" style={{ marginBottom: '8px', display: 'block' }}>Notice Period</label>
+          <label htmlFor="noticePeriod" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px' }}>Notice Period</label>
           <TextField
             id="noticePeriod"
             name="noticePeriod"
             value={employData.noticePeriod || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '150px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Joining Date */}
         <Grid item>
-          <label htmlFor="joiningDate" style={{ marginBottom: '8px', display: 'block' }}>Joining Date<span style={{ color: 'red' }}>*</span></label>
+          <label htmlFor="joiningDate" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px'  }}>Joining Date<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="joiningDate"
             name="joiningDate"
@@ -1569,26 +1683,26 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             variant="outlined"
             InputLabelProps={{ shrink: true }}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Probation Period */}
         <Grid item>
-          <label htmlFor="probationPeriod" style={{ marginBottom: '8px', display: 'block' }}>Probation Period</label>
+          <label htmlFor="probationPeriod" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px'  }}>Probation Period</label>
           <TextField
             id="probationPeriod"
             name="probationPeriod"
             value={employData.probationPeriod || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '160px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Confirmation Date */}
         <Grid item>
-          <label htmlFor="confirmationDate" style={{ marginBottom: '8px', display: 'block' }}>Confirmation Date</label>
+          <label htmlFor="confirmationDate" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px' }}>Confirmation Date</label>
           <TextField
             id="confirmationDate"
             name="confirmationDate"
@@ -1597,13 +1711,13 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             variant="outlined"
             InputLabelProps={{ shrink: true }}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '160px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Resignation Letter Date */}
         <Grid item>
-          <label htmlFor="resignationLetterDate" style={{ marginBottom: '8px', display: 'block' }}>Resignation Letter Date</label>
+          <label htmlFor="resignationLetterDate" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px' }}>Resignation Letter Date</label>
           <TextField
             id="resignationLetterDate"
             name="resignationLetterDate"
@@ -1612,13 +1726,13 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             variant="outlined"
             InputLabelProps={{ shrink: true }}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '170px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Resignation Date (LWD) */}
         <Grid item>
-          <label htmlFor="lastWorkingDate" style={{ marginBottom: '8px', display: 'block' }}>Resignation Date (LWD)</label>
+          <label htmlFor="lastWorkingDate" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px'  }}>Resignation Date (LWD)</label>
           <TextField
             id="lastWorkingDate"
             name="lastWorkingDate"
@@ -1627,13 +1741,13 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             variant="outlined"
             InputLabelProps={{ shrink: true }}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '170px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Appraisal Date */}
         <Grid item>
-          <label htmlFor="appraisalDate" style={{ marginBottom: '8px', display: 'block' }}>Appraisal Date</label>
+          <label htmlFor="appraisalDate" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px' }}>Appraisal Date</label>
           <TextField
             id="appraisalDate"
             name="appraisalDate"
@@ -1642,84 +1756,84 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             variant="outlined"
             InputLabelProps={{ shrink: true }}
-       sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '160px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
-      <Grid item>
-  <label htmlFor="photo" style={{ marginBottom: '8px', display: 'block' }}>Employe Photo<span style={{ color: 'red' }}>*</span></label>
-  
-  <Button
-    variant="contained"
-    component="label"
-    sx={{ width: '330px', height: '56px' }}
-  >
-    Choose File
-    <input
-  type="file"
-  hidden
-  name="employeePhoto"
-  accept="image/*"
-  onChange={(e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setEmployData(prev => ({
-        ...prev,
-        employeePhoto: file
-      }));
-    }
-  }}
-/>
+        <Grid item>
+          <label htmlFor="photo" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px' }}>Employe Photo<span style={{ color: 'red' }}>*</span></label>
 
-  </Button>
+          <Button
+            variant="contained"
+            component="label"
+            sx={{ width: '200px', height: '40px' }}
+          >
+            Choose File
+            <input
+              type="file"
+              hidden
+              name="employeePhoto"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  setEmployData(prev => ({
+                    ...prev,
+                    employeePhoto: file
+                  }));
+                }
+              }}
+            />
 
- {employData.employeePhoto instanceof File && (
-  <Typography variant="body2" mt={1}>
-    {employData.employeePhoto.name}
-  </Typography>
-)}
+          </Button>
 
-</Grid>
+          {employData.employeePhoto instanceof File && (
+            <Typography variant="body2" mt={1}>
+              {employData.employeePhoto.name}
+            </Typography>
+          )}
 
-   <Grid item>
-  <label htmlFor="photo" style={{ marginBottom: '8px', display: 'block' }}>Family Photo</label>
-  
-  <Button
-    variant="contained"
-    component="label"
-    sx={{ width: '330px', height: '56px' }}
-  >
-    Choose File
-  <input
-  type="file"
-  hidden
-  name="familyPhoto"
-  accept="image/*"
-  onChange={(e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setEmployData(prev => ({
-        ...prev,
-        familyPhoto: file
-      }));
-    }
-  }}
-/>
+        </Grid>
 
-  </Button>
+        <Grid item>
+          <label htmlFor="photo" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px'  }}>Family Photo</label>
 
-{employData.familyPhoto instanceof File && (
-  <Typography variant="body2" mt={1}>
-    {employData.familyPhoto.name}
-  </Typography>
-)}
+          <Button
+            variant="contained"
+            component="label"
+            sx={{ width: '200px', height: '40px' }}
+          >
+            Choose File
+            <input
+              type="file"
+              hidden
+              name="familyPhoto"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  setEmployData(prev => ({
+                    ...prev,
+                    familyPhoto: file
+                  }));
+                }
+              }}
+            />
 
-</Grid>
+          </Button>
+
+          {employData.familyPhoto instanceof File && (
+            <Typography variant="body2" mt={1}>
+              {employData.familyPhoto.name}
+            </Typography>
+          )}
+
+        </Grid>
 
 
         {/* Reason */}
         <Grid item>
-          <label htmlFor="reason" style={{ marginBottom: '8px', display: 'block' }}>Reason</label>
+          <label htmlFor="reason" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px' }}>Reason</label>
           <TextField
             id="reason"
             name="reason"
@@ -1732,7 +1846,7 @@ const handleDeleteFamily = (index) => {
 
         {/* Date of Death */}
         <Grid item>
-          <label htmlFor="dateOfDeath" style={{ marginBottom: '8px', display: 'block' }}>Date of Death</label>
+          <label htmlFor="dateOfDeath" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px' }}>Date of Death</label>
           <TextField
             id="dateOfDeath"
             name="dateOfDeath"
@@ -1741,13 +1855,13 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             variant="outlined"
             InputLabelProps={{ shrink: true }}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '190px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Commitment Completion Date */}
         <Grid item>
-          <label htmlFor="commitmentCompletionDate" style={{ marginBottom: '8px', display: 'block' }}>Commitment Completion Date</label>
+          <label htmlFor="commitmentCompletionDate" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px'  }}>Commitment Completion Date</label>
           <TextField
             id="commitmentCompletionDate"
             name="commitmentCompletionDate"
@@ -1756,38 +1870,53 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             variant="outlined"
             InputLabelProps={{ shrink: true }}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '240px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Identity Mark */}
         <Grid item>
-          <label htmlFor="identityMark" style={{ marginBottom: '8px', display: 'block' }}>Identity Mark</label>
+          <label htmlFor="identityMark" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px'  }}>Identity Mark</label>
           <TextField
             id="identityMark"
             name="identityMark"
             value={employData.identityMark || ""}
             onChange={handleChange}
             variant="outlined"
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
+            sx={{ width: '190px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
 
         {/* Reimbursement Applicable */}
         <Grid item>
-          <label htmlFor="reimbursementApplicable" style={{ marginBottom: '8px', display: 'block' }}>Reimbursement Applicable</label>
-          <TextField
-            select
-            id="reimbursementApplicable"
-            name="reimbursementApplicable"
-            value={employData.reimbursementApplicable || ""}
-            onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' } }}
-          >
-            <MenuItem value="Yes">Yes</MenuItem>
-            <MenuItem value="No">No</MenuItem>
-          </TextField>
+          <FormControlLabel
+            control={
+              <Checkbox
+                id="reimbursementApplicable"
+                name="reimbursementApplicable"
+                checked={employData.reimbursementApplicable === "Yes"}
+                onChange={(e) =>
+                  handleChange({
+                    target: {
+                      name: "reimbursementApplicable",
+                      value: e.target.checked ? "Yes" : "No",
+                    },
+                  })
+                }
+                color="primary"
+              />
+            }
+            label="Reimbursement Applicable"
+            sx={{
+              '& .MuiFormControlLabel-label': {
+                fontWeight: 500,
+                color: '#444',
+              },
+              mt: 3,
+            }}
+          />
         </Grid>
+
 
 
       </Grid>
@@ -1799,26 +1928,26 @@ const handleDeleteFamily = (index) => {
   const renderStep2 = () => (
     <Grid container spacing={3}>
       {/* Row 6 - Bank Details */}
-      <Grid container spacing={3} marginTop={-1}>
+      
         <Grid item>
-            <label htmlFor="salaryTemplate" style={{ marginBottom: '8px', display: 'block' }}>Salary Template<span style={{ color: 'red' }}>*</span></label>
-            <TextField
-              select
-              id="salaryTemplate"
-              name="salaryTemplate"
-              value={employData.salaryTemplate || ""}
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            >
-              {salaryTemplates.length > 0 ? (
-                salaryTemplates.map((t) => (
-                  <MenuItem key={t._id} value={t._id}>{t.templateName}</MenuItem>
-                ))
-              ) : (
-                <MenuItem disabled>{employData.designation ? 'No templates for designation' : 'Select designation first'}</MenuItem>
-              )}
-            </TextField>
-          </Grid>
+          <label htmlFor="salaryTemplate" style={{ marginBottom: '8px', display: 'block' }}>Salary Template<span style={{ color: 'red' }}>*</span></label>
+          <TextField
+            select
+            id="salaryTemplate"
+            name="salaryTemplate"
+            value={employData.salaryTemplate || ""}
+            onChange={handleChange}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+          >
+            {salaryTemplates.length > 0 ? (
+              salaryTemplates.map((t) => (
+                <MenuItem key={t._id} value={t._id}>{t.templateName}</MenuItem>
+              ))
+            ) : (
+              <MenuItem disabled>{employData.designation ? 'No templates for designation' : 'Select designation first'}</MenuItem>
+            )}
+          </TextField>
+        </Grid>
         <Grid item>
           <label htmlFor="bankName" style={{ marginBottom: '8px', display: 'block' }}>Bank Name<span style={{ color: 'red' }}>*</span></label>
           <TextField
@@ -1826,7 +1955,7 @@ const handleDeleteFamily = (index) => {
             name="bankName"
             value={employData.bankName || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
         <Grid item>
@@ -1836,34 +1965,32 @@ const handleDeleteFamily = (index) => {
             name="bankBranch"
             value={employData.bankBranch || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
-      </Grid>
 
-      <Grid container spacing={3} marginTop={-1}>
-      <Grid item>
+    <Grid item>
           <label htmlFor="bankIFSC" style={{ marginBottom: '8px', display: 'block' }}>Bank IFSC<span style={{ color: 'red' }}>*</span></label>
           <TextField
             id="bankIFSC"
             name="bankIFSC"
             value={employData.bankIFSC || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '150px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
         <Grid item>
-          <label htmlFor="bankAddress" style={{ marginBottom: '8px', display: 'block' }}>Bank Address</label>
+          <label htmlFor="bankAddress" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-15px'}}>Bank Address</label>
           <TextField
             id="bankAddress"
             name="bankAddress"
             value={employData.bankAddress || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '220px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
         <Grid item>
-          <label htmlFor="nameAsPerAccount" style={{ marginBottom: '8px', display: 'block' }}>Name as per A/C</label>
+          <label htmlFor="nameAsPerAccount" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px'}}>Name as per A/C</label>
           <TextField
             id="nameAsPerAccount"
             name="nameAsPerAccount"
@@ -1872,28 +1999,28 @@ const handleDeleteFamily = (index) => {
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
-      </Grid>
+     
 
-      <Grid container spacing={3} marginTop={-1}>
-      <Grid item>
-          <label htmlFor="salaryAccountNumber" style={{ marginBottom: '8px', display: 'block' }}>Salary A/C Number</label>
+     
+        <Grid item>
+          <label htmlFor="salaryAccountNumber" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px' }}>Salary A/C Number</label>
           <TextField
             id="salaryAccountNumber"
             name="salaryAccountNumber"
             value={employData.salaryAccountNumber || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
         <Grid item>
-          <label htmlFor="paymentMode" style={{ marginBottom: '8px', display: 'block' }}>Payment Mode</label>
+          <label htmlFor="paymentMode" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px' }}>Payment Mode</label>
           <TextField
             select
             id="paymentMode"
             name="paymentMode"
             value={employData.paymentMode || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '150px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           >
             <MenuItem value="Cash">Cash</MenuItem>
             <MenuItem value="Cheque">Cheque</MenuItem>
@@ -1901,80 +2028,80 @@ const handleDeleteFamily = (index) => {
           </TextField>
         </Grid>
         <Grid item>
-          <label htmlFor="accountType" style={{ marginBottom: '8px', display: 'block' }}>A/C Type</label>
+          <label htmlFor="accountType" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-10px'}}>A/C Type</label>
           <TextField
             select
             id="accountType"
             name="accountType"
             value={employData.accountType || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '130px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           >
             <MenuItem value="Savings">Savings</MenuItem>
             <MenuItem value="Current">Current</MenuItem>
             <MenuItem value="Salary">Salary</MenuItem>
           </TextField>
-        </Grid>
+    
       </Grid>
 
       {/* Row 7 - LIC Details */}
-      <Grid container spacing={3} marginTop={-1}>
-      <Grid item>
-          <label htmlFor="bankRefNo" style={{ marginBottom: '8px', display: 'block' }}>Bank Ref No</label>
+
+        <Grid item>
+          <label htmlFor="bankRefNo" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-10px'}}>Bank Ref No</label>
           <TextField
             id="bankRefNo"
             name="bankRefNo"
             value={employData.bankRefNo || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '150px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
         <Grid item>
-          <label htmlFor="wardCircleRange" style={{ marginBottom: '8px', display: 'block' }}>Ward/Circle/Range</label>
+          <label htmlFor="wardCircleRange" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-10px'}}>Ward/Circle/Range</label>
           <TextField
             id="wardCircleRange"
             name="wardCircleRange"
             value={employData.wardCircleRange || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
         <Grid item>
-          <label htmlFor="licPolicyNumber" style={{ marginBottom: '8px', display: 'block' }}>LIC Policy Number</label>
+          <label htmlFor="licPolicyNumber" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-10px'}}>LIC Policy Number</label>
           <TextField
             id="licPolicyNumber"
             name="licPolicyNumber"
             value={employData.licPolicyNumber || ""}
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
-       
+
 
         {/* Row 8 - LIC Extra */}
-        <Grid container spacing={3} marginTop={-1}>
-        <Grid item>
-          <label htmlFor="policyTerm" style={{ marginBottom: '8px', display: 'block' }}>Policy Term</label>
-          <TextField
-            id="policyTerm"
-            name="policyTerm"
-            value={employData.policyTerm || ""}
-            onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-          />
-        </Grid>
+       
           <Grid item>
-            <label htmlFor="licId" style={{ marginBottom: '8px', display: 'block' }}>LIC ID</label>
+            <label htmlFor="policyTerm" style={{ marginBottom: '8px', display: 'block',marginTop:'-10px' }}>Policy Term</label>
+            <TextField
+              id="policyTerm"
+              name="policyTerm"
+              value={employData.policyTerm || ""}
+              onChange={handleChange}
+              sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            />
+          </Grid>
+          <Grid item>
+            <label htmlFor="licId" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-10px' }}>LIC ID</label>
             <TextField
               id="licId"
               name="licId"
               value={employData.licId || ""}
               onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '130px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
           <Grid item>
-            <label htmlFor="annualRenewalDate" style={{ marginBottom: '8px', display: 'block' }}>Annual Renewal Date</label>
+            <label htmlFor="annualRenewalDate" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-10px' }}>Annual Renewal Date</label>
             <TextField
               type="date"
               id="annualRenewalDate"
@@ -1982,139 +2109,191 @@ const handleDeleteFamily = (index) => {
               value={employData.annualRenewalDate || ""}
               onChange={handleChange}
               InputLabelProps={{ shrink: true }}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '170px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
-        </Grid>
+       
 
         {/* Row 9 - HRA, Bonus, Gratuity, LWF */}
-        <Grid container spacing={3} marginTop={-1}>
-          <Grid item>
-            <label htmlFor="hraApplicable" style={{ marginBottom: '8px', display: 'block' }}>HRA Applicable</label>
-            <TextField
-              select
-              id="hraApplicable"
-              name="hraApplicable"
-              value={employData.hraApplicable || ""}
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            >
-              <MenuItem value="Yes">Yes</MenuItem>
-              <MenuItem value="No">No</MenuItem>
-            </TextField>
-          </Grid>
-          <Grid item>
-            <label htmlFor="bonusApplicable" style={{ marginBottom: '8px', display: 'block' }}>Bonus Applicable</label>
-            <TextField
-              select
-              id="bonusApplicable"
-              name="bonusApplicable"
-              value={employData.bonusApplicable || ""}
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            >
-              <MenuItem value="Yes">Yes</MenuItem>
-              <MenuItem value="No">No</MenuItem>
-            </TextField>
-          </Grid>
-          <Grid item>
-            <label htmlFor="gratuityApplicable" style={{ marginBottom: '8px', display: 'block' }}>Gratuity Applicable</label>
-            <TextField
-              select
-              id="gratuityApplicable"
-              name="gratuityApplicable"
-              value={employData.gratuityApplicable || ""}
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            >
-              <MenuItem value="Yes">Yes</MenuItem>
-              <MenuItem value="No">No</MenuItem>
-            </TextField>
-          </Grid>
-        </Grid>
+       
+         <Grid item>
+  <FormControlLabel
+    control={
+      <Checkbox
+        id="hraApplicable"
+        name="hraApplicable"
+        checked={employData.hraApplicable === "Yes"} // checked when Yes
+        onChange={(e) =>
+          handleChange({
+            target: {
+              name: "hraApplicable",
+              value: e.target.checked ? "Yes" : "No",
+            },
+          })
+        }
+      />
+    }
+    label="HRA Applicable"
+    sx={{ marginTop: '12px' }}
+  />
+</Grid>
 
-        <Grid container spacing={3} marginTop={-1}>
+        <Grid item>
+  <FormControlLabel
+    control={
+      <Checkbox
+        id="bonusApplicable"
+        name="bonusApplicable"
+        checked={employData.bonusApplicable === "Yes"} // checked when Yes
+        onChange={(e) =>
+          handleChange({
+            target: {
+              name: "bonusApplicable",
+              value: e.target.checked ? "Yes" : "No",
+            },
+          })
+        }
+      />
+    }
+    label="Bonus Applicable"
+    sx={{ marginTop: '12px' }}
+  />
+</Grid>
+
           <Grid item>
-            <label htmlFor="lwfApplicable" style={{ marginBottom: '8px', display: 'block' }}>LWF Applicable</label>
-            <TextField
-              select
-              id="lwfApplicable"
-              name="lwfApplicable"
-              value={employData.lwfApplicable || ""}
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            >
-              <MenuItem value="Yes">Yes</MenuItem>
-              <MenuItem value="No">No</MenuItem>
-            </TextField>
-          </Grid>
+  <FormControlLabel
+    control={
+      <Checkbox
+        id="gratuityApplicable"
+        name="gratuityApplicable"
+        checked={employData.gratuityApplicable === "Yes"} // checked when Yes
+        onChange={(e) =>
+          handleChange({
+            target: {
+              name: "gratuityApplicable",
+              value: e.target.checked ? "Yes" : "No",
+            },
+          })
+        }
+      />
+    }
+    label="Gratuity Applicable"
+    sx={{ marginTop: '12px' }}
+  />
+</Grid>
+
+       
+
+       
+ 
+  <Grid item>
+    <FormControlLabel
+      control={
+        <Checkbox
+          id="lwfApplicable"
+          name="lwfApplicable"
+          checked={employData.lwfApplicable === "Yes"} // checked when Yes
+          onChange={(e) =>
+            handleChange({
+              target: {
+                name: "lwfApplicable",
+                value: e.target.checked ? "Yes" : "No",
+              },
+            })
+          }
+        />
+      }
+      label="LWF Applicable"
+      sx={{ marginTop: '-5px' }}
+    />
+  </Grid>
+
+
           <Grid item>
-            <label htmlFor="pfApplicable" style={{ marginBottom: '8px', display: 'block' }}>PF Applicable</label>
+            <label htmlFor="pfApplicable" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-10px'}}>PF Applicable</label>
             <TextField
               select
               id="pfApplicable"
               name="pfApplicable"
               value={employData.pfApplicable || ""}
               onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             >
               <MenuItem value="Enabled">Enabled</MenuItem>
               <MenuItem value="Disabled">Disabled</MenuItem>
               <MenuItem value="International Worker">International Worker</MenuItem>
             </TextField>
           </Grid>
-        </Grid>
+       
 
         {/* Row 10 - Education & Personal */}
-        <Grid container spacing={3} marginTop={-1}>
+        {/* <Grid container spacing={3} marginTop={-1}> */}
           <Grid item>
-            <label htmlFor="educationalQualification" style={{ marginBottom: '8px', display: 'block' }}>Educational Qualification</label>
+            <label htmlFor="educationalQualification" style={{ marginBottom: '8px', display: 'block',marginTop:'-10px' }}>Educational Qualification</label>
             <TextField
               id="educationalQualification"
               name="educationalQualification"
               value={employData.educationalQualification || ""}
               onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '170px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
           <Grid item>
-            <label htmlFor="nationality" style={{ marginBottom: '8px', display: 'block' }}>Nationality</label>
-            <TextField
-              id="nationality"
-              name="nationality"
-              value={employData.nationality || ""}
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            />
-          </Grid>
-          <Grid item>
-            <label htmlFor="physicallyHandicapped" style={{ marginBottom: '8px', display: 'block' }}>Physically Handicapped</label>
-            <TextField
-              select
-              id="physicallyHandicapped"
-              name="physicallyHandicapped"
-              value={employData.physicallyHandicapped || ""}
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            >
-              <MenuItem value="Yes">Yes</MenuItem>
-              <MenuItem value="No">No</MenuItem>
-            </TextField>
-          </Grid>
-        </Grid>
+  <label htmlFor="nationality" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-10px'}}>
+    Nationality
+  </label>
+  <TextField
+    select
+    id="nationality"
+    name="nationality"
+    value={employData.nationality || ""}
+    onChange={handleChange}
+    sx={{
+      width: '150px',
+      '& .MuiInputBase-root': { height: '40px' },
+      '& .MuiOutlinedInput-input': { padding: '8px' },
+    }}
+  >
+    <MenuItem value="">Select Nationality</MenuItem>
+    <MenuItem value="Indian">Indian</MenuItem>
+    <MenuItem value="Non-Indian">Non-Indian</MenuItem>
+  </TextField>
+</Grid>
+<Grid item>
+  <FormControlLabel
+    control={
+      <Checkbox
+        id="physicallyHandicapped"
+        name="physicallyHandicapped"
+        checked={employData.physicallyHandicapped === "Yes"} // checked when Yes
+        onChange={(e) =>
+          handleChange({
+            target: {
+              name: "physicallyHandicapped",
+              value: e.target.checked ? "Yes" : "No",
+            },
+          })
+        }
+      />
+    }
+    label="Physically Handicapped"
+    sx={{ marginTop: '20px' }}
+  />
+</Grid>
 
-        <Grid container spacing={3} marginTop={-1}>
+
+    
           <Grid item>
-            <label htmlFor="category" style={{ marginBottom: '8px', display: 'block' }}>Category</label>
+            <label htmlFor="category" style={{ marginBottom: '8px', display: 'block',marginTop:'-10px' }}>Category</label>
             <TextField
               id="category"
               name="category"
               value={employData.category || ""}
               onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
-          <Grid item>
+          {/* <Grid item>
             <label htmlFor="registeredInPMRPY" style={{ marginBottom: '8px', display: 'block' }}>Registered in PMRPY</label>
             <TextField
               select
@@ -2127,22 +2306,21 @@ const handleDeleteFamily = (index) => {
               <MenuItem value="Yes">Yes</MenuItem>
               <MenuItem value="No">No</MenuItem>
             </TextField>
-          </Grid>
-        </Grid>
+
 
         {/* Row 11 - PF Details */}
-        <Grid container spacing={3} marginTop={-1}>
+        
           <Grid item>
-            <label htmlFor="pfMember" style={{ marginBottom: '8px', display: 'block' }}>If already member, enter PF</label>
+            <label htmlFor="pfMember" style={{ marginBottom: '8px', display: 'block',marginTop:'-10px' }}>If already member, enter PF</label>
             <TextField
               id="pfMember"
               name="pfMember"
               value={employData.pfMember || ""}
               onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
-          <Grid item>
+          {/* <Grid item>
             <label htmlFor="pfJoiningDate" style={{ marginBottom: '8px', display: 'block' }}>PF Joining Date</label>
             <TextField
               type="date"
@@ -2153,21 +2331,21 @@ const handleDeleteFamily = (index) => {
               InputLabelProps={{ shrink: true }}
               sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
-          </Grid>
+          </Grid> */}
           <Grid item>
-            <label htmlFor="pfNumber" style={{ marginBottom: '8px', display: 'block' }}>PF Number</label>
+            <label htmlFor="pfNumber" style={{ marginBottom: '8px', display: 'block',marginTop:'-10px' }}>PF Number</label>
             <TextField
               id="pfNumber"
               name="pfNumber"
               value={employData.pfNumber || ""}
               onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '150px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
-        </Grid>
+       
 
-        <Grid container spacing={3} marginTop={-1}>
-          <Grid item>
+     
+          {/* <Grid item>
             <label htmlFor="pfLastDate" style={{ marginBottom: '8px', display: 'block' }}>PF Last Date</label>
             <TextField
               type="date"
@@ -2178,77 +2356,121 @@ const handleDeleteFamily = (index) => {
               InputLabelProps={{ shrink: true }}
               sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
-          </Grid>
+          </Grid> */}
           <Grid item>
-            <label htmlFor="uan" style={{ marginBottom: '8px', display: 'block' }}>UAN</label>
+            <label htmlFor="uan" style={{ marginBottom: '8px', display: 'block',marginTop:'-10px' }}>UAN</label>
             <TextField
               id="uan"
               name="uan"
               value={employData.uan || ""}
               onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '150px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
-          <Grid item>
-            <label htmlFor="pensionApplicable" style={{ marginBottom: '8px', display: 'block' }}>Pension Applicable</label>
-            <TextField
-              select
-              id="pensionApplicable"
-              name="pensionApplicable"
-              value={employData.pensionApplicable || ""}
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            >
-              <MenuItem value="Yes">Yes</MenuItem>
-              <MenuItem value="No">No</MenuItem>
-            </TextField>
-          </Grid>
-        </Grid>
+       <Grid item>
+  <FormControlLabel
+    control={
+      <Checkbox
+        id="pensionApplicable"
+        name="pensionApplicable"
+        checked={employData.pensionApplicable === "Yes"} // checked when Yes
+        onChange={(e) =>
+          handleChange({
+            target: {
+              name: "pensionApplicable",
+              value: e.target.checked ? "Yes" : "No",
+            },
+          })
+        }
+      />
+    }
+    label="Pension Applicable"
+    sx={{ marginTop: '12px' }}
+  />
+</Grid>
 
-        {/* Row 12 - ESI Details */}
-        <Grid container spacing={3} marginTop={-1}>
+  
+
+       
           <Grid item>
-            <label htmlFor="noLimit" style={{ marginBottom: '8px', display: 'block' }}>No Limit</label>
-            <TextField
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={employData.noLimitChecked || false}
+                  onChange={(e) =>
+                    setEmployData({
+                      ...employData,
+                      noLimitChecked: e.target.checked,
+                      noLimit: e.target.checked ? "" : employData.noLimit,
+                    })
+                  }
+                  color="primary"
+                />
+              }
+              label="No Limit"
+              sx={{ mb: 1, display: "block" }}
+            />
+
+            {/* <TextField
               id="noLimit"
               name="noLimit"
               value={employData.noLimit || ""}
               onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            />
+              disabled={employData.noLimitChecked || false} // disable input if checkbox is checked
+              placeholder="Enter value"
+              sx={{
+                width: "330px",
+                "& .MuiInputBase-root": { height: "40px" },
+                "& .MuiOutlinedInput-input": { padding: "8px" },
+              }}
+            /> */}
           </Grid>
-          <Grid item>
-            <label htmlFor="esiApplicable" style={{ marginBottom: '8px', display: 'block' }}>ESI Applicable</label>
-            <TextField
-              select
-              id="esiApplicable"
-              name="esiApplicable"
-              value={employData.esiApplicable || ""}
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            >
-              <MenuItem value="Yes">Yes</MenuItem>
-              <MenuItem value="No">No</MenuItem>
-            </TextField>
-          </Grid>
-          <Grid item>
-            <label htmlFor="pensionOnHigherWages" style={{ marginBottom: '8px', display: 'block' }}>Pension on Higher Wages</label>
-            <TextField
-              select
-              id="pensionOnHigherWages"
-              name="pensionOnHigherWages"
-              value={employData.pensionOnHigherWages || ""}
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            >
-              <MenuItem value="Yes">Yes</MenuItem>
-              <MenuItem value="No">No</MenuItem>
-            </TextField>
-          </Grid>
-        </Grid>
 
-        <Grid container spacing={3} marginTop={-1}>
-          <Grid item>
+         <Grid item>
+  <FormControlLabel
+    control={
+      <Checkbox
+        id="esiApplicable"
+        name="esiApplicable"
+        checked={employData.esiApplicable === "Yes"} // checked if Yes
+        onChange={(e) =>
+          handleChange({
+            target: {
+              name: "esiApplicable",
+              value: e.target.checked ? "Yes" : "No",
+            },
+          })
+        }
+      />
+    }
+    label="ESI Applicable"
+    sx={{ mb:1}}
+  />
+</Grid>
+<Grid item>
+  <FormControlLabel
+    control={
+      <Checkbox
+        id="pensionOnHigherWages"
+        name="pensionOnHigherWages"
+        checked={employData.pensionOnHigherWages === "Yes"} // checked if Yes
+        onChange={(e) =>
+          handleChange({
+            target: {
+              name: "pensionOnHigherWages",
+              value: e.target.checked ? "Yes" : "No",
+            },
+          })
+        }
+      />
+    }
+    label="Pension on Higher Wages"
+    sx={{ mb:1} }
+  />
+</Grid>
+
+
+          {/* <Grid item>
             <label htmlFor="esiJoiningDate" style={{ marginBottom: '8px', display: 'block' }}>ESI Joining Date</label>
             <TextField
               type="date"
@@ -2259,18 +2481,18 @@ const handleDeleteFamily = (index) => {
               InputLabelProps={{ shrink: true }}
               sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
-          </Grid>
+          </Grid> */}
           <Grid item>
-            <label htmlFor="esiNumber" style={{ marginBottom: '8px', display: 'block' }}>ESI Number</label>
+            <label htmlFor="esiNumber" style={{ marginBottom: '8px', display: 'block', marginTop:'-10px'}}>ESI Number</label>
             <TextField
               id="esiNumber"
               name="esiNumber"
               value={employData.esiNumber || ""}
               onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '150px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
-          <Grid item>
+          {/* <Grid item>
             <label htmlFor="esiLastDate" style={{ marginBottom: '8px', display: 'block' }}>ESI Last Date</label>
             <TextField
               type="date"
@@ -2281,19 +2503,146 @@ const handleDeleteFamily = (index) => {
               InputLabelProps={{ shrink: true }}
               sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
-          </Grid>
-        </Grid>
+          </Grid> */}
+    
 
       </Grid>
-
-    </Grid>
   );
 
-  const renderStep3 = () => (
+const renderStep3 = () => (
+  <Box sx={{ p: 2 }}>
+    <Typography
+      variant="h6"
+      sx={{ mb: 2, fontWeight: "bold", color: "#333" }}
+    >
+      Salary Structure
+    </Typography>
+
+    <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 3 }}>
+      <Table>
+        
+
+        <TableBody>
+          {/* Row 1 */}
+          <TableRow>
+            <TableCell>Monthly Salary</TableCell>
+            <TableCell>
+             <TextField
+      fullWidth
+      type="number"
+      name="monthlySalary"
+      value={employData.monthlySalary || 0}
+      onChange={handleChange}
+      size="small"
+    />
+            </TableCell>
+            <TableCell>Yearly Salary</TableCell>
+            <TableCell>
+               <TextField
+      fullWidth
+      type="number"
+      name="yearlySalary"
+      value={employData.yearlySalary || 0}
+      onChange={handleChange}
+      size="small"
+    />
+            </TableCell>
+          </TableRow>
+
+          {/* Row 2 */}
+          <TableRow>
+            <TableCell>Employee PF</TableCell>
+            <TableCell>
+              <TextField
+                fullWidth
+                type="number"
+                name="employeePF"
+                value={employData.employeePF || 0}
+                onChange={handleChange}
+                size="small"
+              />
+            </TableCell>
+            <TableCell>Employee ESIC</TableCell>
+            <TableCell>
+              <TextField
+                fullWidth
+                type="number"
+                name="employeeESIC"
+                value={employData.employeeESIC || 0}
+                onChange={handleChange}
+                size="small"
+              />
+            </TableCell>
+          </TableRow>
+
+          {/* Row 3 */}
+          <TableRow>
+            <TableCell>MLWF</TableCell>
+            <TableCell>
+              <TextField
+                fullWidth
+                type="number"
+                name="mlwf"
+                value={employData.mlwf || 0}
+                onChange={handleChange}
+                size="small"
+              />
+            </TableCell>
+            <TableCell>Employer PF</TableCell>
+            <TableCell>
+              <TextField
+                fullWidth
+                type="number"
+                name="employerPf"
+                value={employData.employerPf || 0}
+                onChange={handleChange}
+                size="small"
+              />
+            </TableCell>
+          </TableRow>
+
+          {/* Row 4 */}
+          <TableRow>
+            <TableCell>Employer ESIC</TableCell>
+            <TableCell>
+              <TextField
+                fullWidth
+                type="number"
+                name="employerESIC"
+                value={employData.employerESIC || 0}
+                onChange={handleChange}
+                size="small"
+              />
+            </TableCell>
+            <TableCell>CTC</TableCell>
+            <TableCell colSpan={4}>
+              <TextField
+                 fullWidth
+                type="number"
+                name="ctc"
+                value={employData.ctc || 0}
+                onChange={handleChange}
+                size="small"
+                
+              />
+            </TableCell>
+          </TableRow>
+
+          {/* Row 5 */}
+
+        </TableBody>
+      </Table>
+    </TableContainer>
+  </Box>
+);
+
+
+
+  const renderStep4 = () => (
 
     <Grid container spacing={3}>
 
-      
+
       <Grid container spacing={3} marginTop={-1}>
         <Grid item>
           <label htmlFor="recruitmentAgency" style={{ marginBottom: '8px', display: 'block' }}>Recruitment Agency</label>
@@ -2303,11 +2652,11 @@ const handleDeleteFamily = (index) => {
             value={employData.recruitmentAgency || ""}
             variant="outlined"
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
 
-        <Grid item>
+        {/* <Grid item>
           <label htmlFor="companyVehicle" style={{ marginBottom: '8px', display: 'block' }}>Company Vehicle</label>
           <TextField
             id="companyVehicle"
@@ -2317,7 +2666,7 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
-        </Grid>
+        </Grid> */}
 
         <Grid item>
           <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Bank Mandate</label>
@@ -2327,14 +2676,14 @@ const handleDeleteFamily = (index) => {
             value={employData.bankMandate || ""}
             variant="outlined"
             onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
       </Grid>
 
       {/* Row 6 - Corp Credit Card, Employment Status, Transport Route */}
       <Grid container spacing={3} marginTop={-1}>
-        <Grid item>
+        {/* <Grid item>
           <label htmlFor="corpCreditCard" style={{ marginBottom: '8px', display: 'block' }}>Corp Credit Card Number</label>
           <TextField
             id="corpCreditCard"
@@ -2344,9 +2693,9 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
-        </Grid>
+        </Grid> */}
 
-        <Grid item>
+        {/* <Grid item>
           <label htmlFor="employmentStatus" style={{ marginBottom: '8px', display: 'block' }}>Employment Status</label>
           <TextField
             id="employmentStatus"
@@ -2356,9 +2705,9 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
-        </Grid>
+        </Grid> */}
 
-        <Grid item>
+        {/* <Grid item>
           <label htmlFor="transportRoute" style={{ marginBottom: '8px', display: 'block' }}>Transport Route</label>
           <TextField
             id="transportRoute"
@@ -2368,12 +2717,12 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
-        </Grid>
+        </Grid> */}
       </Grid>
 
       {/* Row 7 - Laptops and Work Location */}
       <Grid container spacing={3} marginTop={-1}>
-        <Grid item>
+        {/* <Grid item>
           <label htmlFor="laptops" style={{ marginBottom: '8px', display: 'block' }}>Laptops</label>
           <TextField
             id="laptops"
@@ -2383,9 +2732,9 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
-        </Grid>
+        </Grid> */}
 
-        <Grid item>
+        {/* <Grid item>
           <label htmlFor="workLocation" style={{ marginBottom: '8px', display: 'block' }}>Work Location</label>
           <TextField
             id="workLocation"
@@ -2395,98 +2744,213 @@ const handleDeleteFamily = (index) => {
             onChange={handleChange}
             sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
-        </Grid>
+        </Grid> */}
       </Grid>
 
       {/* Row 8 - Educational Qualification Table */}
       {education.map((edu, index) => (
-  <Grid
-    container
-    spacing={3}
-    key={index}
-    marginTop={2}
-    padding={2}
-    border="1px solid #ccc"
-    borderRadius="8px"
-    position="relative"
-    bgcolor="#f9f9f9"
-  >
-    <Grid item xs={12} sm={6}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Qualification<span style={{ color: 'red' }}>*</span></label>
-      <TextField
-        value={edu.qualification}
-        onChange={(e) => handleEducationChange(index, "qualification", e.target.value)}
-        sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" } }}
-      />
-    </Grid>
+        <Grid
+          container
+          spacing={3}
+          key={index}
+          marginTop={2}
+          padding={2}
+          border="1px solid #ccc"
+          borderRadius="8px"
+          position="relative"
+          bgcolor="#f9f9f9"
+        >
+          <Grid item xs={12} sm={6}>
+            <label style={{ marginBottom: "8px", display: "block" }}>Qualification<span style={{ color: 'red' }}>*</span></label>
+            <TextField
+              value={edu.qualification}
+              onChange={(e) => handleEducationChange(index, "qualification", e.target.value)}
+              sx={{ width: "130px", "& .MuiInputBase-root": { height: "40px" } }}
+            />
+          </Grid>
 
-    <Grid item xs={12} sm={6}>
-      <label style={{ marginBottom: "8px", display: "block" }}>University</label>
-      <TextField
-        value={edu.university}
-        onChange={(e) => handleEducationChange(index, "university", e.target.value)}
-        sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" } }}
-      />
-    </Grid>
+          <Grid item xs={12} sm={6}>
+            <label style={{ marginBottom: "8px", display: "block" }}>University</label>
+            <TextField
+              value={edu.university}
+              onChange={(e) => handleEducationChange(index, "university", e.target.value)}
+              sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" } }}
+            />
+          </Grid>
 
-    <Grid item xs={12} sm={4}>
+          {/* <Grid item xs={12} sm={4}>
       <label style={{ marginBottom: "8px", display: "block" }}>Subject</label>
       <TextField
         value={edu.subject}
         onChange={(e) => handleEducationChange(index, "subject", e.target.value)}
         sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" } }}
       />
-    </Grid>
+    </Grid> */}
 
-    <Grid item xs={12} sm={4}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Year</label>
-      <TextField
-        value={edu.year}
-        onChange={(e) => handleEducationChange(index, "year", e.target.value)}
-        sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" } }}
-      />
-    </Grid>
+          <Grid item xs={12} sm={4}>
+            <label style={{ marginBottom: "8px", display: "block" }}>Year</label>
+            <TextField
+              value={edu.year}
+              onChange={(e) => handleEducationChange(index, "year", e.target.value)}
+              sx={{ width: "130px", "& .MuiInputBase-root": { height: "40px" } }}
+            />
+          </Grid>
 
-    <Grid item xs={12} sm={4}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Percentage</label>
-      <TextField
-        value={edu.percentage}
-        onChange={(e) => handleEducationChange(index, "percentage", e.target.value)}
-        sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" } }}
-      />
-    </Grid>
+          <Grid item xs={12} sm={4}>
+            <label style={{ marginBottom: "8px", display: "block" }}>Percentage</label>
+            <TextField
+              value={edu.percentage}
+              onChange={(e) => handleEducationChange(index, "percentage", e.target.value)}
+              sx={{ width: "130px", "& .MuiInputBase-root": { height: "40px" } }}
+            />
+          </Grid>
 
-    <Grid item xs={12} display="flex" justifyContent="space-between" alignItems="center">
-      <strong>Education {index + 1}</strong>
-      <IconButton color="error" onClick={() => handleDeleteEducation(index)}>
-        <DeleteIcon />
-      </IconButton>
-    </Grid>
-  </Grid>
-))}
+          <Grid item xs={12} display="flex" justifyContent="space-between" alignItems="center">
+            {/* <strong>Education {index + 1}</strong> */}
+            <strong>Education</strong>
+            <IconButton color="error" onClick={() => handleDeleteEducation(index)}>
+              <DeleteIcon />
+            </IconButton>
+          </Grid>
+        </Grid>
+      ))}
 
-<Grid item xs={12}>
-  <Button variant="outlined" onClick={handleAddEducation}>
-    + Add New
-  </Button>
-</Grid>
+      <Grid item xs={12}>
+        <Button variant="outlined" onClick={handleAddEducation}>
+          + Add New
+        </Button>
+      </Grid>
 
 
-     
+
 
 
     </Grid>
   );
 
+  const renderStep5 = () => (
 
-  const renderStep4 = () => (
+    <Grid container spacing={3}>
+      {/* Company fields */}
+      <Grid container spacing={3} marginTop={-1}>
+
+      </Grid>
+
+      {/* Family Members */}
+      {familyMembers.map((member, index) => (
+        <Grid
+          container
+          spacing={2}
+          key={index}
+          marginTop={2}
+          padding={2}
+          border="1px solid #ccc"
+          borderRadius="8px"
+          position="relative"
+          bgcolor="#f9f9f9"
+        >
+          <Grid item xs={12} sm={6}>
+            <label style={{ marginBottom: "8px", display: "block" }}>Family Member Name<span style={{ color: 'red' }}>*</span></label>
+            <TextField
+              value={member.name}
+              onChange={(e) => handleFamilyChange(index, "name", e.target.value)}
+              sx={{ width: '300px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <label style={{ marginBottom: "8px", display: "block" }}>Address</label>
+            <TextField
+              value={member.address}
+              onChange={(e) => handleFamilyChange(index, "address", e.target.value)}
+              sx={{ width: '300px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={4}>
+            <label style={{ marginBottom: "8px", display: "block" }}>District</label>
+            <TextField
+              value={member.district}
+              onChange={(e) => handleFamilyChange(index, "district", e.target.value)}
+              sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={4}>
+            <label style={{ marginBottom: "8px", display: "block" }}>State</label>
+            <TextField
+              value={member.state}
+              onChange={(e) => handleFamilyChange(index, "state", e.target.value)}
+              sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={4}>
+            <label style={{ marginBottom: "8px", display: "block",marginTop:'-7px' }}>Relation with Employee<span style={{ color: 'red' }}>*</span></label>
+            <TextField
+              value={member.relationWithEmployee}
+              onChange={(e) => handleFamilyChange(index, "relationWithEmployee", e.target.value)}
+              sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={4}>
+            <label style={{ marginBottom: "8px", display: "block" ,marginTop:'-7px' }}>Date of Birth / Age</label>
+            <TextField
+              type="date"
+              value={member.dateOfBirth}
+              onChange={(e) => handleFamilyChange(index, "dateOfBirth", e.target.value)}
+              sx={{ width: '160px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={4}>
+            <label style={{ marginBottom: "8px", display: "block" ,marginTop:'-7px' }}>Whether Residing with Him</label>
+            <TextField
+              value={member.residingWithEmployee}
+              onChange={(e) => handleFamilyChange(index, "residingWithEmployee", e.target.value)}
+              sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={4}>
+            <label style={{ marginBottom: "8px", display: "block",marginTop:'-7px'  }}>Family Member Aadhaar Number</label>
+            <TextField
+              value={member.aadhaarNumber}
+              onChange={(e) => handleFamilyChange(index, "aadhaarNumber", e.target.value)}
+              sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+            />
+          </Grid>
+
+          <Grid item xs={12} display="flex" justifyContent="space-between" alignItems="center" marginLeft={110}>
+            <strong>Family Member</strong>
+            <IconButton color="error" onClick={() => handleDeleteFamily(index)}>
+              <DeleteIcon />
+            </IconButton>
+          </Grid>
+        </Grid>
+      ))}
+
+
+
+
+      <Grid item xs={12}>
+        <Button variant="outlined" onClick={handleAddFamily}>
+          + Add New
+        </Button>
+      </Grid>
+    </Grid>
+
+  );
+
+  const renderStep6 = () => (
 
     <Grid container spacing={3}>
       {/* Your existing company fields */}
-    
+
       {nominees.map((nominee, index) => (
         <Grid container spacing={3} key={index} marginTop={2} padding={2}
-        border="1px solid #ccc"
+          border="1px solid #ccc"
           borderRadius="8px"
           position="relative"
           bgcolor="#f9f9f9">
@@ -2499,7 +2963,7 @@ const handleDeleteFamily = (index) => {
               value={nominee.name}
               onChange={(e) => handleNomineeChange(index, "name", e.target.value)}
 
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '300px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
 
@@ -2509,7 +2973,7 @@ const handleDeleteFamily = (index) => {
 
               value={nominee.address}
               onChange={(e) => handleNomineeChange(index, "address", e.target.value)}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '280px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
 
@@ -2519,7 +2983,7 @@ const handleDeleteFamily = (index) => {
 
               value={nominee.district}
               onChange={(e) => handleNomineeChange(index, "district", e.target.value)}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
 
@@ -2529,63 +2993,63 @@ const handleDeleteFamily = (index) => {
 
               value={nominee.state}
               onChange={(e) => handleNomineeChange(index, "state", e.target.value)}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
 
           <Grid item xs={12} sm={4}>
-            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>PIN</label>
+            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px'}}>PIN</label>
             <TextField
 
               value={nominee.pin}
               onChange={(e) => handleNomineeChange(index, "pin", e.target.value)}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '130px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
 
           <Grid item xs={12} sm={4}>
-            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Relation with Employee<span style={{ color: 'red' }}>*</span></label>
+            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px' }}>Relation with Employee<span style={{ color: 'red' }}>*</span></label>
             <TextField
 
               value={nominee.relationWithEmployee}
               onChange={(e) => handleNomineeChange(index, "relationWithEmployee", e.target.value)}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '240px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
 
           <Grid item xs={12} sm={4}>
-            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Date of Birth</label>
+            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px' }}>Date of Birth<span style={{ color: 'red' }}>*</span></label>
             <TextField
               l
               type="date"
               InputLabelProps={{ shrink: true }}
               value={nominee.dateOfBirth}
               onChange={(e) => handleNomineeChange(index, "dateOfBirth", e.target.value)}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '160px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
 
           <Grid item xs={12} sm={4}>
-            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Proportion to Pratuity</label>
+            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px' }}>Proportion to Pratuity</label>
             <TextField
 
               value={nominee.proportionToPratuity}
               onChange={(e) => handleNomineeChange(index, "proportionToPratuity", e.target.value)}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
 
           <Grid item xs={12} sm={4}>
-            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Marital Status</label>
+            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px' }}>Marital Status</label>
             <TextField
 
               value={nominee.maritalStatus}
               onChange={(e) => handleNomineeChange(index, "maritalStatus", e.target.value)}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }} llWidth
+              sx={{ width: '180px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }} llWidth
             />
           </Grid>
 
-          <Grid item xs={12} sm={4}>
+          {/* <Grid item xs={12} sm={4}>
             <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Religion</label>
             <TextField
 
@@ -2593,29 +3057,29 @@ const handleDeleteFamily = (index) => {
               onChange={(e) => handleNomineeChange(index, "religion", e.target.value)}
               sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
-          </Grid>
+          </Grid> */}
 
           <Grid item xs={12} sm={4}>
-            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Father's/Husband's Name</label>
+            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block',marginTop:'-14px' }}>Father's/Husband's Name</label>
             <TextField
 
               value={nominee.fatherOrHusbandName}
               onChange={(e) => handleNomineeChange(index, "fatherOrHusbandName", e.target.value)}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
 
           <Grid item xs={12} sm={4}>
-            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Residing with Employee</label>
+            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px'}}>Residing with Employee</label>
             <TextField
 
               value={nominee.residingWithEmployee}
               onChange={(e) => handleNomineeChange(index, "residingWithEmployee", e.target.value)}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
 
-          <Grid item xs={12} sm={4}>
+          {/* <Grid item xs={12} sm={4}>
             <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Guardian Name</label>
             <TextField
 
@@ -2623,9 +3087,9 @@ const handleDeleteFamily = (index) => {
               onChange={(e) => handleNomineeChange(index, "guardianName", e.target.value)}
               sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
-          </Grid>
+          </Grid> */}
 
-          <Grid item xs={12} sm={4}>
+          {/* <Grid item xs={12} sm={4}>
             <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Guardian Address</label>
             <TextField
 
@@ -2633,9 +3097,9 @@ const handleDeleteFamily = (index) => {
               onChange={(e) => handleNomineeChange(index, "guardianAddress", e.target.value)}
               sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
-          </Grid>
+          </Grid> */}
 
-          <Grid item xs={12} sm={4}>
+          {/* <Grid item xs={12} sm={4}>
             <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Relation with Nominee</label>
             <TextField
 
@@ -2643,19 +3107,19 @@ const handleDeleteFamily = (index) => {
               onChange={(e) => handleNomineeChange(index, "relationWithNominee", e.target.value)}
               sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
-          </Grid>
+          </Grid> */}
 
           <Grid item xs={12} sm={4}>
-            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Nominee's Aadhaar Number</label>
+            <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px'}}>Nominee's Aadhaar Number</label>
             <TextField
 
               value={nominee.aadhaarNumber}
               onChange={(e) => handleNomineeChange(index, "aadhaarNumber", e.target.value)}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+              sx={{ width: '200px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid>
-          <Grid item xs={12} display="flex" justifyContent="space-between" alignItems="center" marginLeft={70}>
-            <strong>Nominee {index + 1}</strong>
+          <Grid item xs={12} display="flex" justifyContent="space-between" alignItems="center" marginLeft={110} marginTop={-9}>
+            <strong>Nominee </strong>
             <IconButton color="error" onClick={() => handleDeleteNominee(index)}>
               <DeleteIcon />
             </IconButton>
@@ -2672,120 +3136,7 @@ const handleDeleteFamily = (index) => {
     </Grid>
   );
 
-  const renderStep5 = () => (
 
-    <Grid container spacing={3}>
-      {/* Company fields */}
-      <Grid container spacing={3} marginTop={-1}>
-
-      </Grid>
-
-  {/* Family Members */}
-{familyMembers.map((member, index) => (
-  <Grid
-    container
-    spacing={2}
-    key={index}
-    marginTop={2}
-    padding={2}
-    border="1px solid #ccc"
-    borderRadius="8px"
-    position="relative"
-    bgcolor="#f9f9f9"
-  >
-    <Grid item xs={12} sm={6}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Family Member Name<span style={{ color: 'red' }}>*</span></label>
-      <TextField
-        value={member.name}
-        onChange={(e) => handleFamilyChange(index, "name", e.target.value)}
-         sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-      />
-    </Grid>
-
-    <Grid item xs={12} sm={6}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Address</label>
-      <TextField
-        value={member.address}
-        onChange={(e) => handleFamilyChange(index, "address", e.target.value)}
-     sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-      />
-    </Grid>
-
-    <Grid item xs={12} sm={4}>
-      <label style={{ marginBottom: "8px", display: "block" }}>District</label>
-      <TextField
-        value={member.district}
-        onChange={(e) => handleFamilyChange(index, "district", e.target.value)}
-          sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-      />
-    </Grid>
-
-    <Grid item xs={12} sm={4}>
-      <label style={{ marginBottom: "8px", display: "block" }}>State</label>
-      <TextField
-        value={member.state}
-        onChange={(e) => handleFamilyChange(index, "state", e.target.value)}
-       sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-      />
-    </Grid>
-
-    <Grid item xs={12} sm={4}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Relation with Employee<span style={{ color: 'red' }}>*</span></label>
-      <TextField
-        value={member.relationWithEmployee}
-        onChange={(e) => handleFamilyChange(index, "relationWithEmployee", e.target.value)}
-    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-      />
-    </Grid>
-
-    <Grid item xs={12} sm={4}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Date of Birth / Age</label>
-      <TextField
-        type="date"
-        value={member.dateOfBirth}
-        onChange={(e) => handleFamilyChange(index, "dateOfBirth", e.target.value)}
-         sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-      />
-    </Grid>
-
-    <Grid item xs={12} sm={4}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Whether Residing with Him</label>
-      <TextField
-        value={member.residingWithEmployee}
-        onChange={(e) => handleFamilyChange(index, "residingWithEmployee", e.target.value)}
-      sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-      />
-    </Grid>
-
-    <Grid item xs={12} sm={4}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Family Member Aadhaar Number</label>
-      <TextField
-        value={member.aadhaarNumber}
-        onChange={(e) => handleFamilyChange(index, "aadhaarNumber", e.target.value)}
-         sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-      />
-    </Grid>
-
-    <Grid item xs={12} display="flex" justifyContent="space-between" alignItems="center">
-      <strong>Family Member {index + 1}</strong>
-      <IconButton color="error" onClick={() => handleDeleteFamily(index)}>
-        <DeleteIcon />
-      </IconButton>
-    </Grid>
-  </Grid>
-))}
-
-
-
-
-      <Grid item xs={12}>
-        <Button variant="outlined" onClick={handleAddFamily}>
-          + Add New
-        </Button>
-      </Grid>
-    </Grid>
-
-  );
 
   if (view === "list") {
     return (
@@ -2797,13 +3148,14 @@ const handleDeleteFamily = (index) => {
         <TableContainer component={Paper}>
           <Table>
             <TableHead>
-              <TableRow>
-                <TableCell>Employe Name</TableCell>
-                <TableCell>Email</TableCell>
-                <TableCell>Phone</TableCell>
-                <TableCell>Plan</TableCell>
-                <TableCell>Actions</TableCell>
-              </TableRow>
+           <TableRow >
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Employee Name</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Email</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Phone</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Plan</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
+</TableRow>
+
             </TableHead>
             <TableBody>
               {companies.map((c) => (
@@ -2879,10 +3231,10 @@ const handleDeleteFamily = (index) => {
                             <TableCell sx={{ fontWeight: 600 }}>Code</TableCell>
                             <TableCell>{selectedCompany.code || "-"}</TableCell>
                           </TableRow>
-                          <TableRow>
+                          {/* <TableRow>
                             <TableCell sx={{ fontWeight: 600 }}>Internal ID</TableCell>
                             <TableCell>{selectedCompany.internalId || "-"}</TableCell>
-                          </TableRow>
+                          </TableRow> */}
                           <TableRow>
                             <TableCell sx={{ fontWeight: 600 }}>Blood Group</TableCell>
                             <TableCell>{selectedCompany.bloodGroup || "-"}</TableCell>
@@ -2990,22 +3342,22 @@ const handleDeleteFamily = (index) => {
                           {selectedCompany.photo && (
                             <TableRow>
                               <TableCell sx={{ fontWeight: 600 }}>Photo</TableCell>
-                             <TableCell>
-                                   {selectedCompany.photo? (
-                                      <a href={`https://backend.revo.co.in/${selectedCompany.photo.replace(/^public[\\/]+/, '')}`} target="_blank" rel="noreferrer">View Photo</a>
-                                    ) : '-'}
-                               </TableCell>
+                              <TableCell>
+                                {selectedCompany.photo ? (
+                                  <a href={`https://backend.revo.co.in/${selectedCompany.photo.replace(/^public[\\/]+/, '')}`} target="_blank" rel="noreferrer">View Photo</a>
+                                ) : '-'}
+                              </TableCell>
                             </TableRow>
                           )}
                           {selectedCompany.familyPhoto && (
                             <TableRow>
                               <TableCell sx={{ fontWeight: 600 }}>Family Photo</TableCell>
-                             <TableCell>
-                                {selectedCompany.familyPhoto? (
-                                      <a href={`https://backend.revo.co.in/${selectedCompany.photo.replace(/^public[\\/]+/, '')}`} target="_blank" rel="noreferrer">View Family Photo</a>
-                                    ) : '-'}
-                                
-                                </TableCell>
+                              <TableCell>
+                                {selectedCompany.familyPhoto ? (
+                                  <a href={`https://backend.revo.co.in/${selectedCompany.photo.replace(/^public[\\/]+/, '')}`} target="_blank" rel="noreferrer">View Family Photo</a>
+                                ) : '-'}
+
+                              </TableCell>
                             </TableRow>
                           )}
 
@@ -3101,10 +3453,10 @@ const handleDeleteFamily = (index) => {
                             <TableCell>LWF Applicable</TableCell>
                             <TableCell>{selectedCompany.financeDetails?.isLwfApplicable ? 'Yes' : 'No'}</TableCell>
                           </TableRow>
-                          <TableRow>
+                          {/* <TableRow>
                             <TableCell>Registered in PMRPY</TableCell>
                             <TableCell>{selectedCompany.financeDetails?.isRegisteredInPMRPY ? 'Yes' : 'No'}</TableCell>
-                          </TableRow>
+                          </TableRow> */}
                           <TableRow>
                             <TableCell>Already PF Member</TableCell>
                             <TableCell>{selectedCompany.financeDetails?.isAlreadyMemberOfPF ? 'Yes' : 'No'}</TableCell>
@@ -3171,11 +3523,11 @@ const handleDeleteFamily = (index) => {
                             <TableCell>{selectedCompany.otherDetails?.transportRoute || "-"}</TableCell>
                           </TableRow>
                           <TableRow>
-                          <TableCell colSpan={2} sx={{ fontWeight: 700 }}>Education</TableCell>
-                           </TableRow>
+                            <TableCell colSpan={2} sx={{ fontWeight: 700 }}>Education</TableCell>
+                          </TableRow>
                           <TableRow>
-                            
-                            <TableCell  colSpan={2}>
+
+                            <TableCell colSpan={2}>
                               {selectedCompany.otherDetails?.educationalDetails?.length ? (
                                 <Table size="small">
                                   <TableHead>
@@ -3253,20 +3605,21 @@ const handleDeleteFamily = (index) => {
                               {(selectedCompany.nomineeDetails && selectedCompany.nomineeDetails.length > 0) ? (
                                 <Table size="small">
                                   <TableHead>
-                                    <TableRow>
-                                      <TableCell>#</TableCell>
-                                      <TableCell>Name</TableCell>
-                                      <TableCell>Relation</TableCell>
-                                      <TableCell>DOB</TableCell>
-                                      <TableCell>Marital</TableCell>
-                                      <TableCell>Religion</TableCell>
-                                      <TableCell>Father/Husband</TableCell>
-                                      <TableCell>Residing</TableCell>
-                                      <TableCell>Gratuity %</TableCell>
-                                      <TableCell>Aadhaar</TableCell>
-                                      <TableCell>Address</TableCell>
-                                      <TableCell>Guardian</TableCell>
-                                    </TableRow>
+                                   <TableRow>
+  <TableCell sx={{ fontWeight: 'bold' }}>#</TableCell>
+  <TableCell sx={{ fontWeight: 'bold' }}>Name</TableCell>
+  <TableCell sx={{ fontWeight: 'bold' }}>Relation</TableCell>
+  <TableCell sx={{ fontWeight: 'bold' }}>DOB</TableCell>
+  <TableCell sx={{ fontWeight: 'bold' }}>Marital</TableCell>
+  <TableCell sx={{ fontWeight: 'bold' }}>Religion</TableCell>
+  <TableCell sx={{ fontWeight: 'bold' }}>Father/Husband</TableCell>
+  <TableCell sx={{ fontWeight: 'bold' }}>Residing</TableCell>
+  <TableCell sx={{ fontWeight: 'bold' }}>Gratuity %</TableCell>
+  <TableCell sx={{ fontWeight: 'bold' }}>Aadhaar</TableCell>
+  <TableCell sx={{ fontWeight: 'bold' }}>Address</TableCell>
+  <TableCell sx={{ fontWeight: 'bold' }}>Guardian</TableCell>
+</TableRow>
+
                                   </TableHead>
                                   <TableBody>
                                     {selectedCompany.nomineeDetails.map((n, idx) => (
@@ -3326,7 +3679,7 @@ const handleDeleteFamily = (index) => {
 
     <Box p={3}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h5">{editId ? "Update Employee" : "Add Employee"}</Typography>
+        <Typography variant="h4" fontWeight="bold">{editId ? "Update Employee" : "Add Employee"}</Typography>
         <Button variant="outlined" onClick={() => setView("list")}>View All Employes</Button>
       </Box>
       <Paper elevation={3} sx={{ p: 3 }}>
@@ -3339,45 +3692,48 @@ const handleDeleteFamily = (index) => {
         </Stepper>
 
         <form
-            id="employee-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (activeStep === steps.length - 1) {
-                handleSubmit(e); // Submit only on last step
-              } else {
-                handleNext(); // Go to next step
-              }
-            }}
-            noValidate
-          >
-            {activeStep === 0 && renderStep1()}
-            {activeStep === 1 && renderStep2()}
-            {activeStep === 2 && renderStep3()}
-            {activeStep === 3 && renderStep4()}
-            {activeStep === 4 && renderStep5()}
+          id="employee-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (activeStep === steps.length - 1) {
+              handleSubmit(e); // Submit only on last step
+            } else {
+              handleNext(); // Go to next step
+            }
+          }}
+          noValidate
+        >
+          {activeStep === 0 && renderStep1()}
+          {activeStep === 1 && renderStep2()}
+          {activeStep === 2 && renderStep3()}
+          {activeStep === 3 && renderStep4()}
+          {activeStep === 4 && renderStep5()}
+          {activeStep === 5 && renderStep6()}
 
-            <Box mt={3} display="flex" justifyContent="space-between">
-              <Button
-                disabled={activeStep === 0}
-                variant="outlined"
-                onClick={handleBack}
-              >
-                Back
-              </Button>
+          <Box mt={3} display="flex" justifyContent="space-between">
+            <Button
+              disabled={activeStep === 0}
+              variant="outlined"
+              onClick={handleBack}
+              sx={{ mt: 2, width: '150px', height: '40px', }}
+            >
+              Back
+            </Button>
 
-              <Button
-                variant="contained"
-                color="primary"
-                type="submit"
-              >
-                {activeStep === steps.length - 1
-                  ? editId
-                    ? "Update Empolye"
-                    : "Submit"
-                  : "Next"}
-              </Button>
-            </Box>
-          </form>
+            <Button
+              variant="contained"
+              color="primary"
+              type="submit"
+              sx={{ mt: 2, width: '150px', height: '40px', }}
+            >
+              {activeStep === steps.length - 1
+                ? editId
+                  ? "Update Empolye"
+                  : "Submit"
+                : "Next"}
+            </Button>
+          </Box>
+        </form>
       </Paper>
     </Box>
   );

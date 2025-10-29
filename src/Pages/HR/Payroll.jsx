@@ -144,8 +144,8 @@ const PayrollComponents = () => {
     <Box p={3}>
       
 <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
- <Typography variant="h5" mb={2}>
-        {editId ? "Update Payroll Component" : "Add Payroll Component"}
+ <Typography variant="h4" fontWeight="bold" mb={2}>
+        {editId ? "Update Payroll" : "Add Payroll "}
       </Typography>
   <Button
     variant="outlined"
@@ -175,7 +175,7 @@ const PayrollComponents = () => {
           onChange={handleChange}
           variant="outlined"
           sx={{
-            width: '330px',
+            width: '120px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
@@ -195,7 +195,7 @@ const PayrollComponents = () => {
           onChange={handleChange}
           variant="outlined"
           sx={{
-            width: '330px',
+            width: '230px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
@@ -204,32 +204,33 @@ const PayrollComponents = () => {
       </Grid>
 
       {/* Component Type */}
-      <Grid item xs={12} sm={4}>
-        <Typography variant="body2" sx={{ mb: 1 }}>
-          Component Type
-        </Typography>
-        <TextField
-          select
-          fullWidth
-          name="type"
-          value={formData.type || ""}
-          onChange={handleChange}
-          variant="outlined"
-          sx={{
-            width: '330px',
-            '& .MuiInputBase-root': { height: '40px' },
-            '& .MuiOutlinedInput-input': { padding: '8px' },
-          }}
-          required
-        >
-          <MenuItem value="">Select Type</MenuItem>
-          <MenuItem value="Earning">Earning</MenuItem>
-          <MenuItem value="Deduction">Deduction</MenuItem>
-            <MenuItem value="Deduction">Reimbursement</MenuItem>
-            <MenuItem value="Deduction">Employer</MenuItem>
-            <MenuItem value="Deduction">Contribution</MenuItem>
-        </TextField>
-      </Grid>
+     <Grid item xs={12} sm={4}>
+  <Typography variant="body2" sx={{ mb: 1 }}>
+    Component Type
+  </Typography>
+  <TextField
+    select
+    fullWidth
+    name="type"
+    value={formData.type || ""}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{
+      width: "200px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+    required
+  >
+    <MenuItem value="">Select Type</MenuItem>
+    <MenuItem value="Earning">Earning</MenuItem>
+    <MenuItem value="Deduction">Deduction</MenuItem>
+    <MenuItem value="Reimbursement">Reimbursement</MenuItem>
+    <MenuItem value="Employer">Employer</MenuItem>
+    <MenuItem value="Contribution">Contribution</MenuItem>
+  </TextField>
+</Grid>
+
 
       {/* Calculation Type */}
     <Grid item xs={12} sm={4}>
@@ -245,7 +246,7 @@ const PayrollComponents = () => {
     variant="outlined"
     required
     sx={{
-      width: "330px",
+      width: "200px",
       "& .MuiInputBase-root": { height: "40px" },
       "& .MuiOutlinedInput-input": { padding: "8px" },
     }}
@@ -270,7 +271,7 @@ const PayrollComponents = () => {
           onChange={handleChange}
           variant="outlined"
           sx={{
-            width: '330px',
+            width: '130px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
@@ -292,7 +293,7 @@ const PayrollComponents = () => {
     variant="outlined"
     required
     sx={{
-      width: "330px",
+      width: "230px",
       "& .MuiInputBase-root": { height: "40px" },
       "& .MuiOutlinedInput-input": { padding: "8px" },
     }}
@@ -318,7 +319,7 @@ const PayrollComponents = () => {
     variant="outlined"
     required
     sx={{
-      width: "330px",
+      width: "230px",
       "& .MuiInputBase-root": { height: "40px" },
       "& .MuiOutlinedInput-input": { padding: "8px" },
     }}
@@ -345,7 +346,7 @@ const PayrollComponents = () => {
     variant="outlined"
     required
     sx={{
-      width: "330px",
+      width: "150px",
       "& .MuiInputBase-root": { height: "40px" },
       "& .MuiOutlinedInput-input": { padding: "8px" },
     }}
@@ -371,7 +372,7 @@ const PayrollComponents = () => {
     variant="outlined"
     required
     sx={{
-      width: "330px",
+      width: "130px",
       "& .MuiInputBase-root": { height: "40px" },
       "& .MuiOutlinedInput-input": { padding: "8px" },
     }}
@@ -429,7 +430,7 @@ const PayrollComponents = () => {
           type="submit"
           variant="contained"
           color="primary"
-          sx={{ mt: 2, px: 8, py: 1,ml:50 }}
+           sx={{ mt: 0, width: '150px', height: '40px', ml: 120 }}
         >
           {editId ? "Update" : "Add"}
         </Button>
@@ -451,16 +452,17 @@ const PayrollComponents = () => {
     <TableContainer component={Paper}>
       <Table>
         <TableHead>
-          <TableRow>
-            <TableCell>Code</TableCell>
-            <TableCell>Name</TableCell>
-            <TableCell>Type</TableCell>
-            <TableCell>Value</TableCell>
-            <TableCell>PF</TableCell>
-            <TableCell>ESI</TableCell>
-            <TableCell>Show on Payslip</TableCell>
-            <TableCell>Actions</TableCell>
-          </TableRow>
+         <TableRow >
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Code</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Name</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Type</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Value</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>PF</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>ESI</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Show on Payslip</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
+</TableRow>
+
         </TableHead>
         <TableBody>
           {components.map((comp) => (

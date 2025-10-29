@@ -25,7 +25,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import CloseIcon from "@mui/icons-material/Close";
 import { DepartmentService } from "../../API/HR Services/Department.service";
-import { toast,ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 
 const departmentService = new DepartmentService();
 
@@ -37,7 +37,7 @@ const initialDepartmentData = {
 
 
 const Departments = () => {
-   const [departmentData, setDepartmentData] = useState(initialDepartmentData);
+  const [departmentData, setDepartmentData] = useState(initialDepartmentData);
   const [departments, setDepartments] = useState([]);
   const [editId, setEditId] = useState(null);
   const [view, setView] = useState("list"); // 'form' or 'list'
@@ -47,7 +47,7 @@ const Departments = () => {
   const [openListModal, setOpenListModal] = useState(false);
 
 
-   useEffect(() => {
+  useEffect(() => {
     fetchDepartments();
   }, []);
 
@@ -61,25 +61,25 @@ const Departments = () => {
     setFormData((prev) => ({ ...prev, [name]: checked }));
   };
 
- 
-const handleSubmit = async (e) => {
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     // Validate required fields
     if (!departmentData.name) {
       toast.error("Please enter department name");
       return;
     }
-    
+
     // Prepare data with proper types
     const payload = {
       name: departmentData.name,
       departmentId: departmentData.departmentId || "",
       description: departmentData.description || ""
     };
-    
+
     console.log("Sending payload:", payload);
-    
+
     try {
       if (editId) {
         await departmentService.updateDepartment(editId, payload);
@@ -100,18 +100,18 @@ const handleSubmit = async (e) => {
     }
   };
 
- const handleClose = () => {
+  const handleClose = () => {
     console.log("Closing dialog");
     setSelectedDepartment(null);
   };
 
-// Fetch salary list
+  // Fetch salary list
 
   const fetchDepartments = async () => {
     try {
       const response = await departmentService.getDepartments();
       console.log("Full response from API:", response);
-      
+
       const data = response?.data;
       if (Array.isArray(data)) {
         setDepartments(data);
@@ -127,49 +127,49 @@ const handleSubmit = async (e) => {
     }
   };
   // Handle Edit click
-const handleEdit = (department) => {
-  // Populate the form with selected department data
-  setDepartmentData({
-    name: department.name || "",
-    departmentId: department.departmentId || "",
-    description: department.description || ""
-  });
+  const handleEdit = (department) => {
+    // Populate the form with selected department data
+    setDepartmentData({
+      name: department.name || "",
+      departmentId: department.departmentId || "",
+      description: department.description || ""
+    });
 
-  // Set the ID for editing
-  setEditId(department._id);
+    // Set the ID for editing
+    setEditId(department._id);
 
-  // Close any open dialog (if you are showing the table in a modal)
-  setOpenListModal(false);   // <-- Close the modal/list
-  setSelectedDepartment(null); // <-- Close details dialog if open
+    // Close any open dialog (if you are showing the table in a modal)
+    setOpenListModal(false);   // <-- Close the modal/list
+    setSelectedDepartment(null); // <-- Close details dialog if open
 
-  // Switch view to form
-  setView("form");
-};
+    // Switch view to form
+    setView("form");
+  };
 
-const handleDelete = async (_id) => {
-  if (!_id) return toast.error("Invalid ID");
+  const handleDelete = async (_id) => {
+    if (!_id) return toast.error("Invalid ID");
 
-  // Confirm before deleting
-  const confirmDelete = window.confirm(
-    "Are you sure you want to delete this salary component?"
-  );
-  if (!confirmDelete) return;
+    // Confirm before deleting
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this salary component?"
+    );
+    if (!confirmDelete) return;
 
-  try {
-    // Delete API call
-    await departmentService.deleteDepartment(_id);
+    try {
+      // Delete API call
+      await departmentService.deleteDepartment(_id);
 
-    // Update local list after successful delete
-    setSalaryList((prevList) => prevList.filter((item) => item._id !== _id));
+      // Update local list after successful delete
+      setSalaryList((prevList) => prevList.filter((item) => item._id !== _id));
 
-    toast.success("Deleted successfully!");
-  } catch (err) {
-    console.error("Error deleting salary component:", err);
-    toast.error(err?.response?.data?.message || "Delete failed!");
-  }
-};
+      toast.success("Deleted successfully!");
+    } catch (err) {
+      console.error("Error deleting salary component:", err);
+      toast.error(err?.response?.data?.message || "Delete failed!");
+    }
+  };
 
- const handleView = (department) => {
+  const handleView = (department) => {
     console.log("View clicked for department:", department);
     setSelectedDepartment(department);
   };
@@ -181,7 +181,7 @@ const handleDelete = async (_id) => {
     <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
       {/* Header */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h5">
+        <Typography variant="h4" fontWeight="bold">
           {editId ? "Update Department" : "Add Department"}
         </Typography>
         <Button
@@ -195,88 +195,88 @@ const handleDelete = async (_id) => {
         </Button>
       </Box>
 
-     <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}>
- 
-
-  <form onSubmit={handleSubmit}>
-    <Grid container spacing={2} alignItems="center">
-      {/* Name */}
-      <Grid item xs={12} sm={6}>
-        <Typography variant="body2" sx={{ mb: 1 }}>
-         Department Name<span style={{ color: 'red' }}>*</span>
-        </Typography>
-        <TextField
-          fullWidth
-          name="name"
-          value={departmentData.name || ""}
-          onChange={handleChange}
-          variant="outlined"
-          sx={{
-            width: '330px',
-            '& .MuiInputBase-root': { height: '40px' },
-            '& .MuiOutlinedInput-input': { padding: '8px' },
-          }}
-          required
-        />
-      </Grid>
-
-      {/* Department ID */}
-      <Grid item xs={12} sm={6}>
-        <Typography variant="body2" sx={{ mb: 1 }}>
-          Department ID<span style={{ color: 'red' }}>*</span>
-        </Typography>
-        <TextField
-          fullWidth
-          name="departmentId"
-          value={departmentData.departmentId || ""}
-          onChange={handleChange}
-          variant="outlined"
-          sx={{
-            width: '330px',
-            '& .MuiInputBase-root': { height: '40px' },
-            '& .MuiOutlinedInput-input': { padding: '8px' },
-          }}
-          required
-        />
-      </Grid>
-
-      {/* Description */}
-      <Grid item xs={12} sm={6}>
-        <Typography variant="body2" sx={{ mb: 1 }}>
-          Description
-        </Typography>
-        <TextField
-          fullWidth
-          name="description"
-          value={departmentData.description || ""}
-          onChange={handleChange}
-          variant="outlined"
-          multiline
-          rows={3}
-          sx={{
-            width: '330px',
-            '& .MuiInputBase-root': { height: 'auto' },
-            '& .MuiOutlinedInput-input': { padding: '8px' },
-          }}
-        />
-      </Grid>
-    </Grid>
-
-    <Box display="flex" justifyContent="flex-end" mt={3}>
-      <Button
-        type="submit"
-        variant="contained"
-        color="primary"
-        sx={{ mt: 2, px: 8, py: 1 }}
-      >
-        {editId ? "Update Department" : "Save Department"}
-      </Button>
-    </Box>
-  </form>
-</Paper>
+      <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}>
 
 
-     
+        <form onSubmit={handleSubmit}>
+          <Grid container spacing={2} alignItems="center">
+            {/* Name */}
+            <Grid item xs={12} sm={6} >
+              <Typography variant="body2" sx={{ mb: 1 }}>
+                Department Name<span style={{ color: 'red' }}>*</span>
+              </Typography>
+              <TextField
+                fullWidth
+                name="name"
+                value={departmentData.name || ""}
+                onChange={handleChange}
+                variant="outlined"
+                sx={{
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                }}
+                required
+              />
+            </Grid>
+
+            {/* Department ID */}
+            <Grid item xs={12} sm={6}>
+              <Typography variant="body2" sx={{ mb: 1}}>
+                Department ID<span style={{ color: 'red' }}>*</span>
+              </Typography>
+              <TextField
+                fullWidth
+                name="departmentId"
+                value={departmentData.departmentId || ""}
+                onChange={handleChange}
+                variant="outlined"
+                sx={{
+                  width: '130px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                }}
+                required
+              />
+            </Grid>
+
+             <Grid item xs={12} sm={4}>
+            <Typography variant="body2" sx={{ mb: 1 }}>
+              Description
+            </Typography>
+            <TextField
+              fullWidth
+              name="description"
+              value={departmentData.description || ""}
+              onChange={handleChange}
+              variant="outlined"
+              multiline
+               sx={{
+                      width: '330px',
+                      '& .MuiInputBase-root': { height: '40px' },
+                      '& .MuiOutlinedInput-input': { padding: '8px' },
+                    }}
+            />
+          </Grid>
+          
+          
+          </Grid>
+
+          <Box display="flex" justifyContent="flex-end" mt={3}>
+            <Button
+              type="submit"
+              variant="contained"
+              color="primary"
+              sx={{ mt: -3, px: 8, py: 1 }}
+            >
+              {editId ? "Update" : "Save"}
+            </Button>
+          </Box>
+        </form>
+      </Paper>
+
+
+
       <Dialog
         open={openListModal}
         onClose={() => setOpenListModal(false)}
@@ -288,13 +288,14 @@ const handleDelete = async (_id) => {
           <TableContainer component={Paper}>
             <Table>
               <TableHead>
-                <TableRow>
-                  <TableCell>Department Name</TableCell>
-                  <TableCell>Department ID</TableCell>
-                  <TableCell>Description</TableCell>
-                  <TableCell>Created At</TableCell>
-                  <TableCell>Actions</TableCell>
+                <TableRow >
+                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Department Name</TableCell>
+                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Department ID</TableCell>
+                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Description</TableCell>
+                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Created At</TableCell>
+                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
                 </TableRow>
+
               </TableHead>
               <TableBody>
                 {Array.isArray(departments) && departments.length > 0 ? (
@@ -341,14 +342,14 @@ const handleDelete = async (_id) => {
             </Table>
           </TableContainer>
         </DialogContent>
-        <Box display="flex" justifyContent="flex-end" p={2}>
+    <Box display="flex" justifyContent="flex-end" p={2}>
           <Button onClick={() => setOpenListModal(false)} variant="contained">
             Close
           </Button>
-        </Box>
+        </Box>    
       </Dialog>
 
-       <Dialog
+      <Dialog
         open={!!selectedDepartment}
         onClose={handleClose}
         maxWidth="md"

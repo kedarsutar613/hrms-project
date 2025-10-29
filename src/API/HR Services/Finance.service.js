@@ -43,6 +43,16 @@ export class ClaimsService extends BaseService {
     );
   };
 
+updateClaimstatus = async (id, claimData) => {
+  return this.callApi(
+    `${this.resourceUrl}/claims/${id}/status`, 
+    "PATCH",                                   
+    this.headers,
+    claimData
+  );
+};
+
+
   // Delete a claim by ID
   deleteClaim = async (id) => {
     return this.callApi(

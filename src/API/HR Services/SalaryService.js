@@ -40,8 +40,8 @@ export class SalaryService extends BaseService {
   updateSalaryComponent = async (id, salaryData) => {
     return this.callApi(
       `${this.resourceUrl}/salary-components/${id}`,
-      "PATCH",
-      { "Content-Type": "application/json" },
+      "PUT",
+    this.headers,
       salaryData
     );
   };

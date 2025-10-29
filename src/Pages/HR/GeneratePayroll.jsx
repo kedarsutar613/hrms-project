@@ -136,7 +136,7 @@ console.log("sd",response)
 
   return (
     <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
-       <Typography variant="h5" fontWeight="bold" mb={2}>
+       <Typography variant="h4" fontWeight="bold" mb={2}>
           Generate Payroll
         </Typography>
       <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
@@ -156,7 +156,7 @@ console.log("sd",response)
       onChange={handleChange}
       required
       sx={{
-        width: '330px',
+        width: '130px',
         '& .MuiInputBase-root': { height: '40px' },
         '& .MuiOutlinedInput-input': { padding: '8px' }
       }}
@@ -188,7 +188,7 @@ console.log("sd",response)
       placeholder="2025"
       required
       sx={{
-        width: '330px',
+        width: '130px',
         '& .MuiInputBase-root': { height: '40px' },
         '& .MuiOutlinedInput-input': { padding: '8px' }
       }}
@@ -208,7 +208,7 @@ console.log("sd",response)
       onChange={handleDepartmentChange}
       required
       sx={{
-        width: '330px',
+        width: '230px',
         '& .MuiInputBase-root': { height: '40px' },
         '& .MuiOutlinedInput-input': { padding: '8px' }
       }}
@@ -240,7 +240,7 @@ console.log("sd",response)
   required
   disabled={!formData.department}
   sx={{
-    width: "330px",
+    width: "230px",
     "& .MuiInputBase-root": { height: "40px" },
     "& .MuiOutlinedInput-input": { padding: "8px" },
   }}
@@ -269,7 +269,7 @@ console.log("sd",response)
       required
       disabled={!formData.designation}
       sx={{
-        width: '330px',
+        width: '230px',
         '& .MuiInputBase-root': { height: '40px' },
         '& .MuiOutlinedInput-input': { padding: '8px' }
       }}
@@ -294,7 +294,7 @@ console.log("sd",response)
       variant="contained"
       color="primary"
       disabled={loading}
-      sx={{ mt: 2, width: '200px', height: '50px',ml:20 }}
+      sx={{ mt: 2, width: '200px', height: '50px',ml:110 }}
     >
       {loading ? "Generating..." : "Generate Payroll"}
     </Button>

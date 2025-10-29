@@ -37,6 +37,15 @@ export class SalaryTemplateService extends BaseService {
     );
   };
 
+ getSalaryTemplatesbyid = async (id) => {
+  return this.callApi(
+    `${this.resourceUrl}/salary-templates/${id}`,
+    "GET",
+    this.headers
+  );
+};
+
+
    getTemplatesByDesignation = async (designationId) => {
     return this.callApi(
       `${this.resourceUrl}/salary-templates/designation/${designationId}`,

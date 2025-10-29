@@ -56,7 +56,7 @@ export default function SidebarLayout() {
         }}
       >
         {/* App Title */}
-        <Box
+        {/* <Box
           sx={{
             display: "flex",
             alignItems: "center",
@@ -69,7 +69,7 @@ export default function SidebarLayout() {
           <Typography variant="h6" fontWeight="bold">
             Gradient Able
           </Typography>
-        </Box>
+        </Box> */}
 
         <Toolbar />
 

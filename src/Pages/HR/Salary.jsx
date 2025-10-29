@@ -61,7 +61,7 @@ const Salary = () => {
   };
 
  
-  // Submit form for Add / Update
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -146,7 +146,7 @@ const fetchSalaryList = async () => {
       taxable: item.taxable,
       status: item.status === "Active",
     });
-    setEditId(item.id);
+    setEditId(item._id);
     setOpenListModal(false);
   };
 
@@ -174,7 +174,7 @@ const handleDelete = async (_id) => {
     <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
       {/* Header */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h5">
+        <Typography variant="h4" fontWeight="bold">
           {editId ? "Update Salary Component" : "Add Salary Component"}
         </Typography>
         <Button
@@ -206,7 +206,7 @@ const handleDelete = async (_id) => {
       value={formData.componentName}
       onChange={handleChange}
       variant="outlined"
-        sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+        sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
       required
     />
   </Grid>
@@ -223,7 +223,7 @@ const handleDelete = async (_id) => {
       value={formData.type || ""}
       onChange={handleChange}
       variant="outlined"
-        sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+        sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
       required
     >
       <MenuItem value="">Select Type</MenuItem>
@@ -244,19 +244,19 @@ const handleDelete = async (_id) => {
       value={formData.basedOn || ""}
       onChange={handleChange}
       variant="outlined"
-     sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+     sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
       required
     >
       <MenuItem value="">Select Option</MenuItem>
       <MenuItem value="Basic">Basic</MenuItem>
       <MenuItem value="Gross">Gross</MenuItem>
-      <MenuItem value="Net">Net</MenuItem>
+      <MenuItem value="Net">Fixed</MenuItem>
     </TextField>
   </Grid>
 </Grid>
 
 
-            {/* Taxable */}
+           
             <Grid item xs={12} sm={3}>
               <FormControlLabel
                 control={
@@ -290,10 +290,10 @@ const handleDelete = async (_id) => {
                 type="submit"
                 variant="contained"
                 color="primary"
-                sx={{ mt: 2, px: 8, py: 1 }}
+                sx={{ mt: 2, width: '150px', height: '40px', ml: 120 }}
                 disabled={loading}
               >
-                {loading ? "Saving..." : editId ? "Update Component" : "Save Component"}
+                {loading ? "Saving..." : editId ? "Update" : "Save"}
               </Button>
             </Grid>
           </Grid>
@@ -307,14 +307,17 @@ const handleDelete = async (_id) => {
           <TableContainer component={Paper}>
             <Table>
               <TableHead>
-                <TableRow>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Type</TableCell>
-                  <TableCell>Based On</TableCell>
-                  <TableCell>Taxable</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="center">Actions</TableCell>
-                </TableRow>
+              <TableRow sx={{ backgroundColor: '#f9f9f9' }}>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Name</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Type</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Based On</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Taxable</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Status</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }} align="center">
+    Actions
+  </TableCell>
+</TableRow>
+
               </TableHead>
               <TableBody>
                 {salaryList.length === 0 && (
@@ -345,9 +348,11 @@ const handleDelete = async (_id) => {
             </Table>
           </TableContainer>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenListModal(false)}>Close</Button>
-        </DialogActions>
+       <Box display="flex" justifyContent="flex-end" p={2}>
+                <Button onClick={() => setOpenListModal(false)} variant="contained">
+                  Close
+                </Button>
+              </Box>
       </Dialog>
 
       <ToastContainer position="top-right" autoClose={3000} />

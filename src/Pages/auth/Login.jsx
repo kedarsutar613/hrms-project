@@ -8,9 +8,10 @@ import {
   Stack,
   InputAdornment,
   IconButton,
+  Fade,
 } from "@mui/material";
 import { Visibility, VisibilityOff, Email } from "@mui/icons-material";
-import { AuthService } from "../../API/Auth.service"; 
+import { AuthService } from "../../API/Auth.service";
 import { useNavigate } from "react-router-dom";
 
 const authService = new AuthService();
@@ -18,49 +19,47 @@ const authService = new AuthService();
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({ email: "", password: "" });
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState({ text: "", type: "" }); // type = "error" | "success"
   const navigate = useNavigate();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setMessage({ text: "", type: "" });
 
-  try {
-    const res = await authService.login(form.email, form.password);
-    console.log("✅ API Response:", res);
+    try {
+      const res = await authService.login(form.email, form.password);
+      console.log("✅ API Response:", res);
 
-    const token = res?.accessToken;
-    const user = res?.user;
+      const token = res?.accessToken;
+      const user = res?.user;
 
-    if (token && user) {
-      
-      localStorage.setItem("token", token);
+      if (token && user) {
+        localStorage.setItem("token", token);
+        localStorage.setItem("user", JSON.stringify(user));
 
-    
-      localStorage.setItem("user", JSON.stringify(user));
+        
 
-      setMessage("Login successful!");
-
-      if (user.role.toUpperCase() === "HR") {
-        navigate("/hr-dashboard");
-      } else if (user.role.toUpperCase() === "SUPER-ADMIN") {
-        navigate("/dashboard");
+        setTimeout(() => {
+          if (user.role.toUpperCase() === "HR") {
+            navigate("/hr-dashboard");
+          } else if (user.role.toUpperCase() === "SUPER-ADMIN") {
+            navigate("/dashboard");
+          } else {
+            navigate("/unauthorized");
+          }
+        }, 1000);
       } else {
-        navigate("/unauthorized");
+        setMessage({ text: "Login failed: Invalid response", type: "error" });
       }
-    } else {
-      setMessage("Login failed: no token or user returned");
+    } catch (err) {
+      console.error("❌ Login error:", err);
+      setMessage({ text: "Login failed. Please check credentials.", type: "error" });
     }
-  } catch (err) {
-    console.error("❌ Login error:", err);
-    setMessage("Login failed. Please check credentials.");
-  }
-};
-
-
+  };
 
   return (
     <Box
@@ -69,68 +68,116 @@ const handleSubmit = async (e) => {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        bgcolor: "background.default",
+        background: "linear-gradient(135deg, #89bcf2ff 0%, #b6aab6ff 100%)",
+        p: 2,
       }}
     >
-      <Paper elevation={4} sx={{ p: 4, width: 360, borderRadius: 3 }}>
-        <Typography variant="h5" align="center" gutterBottom>
-          Astart HRMS Login
-        </Typography>
+      <Fade in timeout={800}>
+        <Paper
+          elevation={6}
+          sx={{
+            p: 4,
+            width: "100%",
+            maxWidth: 400,
+            borderRadius: 4,
+            textAlign: "center",
+            backdropFilter: "blur(8px)",
+            backgroundColor: "rgba(255,255,255,0.9)",
+            transition: "0.3s ease",
+            "&:hover": {
+              transform: "translateY(-5px)",
+              boxShadow: "0 10px 20px rgba(0,0,0,0.15)",
+            },
+          }}
+        >
+          <Typography
+            variant="h5"
+            sx={{ fontWeight: 700, mb: 2, color: "#2e2e2e" }}
+          >
+         REVO Login
+          </Typography>
 
-        <Box component="form" onSubmit={handleSubmit}>
-          <Stack spacing={2}>
-            <TextField
-              label="Email"
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              required
-              fullWidth
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Email />
-                  </InputAdornment>
-                ),
-              }}
-            />
-            <TextField
-              label="Password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              value={form.password}
-              onChange={handleChange}
-              required
-              fullWidth
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={() => setShowPassword(!showPassword)}
-                      edge="end"
-                    >
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-            />
-            <Button type="submit" variant="contained" size="large" fullWidth>
-              Login
-            </Button>
-            {message && (
-              <Typography
-                variant="body2"
-                align="center"
-                color="text.secondary"
+          <Box component="form" onSubmit={handleSubmit}>
+            <Stack spacing={2}>
+              <TextField
+                label="Email"
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={handleChange}
+                required
+                fullWidth
+                variant="outlined"
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Email sx={{ color: "primary.main" }} />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+
+              <TextField
+                label="Password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                value={form.password}
+                onChange={handleChange}
+                required
+                fullWidth
+                variant="outlined"
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowPassword(!showPassword)}
+                        edge="end"
+                      >
+                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+
+              <Button
+                type="submit"
+                variant="contained"
+                size="large"
+                fullWidth
+                sx={{
+                  mt: 1,
+                  py: 1.2,
+                  fontWeight: "bold",
+                  borderRadius: 2,
+                  textTransform: "none",
+                  background:
+                    "linear-gradient(135deg, #6bb8dcff 0%, #3771d6ff 100%)",
+                  "&:hover": {
+                    background:
+                      "linear-gradient(135deg, #a2b8ddff 0%, #8f8698ff 100%)",
+                  },
+                }}
               >
-                {message}
-              </Typography>
-            )}
-          </Stack>
-        </Box>
-      </Paper>
+                Login
+              </Button>
+
+              {message.text && (
+                <Typography
+                  variant="body2"
+                  sx={{
+                    mt: 1,
+                    color: message.type === "error" ? "error.main" : "success.main",
+                    fontWeight: 500,
+                  }}
+                >
+                  {message.text}
+                </Typography>
+              )}
+            </Stack>
+          </Box>
+        </Paper>
+      </Fade>
     </Box>
   );
 }

@@ -26,6 +26,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { AssetService } from "../../API/HR Services/Asset.Service"; 
 import { EmployeService } from "../../API/HR Services/Employee.service";
 import { toast, ToastContainer } from "react-toastify";
+import { Bolt } from "@mui/icons-material";
 
 const assetService = new AssetService();
 const employeeService = new EmployeService();
@@ -41,6 +42,9 @@ const initialAssetData = {
   allocationDate: new Date().toISOString().split("T")[0],
   warrantyExpiry: "",
   force: false,
+    frontPhoto: null,
+  backPhoto: null,
+
 };
 
 const Assets = () => {
@@ -88,6 +92,16 @@ const [confirmationModal, setConfirmationModal] = useState({
       setEmployees([]);
     }
   };
+  const handleFileChange = (e) => {
+  const { name, files } = e.target;
+  if (files && files[0]) {
+    setAssetData((prev) => ({
+      ...prev,
+      [name]: files[0],
+    }));
+  }
+};
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -114,6 +128,15 @@ const [confirmationModal, setConfirmationModal] = useState({
       toast.error("Please select an employee");
       return;
     }
+    if (!assetData.frontPhoto) {
+  toast.error("Please upload front photo");
+  return;
+}
+if (!assetData.backPhoto) {
+  toast.error("Please upload back photo");
+  return;
+}
+
     
     // Prepare data with proper types
     const payload = {
@@ -165,7 +188,7 @@ const [confirmationModal, setConfirmationModal] = useState({
         return;
       }
       
-      const errorMessage = err.response?.data?.message || err.response?.data?.error || "Failed to save asset";
+      // const errorMessage = err.response?.data?.message || err.response?.data?.error || "Failed to save asset";
       toast.error(errorMessage);
     }
   };
@@ -267,7 +290,7 @@ const [confirmationModal, setConfirmationModal] = useState({
   return (
     <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h5">{editId ? "Update Asset" : "Add Asset"}</Typography>
+        <Typography variant="h4" fontWeight="bold">{editId ? "Update Asset" : "Add Asset"}</Typography>
         <Button
           variant="outlined"
           onClick={() => setListDialogOpen(true)} // Open dialog on click
@@ -293,7 +316,7 @@ const [confirmationModal, setConfirmationModal] = useState({
           onChange={handleChange}
           variant="outlined"
           sx={{
-            width: '330px',
+            width: '200px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
@@ -320,7 +343,7 @@ const [confirmationModal, setConfirmationModal] = useState({
           onChange={handleChange}
           variant="outlined"
           sx={{
-            width: '330px',
+            width: '150px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
@@ -340,7 +363,7 @@ const [confirmationModal, setConfirmationModal] = useState({
           onChange={handleChange}
           variant="outlined"
           sx={{
-            width: '330px',
+            width: '230px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
@@ -360,7 +383,7 @@ const [confirmationModal, setConfirmationModal] = useState({
           onChange={handleChange}
           variant="outlined"
           sx={{
-            width: '330px',
+            width: '150px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
@@ -380,7 +403,7 @@ const [confirmationModal, setConfirmationModal] = useState({
           onChange={handleChange}
           variant="outlined"
           sx={{
-            width: '330px',
+            width: '150px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
@@ -408,7 +431,7 @@ const [confirmationModal, setConfirmationModal] = useState({
           variant="outlined"
           type="number"
           sx={{
-            width: '330px',
+            width: '150px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
@@ -427,7 +450,7 @@ const [confirmationModal, setConfirmationModal] = useState({
           onChange={handleChange}
           variant="outlined"
           sx={{
-            width: '330px',
+            width: '200px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
@@ -448,7 +471,7 @@ const [confirmationModal, setConfirmationModal] = useState({
           variant="outlined"
           InputLabelProps={{ shrink: true }}
           sx={{
-            width: '330px',
+            width: '150px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
@@ -469,17 +492,69 @@ const [confirmationModal, setConfirmationModal] = useState({
           variant="outlined"
           InputLabelProps={{ shrink: true }}
           sx={{
-            width: '330px',
+            width: '150px',
             '& .MuiInputBase-root': { height: '40px' },
             '& .MuiOutlinedInput-input': { padding: '8px' },
           }}
         />
       </Grid>
+      {/* Front Photo */}
+<Grid item xs={12} sm={4}>
+  <Typography variant="body2" sx={{ mb: 1 }}>
+    Front Photo
+  </Typography>
+  <Button
+    variant="contained"
+    component="label"
+    sx={{ width: '150px', height: '40px' }}
+  >
+    Upload
+    <input
+      type="file"
+      name="frontPhoto"
+      accept="image/*"
+      hidden
+      onChange={handleFileChange}
+    />
+  </Button>
+  {assetData.frontPhoto && (
+    <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+      {assetData.frontPhoto.name}
+    </Typography>
+  )}
+</Grid>
+
+{/* Back Photo */}
+<Grid item xs={12} sm={4}>
+  <Typography variant="body2" sx={{ mb: 1 }}>
+    Back Photo
+  </Typography>
+  <Button
+    variant="contained"
+    component="label"
+    sx={{ width: '150px', height: '40px' }}
+  >
+    Upload
+    <input
+      type="file"
+      name="backPhoto"
+      accept="image/*"
+      hidden
+      onChange={handleFileChange}
+    />
+  </Button>
+  {assetData.backPhoto && (
+    <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+      {assetData.backPhoto.name}
+    </Typography>
+  )}
+</Grid>
+
     </Grid>
 
     <Box display="flex" justifyContent="flex-end" mt={3}>
-      <Button type="submit" variant="contained" color="primary">
-        {editId ? "Update Asset" : "Save Asset"}
+      <Button type="submit" variant="contained" color="primary"   sx={{ mt: 0, width: '150px', height: '40px', ml: 120 }}>
+        {editId ? "Update" : "Save"}
       </Button>
     </Box>
   </form>
@@ -502,16 +577,17 @@ const [confirmationModal, setConfirmationModal] = useState({
           <TableContainer component={Paper}>
             <Table>
               <TableHead>
-                <TableRow>
-                  <TableCell>Asset ID</TableCell>
-                  <TableCell>Category</TableCell>
-                  <TableCell>Model Name</TableCell>
-                  <TableCell>Manufacturer</TableCell>
-                  <TableCell>Serial Number</TableCell>
-                  <TableCell>Allocated To</TableCell>
-                  <TableCell>Purchase Cost</TableCell>
-                  <TableCell>Actions</TableCell>
-                </TableRow>
+                <TableRow sx={{ backgroundColor: '#f9f9f9' }}>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Asset ID</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Category</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Model Name</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Manufacturer</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Serial Number</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Allocated To</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Purchase Cost</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
+</TableRow>
+
               </TableHead>
               <TableBody>
                 {assets.length > 0 ? (
