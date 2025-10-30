@@ -51,8 +51,11 @@ function SalaryTemplate() {
   const [formData, setFormData] = useState({
     templateName: "",
     applicableFor: "",
+    basicPercentage :"",
     totalGross: "",
     templateDate: "",
+    percentage:"",
+    basedOn:"",
     status: "Inactive", // default
   });
 
@@ -139,7 +142,7 @@ function SalaryTemplate() {
     setFormData((prev) => ({ ...prev, status: checked ? "Active" : "Inactive" }));
   };
   
- const handleItemChange = (index, field, value) => {
+const handleItemChange = (index, field, value) => {
   setItems((prevItems) => {
     const updated = [...prevItems];
     updated[index] = { ...updated[index], [field]: value };
@@ -157,7 +160,7 @@ function SalaryTemplate() {
 
     // 🔁 Loop through each component and recalculate automatically
     updated.forEach((item) => {
-      const percent = Number(item.percentageOfGross || 0);
+      const percent = Number(item.percentage || 0); // ✅ changed from percentageOfGross → percentage
 
       if (item.basedOn?.toLowerCase() === "basic" && basicValue > 0) {
         // Calculate based on Basic
@@ -176,43 +179,112 @@ function SalaryTemplate() {
 
 
 
+
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const payload = {
-        templateName: formData.templateName,
-        applicableFor: [formData.applicableFor], // wrap in array
-        totalGross: parseFloat(formData.totalGross),
-        effectiveFrom: formData.templateDate
-          ? dayjs(formData.templateDate).toISOString()
-          : null,
-        status: formData.status,
-        components: items
-          .filter((item) => item.status === "Active") // ✅ only active rows
-          .map((item) => ({
-            component: item.componentId, // backend key
-            percentageOfGross: parseFloat(item.percentageOfGross) || 0,
-            fixedValue: parseFloat(item.fixedValue) || 0,
-          })),
-      };
+  e.preventDefault();
+  try {
+    // 🧱 Build payload matching required backend structure
+    const payload = {
+      templateName: formData.templateName,
+      applicableFor: [formData.applicableFor],
+      basicPercentage:
+        parseFloat(
+          items.find((i) => i.componentName?.toLowerCase() === "basic")
+            ?.basicPercentage
+        ) || 0,
+      basicFixed:
+        parseFloat(
+          items.find((i) => i.componentName?.toLowerCase() === "basic")
+            ?.fixedValue
+        ) || 0,
+      status: formData.status,
+   components: items
+  .filter(
+    (item) =>
+      item.status === "Active" &&
+      item.componentId &&
+      item.componentName?.toLowerCase() !== "basic"
+  )
+  .map((item) => ({
+    component: item.componentId,
+    percentage: Number(
+      item.percentage ||
+      item.percentageOfGross ||
+      item.basicPercentage ||
+      0
+    ),
+    basedOn:
+      item.basedOn?.toLowerCase() === "gross"
+        ? "Gross"
+        : item.basedOn?.toLowerCase() === "basic"
+        ? "Basic"
+        : "Gross", // default fallback
+  })),
+components: items
+  .filter(
+    (item) =>
+      item.status === "Active" &&
+      item.componentId &&
+      item.componentName?.toLowerCase() !== "basic"
+  )
+  .map((item) => ({
+    component: item.componentId,
+    percentage: Number(
+      item.percentage ||
+      item.percentageOfGross ||
+      item.basicPercentage ||
+      0
+    ),
+    basedOn:
+      item.basedOn?.toLowerCase() === "gross"
+        ? "Gross"
+        : item.basedOn?.toLowerCase() === "basic"
+        ? "Basic"
+        : "Gross", // default fallback
+  })),
+components: items
+  .filter(
+    (item) =>
+      item.status === "Active" &&
+      item.componentId &&
+      item.componentName?.toLowerCase() !== "basic"
+  )
+  .map((item) => ({
+    component: item.componentId,
+    percentage: Number(
+      item.percentage ||
+      item.percentageOfGross ||
+      item.basicPercentage ||
+      0
+    ),
+    basedOn:
+      item.basedOn?.toLowerCase() === "gross"
+        ? "Gross"
+        : item.basedOn?.toLowerCase() === "basic"
+        ? "Basic"
+        : "Gross", // default fallback
+  })),
 
-      console.log("Submitting payload:", payload);
+    };
 
-      if (editId) {
-        await salaryTemplateService.updateSalaryTemplate(editId, payload);
-        toast.success("Salary template updated successfully!");
-      } else {
-        await salaryTemplateService.addSalaryTemplate(payload);
-        toast.success("Salary template saved successfully!");
-      }
+    console.log("🟩 Submitting payload:", payload);
 
-      setEditId(null); // reset after save
-      fetchSalaryList(); // refresh
-    } catch (error) {
-      console.error("Error saving template:", error);
-      toast.error("Failed to save salary template!");
+    if (editId) {
+      await salaryTemplateService.updateSalaryTemplate(editId, payload);
+      toast.success("Salary template updated successfully!");
+    } else {
+      await salaryTemplateService.addSalaryTemplate(payload);
+      toast.success("Salary template saved successfully!");
     }
-  };
+
+    setEditId(null);
+    fetchSalaryList();
+  } catch (error) {
+    console.error("❌ Error saving template:", error);
+    toast.error("Failed to save salary template!");
+  }
+};
+
 
 
   const handleEdit = async (salary) => {
@@ -354,58 +426,24 @@ function SalaryTemplate() {
   .map((item, index) =>
     item.status === "Active" && item.componentName === "Basic" ? (
       <Box key={index} display="flex" gap={2} alignItems="center" >
-      <Grid>
-         <label style={{ marginBottom: "8px", display: "block" }}>Component</label>
-        <TextField
-          value={item.componentName}
-          onChange={(e) =>
-            handleItemChange(index, "componentName", e.target.value)
-          }
-          variant="outlined"
-          size="small"
-          sx={{ width: 200 }}
-        />
-</Grid>
-<Grid>
-   <label style={{ marginBottom: "8px", display: "block" }}>Based On</label>
-    <TextField
-            select
-            value={item.basedOn || ""}
-            onChange={(e) => handleItemChange(index, "basedOn", e.target.value)}
-            variant="outlined"
-            size="small"
-            sx={{ minWidth: 130 }}
-          >
-            <MenuItem value="">Select</MenuItem>
-            {salaryComponents
-              .map((comp) => comp.basedOn)
-              .filter(
-                (value, i, self) => value && self.indexOf(value) === i
-              )
-              .map((option, i) => (
-                <MenuItem key={i} value={option}>
-                  {option.charAt(0).toUpperCase() + option.slice(1)}
-                </MenuItem>
-              ))}
-          </TextField>
-</Grid>
+      
+
         <Grid>
-         <label style={{ marginBottom: "8px", display: "block" }}>Percentage</label>
-        <TextField
-          type="number"
-          value={item.percentageOfGross || ""}
-          onChange={(e) =>
-            handleItemChange(index, "percentageOfGross", e.target.value)
-          }
-          variant="outlined"
-          size="small"
-          InputProps={{
-            endAdornment: (
-              <InputAdornment position="end">%</InputAdornment>
-            ),
-          }}
-          sx={{ width: 120 }}
-        />
+         <label style={{ marginBottom: "8px", display: "block" }}>{item.componentName}</label>
+       <TextField
+  type="number"
+  value={item.basicPercentage || ""}
+  onChange={(e) =>
+    handleItemChange(index, "basicPercentage", e.target.value)
+  }
+  variant="outlined"
+  size="small"
+  InputProps={{
+    endAdornment: <InputAdornment position="end">%</InputAdornment>,
+  }}
+  sx={{ width: 120 }}
+/>
+
 </Grid>
       </Box>
     ) : null
@@ -459,9 +497,9 @@ function SalaryTemplate() {
         <TableCell>
           <TextField
             type="number"
-            value={item.percentageOfGross || ""}
+            value={item.percentage || ""}
             onChange={(e) =>
-              handleItemChange(index, "percentageOfGross", e.target.value)
+              handleItemChange(index, "percentage", e.target.value)
             }
             variant="outlined"
             size="small"
@@ -588,7 +626,7 @@ function SalaryTemplate() {
                <TableRow >
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Template Name</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Applicable For</TableCell>
-  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Total Gross</TableCell>
+
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Status</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
 </TableRow>
@@ -606,7 +644,7 @@ function SalaryTemplate() {
                         : salary.applicableFor || ""}
                     </TableCell>
 
-                    <TableCell>{salary.totalGross}</TableCell>
+                   
                     <TableCell>{salary.status}</TableCell>
                     <TableCell>
                       <IconButton onClick={() => handleEdit(salary)} color="primary">
@@ -653,8 +691,8 @@ function SalaryTemplate() {
                   <TableHead>
                     <TableRow>
                       <TableCell>Component</TableCell>
-                      <TableCell>Percentage of Gross</TableCell>
-                      <TableCell>Fixed Amount</TableCell>
+                      
+                     
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -667,8 +705,7 @@ function SalaryTemplate() {
                               ? c.component.componentName
                               : c.component || ""}
                         </TableCell>
-                        <TableCell>{c.percentageOfGross}</TableCell>
-                        <TableCell>{c.fixedValue}</TableCell>
+                        
                       </TableRow>
                     ))}
                   </TableBody>

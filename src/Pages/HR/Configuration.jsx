@@ -156,7 +156,7 @@ function Configuration() {
         
 
       {/* OT Section */}
-      <Box sx={{ display: "flex", alignItems: "center", gap: 3, mt: 3 }}>
+     
         <FormControlLabel
           control={
             <Checkbox
@@ -189,12 +189,13 @@ function Configuration() {
         <Button
           variant="contained"
           color="primary"
-          sx={{ ml: "auto" }}
+          sx={{ ml: "auto",ml:130 }}
           onClick={handleSubmit}
+        
         >
           Save
         </Button>
-      </Box>
+   
 
       <ToastContainer position="top-right" autoClose={3000} />
     </Box>

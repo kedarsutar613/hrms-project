@@ -32,6 +32,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { DepartmentService } from "../../API/HR Services/Department.service";
 import { DesignationService } from "../../API/HR Services/Designation.service";
 import { PlanService } from "../../API/SuperAdmin/PlanSubcription.Service";
+import { CompanyService } from "../../API/SuperAdmin/Company.service";
 import { SalaryTemplateService } from "../../API/HR Services/SalaryTemplate.Service";
 
 import { EmployeService } from "../../API/HR Services/Employee.service"
@@ -41,12 +42,17 @@ import { LocationService } from "../../API/SuperAdmin/Location.service";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css"
 import { Bolt } from "@mui/icons-material";
+import { ConfigurationsService } from "../../API/HR Services/configurations";
 
+
+
+ const service = new ConfigurationsService
 
 
 const employeService = new EmployeService()
 const planService = new PlanService();
 const salaryTemplateService = new SalaryTemplateService();
+const companyService = new CompanyService();
 
 
 const locationService = new LocationService();
@@ -144,6 +150,7 @@ const Employee = () => {
   const [departments, setDepartments] = useState([]);
   const [designations, setDesignations] = useState([]);
   const [salaryTemplates, setSalaryTemplates] = useState([]);
+  const [companySettings, setCompanySettings] = useState({ pfLimit: 15000 });
 
   // Helpers to map state codes <-> names
   const getStateNameByCode = (code) => {
@@ -156,48 +163,72 @@ const Employee = () => {
   };
 
 const handleChange = (e) => {
-  const { name, value, type, files } = e.target;
-
-  if (type === "file") {
-    setEmployData((prev) => ({
-      ...prev,
-      [name]: files[0],
-    }));
-  } else {
-    setEmployData((prev) => {
-      const updated = { ...prev, [name]: value };
-
-      // 🧮 Auto calculate Yearly = Monthly × 12
-      if (name === "monthlySalary") {
-        const monthly = parseFloat(value) || 0;
-        updated.yearlySalary = Math.round(monthly * 12);
-      }
-
-      // 🧮 Auto calculate Monthly = Yearly ÷ 12
-      if (name === "yearlySalary") {
-        const yearly = parseFloat(value) || 0;
-        updated.monthlySalary = Math.round(yearly / 12);
-      }
-
-      // 🧮 PF Calculation (Employee & Employer)
-      const basicFixed = parseFloat(prev.basicFixed) || 0;
-      if (basicFixed > 0) {
-        if (basicFixed > 15000) {
-          updated.employeePF = 1800;
-          updated.employerPf = 1800;
-        } else {
-          const pf = Math.round(basicFixed * 0.12);
-          updated.employeePF = pf;
-          updated.employerPf = pf;
+    const { name, value, type, files } = e.target;
+  
+    if (type === "file") {
+      setEmployData((prev) => ({
+        ...prev,
+        [name]: files[0],
+      }));
+    } else {
+      setEmployData((prev) => {
+        const updated = { ...prev, [name]: value };
+        let monthlySalary = parseFloat(prev.monthlySalary) || 0;
+  
+        if (name === "monthlySalary") {
+          const monthly = parseFloat(value) || 0;
+          updated.yearlySalary = Math.round(monthly * 12);
+          monthlySalary = monthly;
         }
-      }
-
-      return updated;
-    });
-  }
-};
-
-
+  
+        if (name === "yearlySalary") {
+          const yearly = parseFloat(value) || 0;
+          monthlySalary = Math.round(yearly / 12);
+          updated.monthlySalary = monthlySalary;
+        }
+  
+        if (monthlySalary > 0) {
+          updated.employeeESIC = Math.round(monthlySalary * 0.0075);
+          updated.employerESIC = Math.round(monthlySalary * 0.0325);
+        }
+  
+        const monthlySalaryForPF = monthlySalary;
+        let monthlyBasic = 0;
+        const templateId = name === "salaryTemplate" ? value : prev.salaryTemplate;
+  
+        if (templateId && monthlySalaryForPF > 0) {
+          const selectedTemplate = salaryTemplates.find(t => t._id === templateId);
+          const basicPercentage = selectedTemplate ? parseFloat(selectedTemplate.basicPercentage) || 0 : 0;
+          monthlyBasic = Math.round(monthlySalaryForPF * (basicPercentage / 100));
+        }
+  
+        updated.basicFixed = monthlyBasic;
+  
+        if (monthlyBasic > 0) {
+          const pfLimit = companySettings.pfLimit || 15000;
+          const pfEligibleAmount = Math.min(monthlyBasic, pfLimit);
+          const pfAmount = Math.round(pfEligibleAmount * 0.12);
+          updated.employeePF = pfAmount;
+          updated.employerPf = pfAmount;
+        }
+  
+        // Calculate CTC
+        const yearlySalary = parseFloat(updated.yearlySalary) || 0;
+        const employerPf = parseFloat(updated.employerPf) || 0;
+        const employerESIC = parseFloat(updated.employerESIC) || 0;
+        const employerMlwf = parseFloat(updated.employerMlwf) || 0;
+  
+        updated.ctc = Math.round(
+          yearlySalary +
+          employerPf +
+          employerESIC +
+          employerMlwf
+        );
+  
+        return updated;
+      });
+    }
+  };
 
 
   const payload = {
@@ -213,6 +244,8 @@ const handleChange = (e) => {
     fetchCountrycode();
     fetchDepartments();
     fetchDesignations();
+    fetchCompanySettings();
+    fetchconfigurations ();
   }, []);
 
   // Auto-apply placeholders to inputs and textareas using preceding <label> text
@@ -240,6 +273,26 @@ const handleChange = (e) => {
       setPlans(response?.data || []);
     } catch (err) {
       console.error("Error fetching plans:", err.message);
+    }
+  };
+
+
+   
+  const fetchconfigurations  = async () => {
+    try {
+      const response = await service.getconfigurations();
+      setPlans(response?.data || []);
+    } catch (err) {
+      console.error("Error fetching plans:", err.message);
+    }
+  };
+  
+  const fetchCompanySettings = async () => {
+    try {
+      const response = await companyService.getCompany();
+      setCompanySettings(response.data || { pfLimit: 15000 });
+    } catch (err) {
+      console.error("Error fetching company settings:", err.message);
     }
   };
 
@@ -326,175 +379,184 @@ const handleChange = (e) => {
     const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
     return panRegex.test(pan.toUpperCase());
   };
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const formData = new FormData();
 
-    const formData = new FormData();
+  // 🖼️ File Uploads
+  if (employData.employeePhoto)
+    formData.append("photo", employData.employeePhoto);
+  if (employData.familyPhoto)
+    formData.append("familyPhoto", employData.familyPhoto);
 
-    // Files
-    if (employData.employeePhoto) formData.append("photo", employData.employeePhoto);
-    if (employData.familyPhoto) formData.append("familyPhoto", employData.familyPhoto);
+  // 👤 Core Employee Info
+  const core = {
+    name: employData.name,
+    code: employData.code,
+    email: employData.email,
+    phone: employData.phone,
+    dateOfBirth: employData.dateOfBirth,
+    gender: employData.gender,
+    bloodGroup: employData.bloodGroup,
+    identityMark: employData.identityMark,
+    nationality: employData.nationality,
+    fathersName: employData.fatherName,
+    mothersName: employData.motherName,
+    maritalStatus: employData.maritalStatus,
+    dateOfMarriage: employData.dateOfMarriage,
+    spouse: employData.spouse,
+    numberOfDependents: employData.noOfDependents,
+    aadhaarNumber: employData.aadhaarNumber,
+    pan: employData.pan,
+    nasscomRegNo: employData.nasscomRegNo,
+    caste: employData.caste,
+    religion: employData.religion,
+    joiningDate: employData.joiningDate,
+    department: employData.department,
+    designation: employData.designation,
+    probationPeriod: employData.probationPeriod,
+    confirmationDate: employData.confirmationDate,
+    noticePeriod: employData.noticePeriod,
+    appraisalDate: employData.appraisalDate,
+    commitmentCompletionDate: employData.commitmentCompletionDate,
+    resignsLetterDate: employData.resignationLetterDate,
+    resignDateLWD: employData.lastWorkingDate,
+    reasonForLeaving: employData.reason,
+    dateOfDeath: employData.dateOfDeath,
+    isReimbursementApplicable: employData.reimbursementApplicable === "Yes",
+  };
 
-    // Core employee fields (align to backend Employee model)
-    const core = {
-      name: employData.name,
-      code: employData.code,
-      // internalId: employData.internalId,
-      email: employData.email,
-      phone: employData.phone,
-      dateOfBirth: employData.dateOfBirth,
-      gender: employData.gender,
-      bloodGroup: employData.bloodGroup,
-      identityMark: employData.identityMark,
-      nationality: employData.nationality,
-      fathersName: employData.fatherName,
-      mothersName: employData.motherName,
-      maritalStatus: employData.maritalStatus,
-      dateOfMarriage: employData.dateOfMarriage,
-      spouse: employData.spouse,
-      numberOfDependents: employData.noOfDependents,
-      aadhaarNumber: employData.aadhaarNumber,
-      pan: employData.pan,
-      nasscomRegNo: employData.nasscomRegNo,
-      caste: employData.caste,
-      religion: employData.religion,
-      joiningDate: employData.joiningDate,
-      department: employData.department, // expects ObjectId
-      designation: employData.designation, // expects ObjectId
-      probationPeriod: employData.probationPeriod,
-      confirmationDate: employData.confirmationDate,
-      noticePeriod: employData.noticePeriod,
-      appraisalDate: employData.appraisalDate,
-      commitmentCompletionDate: employData.commitmentCompletionDate,
-      resignsLetterDate: employData.resignationLetterDate,
-      resignDateLWD: employData.lastWorkingDate,
-      reasonForLeaving: employData.reason,
-      dateOfDeath: employData.dateOfDeath,
-      // map UI flag to backend field name
-      isReimbursementApplicable: employData.reimbursementApplicable === 'Yes'
-    };
+  // 🏠 Addresses
+  const permanentAddress = {
+    flat: employData.permFlat,
+    building: employData.permPremiseOrBuilding,
+    road: employData.permRoadStreetLane,
+    area: employData.permAreaLocation,
+    city: employData.permTownCityDistrict,
+    pin: employData.permPincode,
+    district: employData.townCityDistrict,
+    state: getStateNameByCode(employData.permState),
+  };
 
-    // Permanent and Residential Address mapping to backend schema
-    const permanentAddress = {
-      flat: employData.permFlat,
-      building: employData.permPremiseOrBuilding,
-      road: employData.permRoadStreetLane,
-      area: employData.permAreaLocation,
-      city: employData.permTownCityDistrict,
-      pin: employData.permPincode,
-      district: employData.townCityDistrict, // if separate for perm, adjust here
-      state: getStateNameByCode(employData.permState)
-    };
-    const residentialAddress = employData.resSameAsPerm ? {
-      flat: employData.permFlat,
-      building: employData.permPremiseOrBuilding,
-      road: employData.permRoadStreetLane,
-      area: employData.permAreaLocation,
-      city: employData.permTownCityDistrict,
-      pin: employData.permPincode,
-      district: employData.townCityDistrict,
-      state: getStateNameByCode(employData.permState)
-    } : {
-      flat: employData.flat,
-      building: employData.building,
-      road: employData.road,
-      area: employData.area,
-      city: employData.city,
-      pin: employData.pin,
-      district: employData.townCityDistrict,
-      state: getStateNameByCode(employData.state)
-    };
+  const residentialAddress = employData.resSameAsPerm
+    ? { ...permanentAddress }
+    : {
+        flat: employData.flat,
+        building: employData.building,
+        road: employData.road,
+        area: employData.area,
+        city: employData.city,
+        pin: employData.pin,
+        district: employData.townCityDistrict,
+        state: getStateNameByCode(employData.state),
+      };
 
-    // Finance details align to EmployeeFinance model
-    const financeDetails = {
-      bankName: employData.bankName,
-      bankBranch: employData.bankBranch,
-      bankIFSC: employData.bankIFSC,
-      address: employData.bankAddress,
-      nameAsPerAccount: employData.nameAsPerAccount,
-      salaryAccountNumber: employData.salaryAccountNumber,
-      // normalize to backend enum values
-      paymentMode: employData.paymentMode === 'Transfer' ? 'Bank Transfer' : employData.paymentMode,
-      accountType: employData.accountType === 'Salary' ? 'Savings' : employData.accountType,
-      bankRefNo: employData.bankRefNo,
-      wardCircleRange: employData.wardCircleRange,
-      licPolicyNumber: employData.licPolicyNumber,
-      policyTerm: employData.policyTerm,
-      licId: employData.licId,
-      annualRenewalDate: employData.annualRenewalDate,
-      isHraApplicable: employData.hraApplicable === 'Yes',
-      isBonusApplicable: employData.bonusApplicable === 'Yes',
-      isGratuityApplicable: employData.gratuityApplicable === 'Yes',
-      isLwfApplicable: employData.lwfApplicable === 'Yes',
-      pfApplicable: employData.pfApplicable,
-      isRegisteredInPMRPY: employData.registeredInPMRPY === 'Yes',
-      isAlreadyMemberOfPF: Boolean(employData.pfMember),
-      pfJoiningDate: employData.pfJoiningDate,
-      pfNumber: employData.pfNumber,
-      pfLastDate: employData.pfLastDate,
-      uan: employData.uan,
-      isPensionApplicable: employData.pensionApplicable === 'Yes',
-      isPensionOnHigherWages: employData.pensionOnHigherWages === 'Yes',
-      isEsiApplicable: employData.esiApplicable === 'Yes',
-      esiJoiningDate: employData.esiJoiningDate,
-      esiNumber: employData.esiNumber,
-      esiLastDate: employData.esiLastDate,
-      educationalQualification: employData.educationalQualification,
-      nationality: employData.nationality,
-      isPhysicallyHandicapped: employData.physicallyHandicapped === 'Yes',
-      category: employData.category,
-      noLimit: employData.noLimit === 'Yes',
-      salaryTemplate: employData.salaryTemplate ,
-       monthlySalary: employData.monthlySalary || 0,
-  yearlySalary: employData.yearlySalary || 0,
-  employeePF: employData.employeePF || 0,
-  employeeESIC: employData.employeeESIC || 0,
-  mlwf: employData.mlwf || 0,
-  employerPf: employData.employerPf || 0,
-  employerESIC: employData.employerESIC || 0,
-  bonus: employData.bonus || 0,
-  ctc: employData.ctc || 0,
-    };
+  // 💳 Finance Details
+  const financeDetails = {
+    bankName: employData.bankName,
+    bankBranch: employData.bankBranch,
+    bankIFSC: employData.bankIFSC,
+    address: employData.bankAddress,
+    nameAsPerAccount: employData.nameAsPerAccount,
+    salaryAccountNumber: employData.salaryAccountNumber,
+    paymentMode:
+      employData.paymentMode === "Transfer"
+        ? "Bank Transfer"
+        : employData.paymentMode,
+    accountType:
+      employData.accountType === "Salary"
+        ? "Savings"
+        : employData.accountType,
+    bankRefNo: employData.bankRefNo,
+    wardCircleRange: employData.wardCircleRange,
+    licPolicyNumber: employData.licPolicyNumber,
+    policyTerm: employData.policyTerm,
+    licId: employData.licId,
+    annualRenewalDate: employData.annualRenewalDate,
+    isHraApplicable: employData.hraApplicable === "Yes",
+    isBonusApplicable: employData.bonusApplicable === "Yes",
+    isGratuityApplicable: employData.gratuityApplicable === "Yes",
+    isLwfApplicable: employData.lwfApplicable === "Yes",
+    pfApplicable: employData.pfApplicable,
+    isRegisteredInPMRPY: employData.registeredInPMRPY === "Yes",
+    isAlreadyMemberOfPF: Boolean(employData.pfMember),
+    pfJoiningDate: employData.pfJoiningDate,
+    pfNumber: employData.pfNumber,
+    pfLastDate: employData.pfLastDate,
+    uan: employData.uan,
+    isPensionApplicable: employData.pensionApplicable === "Yes",
+    isPensionOnHigherWages: employData.pensionOnHigherWages === "Yes",
+    isEsiApplicable: employData.esiApplicable === "Yes",
+    esiJoiningDate: employData.esiJoiningDate,
+    esiNumber: employData.esiNumber,
+    esiLastDate: employData.esiLastDate,
+    educationalQualification: employData.educationalQualification,
+    nationality: employData.nationality,
+    isPhysicallyHandicapped: employData.physicallyHandicapped === "Yes",
+    category: employData.category,
+    noLimit: employData.noLimit === "Yes",
+    salaryTemplate: employData.salaryTemplate,
+  };
 
-    // Other details align to EmployeeOther model
-    const otherDetails = {
-      recruitmentAgency: employData.recruitmentAgency,
-      workLocation: employData.workLocation,
-      companyVehicle: employData.companyVehicle,
-      corpCreditCardNumber: employData.corpCreditCard,
-      laptops: employData.laptops ? [employData.laptops] : [],
-      bankMandate: employData.bankMandate,
-      // coerce to allowed enum values
-      employmentStatus: ['Active', 'Inactive', 'On Notice', 'Terminated'].includes(employData.employmentStatus)
-        ? employData.employmentStatus
-        : undefined,
-      transportRoute: employData.transportRoute,
-      educationalDetails: (Array.isArray(education) ? education : []).map((e, idx) => ({
+  // 💰 Compensation Details
+  const compensationDetails = {
+    monthlySalary: employData.monthlySalary || 0,
+    yearlySalary: employData.yearlySalary || 0,
+    employeePF: employData.employeePF || 0,
+    employeeESIC: employData.employeeESIC || 0,
+    employeeMlwf: employData.employeeMlwf || 0,
+    employerPf: employData.employerPf || 0,
+    employerESIC: employData.employerESIC || 0,
+    employerMlwf: employData.employerMlwf || 0,
+    ctc: employData.ctc || 0,
+  };
+
+  // 🧩 Other Details
+  const otherDetails = {
+    recruitmentAgency: employData.recruitmentAgency,
+    workLocation: employData.workLocation,
+    companyVehicle: employData.companyVehicle,
+    corpCreditCardNumber: employData.corpCreditCard,
+    laptops: employData.laptops ? [employData.laptops] : [],
+    bankMandate: employData.bankMandate,
+    employmentStatus: ["Active", "Inactive", "On Notice", "Terminated"].includes(
+      employData.employmentStatus
+    )
+      ? employData.employmentStatus
+      : undefined,
+    transportRoute: employData.transportRoute,
+    educationalDetails: (Array.isArray(education) ? education : []).map(
+      (e, idx) => ({
         srNo: idx + 1,
         qualification: e.qualification,
         university: e.university,
         subject: e.subject,
         year: e.year ? Number(e.year) : undefined,
-        percentage: e.percentage
-      }))
-    };
+        percentage: e.percentage,
+      })
+    ),
+  };
 
-    // Family details align to EmployeeFamily model
-    const familyDetails = (Array.isArray(familyMembers) ? familyMembers : []).map((m, idx) => ({
+  // 👨‍👩‍👧 Family Details
+  const familyDetails = (Array.isArray(familyMembers) ? familyMembers : []).map(
+    (m, idx) => ({
       srNo: idx + 1,
       name: m.name,
       relation: m.relationWithEmployee,
       dateOfBirth: m.dateOfBirth,
-      isResidingWith: m.residingWithEmployee === 'Yes' || m.residingWithEmployee === true,
+      isResidingWith:
+        m.residingWithEmployee === "Yes" || m.residingWithEmployee === true,
       aadhaarNumber: m.aadhaarNumber,
       address: m.address,
       district: m.district,
-      state: m.state
-    }));
+      state: m.state,
+    })
+  );
 
-    // Nominee details align to EmployeeNominee model
-    const nomineeDetails = (Array.isArray(nominees) ? nominees : []).map((n, idx) => ({
+  // 🧾 Nominee Details
+  const nomineeDetails = (Array.isArray(nominees) ? nominees : []).map(
+    (n, idx) => ({
       srNo: idx + 1,
       name: n.name,
       relation: n.relationWithEmployee,
@@ -502,7 +564,8 @@ const handleChange = (e) => {
       maritalStatus: n.maritalStatus,
       religion: n.religion,
       fatherOrHusbandName: n.fatherOrHusbandName,
-      isResidingWith: n.residingWithEmployee === 'Yes' || n.residingWithEmployee === true,
+      isResidingWith:
+        n.residingWithEmployee === "Yes" || n.residingWithEmployee === true,
       aadhaarNumber: n.aadhaarNumber,
       address: n.address,
       district: n.district,
@@ -511,239 +574,192 @@ const handleChange = (e) => {
       gratuityProportion: n.proportionToPratuity,
       guardianName: n.guardianName,
       guardianAddress: n.guardianAddress,
-      guardianRelationWithNominee: n.relationWithNominee
-    }));
+      guardianRelationWithNominee: n.relationWithNominee,
+    })
+  );
 
-    // Append to FormData
-    Object.entries(core).forEach(([k, v]) => {
-      if (v !== undefined && v !== null && v !== "") formData.append(k, v);
-    });
+  // 🧱 Append base info
+  Object.entries(core).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") formData.append(k, v);
+  });
 
-    // Send address fields as dotted keys so backend doesn't need changes
-    Object.entries(permanentAddress).forEach(([k, v]) => {
-      if (v !== undefined && v !== null && v !== "") formData.append(`permanentAddress.${k}`, v);
-    });
-    Object.entries(residentialAddress).forEach(([k, v]) => {
-      if (v !== undefined && v !== null && v !== "") formData.append(`residentialAddress.${k}`, v);
-    });
+  Object.entries(permanentAddress).forEach(([k, v]) => {
+    if (v) formData.append(`permanentAddress.${k}`, v);
+  });
 
-    // For create: send nested JSON payloads; for update: skip (backend update expects objects, not JSON strings)
-    if (!editId) {
-      if (financeDetails.salaryTemplate) {
-        formData.append('financeDetails', JSON.stringify(financeDetails));
-      }
-      formData.append('otherDetails', JSON.stringify(otherDetails));
-      formData.append('familyDetails', JSON.stringify(familyDetails));
-      formData.append('nomineeDetails', JSON.stringify(nomineeDetails));
+  Object.entries(residentialAddress).forEach(([k, v]) => {
+    if (v) formData.append(`residentialAddress.${k}`, v);
+  });
+
+  // ✅ Conditional append: create vs update
+  if (editId) {
+    // 🟢 Update mode → append nested keys
+    Object.entries(financeDetails).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "")
+        formData.append(`financeDetails.${k}`, v);
+    });
+    Object.entries(compensationDetails).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "")
+        formData.append(`compensationDetails.${k}`, v);
+    });
+    Object.entries(otherDetails).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "")
+        formData.append(`otherDetails.${k}`, v);
+    });
+  } else {
+    // 🟡 Create mode → send JSON objects
+    formData.append("financeDetails", JSON.stringify(financeDetails));
+    formData.append("compensationDetails", JSON.stringify(compensationDetails));
+    formData.append("otherDetails", JSON.stringify(otherDetails));
+    formData.append("familyDetails", JSON.stringify(familyDetails));
+    formData.append("nomineeDetails", JSON.stringify(nomineeDetails));
+  }
+
+  // 🧪 Debug
+  try {
+    const dbg = {};
+    formData.forEach((v, k) => {
+      dbg[k] = v instanceof File ? `(File: ${v.name})` : v;
+    });
+    console.log("🧾 Final Employee FormData", dbg);
+  } catch {}
+
+  // 🚀 API Call
+  try {
+    if (!editId && !financeDetails.salaryTemplate) {
+      toast.error("Please select a Salary Template in Finance section");
+      return;
     }
 
-    // Debug
-    try {
-      const dbg = {};
-      formData.forEach((v, k) => { dbg[k] = v instanceof File ? `(File: ${v.name})` : v; });
-      console.log('Employee FormData', dbg);
-    } catch { }
-
-    try {
-      if (!editId && !financeDetails.salaryTemplate) {
-        toast.error("Please select a Salary Template in Finance section");
-        return;
-      }
-      if (editId) {
-        await employeService.updateEmploye(editId, formData);
-        toast.success("Employee updated successfully!");
-      } else {
-        await employeService.addEmploye(formData);
-        toast.success("Employee added successfully!");
-      }
-      await fetchCompanies();
-      setView('list');
-    } catch (err) {
-      console.error("Full error object:", err);
-      console.error("Error response:", err.response);
-      toast.error(err.response?.data?.message || "Failed to save employee");
+    if (editId) {
+      await employeService.updateEmploye(editId, formData);
+      toast.success("Employee updated successfully!");
+    } else {
+      await employeService.addEmploye(formData);
+      toast.success("Employee added successfully!");
     }
-  };
+
+    await fetchCompanies();
+    setView("list");
+  } catch (err) {
+    console.error("Full error object:", err);
+    toast.error(err.response?.data?.message || "Failed to save employee");
+  }
+};
 
 
 
-  const handleEdit = async (row) => {
-    const formatDate = (d) => (d ? String(d).split("T")[0] : "");
-    try {
-      const full = await employeService.getEmployeById(row._id);
-      // Preload salary templates for the employee's designation
-      const designationId = full.designation?._id || full.designation;
-      if (designationId) {
-        await fetchSalaryTemplates(designationId);
-      }
+const handleEdit = async (row) => {
+  const formatDate = (d) => (d ? String(d).split("T")[0] : "");
 
-      // Map core fields
-      const mapped = {
-        name: full.name || "",
-        code: full.code || "",
-        internalId: full.internalId || "",
-        email: full.email || "",
-        phone: full.phone || "",
-        dateOfBirth: formatDate(full.dateOfBirth),
-        gender: full.gender || "",
-        bloodGroup: full.bloodGroup || "",
-        identityMark: full.identityMark || "",
-        nationality: full.nationality || "",
-        fatherName: full.fathersName || "",
-        motherName: full.mothersName || "",
-        maritalStatus: full.maritalStatus || "",
-        dateOfMarriage: formatDate(full.dateOfMarriage),
-        spouse: full.spouse || "",
-        noOfDependents: full.numberOfDependents || "",
-        aadhaarNumber: full.aadhaarNumber || "",
-        pan: full.pan || "",
-        nasscomRegNo: full.nasscomRegNo || "",
-        caste: full.caste || "",
-        religion: full.religion || "",
-        joiningDate: formatDate(full.joiningDate),
-        department: full.department?._id || full.department || "",
-        designation: designationId || "",
-        probationPeriod: full.probationPeriod || "",
-        confirmationDate: formatDate(full.confirmationDate),
-        noticePeriod: full.noticePeriod || "",
-        appraisalDate: formatDate(full.appraisalDate),
-        commitmentCompletionDate: formatDate(full.commitmentCompletionDate),
-        resignationLetterDate: formatDate(full.resignsLetterDate),
-        lastWorkingDate: formatDate(full.resignDateLWD),
-        reason: full.reasonForLeaving || "",
-        dateOfDeath: formatDate(full.dateOfDeath),
-        reimbursementApplicable: full.isReimbursementApplicable ? 'Yes' : 'No',
-        // Permanent Address
-        permFlat: full.permanentAddress?.flat || "",
-        permPremiseOrBuilding: full.permanentAddress?.building || "",
-        permRoadStreetLane: full.permanentAddress?.road || "",
-        permAreaLocation: full.permanentAddress?.area || "",
-        permTownCityDistrict: full.permanentAddress?.city || "",
-        permPincode: full.permanentAddress?.pin || "",
-        permState: full.permanentAddress?.state || "",
-        townCityDistrict: full.permanentAddress?.district || "",
-        // Residential Address
-        flat: full.residentialAddress?.flat || "",
-        building: full.residentialAddress?.building || "",
-        road: full.residentialAddress?.road || "",
-        area: full.residentialAddress?.area || "",
-        city: full.residentialAddress?.city || "",
-        pin: full.residentialAddress?.pin || "",
-        state: full.residentialAddress?.state || "",
-        // Finance Details
-        bankName: full.financeDetails?.bankName || "",
-        bankBranch: full.financeDetails?.bankBranch || "",
-        bankIFSC: full.financeDetails?.bankIFSC || "",
-        bankAddress: full.financeDetails?.address || "",
-        nameAsPerAccount: full.financeDetails?.nameAsPerAccount || "",
-        salaryAccountNumber: full.financeDetails?.salaryAccountNumber || "",
-        paymentMode: full.financeDetails?.paymentMode === 'Bank Transfer' ? 'Transfer' : (full.financeDetails?.paymentMode || ""),
-        accountType: full.financeDetails?.accountType || "",
-        bankRefNo: full.financeDetails?.bankRefNo || "",
-        wardCircleRange: full.financeDetails?.wardCircleRange || "",
-        licPolicyNumber: full.financeDetails?.licPolicyNumber || "",
-        policyTerm: full.financeDetails?.policyTerm || "",
-        licId: full.financeDetails?.licId || "",
-        annualRenewalDate: formatDate(full.financeDetails?.annualRenewalDate),
-        hraApplicable: full.financeDetails?.isHraApplicable ? 'Yes' : 'No',
-        bonusApplicable: full.financeDetails?.isBonusApplicable ? 'Yes' : 'No',
-        gratuityApplicable: full.financeDetails?.isGratuityApplicable ? 'Yes' : 'No',
-        lwfApplicable: full.financeDetails?.isLwfApplicable ? 'Yes' : 'No',
-        pfApplicable: full.financeDetails?.pfApplicable || "",
-        registeredInPMRPY: full.financeDetails?.isRegisteredInPMRPY ? 'Yes' : 'No',
-        pfMember: full.financeDetails?.isAlreadyMemberOfPF ? 'Yes' : '',
-        pfJoiningDate: formatDate(full.financeDetails?.pfJoiningDate),
-        pfNumber: full.financeDetails?.pfNumber || "",
-        pfLastDate: formatDate(full.financeDetails?.pfLastDate),
-        uan: full.financeDetails?.uan || "",
-        pensionApplicable: full.financeDetails?.isPensionApplicable ? 'Yes' : 'No',
-        pensionOnHigherWages: full.financeDetails?.isPensionOnHigherWages ? 'Yes' : 'No',
-        esiApplicable: full.financeDetails?.isEsiApplicable ? 'Yes' : 'No',
-        esiJoiningDate: formatDate(full.financeDetails?.esiJoiningDate),
-        esiNumber: full.financeDetails?.esiNumber || "",
-        esiLastDate: formatDate(full.financeDetails?.esiLastDate),
-        educationalQualification: full.financeDetails?.educationalQualification || "",
-        physicallyHandicapped: full.financeDetails?.isPhysicallyHandicapped ? 'Yes' : 'No',
-        category: full.financeDetails?.category || "",
-        noLimit: full.financeDetails?.noLimit ? 'Yes' : 'No',
-        salaryTemplate: full.financeDetails?.salaryTemplate || "",
-        // Other Details
-        recruitmentAgency: full.otherDetails?.recruitmentAgency || "",
-        workLocation: full.otherDetails?.workLocation || "",
-        companyVehicle: full.otherDetails?.companyVehicle || "",
-        corpCreditCard: full.otherDetails?.corpCreditCardNumber || "",
-        laptops: Array.isArray(full.otherDetails?.laptops) && full.otherDetails.laptops.length > 0 ? full.otherDetails.laptops[0] : "",
-        bankMandate: full.otherDetails?.bankMandate || "",
-        employmentStatus: full.otherDetails?.employmentStatus || "",
-        transportRoute: full.otherDetails?.transportRoute || "",
-      };
+  try {
+    const full = await employeService.getEmployeById(row._id);
+    console.log("📦 Employee Data:", full);
 
-      setEmployData((prev) => ({ ...prev, ...mapped }));
+    const designationId = full.designation?._id || full.designation;
+    if (designationId) await fetchSalaryTemplates(designationId);
 
-      // Map education rows
-      if (Array.isArray(full.otherDetails?.educationalDetails)) {
-        const edu = full.otherDetails.educationalDetails.map((e) => ({
-          qualification: e.qualification || "",
-          university: e.university || "",
-          subject: e.subject || "",
-          year: e.year ? String(e.year) : "",
-          percentage: e.percentage || "",
-        }));
-        setEducation(edu.length > 0 ? edu : [{ qualification: "", university: "", subject: "", year: "", percentage: "" }]);
-      }
+    const mapped = {
+      // ✳️ Core
+      name: full.name || "",
+      code: full.code || "",
+      email: full.email || "",
+      phone: full.phone || "",
+      gender: full.gender || "",
+      department: full.department?._id || full.department || "",
+      designation: designationId || "",
+      joiningDate: formatDate(full.joiningDate),
+      appraisalDate: formatDate(full.appraisalDate),
+      reason: full.reasonForLeaving || "",
 
-      // Map family members
-      if (Array.isArray(full.familyDetails)) {
-        const fam = full.familyDetails.map((m) => ({
-          name: m.name || "",
-          address: m.address || "",
-          district: m.district || "",
-          state: m.state || "",
-          relationWithEmployee: m.relation || "",
-          dateOfBirth: formatDate(m.dateOfBirth),
-          residingWithEmployee: m.isResidingWith ? 'Yes' : 'No',
-          aadhaarNumber: m.aadhaarNumber || "",
-        }));
-        setFamilyMembers(fam.length > 0 ? fam : [{ name: "", address: "", district: "", state: "", relationWithEmployee: "", dateOfBirth: "", residingWithEmployee: "", aadhaarNumber: "" }]);
-      }
+      // ✳️ Address
+      permFlat: full.permanentAddress?.flat || "",
+      permPremiseOrBuilding: full.permanentAddress?.building || "",
+      permRoadStreetLane: full.permanentAddress?.road || "",
+      permAreaLocation: full.permanentAddress?.area || "",
+      permTownCityDistrict: full.permanentAddress?.city || "",
+      permPincode: full.permanentAddress?.pin || "",
+      permState: full.permanentAddress?.state || "",
+      townCityDistrict: full.permanentAddress?.district || "",
 
-      // Map nominees
-      if (Array.isArray(full.nomineeDetails)) {
-        const noms = full.nomineeDetails.map((n) => ({
-          name: n.name || "",
-          address: n.address || "",
-          district: n.district || "",
-          state: n.state || "",
-          pin: n.pin || "",
-          relationWithEmployee: n.relation || "",
-          dateOfBirth: formatDate(n.dateOfBirth),
-          proportionToPratuity: n.gratuityProportion || "",
-          maritalStatus: n.maritalStatus || "",
-          religion: n.religion || "",
-          fatherOrHusbandName: n.fatherOrHusbandName || "",
-          residingWithEmployee: n.isResidingWith ? 'Yes' : 'No',
-          guardianName: n.guardianName || "",
-          guardianAddress: n.guardianAddress || "",
-          relationWithNominee: n.guardianRelationWithNominee || "",
-          aadhaarNumber: n.aadhaarNumber || "",
-        }));
-        setNominees(noms.length > 0 ? noms : [{ name: "", address: "", district: "", state: "", pin: "", relationWithEmployee: "", dateOfBirth: "", proportionToPratuity: "", maritalStatus: "", religion: "", fatherOrHusbandName: "", residingWithEmployee: "", guardianName: "", guardianAddress: "", relationWithNominee: "", aadhaarNumber: "" }]);
-      }
+      flat: full.residentialAddress?.flat || "",
+      building: full.residentialAddress?.building || "",
+      road: full.residentialAddress?.road || "",
+      area: full.residentialAddress?.area || "",
+      city: full.residentialAddress?.city || "",
+      pin: full.residentialAddress?.pin || "",
+      state: full.residentialAddress?.state || "",
 
-      // Set edit state and navigate to form
-      setEditId(full._id || row._id);
-      setView("form");
-      setActiveStep(0);
+      // ✳️ Finance
+      bankName: full.financeDetails?.bankName || "",
+      bankBranch: full.financeDetails?.bankBranch || "",
+      bankIFSC: full.financeDetails?.bankIFSC || "",
+      salaryAccountNumber: full.financeDetails?.salaryAccountNumber || "",
+      salaryTemplate: full.financeDetails?.salaryTemplate || "",
 
-      // Optionally preload districts for selected states
-      if (mapped.permState) fetchDistricts(mapped.permState);
-      if (mapped.state && mapped.state !== mapped.permState) fetchDistricts(mapped.state);
+      // ✳️ Compensation / Salary
+      monthlySalary: full.compensationDetails?.monthlySalary ?? 0,
+      yearlySalary: full.compensationDetails?.yearlySalary ?? 0,
+      employeePF: full.compensationDetails?.employeePF ?? 0,
+      employeeESIC: full.compensationDetails?.employeeESIC ?? 0,
+      employeeMlwf: full.compensationDetails?.employeeMlwf ?? 0,
+      employerPf: full.compensationDetails?.employerPf ?? 0,
+      employerESIC: full.compensationDetails?.employerESIC ?? 0,
+      employerMlwf: full.compensationDetails?.employerMlwf ?? 0,
+      ctc: full.compensationDetails?.ctc ?? 0,
+    };
 
-    } catch (err) {
-      console.error('Failed to load employee for edit', err);
-      toast.error('Failed to load employee for edit');
+    setEmployData((prev) => ({ ...prev, ...mapped }));
+
+    // ✅ Map education, family, nominee same as before
+    if (Array.isArray(full.otherDetails?.educationalDetails)) {
+      setEducation(full.otherDetails.educationalDetails.map((e) => ({
+        qualification: e.qualification || "",
+        university: e.university || "",
+        subject: e.subject || "",
+        year: e.year ? String(e.year) : "",
+        percentage: e.percentage || "",
+      })));
     }
-  };
+
+    if (Array.isArray(full.familyDetails)) {
+      setFamilyMembers(full.familyDetails.map((m) => ({
+        name: m.name || "",
+        relationWithEmployee: m.relation || "",
+        dateOfBirth: formatDate(m.dateOfBirth),
+        aadhaarNumber: m.aadhaarNumber || "",
+        residingWithEmployee: m.isResidingWith ? "Yes" : "No",
+        address: m.address || "",
+        district: m.district || "",
+        state: m.state || "",
+      })));
+    }
+
+    if (Array.isArray(full.nomineeDetails)) {
+      setNominees(full.nomineeDetails.map((n) => ({
+        name: n.name || "",
+        relationWithEmployee: n.relation || "",
+        dateOfBirth: formatDate(n.dateOfBirth),
+        aadhaarNumber: n.aadhaarNumber || "",
+        proportionToPratuity: n.gratuityProportion || "",
+        maritalStatus: n.maritalStatus || "",
+        religion: n.religion || "",
+        guardianName: n.guardianName || "",
+        guardianAddress: n.guardianAddress || "",
+      })));
+    }
+
+    // ✅ Mark editing state
+    setEditId(full._id || row._id);
+    setView("form");
+    setActiveStep(0);
+
+  } catch (err) {
+    console.error("❌ Failed to load employee for edit", err);
+    toast.error("Failed to load employee for edit");
+  }
+};
+
 
   const [nominees, setNominees] = useState([
     {
@@ -911,6 +927,7 @@ const computePF = (basicFixed) => {
   const handleView = async (row) => {
     try {
       const full = await employeService.getEmployeById(row._id);
+      console.log("ed",full)
       // If financeDetails has salaryTemplate as id, fetch template name
       const salaryTemplateId = full?.financeDetails?.salaryTemplate;
       if (salaryTemplateId && typeof salaryTemplateId === 'string') {
@@ -1010,14 +1027,14 @@ const computePF = (basicFixed) => {
 
   <div
   style={{
-    display: 'block', 
+    display: 'block',
     marginTop: '-10px',
     marginLeft: '0',  
     marginBottom: '2px',
     fontSize: '18px',
     fontWeight: 700,
     color: '#444',
-    textAlign: 'left', 
+    textAlign: 'left',
     width: '100%',
   }}
 >
@@ -1037,7 +1054,7 @@ const computePF = (basicFixed) => {
       value={employData.permFlat}
       variant="outlined"
       onChange={handleChange}
-  
+ 
       sx={{ width: '180px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
     />
   </Grid> */}
@@ -1544,7 +1561,7 @@ const computePF = (basicFixed) => {
               display: 'block',
               fontWeight: 500,
               color: '#444',
-              marginTop:'-14px' 
+              marginTop:'-14px'
             }}
           >
             Blood Group
@@ -1928,7 +1945,7 @@ const computePF = (basicFixed) => {
   const renderStep2 = () => (
     <Grid container spacing={3}>
       {/* Row 6 - Bank Details */}
-      
+     
         <Grid item>
           <label htmlFor="salaryTemplate" style={{ marginBottom: '8px', display: 'block' }}>Salary Template<span style={{ color: 'red' }}>*</span></label>
           <TextField
@@ -2041,7 +2058,7 @@ const computePF = (basicFixed) => {
             <MenuItem value="Current">Current</MenuItem>
             <MenuItem value="Salary">Salary</MenuItem>
           </TextField>
-    
+   
       </Grid>
 
       {/* Row 7 - LIC Details */}
@@ -2282,7 +2299,7 @@ const computePF = (basicFixed) => {
 </Grid>
 
 
-    
+   
           <Grid item>
             <label htmlFor="category" style={{ marginBottom: '8px', display: 'block',marginTop:'-10px' }}>Category</label>
             <TextField
@@ -2309,7 +2326,7 @@ const computePF = (basicFixed) => {
 
 
         {/* Row 11 - PF Details */}
-        
+       
           <Grid item>
             <label htmlFor="pfMember" style={{ marginBottom: '8px', display: 'block',marginTop:'-10px' }}>If already member, enter PF</label>
             <TextField
@@ -2389,7 +2406,7 @@ const computePF = (basicFixed) => {
   />
 </Grid>
 
-  
+ 
 
        
           <Grid item>
@@ -2504,7 +2521,7 @@ const computePF = (basicFixed) => {
               sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
             />
           </Grid> */}
-    
+   
 
       </Grid>
   );
@@ -2520,7 +2537,7 @@ const renderStep3 = () => (
 
     <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 3 }}>
       <Table>
-        
+       
 
         <TableBody>
           {/* Row 1 */}
@@ -2577,18 +2594,32 @@ const renderStep3 = () => (
 
           {/* Row 3 */}
           <TableRow>
-            <TableCell>MLWF</TableCell>
+            <TableCell>Employee MLWF</TableCell>
             <TableCell>
               <TextField
                 fullWidth
                 type="number"
-                name="mlwf"
-                value={employData.mlwf || 0}
+                name="employeeMlwf"
+                value={employData.employeeMlwf || 0}
                 onChange={handleChange}
                 size="small"
               />
             </TableCell>
-            <TableCell>Employer PF</TableCell>
+            <TableCell>Employer MLWF</TableCell>
+            <TableCell>
+              <TextField
+                fullWidth
+                type="number"
+                name="employerMlwf"
+                value={employData.employerMlwf || 0}
+                onChange={handleChange}
+                size="small"
+              />
+            </TableCell>
+          </TableRow>
+
+          <TableRow>
+             <TableCell>Employer PF</TableCell>
             <TableCell>
               <TextField
                 fullWidth
@@ -2599,10 +2630,7 @@ const renderStep3 = () => (
                 size="small"
               />
             </TableCell>
-          </TableRow>
-
           {/* Row 4 */}
-          <TableRow>
             <TableCell>Employer ESIC</TableCell>
             <TableCell>
               <TextField
@@ -2614,6 +2642,9 @@ const renderStep3 = () => (
                 size="small"
               />
             </TableCell>
+          </TableRow>
+
+          <TableRow>
             <TableCell>CTC</TableCell>
             <TableCell colSpan={4}>
               <TextField
@@ -2623,7 +2654,7 @@ const renderStep3 = () => (
                 value={employData.ctc || 0}
                 onChange={handleChange}
                 size="small"
-                
+               
               />
             </TableCell>
           </TableRow>
@@ -3490,6 +3521,58 @@ const renderStep3 = () => (
                             <TableCell>{selectedCompany.financeDetails?.noLimit ? 'Yes' : 'No'}</TableCell>
                           </TableRow>
 
+                          {/* Compensation Details Section */}
+<TableRow>
+  <TableCell colSpan={2} sx={{ fontWeight: 700 }}>Compensation Details</TableCell>
+</TableRow>
+
+<TableRow>
+  <TableCell>Monthly Salary</TableCell>
+  <TableCell>{selectedCompany.compensationDetails?.monthlySalary || "-"}</TableCell>
+</TableRow>
+
+<TableRow>
+  <TableCell>Yearly Salary</TableCell>
+  <TableCell>{selectedCompany.compensationDetails?.yearlySalary || "-"}</TableCell>
+</TableRow>
+
+<TableRow>
+  <TableCell>Employee PF</TableCell>
+  <TableCell>{selectedCompany.compensationDetails?.employeePF || "-"}</TableCell>
+</TableRow>
+
+<TableRow>
+  <TableCell>Employee ESIC</TableCell>
+  <TableCell>{selectedCompany.compensationDetails?.employeeESIC || "-"}</TableCell>
+</TableRow>
+
+<TableRow>
+  <TableCell>Employee MLWF</TableCell>
+  <TableCell>{selectedCompany.compensationDetails?.employeeMlwf || "-"}</TableCell>
+</TableRow>
+
+<TableRow>
+  <TableCell>Employer PF</TableCell>
+  <TableCell>{selectedCompany.compensationDetails?.employerPf || "-"}</TableCell>
+</TableRow>
+
+<TableRow>
+  <TableCell>Employer ESIC</TableCell>
+  <TableCell>{selectedCompany.compensationDetails?.employerESIC || "-"}</TableCell>
+</TableRow>
+
+<TableRow>
+  <TableCell>Employer MLWF</TableCell>
+  <TableCell>{selectedCompany.compensationDetails?.employerMlwf || "-"}</TableCell>
+</TableRow>
+
+<TableRow>
+  <TableCell>CTC</TableCell>
+  <TableCell>{selectedCompany.compensationDetails?.ctc || "-"}</TableCell>
+</TableRow>
+
+
+
                           {/* Other Details */}
                           <TableRow>
                             <TableCell colSpan={2} sx={{ fontWeight: 700 }}>Other</TableCell>
@@ -3526,6 +3609,8 @@ const renderStep3 = () => (
                             <TableCell colSpan={2} sx={{ fontWeight: 700 }}>Education</TableCell>
                           </TableRow>
                           <TableRow>
+
+                            
 
                             <TableCell colSpan={2}>
                               {selectedCompany.otherDetails?.educationalDetails?.length ? (
