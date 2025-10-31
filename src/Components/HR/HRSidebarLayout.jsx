@@ -317,6 +317,21 @@ export default function HRSidebarLayout() {
                 </ListItemButton>
               </List>
             </Collapse>
+
+             <Collapse in={openHR} timeout="auto" unmountOnExit>
+              <List component="div" disablePadding>
+                <ListItemButton
+                  sx={{ pl: 4 }}
+                  onClick={() => navigate("/timesheet")}
+                  selected={location.pathname === "/timesheet"}
+                >
+                  <ListItemIcon sx={{ minWidth: 35 }}>
+                    <AssessmentIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Timesheet" />
+                </ListItemButton>
+              </List>
+            </Collapse>
           </List>
 
 

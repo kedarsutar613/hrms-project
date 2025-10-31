@@ -26,7 +26,12 @@ import DocumentVerifiction from "../Pages/HR/DocumentVerifiction";
 import NotificationsPage from "../Pages/HR/NotificationsPage";
 import ClaimRequest from "../Pages/HR/ClaimRequest";
 import Configuration from "../Pages/HR/Configuration";
-
+import Timesheet from "../Pages/HR/Timesheet";
+import EmployeeSidebar from "../Components/Employee/EmployeeSidebar"
+import EmployeeDashboard from "../Components/Employee/Dashbord";
+import TimesheetEmp from "../Pages/Employee/Timesheet";
+import FinanceEmp from "../Pages/Employee/FinanceEmp";
+import ClaimRequestEmp from "../Pages/Employee/ClaimRequestEmp";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -71,8 +76,20 @@ export default function AppRouter() {
    <Route path="/notifications" element={<NotificationsPage/>}/>
    <Route path="/claim-request" element={<ClaimRequest/>}/>
    <Route path="/configuration" element={<Configuration/>}/>
+    <Route path="/timesheet" element={<Timesheet/>}/>
   </Route>
 </Route>
+
+
+<Route element={<ProtectedRoute allowedRoles={["EMPLOYEE"]} />}>
+  <Route element={<EmployeeSidebar />}>
+    <Route path="/employee-dashboard" element={<EmployeeDashboard />} />
+    <Route path="/timesheetemp" element={<TimesheetEmp/>}/>
+      <Route path="/financeemp" element={<FinanceEmp/>}/>
+      <Route path="/claim-requestemp" element={<ClaimRequestEmp/>}/>
+  </Route>
+</Route>
+
 
         
         <Route path="*" element={<Navigate to="/login" replace />} />

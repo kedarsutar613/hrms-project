@@ -43,14 +43,18 @@ export default function Login() {
 
         
 
-        setTimeout(() => {
-          if (user.role.toUpperCase() === "HR") {
-            navigate("/hr-dashboard");
-          } else if (user.role.toUpperCase() === "SUPER-ADMIN") {
-            navigate("/dashboard");
-          } else {
-            navigate("/unauthorized");
-          }
+      setTimeout(() => {
+        const role = user.role?.toUpperCase();
+
+        if (role === "HR") {
+          navigate("/hr-dashboard");
+        } else if (role === "SUPER-ADMIN") {
+          navigate("/dashboard");
+        } else if (role === "EMPLOYEE") {
+          navigate("/employee-dashboard");
+        } else {
+          navigate("/unauthorized");
+        }
         }, 1000);
       } else {
         setMessage({ text: "Login failed: Invalid response", type: "error" });

@@ -151,7 +151,7 @@ const Employee = () => {
   const [designations, setDesignations] = useState([]);
   const [salaryTemplates, setSalaryTemplates] = useState([]);
   const [companySettings, setCompanySettings] = useState({ pfLimit: 15000 });
-
+const [config, setConfig] = useState(null);
   // Helpers to map state codes <-> names
   const getStateNameByCode = (code) => {
     const s = states.find((x) => x.stateCode === code);
@@ -163,72 +163,70 @@ const Employee = () => {
   };
 
 const handleChange = (e) => {
-    const { name, value, type, files } = e.target;
-  
-    if (type === "file") {
-      setEmployData((prev) => ({
-        ...prev,
-        [name]: files[0],
-      }));
-    } else {
-      setEmployData((prev) => {
-        const updated = { ...prev, [name]: value };
-        let monthlySalary = parseFloat(prev.monthlySalary) || 0;
-  
-        if (name === "monthlySalary") {
-          const monthly = parseFloat(value) || 0;
-          updated.yearlySalary = Math.round(monthly * 12);
-          monthlySalary = monthly;
-        }
-  
-        if (name === "yearlySalary") {
-          const yearly = parseFloat(value) || 0;
-          monthlySalary = Math.round(yearly / 12);
-          updated.monthlySalary = monthlySalary;
-        }
-  
-        if (monthlySalary > 0) {
-          updated.employeeESIC = Math.round(monthlySalary * 0.0075);
-          updated.employerESIC = Math.round(monthlySalary * 0.0325);
-        }
-  
-        const monthlySalaryForPF = monthlySalary;
-        let monthlyBasic = 0;
-        const templateId = name === "salaryTemplate" ? value : prev.salaryTemplate;
-  
-        if (templateId && monthlySalaryForPF > 0) {
-          const selectedTemplate = salaryTemplates.find(t => t._id === templateId);
-          const basicPercentage = selectedTemplate ? parseFloat(selectedTemplate.basicPercentage) || 0 : 0;
-          monthlyBasic = Math.round(monthlySalaryForPF * (basicPercentage / 100));
-        }
-  
-        updated.basicFixed = monthlyBasic;
-  
-        if (monthlyBasic > 0) {
-          const pfLimit = companySettings.pfLimit || 15000;
-          const pfEligibleAmount = Math.min(monthlyBasic, pfLimit);
-          const pfAmount = Math.round(pfEligibleAmount * 0.12);
-          updated.employeePF = pfAmount;
-          updated.employerPf = pfAmount;
-        }
-  
-        // Calculate CTC
-        const yearlySalary = parseFloat(updated.yearlySalary) || 0;
-        const employerPf = parseFloat(updated.employerPf) || 0;
-        const employerESIC = parseFloat(updated.employerESIC) || 0;
-        const employerMlwf = parseFloat(updated.employerMlwf) || 0;
-  
-        updated.ctc = Math.round(
-          yearlySalary +
-          employerPf +
-          employerESIC +
-          employerMlwf
-        );
-  
-        return updated;
-      });
-    }
-  };
+  const { name, value, type, files } = e.target;
+
+  if (type === "file") {
+    setEmployData((prev) => ({
+      ...prev,
+      [name]: files[0],
+    }));
+  } else {
+    setEmployData((prev) => {
+      const updated = { ...prev, [name]: value };
+      let monthlySalary = parseFloat(prev.monthlySalary) || 0;
+
+   
+
+      if (name === "monthlySalary") {
+        const monthly = parseFloat(value) || 0;
+        updated.yearlySalary = Math.round(monthly * 12);
+        monthlySalary = monthly;
+      }
+
+      if (name === "yearlySalary") {
+        const yearly = parseFloat(value) || 0;
+        monthlySalary = Math.round(yearly / 12);
+        updated.monthlySalary = monthlySalary;
+      }
+
+      if (monthlySalary > 0) {
+        updated.employeeESIC = Math.round(monthlySalary * 0.0075);
+        updated.employerESIC = Math.round(monthlySalary * 0.0325);
+      }
+
+      const monthlySalaryForPF = monthlySalary;
+      let monthlyBasic = 0;
+      const templateId = name === "salaryTemplate" ? value : prev.salaryTemplate;
+
+      if (templateId && monthlySalaryForPF > 0) {
+        const selectedTemplate = salaryTemplates.find(t => t._id === templateId);
+        const basicPercentage = selectedTemplate ? parseFloat(selectedTemplate.basicPercentage) || 0 : 0;
+        monthlyBasic = Math.round(monthlySalaryForPF * (basicPercentage / 100));
+      }
+
+      updated.basicFixed = monthlyBasic;
+
+      if (monthlyBasic > 0) {
+        const pfLimit = companySettings.pfLimit || 15000;
+        const pfEligibleAmount = Math.min(monthlyBasic, pfLimit);
+        const pfAmount = Math.round(pfEligibleAmount * 0.12);
+        updated.employeePF = pfAmount;
+        updated.employerPf = pfAmount;
+      }
+
+      const yearlySalary = parseFloat(updated.yearlySalary) || 0;
+      const employerPf = parseFloat(updated.employerPf) || 0;
+      const employerESIC = parseFloat(updated.employerESIC) || 0;
+      const employerMlwf = parseFloat(updated.employerMlwf) || 0;
+
+      updated.ctc = Math.round(
+        yearlySalary + employerPf + employerESIC + employerMlwf
+      );
+
+      return updated;
+    });
+  }
+};
 
 
   const payload = {
@@ -245,7 +243,7 @@ const handleChange = (e) => {
     fetchDepartments();
     fetchDesignations();
     fetchCompanySettings();
-    fetchconfigurations ();
+   fetchConfigurations();
   }, []);
 
   // Auto-apply placeholders to inputs and textareas using preceding <label> text
@@ -277,15 +275,18 @@ const handleChange = (e) => {
   };
 
 
-   
-  const fetchconfigurations  = async () => {
-    try {
-      const response = await service.getconfigurations();
-      setPlans(response?.data || []);
-    } catch (err) {
-      console.error("Error fetching plans:", err.message);
-    }
-  };
+const fetchConfigurations = async () => {
+  try {
+    const response = await service.getconfigurations();
+    console.log("📦 Configurations:", response);
+    setConfig(response?.data); // assuming your API response structure
+  } catch (err) {
+    console.error("Error fetching configurations:", err.message);
+  }
+};
+
+
+
   
   const fetchCompanySettings = async () => {
     try {
@@ -343,23 +344,31 @@ const handleChange = (e) => {
     }
   };
 
-  const fetchSalaryTemplates = async (designationId) => {
-    try {
-      if (!designationId) {
-        setSalaryTemplates([]);
-        return;
-      }
-
-      const res = await salaryTemplateService.getTemplatesByDesignation(designationId);
-      console.log("Fetched Templates for designation:", designationId, res);
-
-      const list = Array.isArray(res) ? res : res?.data || [];
-      setSalaryTemplates(list);
-    } catch (err) {
-      console.error("Error fetching salary templates:", err.message);
+const fetchSalaryTemplates = async (designationId) => {
+  try {
+    if (!designationId) {
       setSalaryTemplates([]);
+      return [];
     }
-  };
+
+    const res = await salaryTemplateService.getTemplatesByDesignation(designationId);
+    console.log("📦 Fetched Templates for designation:", designationId, res);
+
+    // Handle both array or object structure
+    const list = Array.isArray(res) ? res : res?.data || [];
+
+    // ✅ Update state
+    setSalaryTemplates(list);
+
+    // ✅ Return the list properly
+    return list;
+  } catch (err) {
+    console.error("❌ Error fetching salary templates:", err.message);
+    setSalaryTemplates([]);
+    return [];
+  }
+};
+
 
   const fetchCompanies = async () => {
     try {
@@ -654,13 +663,17 @@ const handleEdit = async (row) => {
 
   try {
     const full = await employeService.getEmployeById(row._id);
-    console.log("📦 Employee Data:", full);
-
     const designationId = full.designation?._id || full.designation;
-    if (designationId) await fetchSalaryTemplates(designationId);
 
+    // ✅ Fetch templates FIRST
+    let templates = [];
+    if (designationId) {
+      templates = await fetchSalaryTemplates(designationId);
+      setSalaryTemplates(templates); // 👈 important: update state before setting employee data
+    }
+console.log("e",templates)
     const mapped = {
-      // ✳️ Core
+      // ✳️ Core Info
       name: full.name || "",
       code: full.code || "",
       email: full.email || "",
@@ -672,7 +685,7 @@ const handleEdit = async (row) => {
       appraisalDate: formatDate(full.appraisalDate),
       reason: full.reasonForLeaving || "",
 
-      // ✳️ Address
+      // ✳️ Permanent Address
       permFlat: full.permanentAddress?.flat || "",
       permPremiseOrBuilding: full.permanentAddress?.building || "",
       permRoadStreetLane: full.permanentAddress?.road || "",
@@ -682,6 +695,7 @@ const handleEdit = async (row) => {
       permState: full.permanentAddress?.state || "",
       townCityDistrict: full.permanentAddress?.district || "",
 
+      // ✳️ Residential Address
       flat: full.residentialAddress?.flat || "",
       building: full.residentialAddress?.building || "",
       road: full.residentialAddress?.road || "",
@@ -690,14 +704,17 @@ const handleEdit = async (row) => {
       pin: full.residentialAddress?.pin || "",
       state: full.residentialAddress?.state || "",
 
-      // ✳️ Finance
+      // ✳️ Finance Info
       bankName: full.financeDetails?.bankName || "",
       bankBranch: full.financeDetails?.bankBranch || "",
       bankIFSC: full.financeDetails?.bankIFSC || "",
       salaryAccountNumber: full.financeDetails?.salaryAccountNumber || "",
-      salaryTemplate: full.financeDetails?.salaryTemplate || "",
+      salaryTemplate:
+        full.financeDetails?.salaryTemplate?._id ||
+        full.financeDetails?.salaryTemplate ||
+        "",
 
-      // ✳️ Compensation / Salary
+      // ✳️ Compensation Details
       monthlySalary: full.compensationDetails?.monthlySalary ?? 0,
       yearlySalary: full.compensationDetails?.yearlySalary ?? 0,
       employeePF: full.compensationDetails?.employeePF ?? 0,
@@ -709,47 +726,10 @@ const handleEdit = async (row) => {
       ctc: full.compensationDetails?.ctc ?? 0,
     };
 
-    setEmployData((prev) => ({ ...prev, ...mapped }));
 
-    // ✅ Map education, family, nominee same as before
-    if (Array.isArray(full.otherDetails?.educationalDetails)) {
-      setEducation(full.otherDetails.educationalDetails.map((e) => ({
-        qualification: e.qualification || "",
-        university: e.university || "",
-        subject: e.subject || "",
-        year: e.year ? String(e.year) : "",
-        percentage: e.percentage || "",
-      })));
-    }
+    // ✅ Update the form data AFTER templates are in state
+    setEmployData(mapped);
 
-    if (Array.isArray(full.familyDetails)) {
-      setFamilyMembers(full.familyDetails.map((m) => ({
-        name: m.name || "",
-        relationWithEmployee: m.relation || "",
-        dateOfBirth: formatDate(m.dateOfBirth),
-        aadhaarNumber: m.aadhaarNumber || "",
-        residingWithEmployee: m.isResidingWith ? "Yes" : "No",
-        address: m.address || "",
-        district: m.district || "",
-        state: m.state || "",
-      })));
-    }
-
-    if (Array.isArray(full.nomineeDetails)) {
-      setNominees(full.nomineeDetails.map((n) => ({
-        name: n.name || "",
-        relationWithEmployee: n.relation || "",
-        dateOfBirth: formatDate(n.dateOfBirth),
-        aadhaarNumber: n.aadhaarNumber || "",
-        proportionToPratuity: n.gratuityProportion || "",
-        maritalStatus: n.maritalStatus || "",
-        religion: n.religion || "",
-        guardianName: n.guardianName || "",
-        guardianAddress: n.guardianAddress || "",
-      })));
-    }
-
-    // ✅ Mark editing state
     setEditId(full._id || row._id);
     setView("form");
     setActiveStep(0);
@@ -759,6 +739,7 @@ const handleEdit = async (row) => {
     toast.error("Failed to load employee for edit");
   }
 };
+
 
 
   const [nominees, setNominees] = useState([
@@ -1098,15 +1079,17 @@ const computePF = (basicFixed) => {
       </Grid>
       <Grid item>
         <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>City</label>
-        <TextField
-          id="permTownCityDistrict"
-          name="permTownCityDistrict"
-          value={employData.permTownCityDistrict}
-          variant="outlined"
-          onChange={handleChange}
-
-          sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
+       <TextField
+  id="permTownCityDistrict"
+  name="permTownCityDistrict"
+  value={employData.permTownCityDistrict}
+  onChange={handleChange}
+  sx={{
+    width: "170px",
+    "& .MuiInputBase-root": { height: "40px" },
+    "& .MuiOutlinedInput-input": { padding: "8px" },
+  }}
+/>
       </Grid>
       <Grid item>
         <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>PIN</label>
@@ -1177,50 +1160,52 @@ const computePF = (basicFixed) => {
 
       <label htmlFor="flat" style={{ marginBottom: '2px', display: 'block', marginTop: "70px", marginLeft: "-190px", fontSize: '18px',
       fontWeight: 700, }}>Residential Address</label>
-      <FormControlLabel
-        control={
-          <Checkbox
-            checked={employData.resSameAsPerm || false}
-            onChange={(e) => {
-              const checked = e.target.checked;
-              setEmployData(prev => {
-                if (!checked) {
-                  return { ...prev, resSameAsPerm: false };
-                }
-                // copy permanent address to residential
-                return {
-                  ...prev,
-                  resSameAsPerm: true,
-                  // keep res* mirrors if used elsewhere
-                  resFlat: prev.permFlat || "",
-                  resPremiseOrBuilding: prev.permPremiseOrBuilding || "",
-                  resRoadStreetLane: prev.permRoadStreetLane || "",
-                  resAreaLocation: prev.permAreaLocation || "",
-                  resTownCityDistrict: prev.permTownCityDistrict || "",
-                  resPincode: prev.permPincode || "",
-                  resState: prev.permState || "",
-                  // populate the actual residential inputs bound in UI
-                  flat: prev.permFlat || "",
-                  building: prev.permPremiseOrBuilding || "",
-                  road: prev.permRoadStreetLane || "",
-                  area: prev.permAreaLocation || "",
-                  city: prev.permTownCityDistrict || "",
-                  pin: prev.permPincode || "",
-                  state: prev.permState || "",
-                  townCityDistrict: prev.permTownCityDistrict || "",
-                };
-              });
-            }}
-          />
-        }
-        label="Same as Permanent Address"
-        sx={{ mb: 1, mt: "60px", marginLeft: "20px" }}
-      />
+     <FormControlLabel
+  control={
+    <Checkbox
+      checked={employData.resSameAsPerm || false}
+      onChange={(e) => {
+        const checked = e.target.checked;
+        setEmployData((prev) => {
+          if (!checked) {
+            // Unchecked → clear residential fields
+            return {
+              ...prev,
+              resSameAsPerm: false,
+              flat: "",
+              area: "",
+              city: "",
+              pin: "",
+              state: "",
+              townCityDistrict: "",
+            };
+          }
+
+          // Checked → copy permanent → residential
+          return {
+            ...prev,
+            resSameAsPerm: true,
+            flat: prev.permPremiseOrBuilding || "",
+            area: prev.permAreaLocation || "",
+            city: prev.permTownCityDistrict || "",
+            pin: prev.permPincode || "",
+            state: prev.permState || "",
+            townCityDistrict: prev.permDistrict || "",
+          };
+        });
+      }}
+    />
+  }
+  label="Same as Permanent Address"
+  sx={{ mb: 1, mt: "60px", marginLeft: "20px" }}
+/>
+
+
 
       <Grid container spacing={3} marginTop={-3}>
 
         <Grid item>
-          <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Flat</label>
+          <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Flat/Building Name</label>
           <TextField
             id="flat"
             name="flat"
@@ -1230,7 +1215,7 @@ const computePF = (basicFixed) => {
             sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
         </Grid>
-
+{/* 
         <Grid item>
           <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Building</label>
           <TextField
@@ -1241,8 +1226,8 @@ const computePF = (basicFixed) => {
             onChange={handleChange}
             sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
-        </Grid>
-        <Grid item>
+        </Grid> */}
+        {/* <Grid item>
           <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Road</label>
           <TextField
             id="road"
@@ -1252,7 +1237,7 @@ const computePF = (basicFixed) => {
             onChange={handleChange}
             sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
           />
-        </Grid>
+        </Grid> */}
 
         <Grid item >
           <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' }}>Area</label>
@@ -1266,18 +1251,17 @@ const computePF = (basicFixed) => {
           />
         </Grid>
         <Grid item>
-          <label htmlFor="flat" style={{ marginBottom: '5px', display: 'block',marginTop:'-16px' }}>City</label>
+          <label htmlFor="flat" style={{ marginBottom: '5px', display: 'block',marginTop:'4px' }}>City</label>
           <TextField
-            id="city"
-            name="city"
-            value={employData.city}
-            variant="outlined"
-            onChange={handleChange}
-            sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-          />
+  id="city"
+  name="city"
+  value={employData.city}
+  onChange={handleChange}
+   sx={{ width: '170px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+/>
         </Grid>
         <Grid item>
-          <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-16px' }}>PIN</label>
+          <label htmlFor="flat" style={{ marginBottom: '8px', display: 'block' ,marginTop:'2px' }}>PIN</label>
           <TextField
             id="pin"
             name="pin"
@@ -1288,11 +1272,11 @@ const computePF = (basicFixed) => {
           />
         </Grid>
 
-        <Grid container spacing={3} marginTop={-1}>
+       
           <Grid item>
             <label
               htmlFor="state"
-              style={{ marginBottom: "8px", display: "block",marginTop:'-10px' }}
+              style={{ marginBottom: "8px", display: "block",marginTop:'2px' }}
             >
               State
             </label>
@@ -1312,7 +1296,7 @@ const computePF = (basicFixed) => {
               }}
               variant="outlined"
               sx={{
-                width: "230px",
+                width: "200px",
                 "& .MuiInputBase-root": { height: "40px" },
                 "& .MuiOutlinedInput-input": { padding: "8px" },
               }}
@@ -1332,7 +1316,7 @@ const computePF = (basicFixed) => {
 
 
           <Grid item>
-            <label htmlFor="townCityDistrict" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-10px'}}>
+            <label htmlFor="townCityDistrict" style={{ marginBottom: '8px', display: 'block' ,marginTop:'-14px'}}>
               District
             </label>
             <TextField
@@ -1343,7 +1327,7 @@ const computePF = (basicFixed) => {
               onChange={handleChange}
               variant="outlined"
               sx={{
-                width: '230px',
+                width: '170px',
                 '& .MuiInputBase-root': { height: '40px' },
                 '& .MuiOutlinedInput-input': { padding: '8px' },
               }}
@@ -1361,7 +1345,6 @@ const computePF = (basicFixed) => {
           </Grid>
 
 
-        </Grid>
       </Grid>
 
 
@@ -2537,36 +2520,34 @@ const renderStep3 = () => (
 
     <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 3 }}>
       <Table>
-       
-
         <TableBody>
           {/* Row 1 */}
           <TableRow>
             <TableCell>Monthly Salary</TableCell>
             <TableCell>
-             <TextField
-      fullWidth
-      type="number"
-      name="monthlySalary"
-      value={employData.monthlySalary || 0}
-      onChange={handleChange}
-      size="small"
-    />
+              <TextField
+                fullWidth
+                type="number"
+                name="monthlySalary"
+                value={employData.monthlySalary || 0}
+                onChange={handleChange}
+                size="small"
+              />
             </TableCell>
             <TableCell>Yearly Salary</TableCell>
             <TableCell>
-               <TextField
-      fullWidth
-      type="number"
-      name="yearlySalary"
-      value={employData.yearlySalary || 0}
-      onChange={handleChange}
-      size="small"
-    />
+              <TextField
+                fullWidth
+                type="number"
+                name="yearlySalary"
+                value={employData.yearlySalary || 0}
+                onChange={handleChange}
+                size="small"
+              />
             </TableCell>
           </TableRow>
 
-          {/* Row 2 */}
+          {/* Row 2 - PF */}
           <TableRow>
             <TableCell>Employee PF</TableCell>
             <TableCell>
@@ -2577,22 +2558,24 @@ const renderStep3 = () => (
                 value={employData.employeePF || 0}
                 onChange={handleChange}
                 size="small"
+                disabled={config && config.pfAddToCTC === false} // 👈 disable if false
               />
             </TableCell>
-            <TableCell>Employee ESIC</TableCell>
+            <TableCell>Employer PF</TableCell>
             <TableCell>
               <TextField
                 fullWidth
                 type="number"
-                name="employeeESIC"
-                value={employData.employeeESIC || 0}
+                name="employerPf"
+                value={employData.employerPf || 0}
                 onChange={handleChange}
                 size="small"
+                disabled={config && config.pfAddToCTC === false} // 👈 disable if false
               />
             </TableCell>
           </TableRow>
 
-          {/* Row 3 */}
+          {/* Row 3 - MLWF */}
           <TableRow>
             <TableCell>Employee MLWF</TableCell>
             <TableCell>
@@ -2603,6 +2586,7 @@ const renderStep3 = () => (
                 value={employData.employeeMlwf || 0}
                 onChange={handleChange}
                 size="small"
+                disabled={config && config.mlwfAddToCTC === false} // 👈 disable if false
               />
             </TableCell>
             <TableCell>Employer MLWF</TableCell>
@@ -2614,23 +2598,25 @@ const renderStep3 = () => (
                 value={employData.employerMlwf || 0}
                 onChange={handleChange}
                 size="small"
+                disabled={config && config.mlwfAddToCTC === false} // 👈 disable if false
               />
             </TableCell>
           </TableRow>
 
+          {/* Row 4 - ESIC */}
           <TableRow>
-             <TableCell>Employer PF</TableCell>
+            <TableCell>Employee ESIC</TableCell>
             <TableCell>
               <TextField
                 fullWidth
                 type="number"
-                name="employerPf"
-                value={employData.employerPf || 0}
+                name="employeeESIC"
+                value={employData.employeeESIC || 0}
                 onChange={handleChange}
                 size="small"
+                disabled={config && config.esicAddToCTC === false} // 👈 disable if false
               />
             </TableCell>
-          {/* Row 4 */}
             <TableCell>Employer ESIC</TableCell>
             <TableCell>
               <TextField
@@ -2640,32 +2626,31 @@ const renderStep3 = () => (
                 value={employData.employerESIC || 0}
                 onChange={handleChange}
                 size="small"
+                disabled={config && config.esicAddToCTC === false} // 👈 disable if false
               />
             </TableCell>
           </TableRow>
 
+          {/* Row 5 - CTC */}
           <TableRow>
             <TableCell>CTC</TableCell>
             <TableCell colSpan={4}>
               <TextField
-                 fullWidth
+                fullWidth
                 type="number"
                 name="ctc"
                 value={employData.ctc || 0}
                 onChange={handleChange}
                 size="small"
-               
               />
             </TableCell>
           </TableRow>
-
-          {/* Row 5 */}
-
         </TableBody>
       </Table>
     </TableContainer>
   </Box>
 );
+
 
 
 
@@ -3446,7 +3431,7 @@ const renderStep3 = () => (
                           </TableRow>
                           <TableRow>
                             <TableCell>Salary Template</TableCell>
-                            <TableCell>{selectedCompany.salaryTemplate?.templateName || '-'}</TableCell>
+                            <TableCell>{selectedCompany.financeDetails?.salaryTemplate || '-'}</TableCell>
                           </TableRow>
                           <TableRow>
                             <TableCell>Ward/Circle/Range</TableCell>
