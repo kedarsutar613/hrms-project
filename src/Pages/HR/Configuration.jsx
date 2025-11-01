@@ -14,11 +14,19 @@ import {
   Paper,
   Button,
   FormControlLabel,
+  Stack,
+  
 } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { ConfigurationsService } from "../../API/HR Services/configurations";
- const service = new ConfigurationsService
+import { DepartmentService } from "../../API/HR Services/Department.service";
+import { DesignationService } from "../../API/HR Services/Designation.service";
+import { EmployeService } from "../../API/HR Services/Employee.service";
+ const departmentService = new DepartmentService();
+ const service = new ConfigurationsService();
+const employeeService = new EmployeService();
+const designationService = new DesignationService();
 function Configuration() {
   const basedOnOptions = ["Basic", "Gross"];
 
@@ -30,8 +38,14 @@ function Configuration() {
   ]);
   const [otApplicable, setOtApplicable] = useState(false);
   const [basedOn, setBasedOn] = useState("");
+const [departments, setDepartments] = useState([]);
+const [selectedDepartment, setSelectedDepartment] = useState("");
+const [designations, setDesignations] = useState([]);
+const [selectedDesignation, setSelectedDesignation] = useState("");
+const [employees, setEmployees] = useState([]);
+const [selectedEmployee, setSelectedEmployee] = useState("");
 
-  // 🔹 Fetch config from backend
+
   const fetchconfigurations = async () => {
     try {
       const response = await service.getconfigurations();
@@ -68,9 +82,64 @@ function Configuration() {
     }
   };
 
+const fetchDepartments = async () => {
+  try {
+    const response = await departmentService.getDepartments();
+    console.log("Full response from API:", response);
+
+    const data = response?.data;
+    if (Array.isArray(data)) {
+      setDepartments(data);
+    } else if (data && typeof data === "object") {
+      setDepartments([data]);
+    } else {
+      setDepartments([]);
+    }
+  } catch (err) {
+    console.error("Error fetching departments:", err);
+    toast.error("Failed to fetch departments");
+    setDepartments([]);
+  }
+};
+const fetchDesignationsByDepartment = async (departmentId) => {
+  try {
+    const response = await designationService.getDesignationsByDepartment(departmentId);
+    console.log("✅ Designations response:", response);
+
+    const data = response?.data;
+    if (Array.isArray(data)) {
+      setDesignations(data);
+    } else if (data && typeof data === "object") {
+      setDesignations([data]);
+    } else {
+      setDesignations([]);
+    }
+  } catch (err) {
+    console.error("❌ Error fetching designations:", err);
+    toast.error("Failed to fetch designations");
+    setDesignations([]);
+  }
+};
+
+const fetchEmployeesByDesignation = async (designationId) => {
+  try {
+    const res = await employeeService.getEmployeesByDesignation(designationId);
+    console.log("✅ Employees response:", res);
+    
+    // Ensure we store the actual array
+    setEmployees(Array.isArray(res) ? res : res.data || []);
+  } catch (err) {
+    console.error("❌ Error fetching employees:", err);
+  }
+};
+
+
   // 🔹 On mount → load defaults
   useEffect(() => {
     fetchconfigurations();
+    fetchDepartments ();
+   fetchDesignationsByDepartment ();
+   fetchEmployeesByDesignation();
   }, []);
 
   // 🔹 Handle input changes
@@ -185,6 +254,98 @@ function Configuration() {
             ))}
           </TextField>
         </Box>
+<Typography variant="body2" sx={{ mb: 1, mt: 2 }}>
+  Claim Reporting Person
+</Typography>
+
+<TextField
+  select
+  fullWidth
+  label="Select Department"
+  value={selectedDepartment}
+  onChange={(e) => {
+    const departmentId = e.target.value;
+    setSelectedDepartment(departmentId);
+    fetchDesignationsByDepartment(departmentId); 
+  }}
+  sx={{
+    width: "230px",
+    "& .MuiInputBase-root": { height: "40px" },
+    "& .MuiOutlinedInput-input": { padding: "8px" },
+  }}
+>
+  {departments.length > 0 ? (
+    departments.map((dept) => (
+      <MenuItem key={dept._id} value={dept._id}>
+        {dept.name}
+      </MenuItem>
+    ))
+  ) : (
+    <MenuItem disabled>No departments found</MenuItem>
+  )}
+</TextField>
+
+<TextField
+  select
+  fullWidth
+  label="Select Designation"
+  value={selectedDesignation}
+ onChange={(e) => {
+    const id = e.target.value;
+    setSelectedDesignation(id);
+    fetchEmployeesByDesignation(id); // ✅ fetch employees here
+  }}
+  variant="outlined"
+  sx={{
+    width: "230px",
+    "& .MuiInputBase-root": { height: "40px" },
+    "& .MuiOutlinedInput-input": { padding: "8px" },
+    mt: -0.2,ml:3
+  }}
+>
+  {designations.length > 0 ? (
+    designations.map((desig) => (
+      <MenuItem key={desig._id} value={desig._id}>
+        {desig.name}
+      </MenuItem>
+    ))
+  ) : (
+    <MenuItem disabled>No designations found</MenuItem>
+  )}
+</TextField>
+
+<TextField
+  select
+  fullWidth
+  label="Select Employee"
+  value={selectedEmployee}
+  onChange={(e) => setSelectedEmployee(e.target.value)}
+  variant="outlined"
+  SelectProps={{ MenuProps: { disableScrollLock: true } }}
+  sx={{
+    width: "230px",
+    mt: 2,
+    "& .MuiInputBase-root": { height: "40px" },
+    "& .MuiOutlinedInput-input": { padding: "8px" },
+    mt:-0.2,ml:3
+  }}
+>
+  {Array.isArray(employees) && employees.length > 0 ? (
+    employees.map((emp) => (
+      <MenuItem key={emp._id} value={emp._id}>
+        {emp.name || "Unnamed Employee"}
+      </MenuItem>
+    ))
+  ) : (
+    <MenuItem disabled>No employees found</MenuItem>
+  )}
+</TextField>
+
+
+
+
+
+
 
         <Button
           variant="contained"

@@ -141,7 +141,7 @@ export default function AppHeader() {
             <LanguageIcon />
           </IconButton>
 
-          <IconButton color="inherit" onClick={() => navigate("/notifications")}>
+          <IconButton color="inherit" onClick={() => navigate("/notificationsemp")}>
             <Badge variant="dot" color="error">
               <NotificationsIcon />
             </Badge>

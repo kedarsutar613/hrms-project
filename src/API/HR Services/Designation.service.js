@@ -34,6 +34,15 @@ export class DesignationService extends BaseService {
     );
   };
 
+getDesignationsByDepartment = async (departmentId) => {
+  return this.callApi(
+    `${this.resourceUrl}/designations/department/${departmentId}`,
+    "GET",
+    this.headers
+  );
+};
+
+
    getDesignationsByDepartment = async (departmentId) => {
     return this.callApi(
       `${this.resourceUrl}/designations/department/${departmentId}`,

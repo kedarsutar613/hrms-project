@@ -32,6 +32,7 @@ import EmployeeDashboard from "../Components/Employee/Dashbord";
 import TimesheetEmp from "../Pages/Employee/Timesheet";
 import FinanceEmp from "../Pages/Employee/FinanceEmp";
 import ClaimRequestEmp from "../Pages/Employee/ClaimRequestEmp";
+import NotificationsPageEmp from "../Pages/Employee/NotificationsEmp";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -87,6 +88,7 @@ export default function AppRouter() {
     <Route path="/timesheetemp" element={<TimesheetEmp/>}/>
       <Route path="/financeemp" element={<FinanceEmp/>}/>
       <Route path="/claim-requestemp" element={<ClaimRequestEmp/>}/>
+       <Route path="/notificationsemp" element={<NotificationsPageEmp/>}/>
   </Route>
 </Route>
 

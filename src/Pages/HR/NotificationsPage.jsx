@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Typography,
@@ -8,34 +8,42 @@ import {
   IconButton,
   Stack,
   Badge,
+  CircularProgress,
 } from "@mui/material";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import DeleteIcon from "@mui/icons-material/Delete";
+import { NotificationsService } from "../../API/HR Services/Notifications.Service";
+
+const notificationService = new NotificationsService();
 
 const NotificationsPage = () => {
-  const [notifications, setNotifications] = useState([
-    {
-      id: 1,
-      title: "New Employee Added",
-      message: "John Doe has been added to the HR database.",
-      time: "10:30 AM • Today",
-    },
-    {
-      id: 2,
-      title: "Leave Approved",
-      message: "Leave request for Priya Sharma has been approved.",
-      time: "Yesterday • 3:15 PM",
-    },
-    {
-      id: 3,
-      title: "System Update",
-      message: "HR system maintenance scheduled for tonight at 11 PM.",
-      time: "2 days ago",
-    },
-  ]);
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
 
+
+  const fetchNotifications = async () => {
+    try {
+      setLoading(true);
+      const response = await notificationService.getNotifications();
+
+      console.log("📢 API Response:", response);
+
+      
+      setNotifications(response?.data || []);
+    } catch (err) {
+      console.error("❌ Error fetching notifications:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchNotifications();
+  }, []);
+
+  // ✅ Delete handler (frontend only for now)
   const handleDelete = (id) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    setNotifications((prev) => prev.filter((n) => n._id !== id));
   };
 
   return (
@@ -63,7 +71,14 @@ const NotificationsPage = () => {
         Notifications
       </Typography>
 
-      {notifications.length === 0 ? (
+      {loading ? (
+        <Box sx={{ textAlign: "center", mt: 10 }}>
+          <CircularProgress color="primary" />
+          <Typography sx={{ mt: 2, color: "gray" }}>
+            Loading notifications...
+          </Typography>
+        </Box>
+      ) : notifications.length === 0 ? (
         <Typography color="text.secondary" sx={{ mt: 5, textAlign: "center" }}>
           🎉 You’re all caught up! No new notifications.
         </Typography>
@@ -71,7 +86,7 @@ const NotificationsPage = () => {
         <Stack spacing={2}>
           {notifications.map((notification) => (
             <Card
-              key={notification.id}
+              key={notification._id}
               sx={{
                 borderRadius: 2,
                 boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
@@ -93,24 +108,24 @@ const NotificationsPage = () => {
                     variant="subtitle1"
                     sx={{ fontWeight: 600, color: "#333" }}
                   >
-                    {notification.title}
+                    {notification.title || "No Title"}
                   </Typography>
                   <Typography
                     variant="body2"
                     sx={{ color: "text.secondary", mt: 0.5 }}
                   >
-                    {notification.message}
+                    {notification.message || "No message content."}
                   </Typography>
                   <Typography
                     variant="caption"
                     sx={{ display: "block", color: "gray", mt: 1 }}
                   >
-                    {notification.time}
+                    {new Date(notification.createdAt).toLocaleString() || ""}
                   </Typography>
                 </Box>
 
                 <IconButton
-                  onClick={() => handleDelete(notification.id)}
+                  onClick={() => handleDelete(notification._id)}
                   size="small"
                   color="error"
                 >
