@@ -36,10 +36,8 @@ function Finance({ editData: initialEditData }) {
 
   const [formData, setFormData] = useState({
      claimDate: "",
-    employeeId: "",
     category: "",
     amount: "",
-    status: "",
     proof: null,
     description: "",
   });
@@ -55,11 +53,9 @@ const [filters, setFilters] = useState({
     if (initialEditData) {
       setFormData({
         // _id: initialEditData._id || "",
-        claimId: initialEditData.claimId || "",
-        employeeId: initialEditData.employeeId?._id || "",
+        claimDate: initialEditData.claimDate ? new Date(initialEditData.claimDate).toISOString().slice(0, 10) : "",
         category: initialEditData.category || "",
         amount: initialEditData.amount || "",
-        status: initialEditData.status || "",
         proof: null,
         description: initialEditData.description || "",
       });
@@ -129,10 +125,8 @@ const [filters, setFilters] = useState({
         toast.success("Finance claim added successfully!");
         setFormData({
           claimDate: "",
-          employeeId: "",
           category: "",
           amount: "",
-          status: "",
           proof: null,
           description: "",
         });
@@ -148,11 +142,9 @@ const [filters, setFilters] = useState({
   const handleEdit = (claim) => {
     setFormData({
       _id: claim._id,
-      claimId: claim.claimId,
-      employeeId: claim.employeeId?._id || "",
+      claimDate: claim.claimDate ? new Date(claim.claimDate).toISOString().slice(0, 10) : "",
       category: claim.category,
       amount: claim.amount,
-      status: claim.status,
       proof: null,
       description: claim.description,
     });

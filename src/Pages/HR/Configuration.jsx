@@ -17,7 +17,7 @@ import {
   Stack,
 
   FormGroup,
-  
+
 
 } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
@@ -48,6 +48,12 @@ function Configuration() {
   const [employees, setEmployees] = useState([]);
   const [selectedEmployee, setSelectedEmployee] = useState("");
 
+  const [leaveDepartment, setLeaveDepartment] = useState("");
+const [leaveDesignation, setLeaveDesignation] = useState("");
+const [leaveEmployee, setLeaveEmployee] = useState("");
+const [leaveDesignations, setLeaveDesignations] = useState([]);
+const [leaveEmployees, setLeaveEmployees] = useState([]);
+
   const [selectedDays, setSelectedDays] = useState([]);
 
   const daysOfWeek = [
@@ -60,7 +66,7 @@ function Configuration() {
     "Sunday",
   ];
 
-    const handleDayToggle = (day) => {
+  const handleDayToggle = (day) => {
     setSelectedDays((prev) =>
       prev.includes(day)
         ? prev.filter((d) => d !== day)
@@ -373,142 +379,142 @@ function Configuration() {
       </TextField>
 
 
-        <Typography variant="body2" sx={{ mb: 1, mt: 2 }}>
-        Leave Reporting Person
-      </Typography>
+  <Typography variant="body2" sx={{ mb: 1, mt: 3, fontWeight: 500 }}>
+  Leave Reporting Person
+</Typography>
 
-
-   <TextField
-        select
-        fullWidth
-        label="Select Department"
-        value={selectedDepartment}
-        onChange={(e) => {
-          const departmentId = e.target.value;
-          setSelectedDepartment(departmentId);
-          fetchDesignationsByDepartment(departmentId);
-        }}
-        sx={{
-          width: "230px",
-          "& .MuiInputBase-root": { height: "40px" },
-          "& .MuiOutlinedInput-input": { padding: "8px" },
-        }}
-      >
-        {departments.length > 0 ? (
-          departments.map((dept) => (
-            <MenuItem key={dept._id} value={dept._id}>
-              {dept.name}
-            </MenuItem>
-          ))
-        ) : (
-          <MenuItem disabled>No departments found</MenuItem>
-        )}
-      </TextField>
-
-      <TextField
-        select
-        fullWidth
-        label="Select Designation"
-        value={selectedDesignation}
-        onChange={(e) => {
-          const id = e.target.value;
-          setSelectedDesignation(id);
-          fetchEmployeesByDesignation(id); // ✅ fetch employees here
-        }}
-        variant="outlined"
-        sx={{
-          width: "230px",
-          "& .MuiInputBase-root": { height: "40px" },
-          "& .MuiOutlinedInput-input": { padding: "8px" },
-          mt: -0.2, ml: 3
-        }}
-      >
-        {designations.length > 0 ? (
-          designations.map((desig) => (
-            <MenuItem key={desig._id} value={desig._id}>
-              {desig.name}
-            </MenuItem>
-          ))
-        ) : (
-          <MenuItem disabled>No designations found</MenuItem>
-        )}
-      </TextField>
-
-      <TextField
-        select
-        fullWidth
-        label="Select Employee"
-        value={selectedEmployee}
-        onChange={(e) => setSelectedEmployee(e.target.value)}
-        variant="outlined"
-        SelectProps={{ MenuProps: { disableScrollLock: true } }}
-        sx={{
-          width: "230px",
-          mt: 2,
-          "& .MuiInputBase-root": { height: "40px" },
-          "& .MuiOutlinedInput-input": { padding: "8px" },
-          mt: -0.2, ml: 3
-        }}
-      >
-        {Array.isArray(employees) && employees.length > 0 ? (
-          employees.map((emp) => (
-            <MenuItem key={emp._id} value={emp._id}>
-              {emp.name || "Unnamed Employee"}
-            </MenuItem>
-          ))
-        ) : (
-          <MenuItem disabled>No employees found</MenuItem>
-        )}
-      </TextField>
-
-
- <Box sx={{ display: "flex", alignItems: "center", gap: 1 ,mt:2}}>
-  <Typography sx={{ fontWeight: 500 }}>Working Days in Month:</Typography>
+<Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
+  {/* Department */}
   <TextField
-    type="number"
+    select
+    label="Department"
+    value={leaveDepartment || ""}
+    onChange={(e) => {
+      const departmentId = e.target.value;
+      setLeaveDepartment(departmentId);
+      fetchLeaveDesignationsByDepartment(departmentId);
+    }}
+    sx={{
+      width: "230px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
     size="small"
-    value={basedOn}
-    onChange={(e) => setBasedOn(e.target.value)}
-    sx={{ width: 150 }}
-    disabled={!otApplicable}
-    inputProps={{ min: 0, max: 31 }}
-    placeholder="Enter days"
-  />
-</Box>
- <Box sx={{ mt: 2 }}>
-      {/* ✅ Manual Working Days Input */}
-     
+  >
+    {departments?.length > 0 ? (
+      departments.map((dept) => (
+        <MenuItem key={dept._id} value={dept._id}>
+          {dept.name}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>No Departments Found</MenuItem>
+    )}
+  </TextField>
 
-      {/* ✅ Show All Day Checkboxes */}
-      <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Weekdays:</Typography>
-      <FormGroup row>
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={selectedDays.length === daysOfWeek.length}
-              indeterminate={
-                selectedDays.length > 0 &&
-                selectedDays.length < daysOfWeek.length
-              }
-              onChange={handleSelectAll}
-            />
-          }
-          label="All Days"
+  {/* Designation */}
+  <TextField
+    select
+    label="Designation"
+    value={leaveDesignation || ""}
+    onChange={(e) => {
+      const designationId = e.target.value;
+      setLeaveDesignation(designationId);
+      fetchLeaveEmployeesByDesignation(designationId);
+    }}
+    sx={{
+      width: "230px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+    size="small"
+  >
+    {leaveDesignations?.length > 0 ? (
+      leaveDesignations.map((desig) => (
+        <MenuItem key={desig._id} value={desig._id}>
+          {desig.name}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>No Designations Found</MenuItem>
+    )}
+  </TextField>
+
+  {/* Employee */}
+  <TextField
+    select
+    label="Employee"
+    value={leaveEmployee || ""}
+    onChange={(e) => setLeaveEmployee(e.target.value)}
+    SelectProps={{ MenuProps: { disableScrollLock: true } }}
+    sx={{
+      width: "230px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+    size="small"
+  >
+    {leaveEmployees?.length > 0 ? (
+      leaveEmployees.map((emp) => (
+        <MenuItem key={emp._id} value={emp._id}>
+          {emp.name || "Unnamed Employee"}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>No Employees Found</MenuItem>
+    )}
+  </TextField>
+</Box>
+
+
+
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 2 }}>
+        <Typography sx={{ fontWeight: 500 }}>Working Days in Month:</Typography>
+        <TextField
+          type="number"
+          size="small"
+          value={basedOn}
+          onChange={(e) => setBasedOn(e.target.value)}
+          sx={{ width: 150 }}
+          disabled={!otApplicable}
+          inputProps={{ min: 0, max: 31 }}
+          placeholder="Enter days"
         />
-        {daysOfWeek.map((day) => (
+      </Box>
+      <Box sx={{ mt: 2 }}>
+        {/* ✅ Manual Working Days Input */}
+
+
+        {/* ✅ Show All Day Checkboxes */}
+        <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Weekdays:</Typography>
+        <FormGroup row>
           <FormControlLabel
-            key={day}
             control={
               <Checkbox
-                checked={selectedDays.includes(day)}
-                onChange={() => handleDayToggle(day)}
+                checked={selectedDays.length === daysOfWeek.length}
+                indeterminate={
+                  selectedDays.length > 0 &&
+                  selectedDays.length < daysOfWeek.length
+                }
+                onChange={handleSelectAll}
               />
             }
-            label={day}
+            label="All Days"
           />
-        ))}
-      </FormGroup>
-    </Box>
+          {daysOfWeek.map((day) => (
+            <FormControlLabel
+              key={day}
+              control={
+                <Checkbox
+                  checked={selectedDays.includes(day)}
+                  onChange={() => handleDayToggle(day)}
+                />
+              }
+              label={day}
+            />
+          ))}
+        </FormGroup>
+      </Box>
 
 
 

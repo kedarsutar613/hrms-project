@@ -78,7 +78,7 @@ export default function AppRouter() {
     
      <Route path="/document-verification" element={<DocumentVerifiction/>}/>
    <Route path="/notifications" element={<NotificationsPage/>}/>
-   
+    <Route path="/leave" element={<Leave/>}/>
    <Route path="/configuration" element={<Configuration/>}/>
    
   </Route>
@@ -90,7 +90,7 @@ export default function AppRouter() {
     <Route path="/employee-dashboard" element={<EmployeeDashboard />} />
     {/* <Route path="/timesheetemp" element={<TimesheetEmp/>}/> */}
      <Route path="/timesheet" element={<Timesheet/>}/>
-    <Route path="/leave" element={<Leave/>}/>
+   
       {/* <Route path="/financeemp" element={<FinanceEmp/>}/> */}
        <Route path="/finance" element={<Finance/>}/>
         <Route path="/claim-request" element={<ClaimRequest/>}/>
