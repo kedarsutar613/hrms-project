@@ -69,7 +69,7 @@ const Assets = () => {
   const fetchAssets = async () => {
     try {
       const response = await assetService.getAssets();
-      console.log("Full response from API:", response);
+  
       
       const data = response?.data;
       if (Array.isArray(data)) {
@@ -90,7 +90,7 @@ const Assets = () => {
     try {
       const response = await employeeService.getEmploye();
       
-      console.log("Employee response:", response);
+
       
       const data = response;
       if (Array.isArray(data)) {

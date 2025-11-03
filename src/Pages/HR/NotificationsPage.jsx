@@ -26,7 +26,6 @@ const NotificationsPage = () => {
       setLoading(true);
       const response = await notificationService.getNotifications();
 
-      console.log("📢 API Response:", response);
 
       
       setNotifications(response?.data || []);

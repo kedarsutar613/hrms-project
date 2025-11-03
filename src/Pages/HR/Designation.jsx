@@ -115,7 +115,7 @@ const Designations = () => {
  const fetchDesignations = async () => {
     try {
       const response = await designationService.getDesignations();
-      console.log("Full response from API:", response);
+      
       
       const data = response?.data;
       if (Array.isArray(data)) {

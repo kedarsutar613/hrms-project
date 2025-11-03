@@ -123,7 +123,7 @@ const TimesheetEmp = () => {
         fetchDraftTasks(); // Refresh draft list
       } catch (error) {
         console.error("Error saving draft task:", error);
-        toast.error(error.response?.data?.message || "Failed to save draft task.");
+     
       } finally {
         setLoading(false);
       }
@@ -163,7 +163,7 @@ const TimesheetEmp = () => {
         fetchSubmittedTasks(); // Refresh submitted list
       } catch (error) {
         console.error("Error submitting task:", error);
-        toast.error(error.response?.data?.message || "Failed to submit task.");
+      
       } finally {
         setLoading(false);
       }
@@ -198,7 +198,7 @@ const TimesheetEmp = () => {
       fetchSubmittedTasks();
     } catch (error) {
       console.error("Error submitting single task:", error);
-      toast.error(error.response?.data?.message || "Failed to submit task.");
+     
     } finally {
       setLoading(false);
     }
@@ -233,7 +233,7 @@ const TimesheetEmp = () => {
       fetchSubmittedTasks();
     } catch (error) {
       console.error("Error submitting selected tasks:", error);
-      toast.error(error.response?.data?.message || "Failed to submit tasks.");
+    
     } finally {
       setLoading(false);
     }
@@ -256,7 +256,7 @@ const TimesheetEmp = () => {
       }
     } catch (error) {
       console.error("Error deleting draft task:", error);
-      toast.error(error.response?.data?.message || "Failed to delete draft task.");
+      
     } finally {
       setLoading(false);
     }

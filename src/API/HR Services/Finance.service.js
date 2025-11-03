@@ -33,6 +33,14 @@ export class ClaimsService extends BaseService {
     );
   };
 
+    getMyClaims = async () => {
+    return this.callApi(
+      `${this.resourceUrl}/claims/my-claims`,
+      "GET",
+      this.headers
+    );
+  };
+
   // Update a claim by ID
   updateClaim = async (id, claimData) => {
     return this.callApi(

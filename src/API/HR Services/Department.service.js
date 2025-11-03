@@ -19,7 +19,7 @@ this.headers = {
 
   // Get all departments
   getDepartments = async () => {
-    console.log("get depart call with heders",this.headers)
+    
     return this.callApi(
       `${this.resourceUrl}/departments`,
       "GET",

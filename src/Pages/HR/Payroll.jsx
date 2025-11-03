@@ -58,7 +58,7 @@ const PayrollComponents = () => {
   const fetchComponents = async () => {
     try {
       const response = await payrollService.getPayroll();
-      console.log("Fetched components:", response);
+
       const data = response?.data || response;
       setComponents(Array.isArray(data) ? data : [data]);
     } catch (err) {
@@ -80,11 +80,11 @@ const PayrollComponents = () => {
     e.preventDefault();
     try {
       if (editId) {
-        console.log("Updating component:", formData, "ID:", editId);
+
         await payrollService.updatePayroll(editId, formData);
         setEditId(null);
       } else {
-        console.log("Adding component:", formData);
+     
         await payrollService.addPayroll(formData);
       }
 

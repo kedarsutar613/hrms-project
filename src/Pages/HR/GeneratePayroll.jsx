@@ -52,7 +52,7 @@ function GeneratePayroll() {
     if (!departmentId) return setDesignations([]);
     try {
       const response = await designationService.getDesignationsByDepartment(departmentId);
-      console.log("Designations for department", departmentId, response);
+     
       setDesignations(Array.isArray(response?.data) ? response.data : []);
     } catch {
       setDesignations([]);
@@ -60,7 +60,7 @@ function GeneratePayroll() {
   };
 
 const fetchEmployeesByDesignation = async (designationId) => {
-  console.log("Selected Designation ID:", designationId);
+  
 
   if (!designationId) {
     setEmployees([]);
@@ -69,12 +69,12 @@ const fetchEmployeesByDesignation = async (designationId) => {
 
   try {
     const response = await employeService.getEmployeesByDesignation(designationId);
-console.log("sd",response)
+
     const data = Array.isArray(response) ? response : response?.data || [];
     if (data.length === 0) {
       console.warn("⚠️ No employees found for this designation.");
     } else {
-      console.log("✅ Employees fetched:", data);
+   
     }
 
     setEmployees(data);

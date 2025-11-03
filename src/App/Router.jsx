@@ -33,6 +33,9 @@ import TimesheetEmp from "../Pages/Employee/Timesheet";
 import FinanceEmp from "../Pages/Employee/FinanceEmp";
 import ClaimRequestEmp from "../Pages/Employee/ClaimRequestEmp";
 import NotificationsPageEmp from "../Pages/Employee/NotificationsEmp";
+import Leave from "../Pages/HR/leave";
+import Leaverequests from "../Pages/Employee/Leaverequests"
+import Manageleave from "../Pages/Employee/Manageleave"
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -78,6 +81,7 @@ export default function AppRouter() {
    <Route path="/claim-request" element={<ClaimRequest/>}/>
    <Route path="/configuration" element={<Configuration/>}/>
     <Route path="/timesheet" element={<Timesheet/>}/>
+    <Route path="/leave" element={<Leave/>}/>
   </Route>
 </Route>
 
@@ -89,6 +93,8 @@ export default function AppRouter() {
       <Route path="/financeemp" element={<FinanceEmp/>}/>
       <Route path="/claim-requestemp" element={<ClaimRequestEmp/>}/>
        <Route path="/notificationsemp" element={<NotificationsPageEmp/>}/>
+       <Route path="/leave-request" element={<Leaverequests/>}/>
+             <Route path="/manageleave" element={<Manageleave/>}/>
   </Route>
 </Route>
 

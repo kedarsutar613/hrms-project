@@ -15,7 +15,10 @@ import {
   Button,
   FormControlLabel,
   Stack,
+
+  FormGroup,
   
+
 } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -23,8 +26,8 @@ import { ConfigurationsService } from "../../API/HR Services/configurations";
 import { DepartmentService } from "../../API/HR Services/Department.service";
 import { DesignationService } from "../../API/HR Services/Designation.service";
 import { EmployeService } from "../../API/HR Services/Employee.service";
- const departmentService = new DepartmentService();
- const service = new ConfigurationsService();
+const departmentService = new DepartmentService();
+const service = new ConfigurationsService();
 const employeeService = new EmployeService();
 const designationService = new DesignationService();
 function Configuration() {
@@ -38,13 +41,41 @@ function Configuration() {
   ]);
   const [otApplicable, setOtApplicable] = useState(false);
   const [basedOn, setBasedOn] = useState("");
-const [departments, setDepartments] = useState([]);
-const [selectedDepartment, setSelectedDepartment] = useState("");
-const [designations, setDesignations] = useState([]);
-const [selectedDesignation, setSelectedDesignation] = useState("");
-const [employees, setEmployees] = useState([]);
-const [selectedEmployee, setSelectedEmployee] = useState("");
+  const [departments, setDepartments] = useState([]);
+  const [selectedDepartment, setSelectedDepartment] = useState("");
+  const [designations, setDesignations] = useState([]);
+  const [selectedDesignation, setSelectedDesignation] = useState("");
+  const [employees, setEmployees] = useState([]);
+  const [selectedEmployee, setSelectedEmployee] = useState("");
 
+  const [selectedDays, setSelectedDays] = useState([]);
+
+  const daysOfWeek = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
+
+    const handleDayToggle = (day) => {
+    setSelectedDays((prev) =>
+      prev.includes(day)
+        ? prev.filter((d) => d !== day)
+        : [...prev, day]
+    );
+  };
+
+  // ✅ Handle "All Days" checkbox
+  const handleSelectAll = (event) => {
+    if (event.target.checked) {
+      setSelectedDays(daysOfWeek);
+    } else {
+      setSelectedDays([]);
+    }
+  };
 
   const fetchconfigurations = async () => {
     try {
@@ -78,68 +109,68 @@ const [selectedEmployee, setSelectedEmployee] = useState("");
 
     } catch (err) {
       console.error("❌ Error fetching configurations:", err);
-      toast.error("Failed to fetch configurations");
+
     }
   };
 
-const fetchDepartments = async () => {
-  try {
-    const response = await departmentService.getDepartments();
-    console.log("Full response from API:", response);
+  const fetchDepartments = async () => {
+    try {
+      const response = await departmentService.getDepartments();
+      console.log("Full response from API:", response);
 
-    const data = response?.data;
-    if (Array.isArray(data)) {
-      setDepartments(data);
-    } else if (data && typeof data === "object") {
-      setDepartments([data]);
-    } else {
+      const data = response?.data;
+      if (Array.isArray(data)) {
+        setDepartments(data);
+      } else if (data && typeof data === "object") {
+        setDepartments([data]);
+      } else {
+        setDepartments([]);
+      }
+    } catch (err) {
+      console.error("Error fetching departments:", err);
+
       setDepartments([]);
     }
-  } catch (err) {
-    console.error("Error fetching departments:", err);
-    toast.error("Failed to fetch departments");
-    setDepartments([]);
-  }
-};
-const fetchDesignationsByDepartment = async (departmentId) => {
-  try {
-    const response = await designationService.getDesignationsByDepartment(departmentId);
-    console.log("✅ Designations response:", response);
+  };
+  const fetchDesignationsByDepartment = async (departmentId) => {
+    try {
+      const response = await designationService.getDesignationsByDepartment(departmentId);
+      console.log("✅ Designations response:", response);
 
-    const data = response?.data;
-    if (Array.isArray(data)) {
-      setDesignations(data);
-    } else if (data && typeof data === "object") {
-      setDesignations([data]);
-    } else {
+      const data = response?.data;
+      if (Array.isArray(data)) {
+        setDesignations(data);
+      } else if (data && typeof data === "object") {
+        setDesignations([data]);
+      } else {
+        setDesignations([]);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching designations:", err);
+
       setDesignations([]);
     }
-  } catch (err) {
-    console.error("❌ Error fetching designations:", err);
-    toast.error("Failed to fetch designations");
-    setDesignations([]);
-  }
-};
+  };
 
-const fetchEmployeesByDesignation = async (designationId) => {
-  try {
-    const res = await employeeService.getEmployeesByDesignation(designationId);
-    console.log("✅ Employees response:", res);
-    
-    // Ensure we store the actual array
-    setEmployees(Array.isArray(res) ? res : res.data || []);
-  } catch (err) {
-    console.error("❌ Error fetching employees:", err);
-  }
-};
+  const fetchEmployeesByDesignation = async (designationId) => {
+    try {
+      const res = await employeeService.getEmployeesByDesignation(designationId);
+      console.log("✅ Employees response:", res);
+
+      // Ensure we store the actual array
+      setEmployees(Array.isArray(res) ? res : res.data || []);
+    } catch (err) {
+      console.error("❌ Error fetching employees:", err);
+    }
+  };
 
 
   // 🔹 On mount → load defaults
   useEffect(() => {
     fetchconfigurations();
-    fetchDepartments ();
-   fetchDesignationsByDepartment ();
-   fetchEmployeesByDesignation();
+    fetchDepartments();
+    fetchDesignationsByDepartment();
+    fetchEmployeesByDesignation();
   }, []);
 
   // 🔹 Handle input changes
@@ -187,176 +218,310 @@ const fetchEmployeesByDesignation = async (designationId) => {
       </Typography>
 
       {/* Table Section */}
-   
-     
-            {configItems.map((item, index) => (
-              <TableRow key={index}>
-               <TableCell>
-  <Typography
-    variant="body1"
-    sx={{
-      fontWeight: 500,
-      color: "#333",
-      paddingY: 1,
-    }}
-  >
-    {item.name}
-  </Typography>
-</TableCell>
 
-               
 
-              <TableCell align="center">
-  <FormControlLabel
-    control={
-      <Checkbox
-        checked={item.addToCTC}
-        onChange={(e) =>
-          handleChange(index, "addToCTC", e.target.checked)
-        }
-      />
-    }
-    label="Add to CTC"
-  />
-</TableCell>
+      {configItems.map((item, index) => (
+        <TableRow key={index}>
+          <TableCell>
+            <Typography
+              variant="body1"
+              sx={{
+                fontWeight: 500,
+                color: "#333",
+                paddingY: 1,
+              }}
+            >
+              {item.name}
+            </Typography>
+          </TableCell>
 
-              </TableRow>
-            ))}
-        
+
+
+          <TableCell align="center">
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={item.addToCTC}
+                  onChange={(e) =>
+                    handleChange(index, "addToCTC", e.target.checked)
+                  }
+                />
+              }
+              label="Add to CTC"
+            />
+          </TableCell>
+
+        </TableRow>
+      ))}
+
 
       {/* OT Section */}
+
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={otApplicable}
+            onChange={(e) => setOtApplicable(e.target.checked)}
+          />
+        }
+        label="OT Applicable"
+      />
+
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+        <Typography sx={{ fontWeight: 500 }}>Based On:</Typography>
+        <TextField
+          select
+          size="small"
+          value={basedOn}
+          onChange={(e) => setBasedOn(e.target.value)}
+          sx={{ width: 150 }}
+          disabled={!otApplicable}
+        >
+          <MenuItem value="">Select</MenuItem>
+          {basedOnOptions.map((option, i) => (
+            <MenuItem key={i} value={option}>
+              {option}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Box>
+      <Typography variant="body2" sx={{ mb: 1, mt: 2 }}>
+        Claim Reporting Person
+      </Typography>
+
+      <TextField
+        select
+        fullWidth
+        label="Select Department"
+        value={selectedDepartment}
+        onChange={(e) => {
+          const departmentId = e.target.value;
+          setSelectedDepartment(departmentId);
+          fetchDesignationsByDepartment(departmentId);
+        }}
+        sx={{
+          width: "230px",
+          "& .MuiInputBase-root": { height: "40px" },
+          "& .MuiOutlinedInput-input": { padding: "8px" },
+        }}
+      >
+        {departments.length > 0 ? (
+          departments.map((dept) => (
+            <MenuItem key={dept._id} value={dept._id}>
+              {dept.name}
+            </MenuItem>
+          ))
+        ) : (
+          <MenuItem disabled>No departments found</MenuItem>
+        )}
+      </TextField>
+
+      <TextField
+        select
+        fullWidth
+        label="Select Designation"
+        value={selectedDesignation}
+        onChange={(e) => {
+          const id = e.target.value;
+          setSelectedDesignation(id);
+          fetchEmployeesByDesignation(id); // ✅ fetch employees here
+        }}
+        variant="outlined"
+        sx={{
+          width: "230px",
+          "& .MuiInputBase-root": { height: "40px" },
+          "& .MuiOutlinedInput-input": { padding: "8px" },
+          mt: -0.2, ml: 3
+        }}
+      >
+        {designations.length > 0 ? (
+          designations.map((desig) => (
+            <MenuItem key={desig._id} value={desig._id}>
+              {desig.name}
+            </MenuItem>
+          ))
+        ) : (
+          <MenuItem disabled>No designations found</MenuItem>
+        )}
+      </TextField>
+
+      <TextField
+        select
+        fullWidth
+        label="Select Employee"
+        value={selectedEmployee}
+        onChange={(e) => setSelectedEmployee(e.target.value)}
+        variant="outlined"
+        SelectProps={{ MenuProps: { disableScrollLock: true } }}
+        sx={{
+          width: "230px",
+          mt: 2,
+          "& .MuiInputBase-root": { height: "40px" },
+          "& .MuiOutlinedInput-input": { padding: "8px" },
+          mt: -0.2, ml: 3
+        }}
+      >
+        {Array.isArray(employees) && employees.length > 0 ? (
+          employees.map((emp) => (
+            <MenuItem key={emp._id} value={emp._id}>
+              {emp.name || "Unnamed Employee"}
+            </MenuItem>
+          ))
+        ) : (
+          <MenuItem disabled>No employees found</MenuItem>
+        )}
+      </TextField>
+
+
+        <Typography variant="body2" sx={{ mb: 1, mt: 2 }}>
+        Leave Reporting Person
+      </Typography>
+
+
+   <TextField
+        select
+        fullWidth
+        label="Select Department"
+        value={selectedDepartment}
+        onChange={(e) => {
+          const departmentId = e.target.value;
+          setSelectedDepartment(departmentId);
+          fetchDesignationsByDepartment(departmentId);
+        }}
+        sx={{
+          width: "230px",
+          "& .MuiInputBase-root": { height: "40px" },
+          "& .MuiOutlinedInput-input": { padding: "8px" },
+        }}
+      >
+        {departments.length > 0 ? (
+          departments.map((dept) => (
+            <MenuItem key={dept._id} value={dept._id}>
+              {dept.name}
+            </MenuItem>
+          ))
+        ) : (
+          <MenuItem disabled>No departments found</MenuItem>
+        )}
+      </TextField>
+
+      <TextField
+        select
+        fullWidth
+        label="Select Designation"
+        value={selectedDesignation}
+        onChange={(e) => {
+          const id = e.target.value;
+          setSelectedDesignation(id);
+          fetchEmployeesByDesignation(id); // ✅ fetch employees here
+        }}
+        variant="outlined"
+        sx={{
+          width: "230px",
+          "& .MuiInputBase-root": { height: "40px" },
+          "& .MuiOutlinedInput-input": { padding: "8px" },
+          mt: -0.2, ml: 3
+        }}
+      >
+        {designations.length > 0 ? (
+          designations.map((desig) => (
+            <MenuItem key={desig._id} value={desig._id}>
+              {desig.name}
+            </MenuItem>
+          ))
+        ) : (
+          <MenuItem disabled>No designations found</MenuItem>
+        )}
+      </TextField>
+
+      <TextField
+        select
+        fullWidth
+        label="Select Employee"
+        value={selectedEmployee}
+        onChange={(e) => setSelectedEmployee(e.target.value)}
+        variant="outlined"
+        SelectProps={{ MenuProps: { disableScrollLock: true } }}
+        sx={{
+          width: "230px",
+          mt: 2,
+          "& .MuiInputBase-root": { height: "40px" },
+          "& .MuiOutlinedInput-input": { padding: "8px" },
+          mt: -0.2, ml: 3
+        }}
+      >
+        {Array.isArray(employees) && employees.length > 0 ? (
+          employees.map((emp) => (
+            <MenuItem key={emp._id} value={emp._id}>
+              {emp.name || "Unnamed Employee"}
+            </MenuItem>
+          ))
+        ) : (
+          <MenuItem disabled>No employees found</MenuItem>
+        )}
+      </TextField>
+
+
+ <Box sx={{ display: "flex", alignItems: "center", gap: 1 ,mt:2}}>
+  <Typography sx={{ fontWeight: 500 }}>Working Days in Month:</Typography>
+  <TextField
+    type="number"
+    size="small"
+    value={basedOn}
+    onChange={(e) => setBasedOn(e.target.value)}
+    sx={{ width: 150 }}
+    disabled={!otApplicable}
+    inputProps={{ min: 0, max: 31 }}
+    placeholder="Enter days"
+  />
+</Box>
+ <Box sx={{ mt: 2 }}>
+      {/* ✅ Manual Working Days Input */}
      
+
+      {/* ✅ Show All Day Checkboxes */}
+      <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Weekdays:</Typography>
+      <FormGroup row>
         <FormControlLabel
           control={
             <Checkbox
-              checked={otApplicable}
-              onChange={(e) => setOtApplicable(e.target.checked)}
+              checked={selectedDays.length === daysOfWeek.length}
+              indeterminate={
+                selectedDays.length > 0 &&
+                selectedDays.length < daysOfWeek.length
+              }
+              onChange={handleSelectAll}
             />
           }
-          label="OT Applicable"
+          label="All Days"
         />
-
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Typography sx={{ fontWeight: 500 }}>Based On:</Typography>
-          <TextField
-            select
-            size="small"
-            value={basedOn}
-            onChange={(e) => setBasedOn(e.target.value)}
-            sx={{ width: 150 }}
-            disabled={!otApplicable}
-          >
-            <MenuItem value="">Select</MenuItem>
-            {basedOnOptions.map((option, i) => (
-              <MenuItem key={i} value={option}>
-                {option}
-              </MenuItem>
-            ))}
-          </TextField>
-        </Box>
-<Typography variant="body2" sx={{ mb: 1, mt: 2 }}>
-  Claim Reporting Person
-</Typography>
-
-<TextField
-  select
-  fullWidth
-  label="Select Department"
-  value={selectedDepartment}
-  onChange={(e) => {
-    const departmentId = e.target.value;
-    setSelectedDepartment(departmentId);
-    fetchDesignationsByDepartment(departmentId); 
-  }}
-  sx={{
-    width: "230px",
-    "& .MuiInputBase-root": { height: "40px" },
-    "& .MuiOutlinedInput-input": { padding: "8px" },
-  }}
->
-  {departments.length > 0 ? (
-    departments.map((dept) => (
-      <MenuItem key={dept._id} value={dept._id}>
-        {dept.name}
-      </MenuItem>
-    ))
-  ) : (
-    <MenuItem disabled>No departments found</MenuItem>
-  )}
-</TextField>
-
-<TextField
-  select
-  fullWidth
-  label="Select Designation"
-  value={selectedDesignation}
- onChange={(e) => {
-    const id = e.target.value;
-    setSelectedDesignation(id);
-    fetchEmployeesByDesignation(id); // ✅ fetch employees here
-  }}
-  variant="outlined"
-  sx={{
-    width: "230px",
-    "& .MuiInputBase-root": { height: "40px" },
-    "& .MuiOutlinedInput-input": { padding: "8px" },
-    mt: -0.2,ml:3
-  }}
->
-  {designations.length > 0 ? (
-    designations.map((desig) => (
-      <MenuItem key={desig._id} value={desig._id}>
-        {desig.name}
-      </MenuItem>
-    ))
-  ) : (
-    <MenuItem disabled>No designations found</MenuItem>
-  )}
-</TextField>
-
-<TextField
-  select
-  fullWidth
-  label="Select Employee"
-  value={selectedEmployee}
-  onChange={(e) => setSelectedEmployee(e.target.value)}
-  variant="outlined"
-  SelectProps={{ MenuProps: { disableScrollLock: true } }}
-  sx={{
-    width: "230px",
-    mt: 2,
-    "& .MuiInputBase-root": { height: "40px" },
-    "& .MuiOutlinedInput-input": { padding: "8px" },
-    mt:-0.2,ml:3
-  }}
->
-  {Array.isArray(employees) && employees.length > 0 ? (
-    employees.map((emp) => (
-      <MenuItem key={emp._id} value={emp._id}>
-        {emp.name || "Unnamed Employee"}
-      </MenuItem>
-    ))
-  ) : (
-    <MenuItem disabled>No employees found</MenuItem>
-  )}
-</TextField>
+        {daysOfWeek.map((day) => (
+          <FormControlLabel
+            key={day}
+            control={
+              <Checkbox
+                checked={selectedDays.includes(day)}
+                onChange={() => handleDayToggle(day)}
+              />
+            }
+            label={day}
+          />
+        ))}
+      </FormGroup>
+    </Box>
 
 
 
+      <Button
+        variant="contained"
+        color="primary"
+        sx={{ ml: "auto", ml: 130 }}
+        onClick={handleSubmit}
 
+      >
+        Save
+      </Button>
 
-
-
-        <Button
-          variant="contained"
-          color="primary"
-          sx={{ ml: "auto",ml:130 }}
-          onClick={handleSubmit}
-        
-        >
-          Save
-        </Button>
-   
 
       <ToastContainer position="top-right" autoClose={3000} />
     </Box>

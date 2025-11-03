@@ -33,7 +33,7 @@ function Finance({ editData: initialEditData }) {
 
     const user = JSON.parse(localStorage.getItem("user"));
   const loggedInUserId = user?._id || "";
-  console.log("loggedInUserId", loggedInUserId);
+
   const [formData, setFormData] = useState({
      claimDate: "",
     employeeId: "",
@@ -70,6 +70,7 @@ const [filters, setFilters] = useState({
   const fetchEmployees = async () => {
     try {
       const response = await employeService.getEmploye();
+  
       const data = response?.data || response;
       setEmployees(Array.isArray(data) ? data : [data]);
     } catch (err) {
@@ -80,10 +81,10 @@ const [filters, setFilters] = useState({
   // Fetch all claims
   const fetchClaims = async () => {
     try {
-      const response = await claimsService.getClaims();
-      console.log("Claims response:", response);
+     const response = await claimsService.getMyClaims();
+    console.log("res",response)
       const data = response?.data || response;
-      console.log("Fetched claims:", data);
+
       setClaims(Array.isArray(data) ? data : [data]);
     } catch (err) {
       console.error("Error fetching claims:", err);
@@ -109,7 +110,6 @@ const [filters, setFilters] = useState({
     e.preventDefault();
     try {
       const payload = new FormData();
-      console.log("formData", formData);
       Object.keys(formData).forEach((key) => {
         if (formData[key] !== null && formData[key] !== undefined) {
           payload.append(key, formData[key]);
@@ -119,8 +119,8 @@ const [filters, setFilters] = useState({
       // ✅ Add the logged-in user's ID and company
       payload.append("createdBy", loggedInUserId);
    
-  console.log("loggedInUserId", loggedInUserId);
-      console.log("loggedInCompanyId", loggedInCompanyId);
+ 
+
       if (formData._id) {
         await claimsService.updateClaim(formData._id, payload);
         toast.success("Finance claim updated successfully!");
@@ -365,12 +365,17 @@ const filteredClaims = claims.filter((claim) => {
       </Paper>
 
     {/* View All Claims Dialog */}
-<Dialog open={openListModal} onClose={() => setOpenListModal(false)} maxWidth="md" fullWidth>
+<Dialog
+  open={openListModal}
+  onClose={() => setOpenListModal(false)}
+  maxWidth="md"
+  fullWidth
+>
   <DialogTitle>All Claims</DialogTitle>
-  <DialogContent>
 
+  <DialogContent>
     {/* 🔍 Filter Section */}
-    <Box display="flex" gap={2} mb={2} marginTop={1}>
+    <Box display="flex" gap={2} mb={2} mt={1}>
       {/* Category Filter */}
       <TextField
         select
@@ -381,8 +386,17 @@ const filteredClaims = claims.filter((claim) => {
         size="small"
       >
         <MenuItem value="">All Categories</MenuItem>
-        {["Travel", "Food", "Medical", "Accommodation", "Office Supplies", "Other"].map((cat) => (
-          <MenuItem key={cat} value={cat}>{cat}</MenuItem>
+        {[
+          "Travel",
+          "Food",
+          "Medical",
+          "Accommodation",
+          "Office Supplies",
+          "Other",
+        ].map((cat) => (
+          <MenuItem key={cat} value={cat}>
+            {cat}
+          </MenuItem>
         ))}
       </TextField>
 
@@ -397,7 +411,9 @@ const filteredClaims = claims.filter((claim) => {
       >
         <MenuItem value="">All Status</MenuItem>
         {["Pending", "Approved", "Rejected"].map((status) => (
-          <MenuItem key={status} value={status}>{status}</MenuItem>
+          <MenuItem key={status} value={status}>
+            {status}
+          </MenuItem>
         ))}
       </TextField>
 
@@ -411,31 +427,40 @@ const filteredClaims = claims.filter((claim) => {
         size="small"
         InputLabelProps={{ shrink: true }}
       />
-
-      {/* Reset Button */}
-    
     </Box>
 
-    {/* Table Section */}
+    {/* 🧾 Claims Table */}
     <TableContainer component={Paper}>
       <Table size="small">
         <TableHead>
           <TableRow>
-            <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Claim ID</TableCell>
-            <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Claim Date</TableCell>
-            <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Category</TableCell>
-            <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Amount</TableCell>
-            <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Status</TableCell>
-            <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Proof</TableCell>
-            <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Description</TableCell>
-            <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
+            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
+              Claim Date
+            </TableCell>
+            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
+              Category
+            </TableCell>
+            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
+              Amount
+            </TableCell>
+            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
+              Status
+            </TableCell>
+            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
+              Proof
+            </TableCell>
+            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
+              Description
+            </TableCell>
+            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
+              Actions
+            </TableCell>
           </TableRow>
         </TableHead>
 
         <TableBody>
           {filteredClaims.map((claim) => (
             <TableRow key={claim._id}>
-              <TableCell>{claim.claimId}</TableCell>
               <TableCell>
                 {new Date(claim.claimDate).toLocaleDateString("en-GB", {
                   day: "2-digit",
@@ -449,10 +474,17 @@ const filteredClaims = claims.filter((claim) => {
               <TableCell>
                 {claim.proof ? (
                   <a
-                    href={`https://backend.revo.co.in${claim.proof.replace(/^public[\\/]+/, "/")}`}
+                    href={`https://backend.revo.co.in${claim.proof.replace(
+                      /^public[\\/]+/,
+                      "/"
+                    )}`}
                     target="_blank"
                     rel="noreferrer"
-                    style={{ color: "#1976d2", textDecoration: "none", fontWeight: 500 }}
+                    style={{
+                      color: "#1976d2",
+                      textDecoration: "none",
+                      fontWeight: 500,
+                    }}
                   >
                     View Proof
                   </a>
@@ -462,10 +494,22 @@ const filteredClaims = claims.filter((claim) => {
               </TableCell>
               <TableCell>{claim.description}</TableCell>
               <TableCell>
-                <IconButton onClick={() => handleEdit(claim)} color="primary">
-                  <Edit />
-                </IconButton>
-                <IconButton onClick={() => handleDelete(claim._id)} color="error">
+                {/* ✅ Hide Edit button for Approved / Rejected */}
+                {claim.status !== "Approved" &&
+                  claim.status !== "Rejected" && (
+                    <IconButton
+                      onClick={() => handleEdit(claim)}
+                      color="primary"
+                    >
+                      <Edit />
+                    </IconButton>
+                  )}
+
+                {/* 🗑 Always show delete */}
+                <IconButton
+                  onClick={() => handleDelete(claim._id)}
+                  color="error"
+                >
                   <Delete />
                 </IconButton>
               </TableCell>
@@ -474,7 +518,7 @@ const filteredClaims = claims.filter((claim) => {
 
           {filteredClaims.length === 0 && (
             <TableRow>
-              <TableCell colSpan={8}>
+              <TableCell colSpan={7}>
                 <Typography align="center">No claims found</Typography>
               </TableCell>
             </TableRow>
@@ -485,11 +529,15 @@ const filteredClaims = claims.filter((claim) => {
   </DialogContent>
 
   <Box display="flex" justifyContent="flex-end" p={2}>
-    <Button onClick={() => setOpenListModal(false)} variant="contained">
+    <Button
+      onClick={() => setOpenListModal(false)}
+      variant="contained"
+    >
       Close
     </Button>
   </Box>
 </Dialog>
+
 
     </Box>
   );

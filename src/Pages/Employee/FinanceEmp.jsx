@@ -33,7 +33,7 @@ function FinanceEmp({ editData: initialEditData }) {
 
     const user = JSON.parse(localStorage.getItem("user"));
   const loggedInUserId = user?._id || "";
-  console.log("loggedInUserId", loggedInUserId);
+
   const [formData, setFormData] = useState({
      claimDate: "",
     employeeId: "",
@@ -81,9 +81,9 @@ const [filters, setFilters] = useState({
   const fetchClaims = async () => {
     try {
       const response = await claimsService.getClaims();
-      console.log("Claims response:", response);
+  
       const data = response?.data || response;
-      console.log("Fetched claims:", data);
+
       setClaims(Array.isArray(data) ? data : [data]);
     } catch (err) {
       console.error("Error fetching claims:", err);
@@ -109,7 +109,7 @@ const [filters, setFilters] = useState({
     e.preventDefault();
     try {
       const payload = new FormData();
-      console.log("formData", formData);
+      
       Object.keys(formData).forEach((key) => {
         if (formData[key] !== null && formData[key] !== undefined) {
           payload.append(key, formData[key]);
@@ -119,8 +119,8 @@ const [filters, setFilters] = useState({
       // ✅ Add the logged-in user's ID and company
       payload.append("createdBy", loggedInUserId);
    
-  console.log("loggedInUserId", loggedInUserId);
-      console.log("loggedInCompanyId", loggedInCompanyId);
+      
+
       if (formData._id) {
         await claimsService.updateClaim(formData._id, payload);
         toast.success("Finance claim updated successfully!");

@@ -78,7 +78,7 @@ const Departments = () => {
       description: departmentData.description || ""
     };
 
-    console.log("Sending payload:", payload);
+
 
     try {
       if (editId) {
@@ -101,7 +101,7 @@ const Departments = () => {
   };
 
   const handleClose = () => {
-    console.log("Closing dialog");
+
     setSelectedDepartment(null);
   };
 
@@ -110,7 +110,7 @@ const Departments = () => {
   const fetchDepartments = async () => {
     try {
       const response = await departmentService.getDepartments();
-      console.log("Full response from API:", response);
+
 
       const data = response?.data;
       if (Array.isArray(data)) {
@@ -122,7 +122,7 @@ const Departments = () => {
       }
     } catch (err) {
       console.error("Error fetching departments:", err);
-      toast.error("Failed to fetch departments");
+      
       setDepartments([]);
     }
   };
@@ -165,12 +165,12 @@ const Departments = () => {
       toast.success("Deleted successfully!");
     } catch (err) {
       console.error("Error deleting salary component:", err);
-      toast.error(err?.response?.data?.message || "Delete failed!");
+     
     }
   };
 
   const handleView = (department) => {
-    console.log("View clicked for department:", department);
+
     setSelectedDepartment(department);
   };
 

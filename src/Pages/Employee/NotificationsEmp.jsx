@@ -26,7 +26,7 @@ const NotificationsPageEmp = () => {
       setLoading(true);
       const response = await notificationService.getNotifications(); // ✅ match your service method name
 
-      console.log("✅ Full API response emp:", response);
+    
 
       // Handle cases where response.data or response is the array
       const raw = Array.isArray(response)
@@ -36,8 +36,6 @@ const NotificationsPageEmp = () => {
         : Array.isArray(response?.data?.data)
         ? response.data.data
         : [];
-
-      console.log("📦 Parsed notifications array:", raw);
 
       // Filter unread
       const unread = raw.filter((n) => n.status === "unread");

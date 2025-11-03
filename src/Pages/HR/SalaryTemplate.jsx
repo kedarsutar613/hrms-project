@@ -71,7 +71,7 @@ function SalaryTemplate() {
     try {
       setLoading(true);
       const res = await salaryService.getSalaryComponents();
-      console.log("Fetched salary components:", res);
+
       const data = Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
       setSalaryComponents(data); 
 
@@ -100,7 +100,7 @@ function SalaryTemplate() {
     try {
       const response = await designationService.getDesignations();
       const data = response?.data || response;
-      console.log("Fetched designations:", data);
+
 
       setDesignations(Array.isArray(data) ? data : [data]);
     } catch (err) {
@@ -112,7 +112,7 @@ function SalaryTemplate() {
     try {
       const res = await salaryTemplateService.getSalaryTemplates(); 
       const data = res.data || [];
-      console.log("Fetched salary list:", data);
+
       setSalaryList(data);
     } catch (err) {
       console.error("Error fetching salary templates:", err);
@@ -267,7 +267,6 @@ components: items
 
     };
 
-    console.log("🟩 Submitting payload:", payload);
 
     if (editId) {
       await salaryTemplateService.updateSalaryTemplate(editId, payload);

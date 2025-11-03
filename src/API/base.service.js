@@ -26,11 +26,11 @@ export class BaseService {
       responseType,
     };
 
-console.log("Request Config: ", config);
+
 
     const response = await axios(config);
 
-    console.log("Resposne : ", response)
+
 
     if (fullResponse) return response;
     if (extractKey) return response.data[extractKey];

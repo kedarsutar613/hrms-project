@@ -118,10 +118,7 @@ const fetchSalaryList = async () => {
     setLoading(true);
     const res = await salaryService.getSalaryComponents();
 
-    console.log("Full API Response:", res); 
-    console.log("Data inside response:", res.data || res); // Logs actual salary array
-
-    
+  
     if (res && Array.isArray(res.data)) {
       setSalaryList(res.data);
     } else if (Array.isArray(res)) {

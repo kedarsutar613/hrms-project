@@ -332,6 +332,21 @@ export default function HRSidebarLayout() {
                 </ListItemButton>
               </List>
             </Collapse>
+
+              <Collapse in={openHR} timeout="auto" unmountOnExit>
+              <List component="div" disablePadding>
+                <ListItemButton
+                  sx={{ pl: 4 }}
+                  onClick={() => navigate("/leave")}
+                  selected={location.pathname === "/leave"}
+                >
+                  <ListItemIcon sx={{ minWidth: 35 }}>
+                    <AssessmentIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Leave" />
+                </ListItemButton>
+              </List>
+            </Collapse>
           </List>
 
 

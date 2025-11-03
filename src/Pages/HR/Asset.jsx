@@ -152,7 +152,7 @@ if (!assetData.backPhoto) {
       force: assetData.force
     };
     
-    console.log("Sending payload:", payload);
+
 
     try {
       if (editId) {
@@ -276,7 +276,7 @@ if (!assetData.backPhoto) {
     setView("form");
   };
   const handleView = (asset) => {
-    console.log("View clicked for asset:", asset);
+    
     setSelectedAsset(asset);
   };
    const handleConfirmationNo = () => {

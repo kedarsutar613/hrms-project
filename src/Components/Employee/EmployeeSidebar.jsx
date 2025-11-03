@@ -117,6 +117,29 @@ export default function EmployeeSidebar() {
               <ListItemText primary="Claim Request" />
             </ListItemButton>
           )}
+
+
+           <ListItemButton
+            sx={{ pl: 2 }}
+            onClick={() => navigate("/leave-request")}
+            selected={location.pathname === "/leave-request"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="Leave Request" />
+          </ListItemButton>
+
+           <ListItemButton
+            sx={{ pl: 2 }}
+            onClick={() => navigate("/manageleave")}
+            selected={location.pathname === "/manageleave"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="Manage Leave" />
+          </ListItemButton>
         </Box>
       </Drawer>
 
