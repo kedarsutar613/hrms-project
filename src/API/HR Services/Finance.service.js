@@ -24,7 +24,7 @@ export class ClaimsService extends BaseService {
     );
   };
 
-  // Get all claims
+
   getClaims = async () => {
     return this.callApi(
       `${this.resourceUrl}/claims`,

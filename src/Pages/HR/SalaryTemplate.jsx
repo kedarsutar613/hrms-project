@@ -111,6 +111,7 @@ function SalaryTemplate() {
   const fetchSalaryList = async () => {
     try {
       const res = await salaryTemplateService.getSalaryTemplates(); 
+      console.log("res",res)
       const data = res.data || [];
 
       setSalaryList(data);
@@ -690,8 +691,8 @@ components: items
                   <TableHead>
                     <TableRow>
                       <TableCell>Component</TableCell>
-                      
-                     
+                     <TableCell>Percentage</TableCell> 
+                     <TableCell>Based On</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -704,6 +705,24 @@ components: items
                               ? c.component.componentName
                               : c.component || ""}
                         </TableCell>
+                        <TableCell>
+  {c.componentName
+    ? c.componentName
+    : c.component && typeof c.component === "object"
+      ? c.component.componentName
+        ? `${c.percentage  }%`
+        : `${c.percentage }%`
+      : c.component || ""}
+</TableCell>
+ <TableCell>
+  {c.componentName
+    ? c.basedOn || ""
+    : c.component && typeof c.component === "object"
+      ? c.component.basedOn || ""
+      : c.basedOn || ""}
+</TableCell>
+
+                        
                         
                       </TableRow>
                     ))}

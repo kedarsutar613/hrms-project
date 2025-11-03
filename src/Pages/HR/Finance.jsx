@@ -409,7 +409,7 @@ const filteredClaims = claims.filter((claim) => {
         ))}
       </TextField>
 
-      {/* Date Filter */}
+  
       <TextField
         label="Filter by Date"
         type="date"
@@ -421,7 +421,7 @@ const filteredClaims = claims.filter((claim) => {
       />
     </Box>
 
-    {/* 🧾 Claims Table */}
+    
     <TableContainer component={Paper}>
       <Table size="small">
         <TableHead>

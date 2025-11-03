@@ -3431,7 +3431,7 @@ const renderStep3 = () => (
                           </TableRow>
                           <TableRow>
                             <TableCell>Salary Template</TableCell>
-                            <TableCell>{selectedCompany.financeDetails?.salaryTemplate || '-'}</TableCell>
+                            <TableCell>{selectedCompany.financeDetails?.salaryTemplate.templateName || '-'}</TableCell>
                           </TableRow>
                           <TableRow>
                             <TableCell>Ward/Circle/Range</TableCell>

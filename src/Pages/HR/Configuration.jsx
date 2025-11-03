@@ -141,13 +141,14 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
   const fetchDesignationsByDepartment = async (departmentId) => {
     try {
       const response = await designationService.getDesignationsByDepartment(departmentId);
-      console.log("✅ Designations response:", response);
+    
 
       const data = response?.data;
       if (Array.isArray(data)) {
         setDesignations(data);
       } else if (data && typeof data === "object") {
         setDesignations([data]);
+        setLeaveDesignations(Array.isArray(data) ? data : data ? [data] : []);
       } else {
         setDesignations([]);
       }
@@ -165,6 +166,7 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
 
       // Ensure we store the actual array
       setEmployees(Array.isArray(res) ? res : res.data || []);
+        setLeaveEmployees(Array.isArray(data) ? data : data ? [data] : []);
     } catch (err) {
       console.error("❌ Error fetching employees:", err);
     }
@@ -379,7 +381,7 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
       </TextField>
 
 
-  <Typography variant="body2" sx={{ mb: 1, mt: 3, fontWeight: 500 }}>
+<Typography variant="body2" sx={{ mb: 1, mt: 3, fontWeight: 500 }}>
   Leave Reporting Person
 </Typography>
 
@@ -392,7 +394,9 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
     onChange={(e) => {
       const departmentId = e.target.value;
       setLeaveDepartment(departmentId);
-      fetchLeaveDesignationsByDepartment(departmentId);
+      setLeaveDesignation("");
+      setLeaveEmployee("");
+      fetchDesignationsByDepartment(departmentId);
     }}
     sx={{
       width: "230px",
@@ -401,7 +405,7 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
     }}
     size="small"
   >
-    {departments?.length > 0 ? (
+    {departments.length > 0 ? (
       departments.map((dept) => (
         <MenuItem key={dept._id} value={dept._id}>
           {dept.name}
@@ -420,7 +424,8 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
     onChange={(e) => {
       const designationId = e.target.value;
       setLeaveDesignation(designationId);
-      fetchLeaveEmployeesByDesignation(designationId);
+      setLeaveEmployee("");
+      fetchEmployeesByDesignation(designationId);
     }}
     sx={{
       width: "230px",
@@ -429,7 +434,7 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
     }}
     size="small"
   >
-    {leaveDesignations?.length > 0 ? (
+    {leaveDesignations.length > 0 ? (
       leaveDesignations.map((desig) => (
         <MenuItem key={desig._id} value={desig._id}>
           {desig.name}
@@ -454,7 +459,7 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
     }}
     size="small"
   >
-    {leaveEmployees?.length > 0 ? (
+    {leaveEmployees.length > 0 ? (
       leaveEmployees.map((emp) => (
         <MenuItem key={emp._id} value={emp._id}>
           {emp.name || "Unnamed Employee"}
@@ -465,7 +470,6 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
     )}
   </TextField>
 </Box>
-
 
 
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 2 }}>
