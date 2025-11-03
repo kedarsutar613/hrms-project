@@ -83,8 +83,8 @@ export default function EmployeeSidebar() {
           {/* Timesheet */}
           <ListItemButton
             sx={{ pl: 2 }}
-            onClick={() => navigate("/timesheetemp")}
-            selected={location.pathname === "/timesheetemp"}
+            onClick={() => navigate("/timesheet")}
+            selected={location.pathname === "/timesheet"}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
               <AssessmentIcon />
