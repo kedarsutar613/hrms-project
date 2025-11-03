@@ -207,7 +207,7 @@ function ClaimRequest() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ fontWeight: "bold" }}>Claim ID</TableCell>
+             
               <TableCell sx={{ fontWeight: "bold" }}>Claim Date</TableCell>
               <TableCell sx={{ fontWeight: "bold" }}>Employee Name</TableCell>
               <TableCell sx={{ fontWeight: "bold" }}>Email</TableCell>
@@ -224,7 +224,7 @@ function ClaimRequest() {
             {filteredClaims.length > 0 ? (
               filteredClaims.map((claim) => (
                 <TableRow key={claim._id}>
-                  <TableCell>{claim.claimId || "-"}</TableCell>
+              
                   <TableCell>
                     {new Date(claim.claimDate).toLocaleDateString("en-GB", {
                       day: "2-digit",
