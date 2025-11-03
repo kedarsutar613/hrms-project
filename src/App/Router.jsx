@@ -75,13 +75,12 @@ export default function AppRouter() {
    <Route path="/department" element={<Departments/>}/>
    <Route path="/genrate-payroll" element={<GeneratePayroll/>}/>
     <Route path="/payslip" element={<PaySlip/>}/>
-    <Route path="/finance" element={<Finance/>}/>
+    
      <Route path="/document-verification" element={<DocumentVerifiction/>}/>
    <Route path="/notifications" element={<NotificationsPage/>}/>
-   <Route path="/claim-request" element={<ClaimRequest/>}/>
+   
    <Route path="/configuration" element={<Configuration/>}/>
-    <Route path="/timesheet" element={<Timesheet/>}/>
-    <Route path="/leave" element={<Leave/>}/>
+   
   </Route>
 </Route>
 
@@ -89,9 +88,13 @@ export default function AppRouter() {
 <Route element={<ProtectedRoute allowedRoles={["EMPLOYEE"]} />}>
   <Route element={<EmployeeSidebar />}>
     <Route path="/employee-dashboard" element={<EmployeeDashboard />} />
-    <Route path="/timesheetemp" element={<TimesheetEmp/>}/>
-      <Route path="/financeemp" element={<FinanceEmp/>}/>
-      <Route path="/claim-requestemp" element={<ClaimRequestEmp/>}/>
+    {/* <Route path="/timesheetemp" element={<TimesheetEmp/>}/> */}
+     <Route path="/timesheet" element={<Timesheet/>}/>
+    <Route path="/leave" element={<Leave/>}/>
+      {/* <Route path="/financeemp" element={<FinanceEmp/>}/> */}
+       <Route path="/finance" element={<Finance/>}/>
+        <Route path="/claim-request" element={<ClaimRequest/>}/>
+      {/* <Route path="/claim-requestemp" element={<ClaimRequestEmp/>}/> */}
        <Route path="/notificationsemp" element={<NotificationsPageEmp/>}/>
        <Route path="/leave-request" element={<Leaverequests/>}/>
              <Route path="/manageleave" element={<Manageleave/>}/>

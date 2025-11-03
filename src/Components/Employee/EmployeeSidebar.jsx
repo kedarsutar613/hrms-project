@@ -95,8 +95,8 @@ export default function EmployeeSidebar() {
           {/* Claim */}
           <ListItemButton
             sx={{ pl: 2 }}
-            onClick={() => navigate("/financeemp")}
-            selected={location.pathname === "/financeemp"}
+            onClick={() => navigate("/finance")}
+            selected={location.pathname === "/finance"}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
               <AssessmentIcon />
@@ -108,8 +108,8 @@ export default function EmployeeSidebar() {
           {hasClaimPermission && (
             <ListItemButton
               sx={{ pl: 2 }}
-              onClick={() => navigate("/claim-requestemp")}
-              selected={location.pathname === "/claim-requestemp"}
+              onClick={() => navigate("/claim-request")}
+              selected={location.pathname === "/claim-request"}
             >
               <ListItemIcon sx={{ minWidth: 35 }}>
                 <AssessmentIcon />
@@ -140,6 +140,21 @@ export default function EmployeeSidebar() {
             </ListItemIcon>
             <ListItemText primary="Manage Leave" />
           </ListItemButton>
+
+
+            <ListItemButton
+            sx={{ pl: 2 }}
+            onClick={() => navigate("/timesheet")}
+            selected={location.pathname === "/timesheet"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="Timesheet" />
+          </ListItemButton>
+
+
+           
         </Box>
       </Drawer>
 

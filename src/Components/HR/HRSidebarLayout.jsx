@@ -318,35 +318,9 @@ export default function HRSidebarLayout() {
               </List>
             </Collapse>
 
-             <Collapse in={openHR} timeout="auto" unmountOnExit>
-              <List component="div" disablePadding>
-                <ListItemButton
-                  sx={{ pl: 4 }}
-                  onClick={() => navigate("/timesheet")}
-                  selected={location.pathname === "/timesheet"}
-                >
-                  <ListItemIcon sx={{ minWidth: 35 }}>
-                    <AssessmentIcon />
-                  </ListItemIcon>
-                  <ListItemText primary="Timesheet" />
-                </ListItemButton>
-              </List>
-            </Collapse>
+            
 
-              <Collapse in={openHR} timeout="auto" unmountOnExit>
-              <List component="div" disablePadding>
-                <ListItemButton
-                  sx={{ pl: 4 }}
-                  onClick={() => navigate("/leave")}
-                  selected={location.pathname === "/leave"}
-                >
-                  <ListItemIcon sx={{ minWidth: 35 }}>
-                    <AssessmentIcon />
-                  </ListItemIcon>
-                  <ListItemText primary="Leave" />
-                </ListItemButton>
-              </List>
-            </Collapse>
+           
           </List>
 
 
@@ -366,35 +340,7 @@ export default function HRSidebarLayout() {
             </ListItemButton>
 
             {/* Collapse: Sub-items under Finance */}
-            <Collapse in={openFinance} timeout="auto" unmountOnExit>
-              <List component="div" disablePadding>
-                <ListItemButton
-                  sx={{ pl: 4 }}
-                  onClick={() => navigate("/finance")}
-                  selected={location.pathname === "/finance"}
-                >
-                  <ListItemIcon sx={{ minWidth: 35 }}>
-                    <AssessmentIcon />
-                  </ListItemIcon>
-                  <ListItemText primary="Claim" />
-                </ListItemButton>
-              </List>
-            </Collapse>
-
-            <Collapse in={openFinance} timeout="auto" unmountOnExit>
-              <List component="div" disablePadding>
-                <ListItemButton
-                  sx={{ pl: 4 }}
-                  onClick={() => navigate("/claim-request")}
-                  selected={location.pathname === "/claim-request"}
-                >
-                  <ListItemIcon sx={{ minWidth: 35 }}>
-                    <AssessmentIcon />
-                  </ListItemIcon>
-                  <ListItemText primary="Claim Request" />
-                </ListItemButton>
-              </List>
-            </Collapse>
+         
           </List>
 
 
