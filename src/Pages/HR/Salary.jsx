@@ -63,49 +63,54 @@ const Salary = () => {
  
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setMessage("");
+  e.preventDefault();
+  setLoading(true);
+  setMessage("");
 
-    const payload = {
-      componentName: formData.componentName,
-      type: formData.type.toLowerCase(),
-      basedOn: formData.basedOn.toLowerCase(),
-      taxable: formData.taxable,
-      status: formData.status ? "Active" : "Inactive",
-    };
-
-    try {
-      if (editId) {
-        // Update
-        await salaryService.updateSalaryComponent(editId, payload);
-        toast.success("Salary component updated successfully!");
-      } else {
-        // Add
-        await salaryService.addSalaryComponent(payload);
-        toast.success("Salary component added successfully!");
-      }
-
-      // Reset form
-      setFormData({
-        componentName: "",
-        type: "",
-        basedOn: "",
-        taxable: false,
-        status: false,
-      });
-      setEditId(null);
-
-      // Refresh list if modal is open
-      if (openListModal) fetchSalaryList();
-    } catch (error) {
-      console.error("API Error:", error);
-      setMessage(error?.message || "Something went wrong");
-      toast.error(message || "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
+  // ✅ Prepare payload safely
+  const payload = {
+    componentName: formData.componentName?.trim(),
+    type: formData.type?.toLowerCase() || "",
+    basedOn: formData.basedOn?.toLowerCase() || "",
+    isPFApplicable: formData.isPFApplicable || false,
+    isESICApplicable: formData.isESICApplicable || false,
+    status: formData.status ? "Active" : "Inactive",
   };
+
+  try {
+    if (editId) {
+      // ✅ Update salary component
+      await salaryService.updateSalaryComponent(editId, payload);
+      toast.success("Salary component updated successfully!");
+    } else {
+      // ✅ Add new salary component
+      await salaryService.addSalaryComponent(payload);
+      toast.success("Salary component added successfully!");
+    }
+
+    // ✅ Reset form fields after success
+    setFormData({
+      componentName: "",
+      type: "",
+      basedOn: "",
+      isPFApplicable: false,
+      isESICApplicable: false,
+      status: false,
+    });
+    setEditId(null);
+
+    // ✅ Refresh list if modal is open
+    if (openListModal) fetchSalaryList();
+  } catch (error) {
+    console.error("❌ API Error:", error);
+    const errMsg = error?.response?.data?.message || error?.message || "Something went wrong";
+    setMessage(errMsg);
+    toast.error(errMsg);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
 useEffect(() => {
   
@@ -253,19 +258,32 @@ const handleDelete = async (_id) => {
 </Grid>
 
 
-           
-            <Grid item xs={12} sm={3}>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={formData.taxable}
-                    onChange={handleCheckboxChange}
-                    name="taxable"
-                  />
-                }
-                label="Taxable"
-              />
-            </Grid>
+          <Grid item xs={12} sm={3}>
+  <FormControlLabel
+    control={
+      <Checkbox
+        checked={formData.isPFApplicable}
+        onChange={handleCheckboxChange}
+        name="isPFApplicable"
+      />
+    }
+    label="Is PF Applicable"
+  />
+</Grid>
+
+<Grid item xs={12} sm={3}>
+  <FormControlLabel
+    control={
+      <Checkbox
+        checked={formData.isESICApplicable}
+        onChange={handleCheckboxChange}
+        name="isESICApplicable"
+      />
+    }
+    label="Is ESIC Applicable"
+  />
+</Grid>
+
 
             {/* Status */}
             <Grid item xs={12} sm={3}>

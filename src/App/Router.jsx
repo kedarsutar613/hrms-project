@@ -36,6 +36,7 @@ import NotificationsPageEmp from "../Pages/Employee/NotificationsEmp";
 import Leave from "../Pages/HR/leave";
 import Leaverequests from "../Pages/Employee/Leaverequests"
 import Manageleave from "../Pages/Employee/Manageleave"
+import Attendance from "../Pages/Employee/Attendance";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -98,6 +99,7 @@ export default function AppRouter() {
        <Route path="/notificationsemp" element={<NotificationsPageEmp/>}/>
        <Route path="/leave-request" element={<Leaverequests/>}/>
              <Route path="/manageleave" element={<Manageleave/>}/>
+              <Route path="/attendance" element={<Attendance/>}/>
   </Route>
 </Route>
 

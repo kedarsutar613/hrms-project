@@ -154,6 +154,16 @@ export default function EmployeeSidebar() {
           </ListItemButton>
 
 
+ <ListItemButton
+            sx={{ pl: 2 }}
+            onClick={() => navigate("/attendance")}
+            selected={location.pathname === "/attendance"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="Attendance" />
+          </ListItemButton>
            
         </Box>
       </Drawer>

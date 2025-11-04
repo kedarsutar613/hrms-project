@@ -42,17 +42,19 @@ function Configuration() {
   const [otApplicable, setOtApplicable] = useState(false);
   const [basedOn, setBasedOn] = useState("");
   const [departments, setDepartments] = useState([]);
-  const [selectedDepartment, setSelectedDepartment] = useState("");
-  const [designations, setDesignations] = useState([]);
-  const [selectedDesignation, setSelectedDesignation] = useState("");
-  const [employees, setEmployees] = useState([]);
-  const [selectedEmployee, setSelectedEmployee] = useState("");
+const [designations, setDesignations] = useState([]);
+const [employees, setEmployees] = useState([]);
 
-  const [leaveDepartment, setLeaveDepartment] = useState("");
-const [leaveDesignation, setLeaveDesignation] = useState("");
-const [leaveEmployee, setLeaveEmployee] = useState("");
+const [selectedDepartment, setSelectedDepartment] = useState("");
+const [selectedDesignation, setSelectedDesignation] = useState("");
+const [selectedEmployee, setSelectedEmployee] = useState("");
+
+const [leaveDepartment, setLeaveDepartment] = useState("");
 const [leaveDesignations, setLeaveDesignations] = useState([]);
+const [leaveDesignation, setLeaveDesignation] = useState("");
 const [leaveEmployees, setLeaveEmployees] = useState([]);
+const [leaveEmployee, setLeaveEmployee] = useState("");
+const [daysInMonth, setDaysInMonth] = useState("");
 
   const [selectedDays, setSelectedDays] = useState([]);
 
@@ -83,94 +85,111 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
     }
   };
 
-  const fetchconfigurations = async () => {
-    try {
-      const response = await service.getconfigurations();
-      console.log("✅ Data fetched:", response);
+ const fetchconfigurations = async () => {
+  try {
+    const response = await service.getconfigurations();
+    console.log("✅ Data fetched:", response);
 
-      const data = response.data || response?.data?.data || {}; // handle nested structure safely
+    // Safely handle data structure
+    const data = response?.data?.data || response?.data || {};
 
-      // Update table data
-      const updatedItems = [
-        {
-          name: "PF",
-          value: data.pf ?? "",
-          addToCTC: data.pfAddToCTC ?? false,
-        },
-        {
-          name: "ESIC",
-          value: data.esic ?? "",
-          addToCTC: data.esicAddToCTC ?? false,
-        },
-        {
-          name: "MLWF",
-          value: data.mlwf ?? "",
-          addToCTC: data.mlwfAddToCTC ?? false,
-        },
-      ];
+    // ✅ Update PF, ESIC, MLWF table
+    const updatedItems = [
+      {
+        name: "PF",
+        value: data.pf ?? "",
+        addToCTC: data.pfAddToCTC ?? false,
+      },
+      {
+        name: "ESIC",
+        value: data.esic ?? "",
+        addToCTC: data.esicAddToCTC ?? false,
+      },
+      {
+        name: "MLWF",
+        value: data.mlwf ?? "",
+        addToCTC: data.mlwfAddToCTC ?? false,
+      },
+    ];
+    setConfigItems(updatedItems);
 
-      setConfigItems(updatedItems);
-      setOtApplicable(data.ot ?? false);
-      setBasedOn(data.otBasedOn ?? "");
+    // ✅ OT fields
+    setOtApplicable(data.ot ?? false);
+    setBasedOn(data.otBasedOn ?? "");
 
-    } catch (err) {
-      console.error("❌ Error fetching configurations:", err);
+    // ✅ Working days and week selection
+    setDaysInMonth(data.payrollDaysInMonth ?? "");
+    setSelectedDays(data.workWeek || []); // default selected weekdays
 
+    // ✅ Claim approvers (department → designation → employee)
+    if (data.approvers && data.approvers.length > 0) {
+      const claim = data.approvers[0];
+      setSelectedDepartment(claim.department || "");
+      setSelectedDesignation(claim.designation || "");
+      setSelectedEmployee(claim.employee || "");
     }
-  };
 
-  const fetchDepartments = async () => {
-    try {
-      const response = await departmentService.getDepartments();
-      console.log("Full response from API:", response);
-
-      const data = response?.data;
-      if (Array.isArray(data)) {
-        setDepartments(data);
-      } else if (data && typeof data === "object") {
-        setDepartments([data]);
-      } else {
-        setDepartments([]);
-      }
-    } catch (err) {
-      console.error("Error fetching departments:", err);
-
-      setDepartments([]);
+    // ✅ Leave approvers (second approver)
+    if (data.approvers && data.approvers.length > 1) {
+      const leave = data.approvers[1];
+      setLeaveDepartment(leave.department || "");
+      setLeaveDesignation(leave.designation || "");
+      setLeaveEmployee(leave.employee || "");
     }
-  };
-  const fetchDesignationsByDepartment = async (departmentId) => {
-    try {
-      const response = await designationService.getDesignationsByDepartment(departmentId);
+
+  } catch (err) {
+    console.error("❌ Error fetching configurations:", err);
+  }
+};
+
+const fetchDepartments = async () => {
+  try {
+    const res = await departmentService.getDepartments();
+    const data = res?.data;
+    setDepartments(Array.isArray(data) ? data : data ? [data] : []);
+  } catch (err) {
+    console.error("❌ Error fetching departments:", err);
+    setDepartments([]);
+  }
+};
+
+
+const fetchDesignationsByDepartment = async (departmentId, isLeave = false) => {
+  try {
+    const res = await designationService.getDesignationsByDepartment(departmentId);
+    const data = res?.data;
+    const formatted = Array.isArray(data) ? data : data ? [data] : [];
+
+    if (isLeave) setLeaveDesignations(formatted);
+    else setDesignations(formatted);
+  } catch (err) {
+    console.error("❌ Error fetching designations:", err);
+    if (isLeave) setLeaveDesignations([]);
+    else setDesignations([]);
+  }
+};
+
+// ✅ Fetch employees (shared by Claim & Leave sections)
+const fetchEmployeesByDesignation = async (designationId, isLeave = false) => {
+  try {
+    const res = await employeeService.getEmployeesByDesignation(designationId);
     
 
-      const data = response?.data;
-      if (Array.isArray(data)) {
-        setDesignations(data);
-      } else if (data && typeof data === "object") {
-        setDesignations([data]);
-        setLeaveDesignations(Array.isArray(data) ? data : data ? [data] : []);
-      } else {
-        setDesignations([]);
-      }
-    } catch (err) {
-      console.error("❌ Error fetching designations:", err);
+    const data = res?.data;
+    const list = Array.isArray(data)
+      ? data
+      : Array.isArray(res)
+      ? res
+      : [];
 
-      setDesignations([]);
-    }
-  };
-
-  const fetchEmployeesByDesignation = async (designationId) => {
-    try {
-      const res = await employeeService.getEmployeesByDesignation(designationId);
-      console.log("✅ Employees response:", res);
-
-      // Ensure we store the actual array
-      setEmployees(Array.isArray(res) ? res : res.data || []);
-        setLeaveEmployees(Array.isArray(data) ? data : data ? [data] : []);
-    } catch (err) {
-      console.error("❌ Error fetching employees:", err);
-    }
-  };
+    if (isLeave) setLeaveEmployees(list);
+    else setEmployees(list);
+  } catch (err) {
+    console.error("❌ Error fetching employees:", err);
+    if (isLeave) setLeaveEmployees([]);
+    else setEmployees([]);
+  }
+};
 
 
   // 🔹 On mount → load defaults
@@ -193,23 +212,35 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
     const user = JSON.parse(localStorage.getItem("user"));
     const company = user?.company || user?._id || "";
 
-    const payload = {
-      company,
-      pf: Number(configItems.find((i) => i.name === "PF")?.value || 0),
-      pfAddToCTC: configItems.find((i) => i.name === "PF")?.addToCTC || false,
-      esic: Number(configItems.find((i) => i.name === "ESIC")?.value || 0),
-      esicAddToCTC:
-        configItems.find((i) => i.name === "ESIC")?.addToCTC || false,
-      mlwf: Number(configItems.find((i) => i.name === "MLWF")?.value || 0),
-      mlwfAddToCTC:
-        configItems.find((i) => i.name === "MLWF")?.addToCTC || false,
-      ot: otApplicable,
-      otBasedOn: basedOn,
-    };
+  const payload = {
+  company,
+  pf: Number(configItems.find((i) => i.name === "PF")?.value || 0),
+  pfAddToCTC: configItems.find((i) => i.name === "PF")?.addToCTC || false,
+  esic: Number(configItems.find((i) => i.name === "ESIC")?.value || 0),
+  esicAddToCTC: configItems.find((i) => i.name === "ESIC")?.addToCTC || false,
+  mlwf: Number(configItems.find((i) => i.name === "MLWF")?.value || 0),
+  mlwfAddToCTC: configItems.find((i) => i.name === "MLWF")?.addToCTC || false,
+  ot: otApplicable,
+  otBasedOn: basedOn,
+
+  
+  approvers: [
+    {
+      requestType: "Claim",
+      approverIds: selectedEmployee ? [selectedEmployee] : [],
+    },
+    {
+      requestType: "Leave",
+      approverIds: leaveEmployee ? [leaveEmployee] : [],
+    },
+  ],
+  workWeek: selectedDays,
+  payrollDaysInMonth: Number(daysInMonth || 0), 
+};
 
     try {
       const response = await service.addconfigurations(payload);
-      console.log("✅ Configuration saved successfully:", response);
+
       toast.success("Configuration saved successfully!");
       fetchconfigurations(); // refresh data after save
     } catch (error) {
@@ -293,92 +324,83 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
           ))}
         </TextField>
       </Box>
-      <Typography variant="body2" sx={{ mb: 1, mt: 2 }}>
-        Claim Reporting Person
-      </Typography>
+  <Typography variant="body2" sx={{ mb: 1, mt: 2 }}>
+  Claim Reporting Person
+</Typography>
 
-      <TextField
-        select
-        fullWidth
-        label="Select Department"
-        value={selectedDepartment}
-        onChange={(e) => {
-          const departmentId = e.target.value;
-          setSelectedDepartment(departmentId);
-          fetchDesignationsByDepartment(departmentId);
-        }}
-        sx={{
-          width: "230px",
-          "& .MuiInputBase-root": { height: "40px" },
-          "& .MuiOutlinedInput-input": { padding: "8px" },
-        }}
-      >
-        {departments.length > 0 ? (
-          departments.map((dept) => (
-            <MenuItem key={dept._id} value={dept._id}>
-              {dept.name}
-            </MenuItem>
-          ))
-        ) : (
-          <MenuItem disabled>No departments found</MenuItem>
-        )}
-      </TextField>
+<Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
+  {/* Department */}
+  <TextField
+    select
+    label="Department"
+    value={selectedDepartment || ""}
+    onChange={(e) => {
+      const id = e.target.value;
+      setSelectedDepartment(id);
+      setSelectedDesignation("");
+      setSelectedEmployee("");
+      fetchDesignationsByDepartment(id, false); // "false" → Claim section
+    }}
+    sx={{ width: 230 }}
+    size="small"
+  >
+    {departments.length > 0 ? (
+      departments.map((dept) => (
+        <MenuItem key={dept._id} value={dept._id}>
+          {dept.name}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>No departments found</MenuItem>
+    )}
+  </TextField>
 
-      <TextField
-        select
-        fullWidth
-        label="Select Designation"
-        value={selectedDesignation}
-        onChange={(e) => {
-          const id = e.target.value;
-          setSelectedDesignation(id);
-          fetchEmployeesByDesignation(id); // ✅ fetch employees here
-        }}
-        variant="outlined"
-        sx={{
-          width: "230px",
-          "& .MuiInputBase-root": { height: "40px" },
-          "& .MuiOutlinedInput-input": { padding: "8px" },
-          mt: -0.2, ml: 3
-        }}
-      >
-        {designations.length > 0 ? (
-          designations.map((desig) => (
-            <MenuItem key={desig._id} value={desig._id}>
-              {desig.name}
-            </MenuItem>
-          ))
-        ) : (
-          <MenuItem disabled>No designations found</MenuItem>
-        )}
-      </TextField>
+  {/* Designation */}
+  <TextField
+    select
+    label="Designation"
+    value={selectedDesignation || ""}
+    onChange={(e) => {
+      const id = e.target.value;
+      setSelectedDesignation(id);
+      setSelectedEmployee("");
+      fetchEmployeesByDesignation(id, false); // "false" → Claim section
+    }}
+    sx={{ width: 230 }}
+    size="small"
+  >
+    {designations.length > 0 ? (
+      designations.map((d) => (
+        <MenuItem key={d._id} value={d._id}>
+          {d.name}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>No designations found</MenuItem>
+    )}
+  </TextField>
 
-      <TextField
-        select
-        fullWidth
-        label="Select Employee"
-        value={selectedEmployee}
-        onChange={(e) => setSelectedEmployee(e.target.value)}
-        variant="outlined"
-        SelectProps={{ MenuProps: { disableScrollLock: true } }}
-        sx={{
-          width: "230px",
-          mt: 2,
-          "& .MuiInputBase-root": { height: "40px" },
-          "& .MuiOutlinedInput-input": { padding: "8px" },
-          mt: -0.2, ml: 3
-        }}
-      >
-        {Array.isArray(employees) && employees.length > 0 ? (
-          employees.map((emp) => (
-            <MenuItem key={emp._id} value={emp._id}>
-              {emp.name || "Unnamed Employee"}
-            </MenuItem>
-          ))
-        ) : (
-          <MenuItem disabled>No employees found</MenuItem>
-        )}
-      </TextField>
+  {/* Employee */}
+  <TextField
+    select
+    label="Employee"
+    value={selectedEmployee || ""}
+    onChange={(e) => setSelectedEmployee(e.target.value)}
+    sx={{ width: 230 }}
+    size="small"
+  >
+    {employees.length > 0 ? (
+      employees.map((emp) => (
+        <MenuItem key={emp._id} value={emp._id}>
+          {emp.name}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>No employees found</MenuItem>
+    )}
+  </TextField>
+</Box>
+
 
 
 <Typography variant="body2" sx={{ mb: 1, mt: 3, fontWeight: 500 }}>
@@ -390,19 +412,15 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
   <TextField
     select
     label="Department"
-    value={leaveDepartment || ""}
+    value={leaveDepartment}
     onChange={(e) => {
-      const departmentId = e.target.value;
-      setLeaveDepartment(departmentId);
+      const id = e.target.value;
+      setLeaveDepartment(id);
       setLeaveDesignation("");
       setLeaveEmployee("");
-      fetchDesignationsByDepartment(departmentId);
+      fetchDesignationsByDepartment(id, true);
     }}
-    sx={{
-      width: "230px",
-      "& .MuiInputBase-root": { height: "40px" },
-      "& .MuiOutlinedInput-input": { padding: "8px" },
-    }}
+    sx={{ width: 230 }}
     size="small"
   >
     {departments.length > 0 ? (
@@ -412,7 +430,7 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
         </MenuItem>
       ))
     ) : (
-      <MenuItem disabled>No Departments Found</MenuItem>
+      <MenuItem disabled>No departments found</MenuItem>
     )}
   </TextField>
 
@@ -420,28 +438,24 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
   <TextField
     select
     label="Designation"
-    value={leaveDesignation || ""}
+    value={leaveDesignation}
     onChange={(e) => {
-      const designationId = e.target.value;
-      setLeaveDesignation(designationId);
+      const id = e.target.value;
+      setLeaveDesignation(id);
       setLeaveEmployee("");
-      fetchEmployeesByDesignation(designationId);
+      fetchEmployeesByDesignation(id, true);
     }}
-    sx={{
-      width: "230px",
-      "& .MuiInputBase-root": { height: "40px" },
-      "& .MuiOutlinedInput-input": { padding: "8px" },
-    }}
+    sx={{ width: 230 }}
     size="small"
   >
     {leaveDesignations.length > 0 ? (
-      leaveDesignations.map((desig) => (
-        <MenuItem key={desig._id} value={desig._id}>
-          {desig.name}
+      leaveDesignations.map((d) => (
+        <MenuItem key={d._id} value={d._id}>
+          {d.name}
         </MenuItem>
       ))
     ) : (
-      <MenuItem disabled>No Designations Found</MenuItem>
+      <MenuItem disabled>No designations found</MenuItem>
     )}
   </TextField>
 
@@ -449,41 +463,37 @@ const [leaveEmployees, setLeaveEmployees] = useState([]);
   <TextField
     select
     label="Employee"
-    value={leaveEmployee || ""}
+    value={leaveEmployee}
     onChange={(e) => setLeaveEmployee(e.target.value)}
-    SelectProps={{ MenuProps: { disableScrollLock: true } }}
-    sx={{
-      width: "230px",
-      "& .MuiInputBase-root": { height: "40px" },
-      "& .MuiOutlinedInput-input": { padding: "8px" },
-    }}
+    sx={{ width: 230 }}
     size="small"
   >
     {leaveEmployees.length > 0 ? (
       leaveEmployees.map((emp) => (
         <MenuItem key={emp._id} value={emp._id}>
-          {emp.name || "Unnamed Employee"}
+          {emp.name}
         </MenuItem>
       ))
     ) : (
-      <MenuItem disabled>No Employees Found</MenuItem>
+      <MenuItem disabled>No employees found</MenuItem>
     )}
   </TextField>
 </Box>
 
 
+
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 2 }}>
         <Typography sx={{ fontWeight: 500 }}>Working Days in Month:</Typography>
         <TextField
-          type="number"
-          size="small"
-          value={basedOn}
-          onChange={(e) => setBasedOn(e.target.value)}
-          sx={{ width: 150 }}
-          disabled={!otApplicable}
-          inputProps={{ min: 0, max: 31 }}
-          placeholder="Enter days"
-        />
+  type="number"
+  size="small"
+  value={daysInMonth}
+  onChange={(e) => setDaysInMonth(e.target.value)}
+  sx={{ width: 150 }}
+  inputProps={{ min: 0, max: 31 }}
+  placeholder="Enter days"
+/>
+
       </Box>
       <Box sx={{ mt: 2 }}>
         {/* ✅ Manual Working Days Input */}
