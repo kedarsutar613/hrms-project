@@ -68,7 +68,7 @@ getSalaryTemplateById = async (templateId) => {
   updateSalaryTemplate = async (id, templateData) => {
     return this.callApi(
       `${this.resourceUrl}/salary-templates/${id}`,
-      "PATCH",
+      "PUT",
       this.headers,
       templateData
     );

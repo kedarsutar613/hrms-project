@@ -7,302 +7,233 @@ import {
   Grid,
   TextField,
   MenuItem,
+  CircularProgress,
 } from "@mui/material";
-import { DepartmentService } from "../../API/HR Services/Department.service";
 import { DesignationService } from "../../API/HR Services/Designation.service";
 import { EmployeService } from "../../API/HR Services/Employee.service";
 import { GeneratePayrollService } from "../../API/HR Services/GeneratePayroll.Service";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { SalaryTemplateService } from "../../API/HR Services/SalaryTemplate.Service";
 
-const employeService = new EmployeService();
 const designationService = new DesignationService();
-const departmentService = new DepartmentService();
+const employeService = new EmployeService();
 const payrollService = new GeneratePayrollService();
-const salaryTemplateService = new SalaryTemplateService();
 
 function GeneratePayroll() {
   const [formData, setFormData] = useState({
-    month: "",
-    year: "",
-    department: "",
     designation: "",
     employee: "",
   });
   const [loading, setLoading] = useState(false);
-  const [departments, setDepartments] = useState([]);
   const [designations, setDesignations] = useState([]);
   const [employees, setEmployees] = useState([]);
 
+  // ✅ Fetch all designations on mount
   useEffect(() => {
-    fetchDepartments();
+    fetchDesignations();
   }, []);
 
-  const fetchDepartments = async () => {
+  // ✅ Fetch Designations
+  const fetchDesignations = async () => {
     try {
-      const response = await departmentService.getDepartments();
-      setDepartments(Array.isArray(response?.data) ? response.data : []);
-    } catch {
-      setDepartments([]);
-    }
-  };
+      const response = await designationService.getDesignations();
+      console.log("📦 Designation API Response:", response);
 
-  const fetchDesignationsByDepartment = async (departmentId) => {
-    if (!departmentId) return setDesignations([]);
-    try {
-      const response = await designationService.getDesignationsByDepartment(departmentId);
-     
-      setDesignations(Array.isArray(response?.data) ? response.data : []);
-    } catch {
+      // handle response shape safely
+      const data =
+        Array.isArray(response)
+          ? response
+          : Array.isArray(response?.data)
+          ? response.data
+          : Array.isArray(response?.data?.data)
+          ? response.data.data
+          : [];
+
+      console.log("✅ Final Designation List:", data);
+      setDesignations(data);
+    } catch (error) {
+      console.error("❌ Error fetching designations:", error);
+      toast.error("Failed to load designations");
       setDesignations([]);
     }
   };
 
-const fetchEmployeesByDesignation = async (designationId) => {
-  
-
-  if (!designationId) {
-    setEmployees([]);
-    return;
-  }
-
-  try {
-    const response = await employeService.getEmployeesByDesignation(designationId);
-
-    const data = Array.isArray(response) ? response : response?.data || [];
-    if (data.length === 0) {
-      console.warn("⚠️ No employees found for this designation.");
-    } else {
-   
+  // ✅ Fetch Employees based on designation
+  const fetchEmployeesByDesignation = async (designationId) => {
+    if (!designationId) {
+      setEmployees([]);
+      return;
     }
 
-    setEmployees(data);
-  } catch (err) {
-    console.error("❌ Error fetching employees:", err);
-    setEmployees([]);
-  }
-};
+    try {
+      const response = await employeService.getEmployeesByDesignation(designationId);
+      console.log("👥 Raw Employee API Response:", response);
 
+      // ✅ Handle different API response structures
+      const data =
+        Array.isArray(response)
+          ? response
+          : Array.isArray(response?.data)
+          ? response.data
+          : Array.isArray(response?.data?.data)
+          ? response.data.data
+          : [];
 
+      console.log("✅ Final Employee List (Array):", data);
+      setEmployees(data);
+    } catch (error) {
+      console.error("❌ Error fetching employees:", error);
+      toast.error("Failed to fetch employees");
+      setEmployees([]);
+    }
+  };
+
+  // ✅ Handle dropdown changes
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+
+    if (name === "designation") {
+      setFormData((prev) => ({ ...prev, employee: "" }));
+      fetchEmployeesByDesignation(value);
+    }
   };
 
-  const handleDepartmentChange = (e) => {
-    const departmentId = e.target.value;
-    setFormData((prev) => ({ ...prev, department: departmentId, designation: "", employee: "" }));
-    setEmployees([]);
-    fetchDesignationsByDepartment(departmentId);
-  };
-
-  const handleDesignationChange = (e) => {
-    const designationId = e.target.value;
-    setFormData((prev) => ({ ...prev, designation: designationId, employee: "" }));
-    fetchEmployeesByDesignation(designationId);
-  };
-
+  // ✅ Handle Submit
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.employee || !formData.month || !formData.year) {
-      alert("Please select Employee, Month, and Year");
+
+    if (!formData.employee || !formData.designation) {
+      toast.warn("⚠️ Please select both Designation and Employee");
       return;
     }
 
     setLoading(true);
-
     try {
       const payload = {
         employeeId: formData.employee,
-        month: parseInt(formData.month, 10),
-        year: parseInt(formData.year, 10),
+        designationId: formData.designation,
       };
 
+      console.log("📤 Payroll Payload:", payload);
+
       const response = await payrollService.generateAndSavePayroll(payload);
-  toast.success("Payroll generated successfully!");
+
       if (response) {
-      
+        toast.success("✅ Payroll generated successfully!");
       } else {
-        
+        toast.error("⚠️ Failed to generate payroll");
       }
-    } catch (err) {
-      console.error("Error generating payroll:", err);
-      alert("Error generating payroll. Check console.");
+    } catch (error) {
+      console.error("❌ Error generating payroll:", error);
+      toast.error("Something went wrong. Check console.");
     } finally {
       setLoading(false);
     }
   };
 
+  // ✅ UI
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
-       <Typography variant="h4" fontWeight="bold" mb={2}>
-          Generate Payroll
-        </Typography>
+    <Box sx={{ p: 3, maxWidth: 800, mx: "auto" }}>
+      <Typography variant="h4" fontWeight="bold" mb={3}>
+        Generate Payroll
+      </Typography>
+
       <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
-        
         <form onSubmit={handleSubmit}>
-         <Grid container spacing={3}>
-  {/* Month */}
-  <Grid item xs={12} sm={4}>
-    <label htmlFor="month" style={{ marginBottom: "8px", display: "block" }}>
-      Month<span style={{ color: 'red' }}>*</span>
-    </label>
-    <TextField
-      select
-      fullWidth
-      name="month"
-      value={formData.month}
-      onChange={handleChange}
-      required
-      sx={{
-        width: '130px',
-        '& .MuiInputBase-root': { height: '40px' },
-        '& .MuiOutlinedInput-input': { padding: '8px' }
-      }}
-    >
-      {[
-        { label: "January", value: 1 }, { label: "February", value: 2 },
-        { label: "March", value: 3 }, { label: "April", value: 4 },
-        { label: "May", value: 5 }, { label: "June", value: 6 },
-        { label: "July", value: 7 }, { label: "August", value: 8 },
-        { label: "September", value: 9 }, { label: "October", value: 10 },
-        { label: "November", value: 11 }, { label: "December", value: 12 },
-      ].map((m) => (
-        <MenuItem key={m.value} value={m.value}>{m.label}</MenuItem>
-      ))}
-    </TextField>
-  </Grid>
+          <Grid container spacing={3}>
+            {/* Designation Dropdown */}
+            <Grid item xs={12} sm={6}>
+              <label
+                htmlFor="designation"
+                style={{ marginBottom: 8, display: "block" }}
+              >
+                Designation<span style={{ color: "red" }}> *</span>
+              </label>
+              <TextField
+                select
+                fullWidth
+                name="designation"
+                value={formData.designation}
+                onChange={handleChange}
+                required
+                sx={{
+                  "& .MuiInputBase-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                }}
+              >
+                <MenuItem value="">Select Designation</MenuItem>
+                {designations.map((desig) => (
+                  <MenuItem key={desig._id} value={desig._id}>
+                    {desig.name || desig.designationName}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
 
-  {/* Year */}
-  <Grid item xs={12} sm={4}>
-    <label htmlFor="year" style={{ marginBottom: "8px", display: "block" }}>
-      Year<span style={{ color: 'red' }}>*</span>
-    </label>
-    <TextField
-      type="number"
-      fullWidth
-      name="year"
-      value={formData.year}
-      onChange={handleChange}
-      placeholder="2025"
-      required
-      sx={{
-        width: '130px',
-        '& .MuiInputBase-root': { height: '40px' },
-        '& .MuiOutlinedInput-input': { padding: '8px' }
-      }}
-    />
-  </Grid>
+            {/* Employee Dropdown */}
+            <Grid item xs={12} sm={6}>
+              <label
+                htmlFor="employee"
+                style={{ marginBottom: 8, display: "block" }}
+              >
+                Employee<span style={{ color: "red" }}> *</span>
+              </label>
 
-  {/* Department */}
-  <Grid item xs={12} sm={4}>
-    <label htmlFor="department" style={{ marginBottom: "8px", display: "block" }}>
-      Department
-    </label>
-    <TextField
-      select
-      fullWidth
-      name="department"
-      value={formData.department}
-      onChange={handleDepartmentChange}
-      required
-      sx={{
-        width: '230px',
-        '& .MuiInputBase-root': { height: '40px' },
-        '& .MuiOutlinedInput-input': { padding: '8px' }
-      }}
-    >
-      <MenuItem value="">Select Department</MenuItem>
-      {departments.map((dept) => (
-        <MenuItem key={dept._id} value={dept._id}>{dept.name}</MenuItem>
-      ))}
-    </TextField>
-  </Grid>
+              <TextField
+                select
+                fullWidth
+                name="employee"
+                value={formData.employee}
+                onChange={handleChange}
+                required
+                disabled={!formData.designation}
+                sx={{
+                  "& .MuiInputBase-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                }}
+              >
+                <MenuItem value="">Select Employee</MenuItem>
 
-  {/* Designation */}
-  <Grid item xs={12} sm={4}>
-    <label htmlFor="designation" style={{ marginBottom: "8px", display: "block" }}>
-      Designation
-    </label>
-   <TextField
-  select
-  fullWidth
-  name="designation"
-  value={formData.designation || ""}
-  onChange={(e) => {
-    const designationId = e.target.value; // 👈 this will be desig._id
-    setFormData((prev) => ({ ...prev, designation: designationId }));
+                {employees.length > 0 ? (
+                  employees.map((emp) => (
+                    <MenuItem key={emp._id} value={emp._id}>
+                      {emp.name}{" "}
+                      {emp.code ? `(${emp.code})` : ""}{" "}
+                      {emp.email ? `- ${emp.email}` : ""}
+                    </MenuItem>
+                  ))
+                ) : (
+                  <MenuItem disabled>No employees found</MenuItem>
+                )}
+              </TextField>
+            </Grid>
 
-    // Fetch employees/templates for that designation
-    fetchEmployeesByDesignation(designationId);
-  }}
-  required
-  disabled={!formData.department}
-  sx={{
-    width: "230px",
-    "& .MuiInputBase-root": { height: "40px" },
-    "& .MuiOutlinedInput-input": { padding: "8px" },
-  }}
->
-  <MenuItem value="">Select Designation</MenuItem>
-  {designations.map((desig) => (
-    <MenuItem key={desig._id} value={desig._id}>
-      {desig.name || desig.designationName}
-    </MenuItem>
-  ))}
-</TextField>
-
-  </Grid>
-
-  {/* Employee */}
-  <Grid item xs={12} sm={4}>
-    <label htmlFor="employee" style={{ marginBottom: "8px", display: "block" }}>
-      Employee<span style={{ color: 'red' }}>*</span>
-    </label>
-    <TextField
-      select
-      fullWidth
-      name="employee"
-      value={formData.employee}
-      onChange={handleChange}
-      required
-      disabled={!formData.designation}
-      sx={{
-        width: '230px',
-        '& .MuiInputBase-root': { height: '40px' },
-        '& .MuiOutlinedInput-input': { padding: '8px' }
-      }}
-    >
-      <MenuItem value="">Select Employee</MenuItem>
-      {employees.length > 0 ? (
-        employees.map((emp) => (
-          <MenuItem key={emp._id} value={emp._id}>
-            {emp.name || "No Name"}
-          </MenuItem>
-        ))
-      ) : (
-        <MenuItem disabled>No employees found</MenuItem>
-      )}
-    </TextField>
-  </Grid>
-
-  {/* Submit Button */}
-  <Grid >
-    <Button
-      type="submit"
-      variant="contained"
-      color="primary"
-      disabled={loading}
-      sx={{ mt: 2, width: '200px', height: '50px',ml:110 }}
-    >
-      {loading ? "Generating..." : "Generate Payroll"}
-    </Button>
-  </Grid>
-</Grid>
-
+            {/* Submit Button */}
+            <Grid item xs={12} textAlign="right">
+              <Button
+                type="submit"
+                variant="contained"
+                color="primary"
+                disabled={loading}
+                sx={{ mt: 2, width: 220, height: 50 }}
+              >
+                {loading ? (
+                  <>
+                    <CircularProgress size={22} sx={{ mr: 1 }} />
+                    Generating...
+                  </>
+                ) : (
+                  "Generate Payroll"
+                )}
+              </Button>
+            </Grid>
+          </Grid>
         </form>
-         <ToastContainer position="top-right" autoClose={3000} />
+
+        
+
+        <ToastContainer position="top-right" autoClose={3000} />
       </Paper>
     </Box>
   );

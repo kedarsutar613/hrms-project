@@ -353,7 +353,7 @@ export default function HRSidebarLayout() {
             </ListItemButton>
 
             {/* Collapse: Sub-items under Finance */}
-            <Collapse in={openFinance} timeout="auto" unmountOnExit>
+            {/* <Collapse in={openFinance} timeout="auto" unmountOnExit>
               <List component="div" disablePadding>
                 <ListItemButton
                   sx={{ pl: 4 }}
@@ -381,7 +381,7 @@ export default function HRSidebarLayout() {
                   <ListItemText primary="Claim Request" />
                 </ListItemButton>
               </List>
-            </Collapse>
+            </Collapse> */}
           </List>
 
 

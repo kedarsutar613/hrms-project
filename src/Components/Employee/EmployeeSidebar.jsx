@@ -22,12 +22,18 @@ export default function EmployeeSidebar() {
   // Safely get user and permissions
   let user = null;
   let hasClaimPermission = false;
+  let hasLeavePermission = false; // ⚡ add this line
 
   try {
     const userStr = localStorage.getItem("user");
     if (userStr) {
       user = JSON.parse(userStr);
-      hasClaimPermission = Array.isArray(user.permissions) && user.permissions.includes("Claim");
+
+      // ⚡ check for multiple permissions
+      const permissions = Array.isArray(user.permissions) ? user.permissions : [];
+
+      hasClaimPermission = permissions.includes("Claim");
+      hasLeavePermission = permissions.includes("Leave"); // ⚡ check for Leave permission
     }
   } catch (error) {
     console.error("Error parsing user data:", error);
@@ -93,19 +99,21 @@ export default function EmployeeSidebar() {
           </ListItemButton>
 
           {/* Claim */}
-          <ListItemButton
-            sx={{ pl: 2 }}
-            onClick={() => navigate("/finance")}
-            selected={location.pathname === "/finance"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
-            </ListItemIcon>
-            <ListItemText primary="Claim" />
-          </ListItemButton>
+          {hasClaimPermission && ( // ⚡ show only if Claim permission
+            <ListItemButton
+              sx={{ pl: 2 }}
+              onClick={() => navigate("/finance")}
+              selected={location.pathname === "/finance"}
+            >
+              <ListItemIcon sx={{ minWidth: 35 }}>
+                <AssessmentIcon />
+              </ListItemIcon>
+              <ListItemText primary="Claim" />
+            </ListItemButton>
+          )}
 
-          {/* Claim Request (Visible only if permission includes "Claim") */}
-          {hasClaimPermission && (
+          {/* Claim Request */}
+          {hasClaimPermission && ( // ⚡ show only if Claim permission
             <ListItemButton
               sx={{ pl: 2 }}
               onClick={() => navigate("/claim-request")}
@@ -118,43 +126,36 @@ export default function EmployeeSidebar() {
             </ListItemButton>
           )}
 
-
-           <ListItemButton
-            sx={{ pl: 2 }}
-            onClick={() => navigate("/leave-request")}
-            selected={location.pathname === "/leave-request"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
-            </ListItemIcon>
-            <ListItemText primary="Leave Request" />
-          </ListItemButton>
-
-           <ListItemButton
-            sx={{ pl: 2 }}
-            onClick={() => navigate("/manageleave")}
-            selected={location.pathname === "/manageleave"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
-            </ListItemIcon>
-            <ListItemText primary="Manage Leave" />
-          </ListItemButton>
-
-
+          {/* Leave Request - only if Leave permission */}
+          {hasLeavePermission && ( // ⚡ show only if user has Leave permission
             <ListItemButton
-            sx={{ pl: 2 }}
-            onClick={() => navigate("/timesheet")}
-            selected={location.pathname === "/timesheet"}
-          >
-            <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
-            </ListItemIcon>
-            <ListItemText primary="Timesheet" />
-          </ListItemButton>
+              sx={{ pl: 2 }}
+              onClick={() => navigate("/leave-request")}
+              selected={location.pathname === "/leave-request"}
+            >
+              <ListItemIcon sx={{ minWidth: 35 }}>
+                <AssessmentIcon />
+              </ListItemIcon>
+              <ListItemText primary="Leave Request" />
+            </ListItemButton>
+          )}
 
+          {/* Manage Leave - only if Leave permission */}
+          {hasLeavePermission && ( // ⚡ show only if user has Leave permission
+            <ListItemButton
+              sx={{ pl: 2 }}
+              onClick={() => navigate("/manageleave")}
+              selected={location.pathname === "/manageleave"}
+            >
+              <ListItemIcon sx={{ minWidth: 35 }}>
+                <AssessmentIcon />
+              </ListItemIcon>
+              <ListItemText primary="Manage Leave" />
+            </ListItemButton>
+          )}
 
- <ListItemButton
+          {/* Attendance */}
+          <ListItemButton
             sx={{ pl: 2 }}
             onClick={() => navigate("/attendance")}
             selected={location.pathname === "/attendance"}
@@ -164,7 +165,29 @@ export default function EmployeeSidebar() {
             </ListItemIcon>
             <ListItemText primary="Attendance" />
           </ListItemButton>
-           
+
+            <ListItemButton
+            sx={{ pl: 2 }}
+            onClick={() => navigate("/payrolladvance")}
+            selected={location.pathname === "/payrolladvance"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="Payroll" />
+          </ListItemButton>
+
+
+           <ListItemButton
+            sx={{ pl: 2 }}
+            onClick={() => navigate("/advancerequest")}
+            selected={location.pathname === "/advancerequest"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="Advance Request" />
+          </ListItemButton>
         </Box>
       </Drawer>
 

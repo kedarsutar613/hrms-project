@@ -308,40 +308,52 @@ function SalaryTemplate() {
   };
 
 
+const handleEdit = async (salary) => {
+  if (salaryComponents.length === 0) {
+    await fetchSalary();
+  }
 
-  const handleEdit = async (salary) => {
-    // If salaryComponents is empty, fetch first
-    if (salaryComponents.length === 0) {
-      await fetchSalary(); // fetch and set salaryComponents
-    }
+  console.log("🧾 Editing salary template:", salary);
+  console.log("💾 Salary Components in state:", salaryComponents);
 
-    // Map components with names
-    const mappedItems = (salary.components || []).map((c) => {
-      const comp = salaryComponents.find((s) => s._id === c.component);
-      return {
-        componentId: c.component,
-        componentName: comp ? comp.componentName : "",
-        componentType: comp ? comp.type : "",
-        percentageOfGross: c.percentageOfGross,
-        fixedValue: c.fixedValue,
-      };
-    });
+  // Map each component from API into the table
+  const mappedItems = (salary.components || []).map((c) => {
+    // Handle both: if c.component is object or string
+    const comp =
+      typeof c.component === "object"
+        ? c.component
+        : salaryComponents.find((s) => s._id === c.component);
 
-    setItems(mappedItems);
+    return {
+      componentId: comp?._id || c.component,
+      componentName: comp?.componentName || "",
+      componentType: comp?.type || "",
+      basedOn: c.basedOn || comp?.basedOn || "Gross", // ✅ restore basedOn
+      percentage: c.percentage || "", // ✅ correct field name
+      fixedValue: c.fixedValue || "",
+      status: "Active",
+    };
+  });
 
-    setFormData({
-      templateName: salary.templateName,
-      applicableFor: Array.isArray(salary.applicableFor)
-        ? salary.applicableFor[0]
-        : salary.applicableFor,
-      totalGross: salary.totalGross,
-      templateDate: salary.effectiveFrom,
-      status: salary.status,
-    });
+  console.log("✅ Mapped Items:", mappedItems);
 
-    setEditId(salary._id);
-    setOpenListModal(false);
-  };
+  setItems(mappedItems);
+
+  setFormData({
+    templateName: salary.templateName || "",
+    applicableFor: Array.isArray(salary.applicableFor)
+      ? salary.applicableFor[0]?._id || salary.applicableFor[0]
+      : salary.applicableFor,
+    basicPercentage: salary.basicPercentage || "",
+    totalGross: salary.totalGross || "",
+    templateDate: salary.effectiveFrom || "",
+    status: salary.status || "Inactive",
+  });
+
+  setEditId(salary._id);
+  setOpenListModal(false);
+};
+
 
 
   const handleDelete = async (id) => {
@@ -624,7 +636,7 @@ function SalaryTemplate() {
                 </Grid>
               </Grid>
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={4} mt={-60} ml={90}>
               <Card variant="outlined" sx={{ backgroundColor: '#f5f5f5' }}>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>Calculation Example</Typography>

@@ -35,6 +35,8 @@ const Salary = () => {
     basedOn: "",
     taxable: false,
     status: false,
+    isESICApplicable:false,
+    isPFApplicable:false,
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -73,7 +75,7 @@ const Salary = () => {
     type: formData.type?.toLowerCase() || "",
     basedOn: formData.basedOn?.toLowerCase() || "",
     isPFApplicable: formData.isPFApplicable || false,
-    isESICApplicable: formData.isESICApplicable || false,
+   isESICApplicable: item.isESICApplicable || item.isESIApplicable || false,
     status: formData.status ? "Active" : "Inactive",
   };
 
@@ -123,7 +125,7 @@ const fetchSalaryList = async () => {
     setLoading(true);
     const res = await salaryService.getSalaryComponents();
 
-  
+   console.log("res",res)
     if (res && Array.isArray(res.data)) {
       setSalaryList(res.data);
     } else if (Array.isArray(res)) {
@@ -139,18 +141,19 @@ const fetchSalaryList = async () => {
   }
 };
 
-  // Handle Edit click
-  const handleEdit = (item) => {
-    setFormData({
-      componentName: item.componentName,
-      type: item.type,
-      basedOn: item.basedOn,
-      taxable: item.taxable,
-      status: item.status === "Active",
-    });
-    setEditId(item._id);
-    setOpenListModal(false);
-  };
+const handleEdit = (item) => {
+  setFormData({
+    componentName: item.componentName || "",
+    type: item.type || "",
+    basedOn: item.basedOn || "",
+    taxable: item.taxable || false,
+    isPFApplicable: item.isPFApplicable || false,
+  isESICApplicable: item.isESICApplicable || item.isESIApplicable || false,
+    status: item.status === "Active", // Convert "Active" to true
+  });
+  setEditId(item._id);
+  setOpenListModal(false);
+};
 
 
 const handleDelete = async (_id) => {
@@ -252,7 +255,7 @@ const handleDelete = async (_id) => {
       <MenuItem value="">Select Option</MenuItem>
       <MenuItem value="Basic">Basic</MenuItem>
       <MenuItem value="Gross">Gross</MenuItem>
-      <MenuItem value="Net">Fixed</MenuItem>
+      
     </TextField>
   </Grid>
 </Grid>
@@ -327,6 +330,8 @@ const handleDelete = async (_id) => {
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Type</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Based On</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Taxable</TableCell>
+    <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Is PFApplicable</TableCell>
+     <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Is ESIApplicable</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Status</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }} align="center">
     Actions
@@ -348,6 +353,8 @@ const handleDelete = async (_id) => {
                     <TableCell>{item.type}</TableCell>
                     <TableCell>{item.basedOn}</TableCell>
                     <TableCell>{item.taxable ? "Yes" : "No"}</TableCell>
+                    <TableCell>{item.isPFApplicable ? "Yes" : "No"}</TableCell>
+                    <TableCell>{item.isESIApplicable ? "Yes" : "No"}</TableCell>
                     <TableCell>{item.status}</TableCell>
                     <TableCell align="center">
                       <IconButton color="primary" onClick={() => handleEdit(item)}>

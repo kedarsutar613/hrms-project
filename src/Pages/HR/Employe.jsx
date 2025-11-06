@@ -134,6 +134,7 @@ const initialCompanyData = {
   basicFixed: 0,
   isPFApplicable: false,
   isESICApplicable: false,
+  addBasicToPf: true,
 };
 
 
@@ -177,7 +178,8 @@ const Employee = () => {
       }));
     } else {
       setEmployData((prev) => {
-        const updated = { ...prev, [name]: value };
+        const isCheckbox = type === 'checkbox';
+        const updated = { ...prev, [name]: isCheckbox ? e.target.checked : value };
         let monthlySalary = parseFloat(prev.monthlySalary) || 0;
 
 
@@ -193,42 +195,74 @@ const Employee = () => {
           updated.monthlySalary = monthlySalary;
         }
 
-        // ESIC Calculation: only if monthly salary is <= 21000
-        if (monthlySalary > 0 && monthlySalary <= 21000) {
-          updated.employeeESICMonthly = Math.round(monthlySalary * 0.0075);
-          updated.employerESICMonthly = Math.round(monthlySalary * 0.0325);
-        } else {
-          updated.employeeESICMonthly = 0;
-          updated.employerESICMonthly = 0;
-        }
-        updated.employeeESICAnnually = (updated.employeeESICMonthly || 0) * 12;
-        updated.employerESICAnnually = (updated.employerESICMonthly || 0) * 12;
-
-        const monthlySalaryForPF = monthlySalary;
-        let monthlyBasic = 0;
+        const addBasicToPf = name === 'addBasicToPf' ? e.target.checked : prev.addBasicToPf;
         const templateId = name === "salaryTemplate" ? value : prev.salaryTemplate;
+        const selectedTemplateObj = salaryTemplates.find(t => t._id === templateId);
 
-        if (templateId && monthlySalaryForPF > 0) {
-          const selectedTemplate = salaryTemplates.find(t => t._id === templateId);
-          const basicPercentage = selectedTemplate ? parseFloat(selectedTemplate.basicPercentage) || 0 : 0;
-          monthlyBasic = Math.round(monthlySalaryForPF * (basicPercentage / 100));
+        let pfEligibleSalary = 0;
+        let esicEligibleSalary = 0;
+        let monthlyBasic = 0;
+
+        if (selectedTemplateObj && monthlySalary > 0) {
+          const basicPercentage = parseFloat(selectedTemplateObj.basicPercentage) || 0;
+          monthlyBasic = (monthlySalary * basicPercentage) / 100;
+
+          if (addBasicToPf) {
+            pfEligibleSalary += monthlyBasic;
+          }
+
+          selectedTemplateObj.components.forEach(c => {
+            let componentValue = 0;
+            const percentage = parseFloat(c.percentage) || 0;
+            if (c.basedOn?.toLowerCase() === 'basic') {
+              componentValue = (monthlyBasic * percentage) / 100;
+            } else { // Default to Gross
+              componentValue = (monthlySalary * percentage) / 100;
+            }
+
+            if (c.component?.isPFApplicable) {
+              pfEligibleSalary += componentValue;
+            }
+            if (c.component?.isESIApplicable) {
+              esicEligibleSalary += componentValue;
+            }
+          });
         }
 
-        updated.basicFixed = monthlyBasic;
+        updated.basicFixed = Math.round(monthlyBasic);
 
-        // PF Calculation
-        if (monthlyBasic > 0) {
+        // PF Calculation based on isPFApplicable components
+        if (pfEligibleSalary > 0) {
+          const pfLimit = companySettings.pfLimit || 15000;
+          const pfBase = Math.min(pfEligibleSalary, pfLimit);
+          const pfAmount = Math.round(pfBase * 0.12);
+          updated.employeePFMonthly = pfAmount;
+          updated.employerPFMonthly = pfAmount;
+        } else {
+          // Fallback to basic if no components are marked for PF
           const pfLimit = companySettings.pfLimit || 15000;
           const pfEligibleAmount = Math.min(monthlyBasic, pfLimit);
           const pfAmount = Math.round(pfEligibleAmount * 0.12);
           updated.employeePFMonthly = pfAmount;
           updated.employerPFMonthly = pfAmount;
-        } else {
-          updated.employeePFMonthly = 0;
-          updated.employerPFMonthly = 0;
         }
         updated.employeePFAnnually = (updated.employeePFMonthly || 0) * 12;
         updated.employerPFAnnually = (updated.employerPFMonthly || 0) * 12;
+
+        // ESIC Calculation based on isESICApplicable components
+        const totalForESICCheck = monthlySalary - esicEligibleSalary;
+
+        if (totalForESICCheck > 0 && totalForESICCheck <= 21000 && esicEligibleSalary > 0) {
+          updated.employeeESICMonthly = Math.floor((totalForESICCheck * 0.75) / 100);
+          updated.employerESICMonthly = Math.floor((totalForESICCheck * 3.25) / 100);
+        } else {
+          updated.employeeESICMonthly = 0;
+          updated.employerESICMonthly = 0;
+        }
+        // console.log(employeeESICMonthly);
+        // console.log(employerESICMonthly);
+        updated.employeeESICAnnually = (updated.employeeESICMonthly || 0) * 12;
+        updated.employerESICAnnually = (updated.employerESICMonthly || 0) * 12;
 
         // Rename old fields to new monthly fields for consistency
         updated.employeePF = updated.employeePFMonthly;
@@ -237,14 +271,20 @@ const Employee = () => {
         updated.employerESIC = updated.employerESICMonthly;
 
         const yearlySalary = parseFloat(updated.yearlySalary) || 0;
-        const employerPf = parseFloat(updated.employerPFAnnually) || 0;
+        const employerPfAnnually = parseFloat(updated.employerPFAnnually) || 0;
         const employerESIC = parseFloat(updated.employerESICAnnually) || 0;
         const employerMlwf = parseFloat(updated.employerMlwf) || 0;
 
-        updated.ctc = Math.round(
-          yearlySalary + employerPf + employerESIC + employerMlwf
-        );
+        let ctc = yearlySalary + employerMlwf;
 
+        if (config?.pfAddToCTC !== false) {
+          ctc += employerPfAnnually;
+        }
+        if (config?.esicAddToCTC !== false) {
+          ctc += employerESIC;
+        }
+
+        updated.ctc = Math.round(ctc);
         return updated;
       });
 
@@ -2594,7 +2634,7 @@ const Employee = () => {
             Template: {selectedTemplate.templateName}
           </Typography>
           <Typography variant="body2">
-            Basic %: {selectedTemplate.basicPercentage || 0}%
+            Basic : {selectedTemplate.basicPercentage || 0}%
           </Typography>
         </Box>
       )}
@@ -2608,6 +2648,10 @@ const Employee = () => {
                 <TableRow>
                   <TableCell sx={{ fontWeight: "bold" }}>Component Name</TableCell>
                   <TableCell sx={{ fontWeight: "bold" }}>Based On</TableCell>
+                  <TableCell sx={{ fontWeight: "bold" }}>Is ESICApplicable</TableCell>
+                  <TableCell sx={{ fontWeight: "bold" }}>Is PFApplicable</TableCell>
+
+
                   <TableCell sx={{ fontWeight: "bold" }}>Percentage</TableCell>
                 </TableRow>
 
@@ -2617,6 +2661,8 @@ const Employee = () => {
                       {c.component?.componentName || "—"}
                     </TableCell>
                     <TableCell>{c.basedOn || "—"}</TableCell>
+                     <TableCell>{c.isESIApplicable ? "Yes" : "No"}</TableCell>
+    <TableCell>{c.isPFApplicable ? "Yes" : "No"}</TableCell>
                     <TableCell>{c.percentage ? `${c.percentage}%` : "—"}</TableCell>
                   </TableRow>
                 ))}
@@ -2644,10 +2690,10 @@ const Employee = () => {
                   <Checkbox
                     checked={employData.isPFApplicable}
                     onChange={handleCheckboxChange}
-                    name="isPFApplicable"
+                    name="is Employer PF"
                   />
                 }
-                label="Is PF Applicable"
+                label="Is Employer PF"
               />
             </Grid>
             <Grid item xs={12} sm={3} sx={{ mt: -5, ml: 25 }}>
@@ -2660,6 +2706,18 @@ const Employee = () => {
                   />
                 }
                 label="Is ESIC Applicable"
+              />
+            </Grid>
+            <Grid  sx={{ mt: -5.5, ml: 50 }}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={employData.addBasicToPf}
+                    onChange={handleCheckboxChange}
+                    name="addBasicToPf"
+                  />
+                }
+                label="Add Basic to PF"
               />
             </Grid>
 
@@ -2829,14 +2887,15 @@ const Employee = () => {
             {/* Row 5 - CTC */}
             <TableRow>
               <TableCell>CTC</TableCell>
-              <TableCell colSpan={4}>
+              <TableCell colSpan={4} >
                 <TextField
                   fullWidth
                   type="number"
                   name="ctc"
                   value={employData.ctc || 0}
                   onChange={handleChange}
-                  size="small"
+                  size="small" 
+                  
                 />
               </TableCell>
             </TableRow>
@@ -4020,3 +4079,4 @@ const Employee = () => {
 };
 
 export default Employee;
+
