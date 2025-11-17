@@ -77,5 +77,21 @@ export class GeneratePayrollService extends BaseService {
     }
   };
 
-  
+  // Get advances by employee id
+  getAdvancesByEmployeeId = async (employeeId) => {
+    return this.callApi(
+      `${this.resourceUrl}/advances/employee/${employeeId}`,
+      "GET",
+      this.headers
+    );
+  };
+
+  // Get attendance by employee id
+  getAttendanceByEmployeeId = async (employeeId) => {
+    return this.callApi(
+      `${this.resourceUrl}/attendance/employee/${employeeId}`,
+      "GET",
+      this.headers
+    );
+  };
 }

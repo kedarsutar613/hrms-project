@@ -14,7 +14,7 @@ import {
   Paper,
   MenuItem,
   Dialog,
- Autocomplete,
+  Autocomplete,
 } from "@mui/material";
 import { QuotationService } from "../../API/SuperAdmin/quatation.service";
 import { CompanyService } from "../../API/SuperAdmin/Company.Service";
@@ -22,19 +22,20 @@ import { Add as AddIcon, Edit as EditIcon, Delete as DeleteIcon } from "@mui/ico
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
-
+import { FirmMasterService } from "../../API/SuperAdmin/Firm.Service";
+import { DataGrid } from "@mui/x-data-grid";
 const quotationService = new QuotationService();
 const companyService = new CompanyService();
+const firmService = new FirmMasterService();
 
 const QuotationMasterPage = () => {
   const [quotationData, setQuotationData] = useState({
     clientName: "",
     contactPerson: "",
-    contactPersonEmail:"",
-    contactPersonPhone:"",
+    contactPersonEmail: "",
+    contactPersonPhone: "",
     quotationStatus: "",
-    quotationDate: new Date().toISOString().split("T")[0], 
+    quotationDate: new Date().toISOString().split("T")[0],
     expiryDate: new Date().toISOString().split("T")[0],
     taxPercentage: "",
   });
@@ -48,7 +49,7 @@ const QuotationMasterPage = () => {
   const [companies, setCompanies] = useState([]);
   const [openListModal, setOpenListModal] = useState(false);
   const [selectedQuotation, setSelectedQuotation] = useState(null);
-
+const [firms, setFirms] = useState([]);
   const handleAddRow = () => {
     setItems([
       ...items,
@@ -71,14 +72,32 @@ const QuotationMasterPage = () => {
   };
 
 
+  const fetchFirms = async () => {
+    try {
+      const response = await firmService.getFirm();
+      console.log("Full response:", response);
+
+
+      const data = response?.data || response;
+
+
+      setFirms(Array.isArray(data) ? data : [data]);
+    } catch (err) {
+      console.error("Error fetching firms:", err);
+    }
+  };
+
+
   useEffect(() => {
     fetchQuotations();
     fetchCompanies();
+    fetchFirms();
   }, []);
 
   const fetchQuotations = async () => {
     try {
       const response = await quotationService.getQuotations();
+      console.log("Quotation response:", response);
       const data = response?.data || response;
       setQuotations(data);
       console.log("dd", data)
@@ -90,7 +109,7 @@ const QuotationMasterPage = () => {
     const { name, value } = e.target;
     setQuotationData((prev) => ({
       ...prev,
-      [name]: value, 
+      [name]: value,
     }));
   };
 
@@ -107,75 +126,151 @@ const QuotationMasterPage = () => {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
       const payload = {
-        clientName: quotationData.clientName,
+        client: quotationData.clientName,   // companyId
         contactPerson: quotationData.contactPerson,
-        contactPersonEmail: quotationData.contactPersonEmail,
-        contactPersonPhone: quotationData.contactPersonPhone,
-        quotationStatus: quotationData.quotationStatus,
+        email: quotationData.contactPersonEmail,
+        phone: quotationData.contactPersonPhone,
+        status: quotationData.quotationStatus,
         quotationDate: quotationData.quotationDate
-          ? new Date(quotationData.quotationDate).toISOString().split("T")[0]
+          ? new Date(quotationData.quotationDate).toISOString()
           : null,
         expiryDate: quotationData.expiryDate
-          ? new Date(quotationData.expiryDate).toISOString().split("T")[0]
+          ? new Date(quotationData.expiryDate).toISOString()
           : null,
-        taxPercentage: Number(quotationData.taxPercentage),
+
+        // Items as required by backend
         items: items.map(item => ({
           productOrServiceName: item.productOrServiceName,
           unit: item.unit,
           rate: Number(item.rate),
           quantity: Number(item.quantity),
           amount: Number(item.amount),
-        })),
+          tax: Number(item.tax)   // tax is inside each item
+        }))
       };
 
-        if (editId) {
+      // Update or Add
+      if (editId) {
         await quotationService.updateQuotation(editId, payload);
         toast.success("Quotation updated successfully!");
-
         setEditId(null);
       } else {
         await quotationService.addQuotation(payload);
         toast.success("Quotation added successfully!");
-
       }
 
       // Reset form
       setQuotationData({
         clientName: "",
-       contactPerson: "",
-       contactPersonEmail:"",
-       contactPersonPhone:"",
+        contactPerson: "",
+        contactPersonEmail: "",
+        contactPersonPhone: "",
         quotationStatus: "",
         quotationDate: "",
         expiryDate: "",
-        taxPercentage: "",
+        taxPercentage: ""
       });
-      setItems([{ productOrServiceName: "", unit: "", rate: "", quantity: "", amount: "" }]);
+
+      setItems([
+        { productOrServiceName: "", unit: "", rate: "", quantity: "", amount: "", tax: "" }
+      ]);
+
       fetchQuotations();
     } catch (err) {
       console.error("Error saving quotation:", err.response?.data || err.message);
     }
   };
+const quotationColumns = [
+  {
+    field: "clientName",
+    headerName: "Client Name",
+    flex: 1,
+   
+    headerClassName: "header-style",
+  },
+
+  {
+    field: "status",
+    headerName: "Status",
+    flex: 1,
+   
+    headerClassName: "header-style",
+  },
+
+  {
+    field: "quotationDate",
+    headerName: "Quotation Date",
+    flex: 1,
+   
+    headerClassName: "header-style",
+  },
+
+  {
+    field: "actions",
+    headerName: "Action",
+    flex: 1,
+    sortable: false,
+    renderCell: (params) => (
+      <>
+        <Button onClick={() => handleEdit(params.row)}>
+          <EditIcon />
+        </Button>
+
+        <Button onClick={() => handleDelete(params.row._id)}>
+          <DeleteIcon />
+        </Button>
+
+        <Button onClick={() => setSelectedQuotation(params.row)}>
+          <VisibilityIcon />
+        </Button>
+      </>
+    ),
+    headerClassName: "header-style",
+  },
+];
 
 
 
-  const handleEdit = (quotation) => {
-    setQuotationData({
-      clientName: quotation.clientName,
-    contactPerson: quotation.contactPerson,
-    contactPersonEmail:quotation.contactPersonEmail,
-    contactPersonPhone:quotation.contactPersonPhone,
-      quotationStatus: quotation.quotationStatus,
-      quotationDate: quotation.quotationDate,
-      expiryDate: quotation.expiryDate,
-      taxPercentage: quotation.taxPercentage,
-    });
-    setItems(quotation.items || [{ productOrServiceName: "", unit: "", rate: "", quantity: "", amount: "" }]);
-    setEditId(quotation._id);
-    setOpenListModal(false); 
-  };
+
+const handleEdit = (quotation) => {
+  setQuotationData({
+    clientName: quotation.client?._id || "", // store client ID
+    contactPerson: quotation.client?.clientName || "",
+    contactPersonEmail: quotation.client?.email || "",
+    contactPersonPhone: quotation.client?.phone || "",
+    quotationStatus: quotation.status || "",
+    quotationDate: quotation.quotationDate?.split("T")[0] || "",
+    expiryDate: quotation.expiryDate?.split("T")[0] || "",
+    taxPercentage: quotation.taxPercentage || "",
+  });
+
+  setItems(
+    quotation.items?.map((item) => ({
+      productOrServiceName: item.productOrServiceName,
+      unit: item.unit,
+      rate: item.rate,
+      quantity: item.quantity,
+      amount: item.amount,
+      tax: item.tax,
+    })) || [
+      {
+        productOrServiceName: "",
+        unit: "",
+        rate: "",
+        quantity: "",
+        amount: "",
+        tax: "",
+      },
+    ]
+  );
+
+  setEditId(quotation._id);
+  setOpenListModal(false);
+};
+
 
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this quotation?")) {
@@ -204,60 +299,62 @@ const QuotationMasterPage = () => {
       <Paper elevation={3} sx={{ p: 3 }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} mb={2}>
-           <Grid item xs={12} sm={6}>
-  <label
-    htmlFor="firmName"
-    style={{ marginBottom: "8px", display: "block" }}
-  >
-    Client Name
-  </label>
+            <Grid item xs={12} sm={6}>
+              <label
+                htmlFor="firmName"
+                style={{ marginBottom: "8px", display: "block" }}
+              >
+                Client Name
+              </label>
 
-  <Autocomplete
-    freeSolo                   // ✅ Allows typing custom value
-    id="firmName"
-    options={companies.map((company) => ({
-      label: company.name,
-      value: company._id,
-    }))}
-    getOptionLabel={(option) =>
-      typeof option === "string" ? option : option.label
+       <Autocomplete
+  id="clientName"
+  options={firms.map((firm) => ({
+    label: firm.clientName,
+    value: firm._id,
+    full: firm,
+  }))}
+  getOptionLabel={(option) =>
+    typeof option === "string" ? option : option.label
+  }
+  value={
+    firms.find((f) => f._id === quotationData.clientName)?.clientName ||
+    quotationData.clientName ||
+    ""
+  }
+  onChange={(event, newValue) => {
+    if (newValue?.full) {
+      setQuotationData((prev) => ({
+        ...prev,
+        clientName: newValue.full._id,  // store ID
+      
+      }));
+    } else {
+      setQuotationData((prev) => ({ ...prev, clientName: "" }));
     }
-    value={
-      companies.find((c) => c._id === quotationData.clientName)?.name ||
-      quotationData.clientName ||
-      ""
-    }
-    onChange={(event, newValue) => {
-      if (typeof newValue === "string") {
-        setQuotationData((prev) => ({ ...prev, clientName: newValue }));
-      } else if (newValue && newValue.value) {
-        setQuotationData((prev) => ({ ...prev, clientName: newValue.value }));
-      } else {
-        setQuotationData((prev) => ({ ...prev, clientName: "" }));
-      }
-    }}
-    onInputChange={(event, newInputValue) => {
-      // Updates value while typing manually
-      setQuotationData((prev) => ({ ...prev, clientName: newInputValue }));
-    }}
-    renderInput={(params) => (
-      <TextField
-        {...params}
-        variant="outlined"
-        sx={{
-          width: "330px",
-          "& .MuiInputBase-root": { height: "40px" },
-          "& .MuiOutlinedInput-input": { padding: "8px" },
-        }}
-      />
-    )}
-  />
-</Grid>
+  }}
+  onInputChange={(event, newInputValue) => {
+    setQuotationData((prev) => ({ ...prev, clientName: newInputValue }));
+  }}
+  renderInput={(params) => (
+    <TextField
+      {...params}
+      variant="outlined"
+      sx={{
+        width: "330px",
+        "& .MuiInputBase-root": { height: "40px" },
+        "& .MuiOutlinedInput-input": { padding: "8px" },
+      }}
+    />
+  )}
+/>
+
+            </Grid>
 
 
             <Grid item xs={12} sm={6}>
               <label htmlFor="contactPerson" style={{ marginBottom: "8px", display: "block" }}>
-              Contact Person
+                Contact Person
               </label>
               <TextField
                 id="contactPerson"
@@ -271,7 +368,7 @@ const QuotationMasterPage = () => {
 
             <Grid item xs={12} sm={6}>
               <label htmlFor="contactPersonEmail" style={{ marginBottom: "8px", display: "block" }}>
-              Email
+                Email
               </label>
               <TextField
                 id="contactPersonEmail"
@@ -282,9 +379,9 @@ const QuotationMasterPage = () => {
                 sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" }, "& .MuiOutlinedInput-input": { padding: "8px" } }}
               />
             </Grid>
-<Grid item xs={12} sm={6}>
+            <Grid item xs={12} sm={6}>
               <label htmlFor="contactPersonPhone" style={{ marginBottom: "8px", display: "block" }}>
-              Phone Number
+                Phone Number
               </label>
               <TextField
                 id="contactPersonPhone"
@@ -296,29 +393,29 @@ const QuotationMasterPage = () => {
               />
             </Grid>
             <Grid item xs={12} sm={6}>
-  <label htmlFor="quotationStatus" style={{ marginBottom: "8px", display: "block" }}>
-    Status
-  </label>
-  <TextField
-    select
-    id="quotationStatus"
-    name="quotationStatus"
-    value={quotationData.quotationStatus || ""}
-    onChange={handleChange}
-    variant="outlined"
-    sx={{
-      width: "330px",
-      "& .MuiInputBase-root": { height: "40px" },
-      "& .MuiOutlinedInput-input": { padding: "8px" },
-    }}
-  >
-    {["New", "Sent", "Accepted", "Rejected", "Invoiced"].map((status) => (
-      <MenuItem key={status} value={status}>
-        {status}
-      </MenuItem>
-    ))}
-  </TextField>
-</Grid>
+              <label htmlFor="quotationStatus" style={{ marginBottom: "8px", display: "block" }}>
+                Status
+              </label>
+              <TextField
+                select
+                id="quotationStatus"
+                name="quotationStatus"
+                value={quotationData.quotationStatus || ""}
+                onChange={handleChange}
+                variant="outlined"
+                sx={{
+                  width: "330px",
+                  "& .MuiInputBase-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                }}
+              >
+                {["New", "Sent", "Accepted", "Rejected", "Invoiced"].map((status) => (
+                  <MenuItem key={status} value={status}>
+                    {status}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
 
 
             <Grid item xs={12} sm={6}>
@@ -347,7 +444,7 @@ const QuotationMasterPage = () => {
                 name="expiryDate"
                 type="date"
                 value={quotationData.expiryDate || ""}
-                onChange={handleChange}               
+                onChange={handleChange}
                 variant="outlined"
                 sx={{
                   width: "330px",
@@ -383,101 +480,101 @@ const QuotationMasterPage = () => {
 
           </Grid>
 
-     <TableContainer>
-  <Table>
-    <TableHead>
-      <TableRow>
-        <TableCell>Product/Service Name</TableCell>
-        <TableCell>Unit</TableCell>
-        <TableCell>Rate</TableCell>
-        <TableCell>Quantity</TableCell>
-        <TableCell>Amount</TableCell>
-        <TableCell>GST (%)</TableCell>
-      </TableRow>
-    </TableHead>
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Product/Service Name</TableCell>
+                  <TableCell>Unit</TableCell>
+                  <TableCell>Rate</TableCell>
+                  <TableCell>Quantity</TableCell>
+                  <TableCell>Amount</TableCell>
+                  <TableCell>GST (%)</TableCell>
+                </TableRow>
+              </TableHead>
 
-    <TableBody>
-      {items.map((item, index) => (
-        <TableRow key={index}>
-          <TableCell>
-            <TextField
-              value={item.productOrServiceName}
-              onChange={(e) =>
-                handleItemChange(index, "productOrServiceName", e.target.value)
-              }
-              variant="outlined"
-              size="small"
-            />
-          </TableCell>
+              <TableBody>
+                {items.map((item, index) => (
+                  <TableRow key={index}>
+                    <TableCell>
+                      <TextField
+                        value={item.productOrServiceName}
+                        onChange={(e) =>
+                          handleItemChange(index, "productOrServiceName", e.target.value)
+                        }
+                        variant="outlined"
+                        size="small"
+                      />
+                    </TableCell>
 
-          <TableCell>
-            <TextField
-              value={item.unit}
-              onChange={(e) =>
-                handleItemChange(index, "unit", e.target.value)
-              }
-              variant="outlined"
-              size="small"
-            />
-          </TableCell>
+                    <TableCell>
+                      <TextField
+                        value={item.unit}
+                        onChange={(e) =>
+                          handleItemChange(index, "unit", e.target.value)
+                        }
+                        variant="outlined"
+                        size="small"
+                      />
+                    </TableCell>
 
-          <TableCell>
-            <TextField
-              type="number"
-              value={item.rate}
-              onChange={(e) =>
-                handleItemChange(index, "rate", e.target.value)
-              }
-              variant="outlined"
-              size="small"
-            />
-          </TableCell>
+                    <TableCell>
+                      <TextField
+                        type="number"
+                        value={item.rate}
+                        onChange={(e) =>
+                          handleItemChange(index, "rate", e.target.value)
+                        }
+                        variant="outlined"
+                        size="small"
+                      />
+                    </TableCell>
 
-          <TableCell>
-            <TextField
-              type="number"
-              value={item.quantity}
-              onChange={(e) =>
-                handleItemChange(index, "quantity", e.target.value)
-              }
-              variant="outlined"
-              size="small"
-            />
-          </TableCell>
+                    <TableCell>
+                      <TextField
+                        type="number"
+                        value={item.quantity}
+                        onChange={(e) =>
+                          handleItemChange(index, "quantity", e.target.value)
+                        }
+                        variant="outlined"
+                        size="small"
+                      />
+                    </TableCell>
 
-          <TableCell>
-            <TextField
-              value={item.amount}
-              InputProps={{ readOnly: true }}
-              variant="outlined"
-              size="small"
-            />
-          </TableCell>
+                    <TableCell>
+                      <TextField
+                        value={item.amount}
+                        InputProps={{ readOnly: true }}
+                        variant="outlined"
+                        size="small"
+                      />
+                    </TableCell>
 
-          <TableCell>
-            <TextField
-              type="number"
-              value={item.tax || ""}
-              onChange={(e) =>
-                handleItemChange(index, "tax", e.target.value)
-              }
-              variant="outlined"
-              size="small"
-            />
-          </TableCell>
-        </TableRow>
-      ))}
+                    <TableCell>
+                      <TextField
+                        type="number"
+                        value={item.tax || ""}
+                        onChange={(e) =>
+                          handleItemChange(index, "tax", e.target.value)
+                        }
+                        variant="outlined"
+                        size="small"
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
 
-      <TableRow>
-        <TableCell colSpan={6}>
-          <Button variant="outlined" onClick={handleAddRow}>
-            + Add New
-          </Button>
-        </TableCell>
-      </TableRow>
-    </TableBody>
-  </Table>
-</TableContainer>
+                <TableRow>
+                  <TableCell colSpan={6}>
+                    <Button variant="outlined" onClick={handleAddRow}>
+                      + Add New
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
 
 
           <Button type="submit" variant="contained" color="primary" sx={{ mt: 2 }}>
@@ -485,49 +582,35 @@ const QuotationMasterPage = () => {
           </Button>
         </form>
       </Paper>
-      <Dialog open={openListModal} onClose={() => setOpenListModal(false)} maxWidth="md" fullWidth>
-        <Box p={3}>
-          <Typography variant="h6" mb={2}>
-            All Quotations
-          </Typography>
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Client Name</TableCell>
-                  <TableCell>Owner</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Quotation Date</TableCell>
-                  <TableCell>Action</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {quotations.map((q) => (
-                  <TableRow key={q._id}>
-                    <TableCell>{q.clientName?.name}</TableCell>
-                    <TableCell>{q.quotationOwner}</TableCell>
-                    <TableCell>{q.quotationStatus}</TableCell>
-                    <TableCell>{q.quotationDate}</TableCell>
-                    <TableCell>
-                      <Button onClick={() => handleEdit(q)}>
-                        <EditIcon />
-                      </Button>
-                      <Button onClick={() => handleDelete(q._id)} >
-                        <DeleteIcon />
-                      </Button>
-                      <Button onClick={() => setSelectedQuotation(q)} >
-                        <VisibilityIcon />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+   <Dialog
+  open={openListModal}
+  onClose={() => setOpenListModal(false)}
+  maxWidth="md"
+  fullWidth
+>
+  <Box p={3}>
+    <Typography variant="h6" mb={2}>
+      All Quotations
+    </Typography>
 
-
-        </Box>
-      </Dialog>
+    {/* ⭐ DATA GRID ADDED HERE ⭐ */}
+    <div style={{ height: 350, width: "100%" }}>
+      <DataGrid
+        rows={quotations || []}
+        columns={quotationColumns}
+        getRowId={(row) => row._id}
+        pageSizeOptions={[5, 10]}
+        disableRowSelectionOnClick
+        sx={{
+          "& .header-style": {
+            fontWeight: "bold",
+            fontSize: "16px",
+          },
+        }}
+      />
+    </div>
+  </Box>
+</Dialog>
 
       <Dialog open={!!selectedQuotation} onClose={() => setSelectedQuotation(null)} maxWidth="sm" fullWidth>
         <Box p={3}>
@@ -540,16 +623,13 @@ const QuotationMasterPage = () => {
                 <TableBody>
                   <TableRow>
                     <TableCell><b>Client Name</b></TableCell>
-                    <TableCell>{selectedQuotation.clientName?.name || "-"}</TableCell>
+                    <TableCell>{selectedQuotation.client.clientName|| "-"}</TableCell>
 
                   </TableRow>
-                  <TableRow>
-                    <TableCell><b>Owner</b></TableCell>
-                    <TableCell>{selectedQuotation.quotationOwner}</TableCell>
-                  </TableRow>
+                  
                   <TableRow>
                     <TableCell><b>Status</b></TableCell>
-                    <TableCell>{selectedQuotation.quotationStatus}</TableCell>
+                    <TableCell>{selectedQuotation.status}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell><b>Quotation Date</b></TableCell>
@@ -559,10 +639,7 @@ const QuotationMasterPage = () => {
                     <TableCell><b>Expiry Date</b></TableCell>
                     <TableCell>{selectedQuotation.expiryDate}</TableCell>
                   </TableRow>
-                  <TableRow>
-                    <TableCell><b>Tax %</b></TableCell>
-                    <TableCell>{selectedQuotation.taxPercentage}</TableCell>
-                  </TableRow>
+                 
                   {selectedQuotation.items?.map((item, idx) => (
                     <React.Fragment key={idx}>
                       <TableRow>
@@ -573,6 +650,10 @@ const QuotationMasterPage = () => {
                         <TableCell>Unit</TableCell>
                         <TableCell>{item.unit}</TableCell>
                       </TableRow>
+                       <TableRow>
+                    <TableCell>Tax %</TableCell>
+                    <TableCell>{item.tax}</TableCell>
+                  </TableRow>
                       <TableRow>
                         <TableCell>Rate</TableCell>
                         <TableCell>{item.rate}</TableCell>

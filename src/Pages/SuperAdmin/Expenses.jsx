@@ -62,6 +62,7 @@ const Expenses = () => {
   const fetchFirms = async () => {
     try {
       const response = await firmService.getFirm();
+      console.log("Firm response:", response);
       const data = response?.data || response;
       const firmsArray = Array.isArray(data) ? data : [data];
       setFirms(firmsArray);
@@ -77,6 +78,7 @@ const Expenses = () => {
   const fetchExpenses = async () => {
     try {
       const response = await expensesService.getexpenses();
+      console.log("Expenses response:", response);
       const data = response?.data || response;
       const expensesArray = Array.isArray(data) ? data : [data];
       setExpenses(expensesArray);
@@ -90,8 +92,23 @@ const Expenses = () => {
   console.log("dd", expenses);
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    if (name === "firm") {
+      const selectedFirm = firms.find((f) => f._id === value);
+      if (selectedFirm) {
+        setFormData((prev) => ({
+          ...prev,
+          firm: value,
+          companyName: selectedFirm.companyName || "",
+          gstin: selectedFirm.gstin || "",
+        }));
+        return;
+      }
+    }
+
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
+
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -176,99 +193,267 @@ const Expenses = () => {
   };
 
   return (
-    <Box p={3}>
-      <Typography variant="h5" mb={2}>
-        {editId ? "Update Expense" : "Add Expense"}
-      </Typography>
-
-      {/* Expense Form */}
-      <form onSubmit={handleSubmit}>
-        <Grid container spacing={2} mb={2}>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              select
-              label="Firm"
-              name="firm"
-              value={formData.firm}
-              onChange={handleChange}
-              fullWidth
-              required
-            >
-              <MenuItem value="" disabled>
-                Select Firm
-              </MenuItem>
-              {firms.map((firm) => (
-                <MenuItem key={firm._id} value={firm._id}>
-                  {firm.firmName}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              label="Category"
-              name="category"
-              value={formData.category}
-              onChange={handleChange}
-              fullWidth
-              required
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              label="Date"
-              name="date"
-              type="date"
-              value={formData.date}
-              onChange={handleChange}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-              required
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              label="Payee"
-              name="payee"
-              value={formData.payee}
-              onChange={handleChange}
-              fullWidth
-              required
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              label="Amount"
-              name="amount"
-              type="number"
-              value={formData.amount}
-              onChange={handleChange}
-              fullWidth
-              required
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <Button variant="outlined" component="label" fullWidth>
-              {formData.receiptPhoto
-                ? "Change Receipt Photo"
-                : "Upload Receipt Photo"}
-              <input type="file" hidden onChange={handleFileChange} />
-            </Button>
-            {formData.receiptPhoto && (
-              <Typography mt={1}>{formData.receiptPhoto.name}</Typography>
-            )}
-          </Grid>
-        </Grid>
-
-        <Button type="submit" variant="contained" color="primary">
+    <Box p={3} mt={-2}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Typography variant="h5">
           {editId ? "Update Expense" : "Add Expense"}
-        </Button>
-      </form>
+        </Typography>
+{/* 
+        <Button
+          variant="outlined"
+          onClick={() => {
+            setView("list");
+          }}
+        >
+          View All Expenses
+        </Button> */}
+      </Box>
+
+      <Paper elevation={3} sx={{ p: 3 }}>
+        <form onSubmit={handleSubmit}>
+          <Grid container spacing={2}>
+
+            <Grid item xs={12} sm={6}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: "6px", mt: -1 }}>
+                <label
+                  htmlFor="firm"
+                  style={{
+                    marginBottom: "6px",
+                    fontWeight: 500,
+                    fontSize: "14px",
+                    color: "#333",
+                  }}
+                >
+                  Firm
+                </label>
+                <TextField
+                  select
+                  id="firm"
+                  name="firm"
+                  value={formData.firm || ""}
+                  onChange={handleChange}
+                  variant="outlined"
+                  sx={{
+                    width: "200px",
+                    "& .MuiOutlinedInput-root": {
+                      height: "40px",
+                      "& fieldset": { borderColor: "#ccc" },
+                      "&:hover fieldset": { borderColor: "#1976d2" },
+                      "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+                    },
+                    "& .MuiOutlinedInput-input": { padding: "8px" },
+                  }}
+                  required
+                >
+                  <MenuItem value="" disabled>
+                    Select Firm
+                  </MenuItem>
+                  {firms.map((firm) => (
+                    <MenuItem key={firm._id} value={firm._id}>
+                      {firm.companyName}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Box>
+            </Grid>
 
 
+            {/* Category */}
+            <Grid item xs={12} sm={6}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: "6px", mt: -1 }}>
+                <label
+                  htmlFor="category"
+                  style={{
+                    marginBottom: "6px",
+                    fontWeight: 500,
+                    fontSize: "14px",
+                    color: "#333",
+                  }}
+                >
+                  Category
+                </label>
+                <TextField
+                  id="category"
+                  name="category"
+                  select
+                  value={formData.category || ""}
+                  onChange={handleChange}
+                  variant="outlined"
+                  sx={{
+                    width: "200px",
+                    "& .MuiOutlinedInput-root": {
+                      height: "40px",
+                      "& fieldset": { borderColor: "#ccc" },
+                      "&:hover fieldset": { borderColor: "#1976d2" },
+                      "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+                    },
+                    "& .MuiOutlinedInput-input": { padding: "8px" },
+                  }}
+                  required
+                >
+                  {[
+                    "Rent",
+                    "Utilities",
+                    "Salaries",
+                    "Marketing",
+                    "Office Supplies",
+                    "Travel",
+                    "Maintenance",
+                    "Other",
+                  ].map((option) => (
+                    <MenuItem key={option} value={option}>
+                      {option}
+                    </MenuItem>
+                  ))}
+                </TextField>
 
+              </Box>
+            </Grid>
 
+            {/* Date */}
+            <Grid item xs={12} sm={6}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: "6px", mt: -1 }}>
+                <label
+                  htmlFor="date"
+                  style={{
+                    marginBottom: "6px",
+                    fontWeight: 500,
+                    fontSize: "14px",
+                    color: "#333",
+                  }}
+                >
+                  Date
+                </label>
+                <TextField
+                  id="date"
+                  name="date"
+                  type="date"
+                  value={formData.date || ""}
+                  onChange={handleChange}
+                  variant="outlined"
+                  sx={{
+                    width: "130px",
+                    "& .MuiOutlinedInput-root": {
+                      height: "40px",
+                      "& fieldset": { borderColor: "#ccc" },
+                      "&:hover fieldset": { borderColor: "#1976d2" },
+                      "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+                    },
+                    "& .MuiOutlinedInput-input": { padding: "8px" },
+                  }}
+                  InputLabelProps={{ shrink: true }}
+                  required
+                />
+              </Box>
+            </Grid>
+
+            {/* Payee */}
+            <Grid item xs={12} sm={6}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: "6px", mt: -1 }}>
+                <label
+                  htmlFor="payee"
+                  style={{
+                    marginBottom: "6px",
+                    fontWeight: 500,
+                    fontSize: "14px",
+                    color: "#333",
+                  }}
+                >
+                  Payee
+                </label>
+                <TextField
+                  id="payee"
+                  name="payee"
+                  value={formData.payee || ""}
+                  onChange={handleChange}
+                  variant="outlined"
+                  sx={{
+                    width: "100px",
+                    "& .MuiOutlinedInput-root": {
+                      height: "40px",
+                      "& fieldset": { borderColor: "#ccc" },
+                      "&:hover fieldset": { borderColor: "#1976d2" },
+                      "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+                    },
+                    "& .MuiOutlinedInput-input": { padding: "8px" },
+                  }}
+                  required
+                />
+              </Box>
+            </Grid>
+
+            {/* Amount */}
+            <Grid item xs={12} sm={6}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: "6px", mt: -1 }}>
+                <label
+                  htmlFor="amount"
+                  style={{
+                    marginBottom: "6px",
+                    fontWeight: 500,
+                    fontSize: "14px",
+                    color: "#333",
+                  }}
+                >
+                  Amount
+                </label>
+                <TextField
+                  id="amount"
+                  name="amount"
+                  type="number"
+                  value={formData.amount || ""}
+                  onChange={handleChange}
+                  variant="outlined"
+                  sx={{
+                    width: "100px",
+                    "& .MuiOutlinedInput-root": {
+                      height: "40px",
+                      "& fieldset": { borderColor: "#ccc" },
+                      "&:hover fieldset": { borderColor: "#1976d2" },
+                      "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+                    },
+                    "& .MuiOutlinedInput-input": { padding: "8px" },
+                  }}
+                  required
+                />
+              </Box>
+            </Grid>
+
+            {/* Receipt Upload */}
+            <Grid item xs={12} sm={6}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: "6px", mt: -1 }}>
+                <label
+                  htmlFor="receipt"
+                  style={{
+                    marginBottom: "6px",
+                    fontWeight: 500,
+                    fontSize: "14px",
+                    color: "#333",
+                  }}
+                >
+                  Receipt Photo
+                </label>
+                <Button variant="outlined" component="label" sx={{ width: "200px" }}>
+                  {formData.receiptPhoto
+                    ? "Change Receipt Photo"
+                    : "Upload Receipt Photo"}
+                  <input type="file" hidden onChange={handleFileChange} />
+                </Button>
+                {formData.receiptPhoto && (
+                  <Typography mt={1}>{formData.receiptPhoto.name}</Typography>
+                )}
+              </Box>
+            </Grid>
+          </Grid>
+
+          <Box mt={3} ml={115}>
+            <Button type="submit" variant="contained" color="primary">
+              {editId ? "Update Expense" : "Add Expense"}
+            </Button>
+          </Box>
+        </form>
+      </Paper>
     </Box>
+
   );
 };
 

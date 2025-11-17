@@ -26,6 +26,7 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import CloseIcon from "@mui/icons-material/Close";
 import { DepartmentService } from "../../API/HR Services/Department.service";
 import { toast, ToastContainer } from "react-toastify";
+import { DataGrid } from "@mui/x-data-grid";
 
 const departmentService = new DepartmentService();
 
@@ -174,6 +175,56 @@ const Departments = () => {
     setSelectedDepartment(department);
   };
 
+  const columns = [
+  {
+    field: "name",
+    headerName: "Department Name",
+    flex: 1,
+    headerClassName: "header-style",
+  },
+  {
+    field: "departmentId",
+    headerName: "Department ID",
+    flex: 1,
+    headerClassName: "header-style",
+  },
+  {
+    field: "description",
+    headerName: "Description",
+    flex: 1,
+    headerClassName: "header-style",
+  },
+  {
+    field: "createdAt",
+    headerName: "Created At",
+    flex: 1,
+    valueGetter: (params) => {
+      const date = params?.row?.createdAt;
+      return date ? new Date(date).toLocaleDateString() : "-";
+    },
+    headerClassName: "header-style",
+  },
+  {
+    field: "actions",
+    headerName: "Actions",
+    flex: 1,
+    sortable: false,
+    renderCell: (params) => (
+      <>
+        <IconButton color="primary" onClick={() => handleEdit(params.row)}>
+          <EditIcon />
+        </IconButton>
+
+        <IconButton color="error" onClick={() => handleDelete(params.row?._id)}>
+          <DeleteIcon />
+        </IconButton>
+      </>
+    ),
+    headerClassName: "header-style",
+  },
+];
+
+
 
 
 
@@ -277,77 +328,39 @@ const Departments = () => {
 
 
 
-      <Dialog
-        open={openListModal}
-        onClose={() => setOpenListModal(false)}
-        maxWidth="lg"
-        fullWidth
-      >
-        <DialogTitle>All Departments</DialogTitle>
-        <DialogContent dividers>
-          <TableContainer component={Paper}>
-            <Table>
-              <TableHead>
-                <TableRow >
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Department Name</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Department ID</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Description</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Created At</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
-                </TableRow>
+<Dialog
+  open={openListModal}
+  onClose={() => setOpenListModal(false)}
+  maxWidth="lg"
+  fullWidth
+>
+  <DialogTitle>All Departments</DialogTitle>
 
-              </TableHead>
-              <TableBody>
-                {Array.isArray(departments) && departments.length > 0 ? (
-                  departments.map((department) => (
-                    <TableRow key={department._id}>
-                      <TableCell>{department.name || "-"}</TableCell>
-                      <TableCell>{department.departmentId || "-"}</TableCell>
-                      <TableCell>{department.description || "-"}</TableCell>
-                      <TableCell>
-                        {department.createdAt
-                          ? new Date(department.createdAt).toLocaleDateString()
-                          : "-"}
-                      </TableCell>
-                      <TableCell>
-                        {/* <IconButton
-                          color="info"
-                          onClick={() => handleView(department)}
-                        >
-                          <VisibilityIcon />
-                        </IconButton> */}
-                        <IconButton
-                          color="primary"
-                          onClick={() => handleEdit(department)}
-                        >
-                          <EditIcon />
-                        </IconButton>
-                        <IconButton
-                          color="error"
-                          onClick={() => handleDelete(department._id)}
-                        >
-                          <DeleteIcon />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={5} align="center">
-                      No departments found
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </DialogContent>
-    <Box display="flex" justifyContent="flex-end" p={2}>
-          <Button onClick={() => setOpenListModal(false)} variant="contained">
-            Close
-          </Button>
-        </Box>    
-      </Dialog>
+  <DialogContent dividers>
+    <div style={{ height: 350, width: "100%" }}>
+      <DataGrid
+        rows={departments || []}
+        columns={columns}
+        getRowId={(row) => row._id}
+        pageSizeOptions={[5, 10, 20]}
+        disableRowSelectionOnClick
+        sx={{
+          "& .header-style": {
+            fontWeight: "bold",
+            fontSize: "18px",
+          },
+        }}
+      />
+    </div>
+  </DialogContent>
+
+  <Box display="flex" justifyContent="flex-end" p={2}>
+    <Button onClick={() => setOpenListModal(false)} variant="contained">
+      Close
+    </Button>
+  </Box>
+</Dialog>
+
 
       <Dialog
         open={!!selectedDepartment}

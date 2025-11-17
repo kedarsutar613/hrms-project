@@ -34,25 +34,25 @@ const steps = ["Basic Info", "Address Info", "Bank & Tax Info"];
 
 const FirmMasterPage = () => {
   const [firmData, setFirmData] = useState({
-    firmName: "",
+    companyName: "",
     clientName: "",
     gstin: "",
     pan: "",
     flat: "",
-    premiseOrBuilding: "",
-    roadStreetLane: "",
-    areaLocation: "",
-    townCityDistrict: "",
+    building: "",
+    road: "",
+    area: "",
+    city: "",
     pincode: "",
     state: "",
-    phoneNumber: "",
+    phone: "",
     email: "",
     currency: "",
     status: "Active",
     bankName: "",
     accountNumber: "",
     ifscCode: "",
-    gstPercentage: 0,
+    gstSlab: 0,
     defaultTax: "",
     otherLicense: "",
     otherDetails: "",
@@ -103,48 +103,50 @@ const FirmMasterPage = () => {
 
   const handleCompanySelect = (e) => {
     const selectedName = e.target.value;
-    const selectedCompany = companies.find((c) => c.name === selectedName);
+
 
     if (selectedCompany) {
       setFirmData((prev) => ({
         ...prev,
-        firmName: selectedCompany.name,
+        companyName: selectedCompany.name,
         gstin: selectedCompany.gstin || "",
         pan: selectedCompany.pan || "",
         flat: selectedCompany.flat || "",
-        premiseOrBuilding: selectedCompany.premiseOrBuilding || "",
-        roadStreetLane: selectedCompany.roadStreetLane || "",
-        areaLocation: selectedCompany.areaLocation || "",
-        townCityDistrict: selectedCompany.townCityDistrict || "",
+        building: selectedCompany.building || "",
+        road: selectedCompany.road || "",
+        area: selectedCompany.area || "",
+        city: selectedCompany.city || "",
         pincode: selectedCompany.pincode || "",
         state: selectedCompany.state || "",
       }));
     } else {
-      setFirmData((prev) => ({ ...prev, firmName: selectedName }));
+      setFirmData((prev) => ({ ...prev, companyName: selectedName }));
     }
   };
 
+
   const resetForm = () => {
     setFirmData({
-      firmName: "",
+      companyName: "",
       clientName: "",
       gstin: "",
       pan: "",
       flat: "",
-      premiseOrBuilding: "",
-      roadStreetLane: "",
-      areaLocation: "",
-      townCityDistrict: "",
+      building: "",
+      road: "",
+      area: "",
+      city: "",
+
       pincode: "",
       state: "",
-      phoneNumber: "",
+      phone: "",
       email: "",
       currency: "",
       status: "Active",
       bankName: "",
       accountNumber: "",
       ifscCode: "",
-      gstPercentage: 0,
+      gstSlab: 0,
       defaultTax: "",
       otherLicense: "",
       otherDetails: "",
@@ -165,12 +167,23 @@ const FirmMasterPage = () => {
       const selectedCompany = companies.find(c => c.name === firmData.firmName);
 
       const payload = {
-        company: selectedCompany ? selectedCompany._id : null,
+        companyName: firmData.companyName,
+        clientName: firmData.clientName,
+        gstSlab: `${firmData.gstSlab}%`,
+        gstin: firmData.gstin,
+        pan: firmData.pan,
+        flat: firmData.flat,
+        building: firmData.building,
+        road: firmData.road,
+        area: firmData.area,
+        city: firmData.city,
+        pincode: firmData.pincode,
+        state: firmData.state,
         bankName: firmData.bankName,
-        gstSlab: `${firmData.gstPercentage}%`,   // build string like "0%", "5%", etc.
         accountNumber: firmData.accountNumber,
         ifscCode: firmData.ifscCode,
-        currency: firmData.currency,
+        phone: firmData.phone,
+        email: firmData.email,
         status: firmData.status,
       };
 
@@ -193,34 +206,35 @@ const FirmMasterPage = () => {
     }
   };
 
-  const handleEdit = (firm) => {
-    setFirmData({
-      firmName: firm.company?.name || "",
-      clientName: firm.clientName || "",
-      gstin: firm.company?.gstin || "",
-      pan: firm.company?.pan || "",
-      flat: firm.company?.flat || "",
-      premiseOrBuilding: firm.company?.premiseOrBuilding || "",
-      roadStreetLane: firm.company?.roadStreetLane || "",
-      areaLocation: firm.company?.areaLocation || "",
-      townCityDistrict: firm.company?.townCityDistrict || "",
-      pincode: firm.company?.pincode || "",
-      state: firm.company?.state || "",
-      phoneNumber: firm.phoneNo || "",
-      email: firm.company?.email || "",
-      currency: firm.currency || "",
-      status: firm.status || "Active",
-      bankName: firm.bankName || "",
-      accountNumber: firm.accountNumber || "",
-      ifscCode: firm.ifsc || "",
-      gstPercentage: firm.gstPercentage || 0,
-      defaultTax: firm.defaultTax || "",
-      otherLicense: firm.otherLicense || "",
-      otherDetails: firm.otherDetails || "",
-    });
-    setEditId(firm._id);
-    setActiveStep(0);
-  };
+const handleEdit = (firm) => {
+  setFirmData({
+    companyName: firm.companyName || "",
+    clientName: firm.clientName || "",
+    gstin: firm.gstin || "",
+    pan: firm.pan || "",
+    flat: firm.flat || "",
+    building: firm.building || "",
+    road: firm.road || "",
+    area: firm.area || "",
+    city: firm.city || "",
+    pincode: firm.pincode || "",
+    state: firm.state || "",
+    phone: firm.phone || "",
+    email: firm.email || "",
+    currency: firm.currency || "",
+    status: firm.status || "Active",
+    bankName: firm.bankName || "",
+    accountNumber: firm.accountNumber || "",
+    ifscCode: firm.ifscCode || "",
+    gstSlab: parseInt(firm.gstSlab) || 0,
+    defaultTax: firm.defaultTax || "",
+    otherLicense: firm.otherLicense || "",
+    otherDetails: firm.otherDetails || "",
+  });
+  setEditId(firm._id);
+  setActiveStep(0);
+};
+
 
 
   const handleDelete = async (id) => {
@@ -238,7 +252,7 @@ const FirmMasterPage = () => {
 
   return (
 
-    <Box p={3}>
+    <Box p={3} mt={-3}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h5" mb={2}>
           {editId ? "Update Firm" : "Add Firm"}
@@ -252,10 +266,10 @@ const FirmMasterPage = () => {
       </Box>
 
       <Paper elevation={3} sx={{ p: 3 }}>
-        <Stepper activeStep={activeStep} alternativeLabel>
-          {steps.map((label) => (
+        <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
+          {steps.map((label, index) => (
             <Step key={label}>
-              <StepLabel>{label}</StepLabel>
+              <StepLabel onClick={() => setActiveStep(index)} sx={{ cursor: 'pointer' }}>{label}</StepLabel>
             </Step>
           ))}
         </Stepper>
@@ -265,34 +279,43 @@ const FirmMasterPage = () => {
             {/* Step 0: Basic Info */}
             {activeStep === 0 && (
               <>
-                <Grid item>
-                  <label htmlFor="firmName" style={{ marginBottom: '8px', display: 'block' }}>
-                    Company Name
-                  </label>
-                  <TextField
-                    id="firmName"
-                    name="firmName"
-                    select
-                    value={firmData.firmName}
-                    onChange={handleCompanySelect}
-                    variant="outlined"
-                    sx={{
-                      width: '330px',
-                      '& .MuiInputBase-root': { height: '40px' },
-                      '& .MuiOutlinedInput-input': { padding: '8px' }
+                <Grid item xs={12} sm={6}>
+                  <label
+                    htmlFor="firmName"
+                    style={{
+                      marginBottom: "8px",
+                      display: "block",
+                      fontWeight: 500,
+                      fontSize: "14px",
+                      color: "#333",
                     }}
                   >
-                    {companies.length > 0 ? (
-                      companies.map((company) => (
-                        <MenuItem key={company._id} value={company.name}>
-                          {company.name}
-                        </MenuItem>
-                      ))
-                    ) : (
-                      <MenuItem disabled>No companies found</MenuItem>
-                    )}
-                  </TextField>
+                    Company Name
+                  </label>
+
+                  <TextField
+                    id="companyName"
+                    name="companyName"
+                    value={firmData.companyName}
+                    onChange={handleChange}   // ✅ use this instead
+                  
+                    variant="outlined"
+                    sx={{
+                      width: "330px",
+                      "& .MuiOutlinedInput-root": {
+                        height: "40px",
+                        "& fieldset": { borderColor: "#ccc" },
+                        "&:hover fieldset": { borderColor: "#1976d2" },
+                        "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+                      },
+                      "& .MuiOutlinedInput-input": {
+                        padding: "8px",
+                      },
+                    }}
+                  />
+
                 </Grid>
+
 
 
                 <Grid item>
@@ -311,10 +334,10 @@ const FirmMasterPage = () => {
                 <Grid item>
                   <label htmlFor="gstPercentage" style={{ marginBottom: '8px', display: 'block' }}>GST %</label>
                   <TextField
-                    id="gstPercentage"
-                    name="gstPercentage"
+                    id="gstSlab"
+                    name="gstSlab"
                     select
-                    value={firmData.gstPercentage}
+                    value={firmData.gstSlab}
                     onChange={handleChange}
                     variant="outlined"
                     sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
@@ -370,11 +393,11 @@ const FirmMasterPage = () => {
                 </Grid>
 
                 <Grid item>
-                  <label htmlFor="premiseOrBuilding" style={{ marginBottom: '8px', display: 'block' }}>Premise/Building</label>
+                  <label htmlFor="building" style={{ marginBottom: '8px', display: 'block' }}>Premise/Building</label>
                   <TextField
-                    id="premiseOrBuilding"
-                    name="premiseOrBuilding"
-                    value={firmData.premiseOrBuilding}
+                    id="building"
+                    name="building"
+                    value={firmData.building}
                     onChange={handleChange}
                     variant="outlined"
                     sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
@@ -384,9 +407,9 @@ const FirmMasterPage = () => {
                 <Grid item>
                   <label htmlFor="roadStreetLane" style={{ marginBottom: '8px', display: 'block' }}>Road/Street/Lane</label>
                   <TextField
-                    id="roadStreetLane"
-                    name="roadStreetLane"
-                    value={firmData.roadStreetLane}
+                    id="road"
+                    name="road"
+                    value={firmData.road}
                     onChange={handleChange}
                     variant="outlined"
                     sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
@@ -396,9 +419,9 @@ const FirmMasterPage = () => {
                 <Grid item>
                   <label htmlFor="areaLocation" style={{ marginBottom: '8px', display: 'block' }}>Area/Location</label>
                   <TextField
-                    id="areaLocation"
-                    name="areaLocation"
-                    value={firmData.areaLocation}
+                    id="area"
+                    name="area"
+                    value={firmData.area}
                     onChange={handleChange}
                     variant="outlined"
                     sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
@@ -408,9 +431,9 @@ const FirmMasterPage = () => {
                 <Grid item>
                   <label htmlFor="townCityDistrict" style={{ marginBottom: '8px', display: 'block' }}>Town/City/District</label>
                   <TextField
-                    id="townCityDistrict"
-                    name="townCityDistrict"
-                    value={firmData.townCityDistrict}
+                    id="city"
+                    name="city"
+                    value={firmData.city}
                     onChange={handleChange}
                     variant="outlined"
                     sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
@@ -489,13 +512,25 @@ const FirmMasterPage = () => {
                 <Grid item>
                   <label htmlFor="phoneNumber" style={{ marginBottom: '8px', display: 'block' }}>Phone Number</label>
                   <TextField
-                    id="phoneNumber"
-                    name="phoneNumber"
-                    value={firmData.phoneNumber}
-                    onChange={handleChange}
+                    id="phone"
+                    name="phone"
+                    value={firmData.phone}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (/^\d{0,10}$/.test(value)) {  // allows only up to 10 digits
+                        handleChange(e);
+                      }
+                    }}
+                    placeholder="Enter phone number"
                     variant="outlined"
-                    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+                    sx={{
+                      width: '330px',
+                      '& .MuiInputBase-root': { height: '40px' },
+                      '& .MuiOutlinedInput-input': { padding: '8px' }
+                    }}
                   />
+
+
                 </Grid>
 
                 <Grid item>
@@ -510,17 +545,7 @@ const FirmMasterPage = () => {
                   />
                 </Grid>
 
-                <Grid item>
-                  <label htmlFor="currency" style={{ marginBottom: '8px', display: 'block' }}>Currency</label>
-                  <TextField
-                    id="currency"
-                    name="currency"
-                    value={firmData.currency}
-                    onChange={handleChange}
-                    variant="outlined"
-                    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-                  />
-                </Grid>
+
 
                 <Grid item>
                   <label htmlFor="status" style={{ marginBottom: '8px', display: 'block' }}>Status</label>
@@ -543,7 +568,7 @@ const FirmMasterPage = () => {
           </Grid>
 
           {/* Navigation Buttons */}
-          <Box mt={2}>
+          <Box mt={2} ml={120}>
             {activeStep > 0 && (
               <Button onClick={handleBack} variant="outlined" sx={{ mr: 2 }}>
                 Back
@@ -597,7 +622,7 @@ const FirmMasterPage = () => {
               <TableBody>
                 {firms.map((firm) => (
                   <TableRow key={firm._id}>
-                    <TableCell>{firm.company?.name}</TableCell>
+                    <TableCell>{firm.companyName}</TableCell>
 
                     <TableCell>{firm.gstSlab}</TableCell>
                     <TableCell>{firm.status}</TableCell>
@@ -627,76 +652,78 @@ const FirmMasterPage = () => {
       </Dialog>
 
       {/* Firm Details Dialog */}
-      <Dialog open={!!selectedFirm} onClose={() => setSelectedFirm(null)} maxWidth="sm" fullWidth>
-        <Box p={3}>
-          <Typography variant="h6" mb={2}>
-            Firm Details
-          </Typography>
-          {selectedFirm && (
-            <TableContainer>
-              <Table>
-                <TableBody>
-                  <TableRow>
-                    <TableCell><b>Company Name</b></TableCell>
-                    <TableCell>{selectedFirm.company?.name}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell><b>Email</b></TableCell>
-                    <TableCell>{selectedFirm.company.email}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell><b>Phone</b></TableCell>
-                    <TableCell>{selectedFirm.company.countryCodePhoneNo}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell><b>GSTIN</b></TableCell>
-                    <TableCell>{selectedFirm.company.gstin}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell><b>PAN</b></TableCell>
-                    <TableCell>{selectedFirm.company.pan}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell><b>Bank Name</b></TableCell>
-                    <TableCell>{selectedFirm.bankName}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell><b>Account Number</b></TableCell>
-                    <TableCell>{selectedFirm.accountNumber}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell><b>IFSC</b></TableCell>
-                    <TableCell>{selectedFirm.ifscCode}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell><b>Currency</b></TableCell>
-                    <TableCell>{selectedFirm.currency}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell><b>Address</b></TableCell>
-                    <TableCell>
-                      {`${selectedFirm.company.flat || ""}, ${selectedFirm.company.premiseOrBuilding || ""}, 
-      ${selectedFirm.company.roadStreetLane || ""}, ${selectedFirm.company.areaLocation || ""}, 
-      ${selectedFirm.company.townCityDistrict || ""}, ${selectedFirm.company.state || ""}, 
-      ${selectedFirm.company.pincode || ""}`}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell><b>Status</b></TableCell>
-                    <TableCell>{selectedFirm.status}</TableCell>
-                  </TableRow>
-                </TableBody>
+ <Dialog
+  open={!!selectedFirm}
+  onClose={() => setSelectedFirm(null)}
+  maxWidth="sm"
+  fullWidth
+>
+  <Box p={3}>
+    <Typography variant="h6" mb={2}>
+      Firm Details
+    </Typography>
 
-              </Table>
-            </TableContainer>
-          )}
-          <Box mt={2} display="flex" justifyContent="flex-end">
-            <Button onClick={() => setSelectedFirm(null)} variant="outlined">
-              Close
-            </Button>
-          </Box>
-        </Box>
-      </Dialog>
+    {selectedFirm && (
+      <TableContainer>
+        <Table>
+          <TableBody>
+            <TableRow>
+              <TableCell><b>Client Name</b></TableCell>
+              <TableCell>{selectedFirm.clientName}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell><b>Email</b></TableCell>
+              <TableCell>{selectedFirm.email}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell><b>Phone</b></TableCell>
+              <TableCell>{selectedFirm.phone}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell><b>GSTIN</b></TableCell>
+              <TableCell>{selectedFirm.gstin}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell><b>PAN</b></TableCell>
+              <TableCell>{selectedFirm.pan}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell><b>Bank Name</b></TableCell>
+              <TableCell>{selectedFirm.bankName}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell><b>Account Number</b></TableCell>
+              <TableCell>{selectedFirm.accountNumber}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell><b>IFSC Code</b></TableCell>
+              <TableCell>{selectedFirm.ifscCode}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell><b>Address</b></TableCell>
+              <TableCell>
+                {`${selectedFirm.flat || ""}, ${selectedFirm.building || ""}, 
+${selectedFirm.road || ""}, ${selectedFirm.area || ""}, 
+${selectedFirm.city || ""}, ${selectedFirm.state || ""}, 
+${selectedFirm.pincode || ""}`}
+              </TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell><b>Status</b></TableCell>
+              <TableCell>{selectedFirm.status}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </TableContainer>
+    )}
+
+    <Box mt={2} display="flex" justifyContent="flex-end">
+      <Button onClick={() => setSelectedFirm(null)} variant="outlined">
+        Close
+      </Button>
+    </Box>
+  </Box>
+</Dialog>
 
     </Box>
 

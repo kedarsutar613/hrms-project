@@ -39,6 +39,7 @@ import Manageleave from "../Pages/Employee/Manageleave"
 import Attendance from "../Pages/Employee/Attendance";
 import Payrolladvance from "../Pages/Employee/Payroll";
 import Advancerequest from "../Pages/Employee/Advancerequest";
+import Bulkupload from "../Pages/HR/Bulkupload";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -83,7 +84,7 @@ export default function AppRouter() {
    <Route path="/notifications" element={<NotificationsPage/>}/>
     <Route path="/leave" element={<Leave/>}/>
    <Route path="/configuration" element={<Configuration/>}/>
-   
+      <Route path="/bulkupload" element={<Bulkupload/>}/>
   </Route>
 </Route>
 

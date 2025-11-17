@@ -23,7 +23,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { LeaveService } from "../../API/HR Services/Leave.service";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-
+import { DataGrid } from "@mui/x-data-grid";
 
 const leaveService = new LeaveService();
 
@@ -93,13 +93,15 @@ const [editingId, setEditingId] = useState(null);
     console.log("✅ Full API Response:", response);
 
     
-    const data = Array.isArray(response)
-      ? response
-      : Array.isArray(response?.data)
-      ? response.data
-      : Array.isArray(response?.data?.data)
-      ? response.data.data
-      : [];
+ const data =
+  Array.isArray(response?.data?.data)
+    ? response.data.data
+    : Array.isArray(response?.data)
+    ? response.data
+    : Array.isArray(response)
+    ? response
+    : [];
+
 
     console.log("✅ Final Parsed Leaves:", data);
     setLeaves(data);
@@ -109,6 +111,60 @@ const [editingId, setEditingId] = useState(null);
     setLoading(false);
   }
 };
+
+const leaveColumns = [
+  {
+    field: "title",
+    headerName: "Title",
+    flex: 1,
+    headerClassName: "header-style",
+  },
+  {
+    field: "annualQuota",
+    headerName: "Annual Quota",
+    flex: 1,
+    headerClassName: "header-style",
+  },
+  {
+    field: "noticePeriodInDays",
+    headerName: "Approve Period (Days)",
+    flex: 1,
+    headerClassName: "header-style",
+  },
+  {
+    field: "isCarryForwardAllowed",
+    headerName: "Carry Forward",
+    flex: 1,
+    valueGetter: (params) =>
+      params.row?.isCarryForwardAllowed ? "Yes" : "No",
+    headerClassName: "header-style",
+  },
+  {
+    field: "action",
+    headerName: "Action",
+    flex: 1,
+    sortable: false,
+    renderCell: (params) => (
+      <>
+        <IconButton
+          color="primary"
+          onClick={() => handleEdit(params.row)}
+        >
+          <EditIcon />
+        </IconButton>
+
+        <IconButton
+          color="error"
+          onClick={() => handleDelete(params.row._id)}
+        >
+          <DeleteIcon />
+        </IconButton>
+      </>
+    ),
+    headerClassName: "header-style",
+  },
+];
+
 
 const handleEdit = (leave) => {
   setLeaveData({
@@ -238,88 +294,60 @@ const handleDelete = async (id) => {
           </Grid>
 
           <Box display="flex" justifyContent="flex-end" mt={3}>
-            <Button
-              type="submit"
-              variant="contained"
-              color="primary"
-              sx={{ px: 6, py: 1.2 }}
-            >
-              Save
-            </Button>
+           <Button
+  type="submit"
+  variant="contained"
+  color="primary"
+  sx={{ px: 6, py: 1.2 }}
+>
+  {editingId ? "Update" : "Save"}
+</Button>
+
           </Box>
         </form>
       </Paper>
 
-      {/* ✅ Leave List Dialog */}
-      <Dialog
-        open={openListModal}
-        onClose={() => setOpenListModal(false)}
-        maxWidth="md"
-        fullWidth
-      >
-        <DialogTitle>All Leave Records</DialogTitle>
-        <DialogContent dividers>
-          <TableContainer component={Paper}>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell><b>Title</b></TableCell>
-                  <TableCell><b>Annual Quota</b></TableCell>
-                  <TableCell><b>Approve Period(Days)</b></TableCell>
-                  <TableCell><b>Carry Forward</b></TableCell>
-                  <TableCell><b>Action</b></TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {leaves.length > 0 ? (
-                  leaves.map((leave) => (
-                    <TableRow key={leave._id}>
-                      <TableCell>{leave.title}</TableCell>
-                      <TableCell>{leave.annualQuota}</TableCell>
-                      <TableCell>{leave.noticePeriodInDays}</TableCell>
-                      <TableCell>
-                        {leave.isCarryForwardAllowed ? "Yes" : "No"}
-                      </TableCell>
-                     <TableCell>
-  <IconButton
-    color="primary"
-    onClick={() => handleEdit(leave)} // ✅ Fills the form with that row’s data
-  >
-    <EditIcon />
-  </IconButton>
+<Dialog
+  open={openListModal}
+  onClose={() => setOpenListModal(false)}
+  maxWidth="md"
+  fullWidth
+>
+  <DialogTitle>All Leave Records</DialogTitle>
 
-  <IconButton
-    color="error"
-    onClick={() => handleDelete(leave._id)} // ✅ Deletes that leave
-  >
-    <DeleteIcon />
-  </IconButton>
-</TableCell>
+  <DialogContent dividers>
 
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={5} align="center">
-                      No Leave Records Found
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </DialogContent>
+    {/* ⭐ REPLACED TABLE WITH DATAGRID HERE ⭐ */}
+    <div style={{ height: 350, width: "100%" }}>
+      <DataGrid
+        rows={leaves || []}                 // <-- show data
+        columns={leaveColumns}              // <-- show columns
+        getRowId={(row) => row._id}         // <-- required for MUI
+        pageSizeOptions={[5, 10, 20]}
+        disableRowSelectionOnClick
+        sx={{
+          "& .header-style": {
+            fontWeight: "bold",
+            fontSize: "16px",
+          },
+        }}
+      />
+    </div>
 
-        <Box display="flex" justifyContent="flex-end" p={2}>
-          <Button
-            onClick={() => setOpenListModal(false)}
-            variant="contained"
-            color="primary"
-          >
-            Close
-          </Button>
-        </Box>
-      </Dialog>
+  </DialogContent>
+
+  <Box display="flex" justifyContent="flex-end" p={2}>
+    <Button
+      onClick={() => setOpenListModal(false)}
+      variant="contained"
+      color="primary"
+    >
+      Close
+    </Button>
+  </Box>
+</Dialog>
+
+
 
       <ToastContainer position="top-right" autoClose={3000} />
     </Box>

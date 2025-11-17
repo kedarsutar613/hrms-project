@@ -3,6 +3,12 @@ import { BaseService } from "../base.service";
 export class PayrollService extends BaseService {
   constructor() {
     super();
+    const token = localStorage.getItem("token")?.replace(/"/g, "");
+
+    this.headers = {
+      Authorization: `Bearer ${token}`,
+    };
+
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
@@ -14,15 +20,19 @@ export class PayrollService extends BaseService {
     return this.callApi(
       `${this.resourceUrl}/payroll`,
       "POST",
-      { "Content-Type": "application/json" },
+      {
+        ...this.headers,
+        "Content-Type": "application/json",
+      },
       planData
     );
   };
 
   // Get all plans
-  getPayroll = async () => {
+  getPayroll = async (month, year) => {
+    const params = new URLSearchParams({ month, year });
     return this.callApi(
-      `${this.resourceUrl}/payroll`,
+      `${this.resourceUrl}/payroll?${params.toString()}`,
       "GET",
       this.headers
     );
@@ -45,6 +55,16 @@ export class PayrollService extends BaseService {
       "DELETE",
       { "Content-Type": "application/json" },
       {} 
+    );
+  };
+
+  // Get payroll status for all employees for a given month and year
+  getPayrollStatus = async (month, year) => {
+    const params = new URLSearchParams({ month, year });
+    return this.callApi(
+      `${this.resourceUrl}/payroll/status?${params.toString()}`,
+      "GET",
+      this.headers
     );
   };
 }

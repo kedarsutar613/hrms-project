@@ -27,7 +27,7 @@ export class InvoiceService extends BaseService {
   updateInvoice = async (id, quotationData) => {
     return this.callApi(
       `${this.resourceUrl}/invoices/${id}`,
-      "PATCH",
+      "PUT",
       { "Content-Type": "application/json" },
       quotationData
     );

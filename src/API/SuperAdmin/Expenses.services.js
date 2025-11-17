@@ -11,7 +11,7 @@ export class ExpensesService extends BaseService {
   }
 addexpenses = async (formData) => {
     // DO NOT set 'Content-Type'. Axios and the browser will handle it.
-    return axios.post(`${this.resourceUrl}/expenses`, formData, {
+    return axios.post(`${this.resourceUrl}/company-expenses`, formData, {
       // If you need to send auth tokens, add them here
       // headers: { Authorization: Bearer ${this.getToken()} } 
     });
@@ -19,7 +19,7 @@ addexpenses = async (formData) => {
  
   getexpenses = async () => {
     return this.callApi(
-      `${this.resourceUrl}/expenses`,
+      `${this.resourceUrl}/company-expenses`,
       "GET",
       this.headers
     );

@@ -27,6 +27,8 @@ import { AssetService } from "../../API/HR Services/Asset.Service";
 import { EmployeService } from "../../API/HR Services/Employee.service";
 import { toast, ToastContainer } from "react-toastify";
 import { Bolt } from "@mui/icons-material";
+import { DataGrid } from "@mui/x-data-grid";
+
 
 const assetService = new AssetService();
 const employeeService = new EmployeService();
@@ -232,6 +234,10 @@ const Assets = () => {
       // toast.error(errorMessage);
     }
   };
+    const handleClose = () => {
+
+    setListDialogOpen(null);
+  };
 
 
 
@@ -286,6 +292,8 @@ const Assets = () => {
   };
 
   const categoryOptions = ["Laptop", "Mobile", "Desktop", "Furniture", "Vehicle", "Others"];
+
+  
 
   return (
     <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
@@ -558,98 +566,131 @@ const Assets = () => {
       </Paper>
 
 
+<Dialog
+  fullWidth
+  maxWidth="lg"
+  open={listDialogOpen}
+  onClose={() => setListDialogOpen(false)}
+>
+  <DialogTitle>
+    All Assets
+    <IconButton
+      aria-label="close"
+      onClick={() => setListDialogOpen(false)}
+      sx={{ position: "absolute", right: 8, top: 8 }}
+    >
+     
+    </IconButton>
+  </DialogTitle>
 
-      <Dialog
-        fullWidth
-        maxWidth="lg"
-        open={listDialogOpen}
-        onClose={() => setListDialogOpen(false)}
-      >
-        <DialogTitle>
-          All Assets
-          <IconButton
-            aria-label="close"
-            onClick={() => setListDialogOpen(false)}
-            sx={{ position: "absolute", right: 8, top: 8 }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
+  <DialogContent dividers>
+    <div style={{ height: 350, width: "100%" }}>
+      <DataGrid
+        rows={assets.map((asset) => ({
+          id: asset._id, // Required by DataGrid
+          ...asset,
+        }))}
+        columns={[
+          {
+            field: "category",
+            headerName: "Category",
+            flex: 1,
+            renderCell: (params) => {
+              const cat = params.row.category;
+              return typeof cat === "object"
+                ? cat?.category || cat?.name || "-"
+                : cat || "-";
+            },
+          },
+          {
+            field: "modelName",
+            headerName: "Model Name",
+            flex: 1,
+            renderCell: (params) =>
+              typeof params.row.modelName === "object"
+                ? params.row.modelName?.name || "-"
+                : params.row.modelName || "-",
+          },
+          {
+            field: "manufacturer",
+            headerName: "Manufacturer",
+            flex: 1,
+          },
+          {
+            field: "serialNumber",
+            headerName: "Serial Number",
+            flex: 1,
+          },
+          {
+            field: "allocatedTo",
+            headerName: "Allocated To",
+            flex: 1,
+            renderCell: (params) => {
+              const user = params.row.allocatedTo;
+              return (
+                user?.name ||
+                `${user?.firstName || ""} ${user?.lastName || ""}`.trim() ||
+                "-"
+              );
+            },
+          },
+          {
+            field: "purchaseCost",
+            headerName: "Purchase Cost",
+            flex: 1,
+            renderCell: (params) =>
+              `₹${Number(params.row.purchaseCost || 0).toFixed(2)}`,
+          },
+          {
+            field: "actions",
+            headerName: "Actions",
+            flex: 1,
+            sortable: false,
+            align: "center",
+            headerAlign: "center",
+            renderCell: (params) => (
+              <>
+                <IconButton
+                  onClick={() => handleView(params.row)}
+                  color="info"
+                >
+                  <VisibilityIcon />
+                </IconButton>
 
-        <DialogContent dividers>
-          <TableContainer component={Paper}>
-            <Table>
-              <TableHead>
-                <TableRow sx={{ backgroundColor: '#f9f9f9' }}>
+                <IconButton
+                  onClick={() => handleEdit(params.row)}
+                  color="primary"
+                >
+                  <EditIcon />
+                </IconButton>
 
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Category</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Model Name</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Manufacturer</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Serial Number</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Allocated To</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Purchase Cost</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
-                </TableRow>
-              </TableHead>
+                <IconButton
+                  onClick={() => handleDelete(params.row._id)}
+                  color="error"
+                >
+                  <DeleteIcon />
+                </IconButton>
+              </>
+            ),
+          },
+        ]}
+        pageSizeOptions={[5, 10, 20]}
+        initialState={{
+          pagination: { paginationModel: { pageSize: 10 } },
+        }}
+      />
+    </div>
 
-              <TableBody>
-                {assets.length > 0 ? (
-                  assets.map((asset) => (
-                    <TableRow key={asset._id}>
-
-
-                      {/* ✅ Fix category field */}
-                      <TableCell>
-                        {typeof asset.category === "object"
-                          ? asset.category?.category || asset.category?.name || "-"
-                          : asset.category || "-"}
-                      </TableCell>
-
-                      {/* ✅ Fix modelName (if object) */}
-                      <TableCell>
-                        {typeof asset.modelName === "object"
-                          ? asset.modelName?.name || "-"
-                          : asset.modelName || "-"}
-                      </TableCell>
-
-                      <TableCell>{asset.manufacturer || "-"}</TableCell>
-                      <TableCell>{asset.serialNumber || "-"}</TableCell>
-
-                      {/* ✅ allocatedTo may be nested */}
-                      <TableCell>
-                        {asset.allocatedTo?.name ||
-                          `${asset.allocatedTo?.firstName || ""} ${asset.allocatedTo?.lastName || ""}`.trim() ||
-                          "-"}
-                      </TableCell>
-
-                      <TableCell>₹{Number(asset.purchaseCost || 0).toFixed(2)}</TableCell>
-
-                      <TableCell>
-                        <IconButton onClick={() => handleView(asset)} color="info">
-                          <VisibilityIcon />
-                        </IconButton>
-                        <IconButton onClick={() => handleEdit(asset)} color="primary">
-                          <EditIcon />
-                        </IconButton>
-                        <IconButton onClick={() => handleDelete(asset._id)} color="error">
-                          <DeleteIcon />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={8} align="center">
-                      No assets found
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-
-            </Table>
-          </TableContainer>
-        </DialogContent>
-      </Dialog>
+    <Button
+      onClick={() => setListDialogOpen(false)}
+      variant="contained"
+      color="primary"
+      sx={{ mt: 2,ml:130 }}
+    >
+      Close
+    </Button>
+  </DialogContent>
+</Dialog>
 
 
       <Dialog open={!!selectedAsset} onClose={() => setSelectedAsset(null)} maxWidth="lg" fullWidth>

@@ -32,7 +32,7 @@ import { DesignationService } from "../../API/HR Services/Designation.service";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { Edit, Delete, Visibility } from "@mui/icons-material";
-
+import { DataGrid } from "@mui/x-data-grid";
 function SalaryTemplate() {
   const salaryService = new SalaryService();
   const salaryTemplateService = new SalaryTemplateService();
@@ -308,51 +308,51 @@ function SalaryTemplate() {
   };
 
 
-const handleEdit = async (salary) => {
-  if (salaryComponents.length === 0) {
-    await fetchSalary();
-  }
+  const handleEdit = async (salary) => {
+    if (salaryComponents.length === 0) {
+      await fetchSalary();
+    }
 
-  console.log("🧾 Editing salary template:", salary);
-  console.log("💾 Salary Components in state:", salaryComponents);
+    console.log("🧾 Editing salary template:", salary);
+    console.log("💾 Salary Components in state:", salaryComponents);
 
-  // Map each component from API into the table
-  const mappedItems = (salary.components || []).map((c) => {
-    // Handle both: if c.component is object or string
-    const comp =
-      typeof c.component === "object"
-        ? c.component
-        : salaryComponents.find((s) => s._id === c.component);
+    // Map each component from API into the table
+    const mappedItems = (salary.components || []).map((c) => {
+      // Handle both: if c.component is object or string
+      const comp =
+        typeof c.component === "object"
+          ? c.component
+          : salaryComponents.find((s) => s._id === c.component);
 
-    return {
-      componentId: comp?._id || c.component,
-      componentName: comp?.componentName || "",
-      componentType: comp?.type || "",
-      basedOn: c.basedOn || comp?.basedOn || "Gross", // ✅ restore basedOn
-      percentage: c.percentage || "", // ✅ correct field name
-      fixedValue: c.fixedValue || "",
-      status: "Active",
-    };
-  });
+      return {
+        componentId: comp?._id || c.component,
+        componentName: comp?.componentName || "",
+        componentType: comp?.type || "",
+        basedOn: c.basedOn || comp?.basedOn || "Gross", // ✅ restore basedOn
+        percentage: c.percentage || "", // ✅ correct field name
+        fixedValue: c.fixedValue || "",
+        status: "Active",
+      };
+    });
 
-  console.log("✅ Mapped Items:", mappedItems);
+    console.log("✅ Mapped Items:", mappedItems);
 
-  setItems(mappedItems);
+    setItems(mappedItems);
 
-  setFormData({
-    templateName: salary.templateName || "",
-    applicableFor: Array.isArray(salary.applicableFor)
-      ? salary.applicableFor[0]?._id || salary.applicableFor[0]
-      : salary.applicableFor,
-    basicPercentage: salary.basicPercentage || "",
-    totalGross: salary.totalGross || "",
-    templateDate: salary.effectiveFrom || "",
-    status: salary.status || "Inactive",
-  });
+    setFormData({
+      templateName: salary.templateName || "",
+      applicableFor: Array.isArray(salary.applicableFor)
+        ? salary.applicableFor[0]?._id || salary.applicableFor[0]
+        : salary.applicableFor,
+      basicPercentage: salary.basicPercentage || "",
+      totalGross: salary.totalGross || "",
+      templateDate: salary.effectiveFrom || "",
+      status: salary.status || "Inactive",
+    });
 
-  setEditId(salary._id);
-  setOpenListModal(false);
-};
+    setEditId(salary._id);
+    setOpenListModal(false);
+  };
 
 
 
@@ -374,6 +374,70 @@ const handleEdit = async (salary) => {
     setOpenViewModal(true);
   };
 
+   const columns = [
+    {
+      field: "templateName",
+      headerName: "Template Name",
+      flex: 1,
+    },
+    {
+      field: "applicableFor",
+      headerName: "Applicable For",
+      flex: 1.5,
+      renderCell: (params) => {
+        const val = params.row.applicableFor;
+        if (Array.isArray(val)) {
+          return val
+            .map((item) => (item?.name ? item.name : item))
+            .join(", ");
+        }
+        return val || "";
+      },
+    },
+    {
+      field: "status",
+      headerName: "Status",
+      flex: 1,
+    },
+    {
+      field: "actions",
+      headerName: "Actions",
+      flex: 1,
+      sortable: false,
+      headerAlign: "center",
+      align: "center",
+      renderCell: (params) => (
+        <>
+          <IconButton
+            onClick={() => handleEdit(params.row)}
+            color="primary"
+          >
+            <Edit />
+          </IconButton>
+
+          <IconButton
+            onClick={() => handleDelete(params.row._id)}
+            color="error"
+          >
+            <Delete />
+          </IconButton>
+
+          <IconButton
+            onClick={() => handleView(params.row)}
+            color="secondary"
+          >
+            <Visibility />
+          </IconButton>
+        </>
+      ),
+    },
+  ];
+
+  // DataGrid requires `id`
+  const rows = salaryList.map((item) => ({
+    id: item._id,
+    ...item,
+  }));
 
   return (
     <Box sx={{ maxWidth: 1150, mx: "auto", mt: 5 }}>
@@ -675,64 +739,41 @@ const handleEdit = async (salary) => {
             </Grid>
 
           </Grid>
+
+          
         </form>
       </Paper>
       <ToastContainer position="top-right" autoClose={3000} />
+  <Dialog
+      open={openListModal}
+      onClose={() => setOpenListModal(false)}
+      maxWidth="md"
+      fullWidth
+    >
+      <DialogTitle>All Salary Templates</DialogTitle>
 
-      <Dialog open={openListModal} onClose={() => setOpenListModal(false)} maxWidth="md" fullWidth>
-        <DialogTitle>All Salary Templates</DialogTitle>
-        <DialogContent>
-          <TableContainer component={Paper}>
-            <Table>
-              <TableHead>
-                <TableRow >
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Template Name</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Applicable For</TableCell>
+      <DialogContent>
+        <div style={{ height: 350, width: "100%" }}>
+          <DataGrid
+            rows={rows}
+            columns={columns}
+            pageSizeOptions={[5, 10, 20]}
+            initialState={{
+              pagination: { paginationModel: { pageSize: 10 } },
+            }}
+          />
+        </div>
+      </DialogContent>
 
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
-                </TableRow>
-
-              </TableHead>
-              <TableBody>
-                {salaryList.map((salary) => (
-                  <TableRow key={salary._id}>
-                    <TableCell>{salary.templateName}</TableCell>
-                    <TableCell>
-                      {Array.isArray(salary.applicableFor)
-                        ? salary.applicableFor
-                          .map((item) => (item.name ? item.name : item)) // get name if exists
-                          .join(", ")
-                        : salary.applicableFor || ""}
-                    </TableCell>
-
-
-                    <TableCell>{salary.status}</TableCell>
-                    <TableCell>
-                      <IconButton onClick={() => handleEdit(salary)} color="primary">
-                        <Edit />
-                      </IconButton>
-                      <IconButton onClick={() => handleDelete(salary._id)} color="error">
-                        <Delete />
-                      </IconButton>
-                      <IconButton onClick={() => handleView(salary)} color="secondary">
-                        <Visibility />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-
-            </Table>
-          </TableContainer>
-        </DialogContent>
-        <DialogActions sx={{ justifyContent: 'flex-end', paddingRight: '20px' }}>
-          <Button onClick={() => setOpenListModal(false)} variant="contained" >
-            Close
-          </Button>
-        </DialogActions>
-      </Dialog>
-
+      <DialogActions sx={{ justifyContent: "flex-end", pr: 2 }}>
+        <Button
+          variant="contained"
+          onClick={() => setOpenListModal(false)}
+        >
+          Close
+        </Button>
+      </DialogActions>
+    </Dialog>
       <Dialog open={openViewModal} onClose={() => setOpenViewModal(false)} maxWidth="md" fullWidth>
         <DialogTitle>View Salary Template</DialogTitle>
         <DialogContent>
