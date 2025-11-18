@@ -20,7 +20,7 @@ import { useNavigate } from "react-router-dom";
 
 export default function AppHeader() {
   const [anchorEl, setAnchorEl] = useState(null);
-  const [userName, setUserName] = useState(""); // 👈 state to store user name
+  const [userName, setUserName] = useState(""); 
   const authService = new AuthService();
   const navigate = useNavigate();
 
@@ -137,9 +137,7 @@ export default function AppHeader() {
 
         {/* Right Section */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          <IconButton color="inherit">
-            <LanguageIcon />
-          </IconButton>
+          
 
           <IconButton color="inherit" onClick={() => navigate("/notificationsemp")}>
             <Badge variant="dot" color="error">
@@ -147,16 +145,12 @@ export default function AppHeader() {
             </Badge>
           </IconButton>
 
-          <IconButton color="inherit">
-            <Badge variant="dot" color="success">
-              <MailIcon />
-            </Badge>
-          </IconButton>
+        
 
           <IconButton onClick={handleMenuOpen}>
             <Avatar
               alt={userName || "Profile"}
-              src="https://randomuser.me/api/portraits/women/44.jpg"
+             
               sx={{ width: 35, height: 35 }}
             />
           </IconButton>

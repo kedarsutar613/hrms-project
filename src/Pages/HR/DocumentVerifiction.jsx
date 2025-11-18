@@ -233,8 +233,7 @@ export default function DocumentVerification() {
              <TableRow sx={{ backgroundColor: '#f9f9f9' }}>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Employee</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Employee ID</TableCell>
-  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Aadhaar</TableCell>
-  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>PAN</TableCell>
+
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Created</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
 </TableRow>
@@ -245,20 +244,7 @@ export default function DocumentVerification() {
                 <TableRow key={r._id}>
                   <TableCell>{r.name} {r.code ? `(${r.code})` : ""}</TableCell>
                   <TableCell>{r.employeeId}</TableCell>
-                  <TableCell>
-                    {r.aadhaarCard ? (
-                      <a href={`https://backend.revo.co.in${r.aadhaarCard.replace(/^public\//, "/")}`} target="_blank" rel="noreferrer">
-                        View
-                      </a>
-                    ) : "-"}
-                  </TableCell>
-                  <TableCell>
-                    {r.panCard ? (
-                      <a href={`https://backend.revo.co.in${r.panCard.replace(/^public\//, "/")}`} target="_blank" rel="noreferrer">
-                        View
-                      </a>
-                    ) : "-"}
-                  </TableCell>
+                 
                   <TableCell>{r.createdAt ? String(r.createdAt).split("T")[0] : "-"}</TableCell>
                   <TableCell>
                     <IconButton onClick={() => handleViewRow(r)} color="info"><VisibilityIcon /></IconButton>

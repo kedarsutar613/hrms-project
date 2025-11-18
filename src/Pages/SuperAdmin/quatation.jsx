@@ -49,7 +49,7 @@ const QuotationMasterPage = () => {
   const [companies, setCompanies] = useState([]);
   const [openListModal, setOpenListModal] = useState(false);
   const [selectedQuotation, setSelectedQuotation] = useState(null);
-const [firms, setFirms] = useState([]);
+  const [firms, setFirms] = useState([]);
   const handleAddRow = () => {
     setItems([
       ...items,
@@ -183,93 +183,93 @@ const [firms, setFirms] = useState([]);
       console.error("Error saving quotation:", err.response?.data || err.message);
     }
   };
-const quotationColumns = [
-  {
-    field: "clientName",
-    headerName: "Client Name",
-    flex: 1,
-   
-    headerClassName: "header-style",
-  },
+  const quotationColumns = [
+    {
+      field: "clientName",
+      headerName: "Client Name",
+      flex: 1,
 
-  {
-    field: "status",
-    headerName: "Status",
-    flex: 1,
-   
-    headerClassName: "header-style",
-  },
+      headerClassName: "header-style",
+    },
 
-  {
-    field: "quotationDate",
-    headerName: "Quotation Date",
-    flex: 1,
-   
-    headerClassName: "header-style",
-  },
+    {
+      field: "status",
+      headerName: "Status",
+      flex: 1,
 
-  {
-    field: "actions",
-    headerName: "Action",
-    flex: 1,
-    sortable: false,
-    renderCell: (params) => (
-      <>
-        <Button onClick={() => handleEdit(params.row)}>
-          <EditIcon />
-        </Button>
+      headerClassName: "header-style",
+    },
 
-        <Button onClick={() => handleDelete(params.row._id)}>
-          <DeleteIcon />
-        </Button>
+    {
+      field: "quotationDate",
+      headerName: "Quotation Date",
+      flex: 1,
 
-        <Button onClick={() => setSelectedQuotation(params.row)}>
-          <VisibilityIcon />
-        </Button>
-      </>
-    ),
-    headerClassName: "header-style",
-  },
-];
+      headerClassName: "header-style",
+    },
 
+    {
+      field: "actions",
+      headerName: "Action",
+      flex: 1,
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <Button onClick={() => handleEdit(params.row)}>
+            <EditIcon />
+          </Button>
 
+          <Button onClick={() => handleDelete(params.row._id)}>
+            <DeleteIcon />
+          </Button>
+
+          <Button onClick={() => setSelectedQuotation(params.row)}>
+            <VisibilityIcon />
+          </Button>
+        </>
+      ),
+      headerClassName: "header-style",
+    },
+  ];
 
 
-const handleEdit = (quotation) => {
-  setQuotationData({
-    clientName: quotation.client?._id || "", // store client ID
-    contactPerson: quotation.client?.clientName || "",
-    contactPersonEmail: quotation.client?.email || "",
-    contactPersonPhone: quotation.client?.phone || "",
-    quotationStatus: quotation.status || "",
-    quotationDate: quotation.quotationDate?.split("T")[0] || "",
-    expiryDate: quotation.expiryDate?.split("T")[0] || "",
-    taxPercentage: quotation.taxPercentage || "",
-  });
 
-  setItems(
-    quotation.items?.map((item) => ({
-      productOrServiceName: item.productOrServiceName,
-      unit: item.unit,
-      rate: item.rate,
-      quantity: item.quantity,
-      amount: item.amount,
-      tax: item.tax,
-    })) || [
-      {
-        productOrServiceName: "",
-        unit: "",
-        rate: "",
-        quantity: "",
-        amount: "",
-        tax: "",
-      },
-    ]
-  );
 
-  setEditId(quotation._id);
-  setOpenListModal(false);
-};
+  const handleEdit = (quotation) => {
+    setQuotationData({
+      clientName: quotation.client?._id || "", // store client ID
+      contactPerson: quotation.client?.clientName || "",
+      contactPersonEmail: quotation.client?.email || "",
+      contactPersonPhone: quotation.client?.phone || "",
+      quotationStatus: quotation.status || "",
+      quotationDate: quotation.quotationDate?.split("T")[0] || "",
+      expiryDate: quotation.expiryDate?.split("T")[0] || "",
+      taxPercentage: quotation.taxPercentage || "",
+    });
+
+    setItems(
+      quotation.items?.map((item) => ({
+        productOrServiceName: item.productOrServiceName,
+        unit: item.unit,
+        rate: item.rate,
+        quantity: item.quantity,
+        amount: item.amount,
+        tax: item.tax,
+      })) || [
+        {
+          productOrServiceName: "",
+          unit: "",
+          rate: "",
+          quantity: "",
+          amount: "",
+          tax: "",
+        },
+      ]
+    );
+
+    setEditId(quotation._id);
+    setOpenListModal(false);
+  };
 
 
   const handleDelete = async (id) => {
@@ -307,47 +307,47 @@ const handleEdit = (quotation) => {
                 Client Name
               </label>
 
-       <Autocomplete
-  id="clientName"
-  options={firms.map((firm) => ({
-    label: firm.clientName,
-    value: firm._id,
-    full: firm,
-  }))}
-  getOptionLabel={(option) =>
-    typeof option === "string" ? option : option.label
-  }
-  value={
-    firms.find((f) => f._id === quotationData.clientName)?.clientName ||
-    quotationData.clientName ||
-    ""
-  }
-  onChange={(event, newValue) => {
-    if (newValue?.full) {
-      setQuotationData((prev) => ({
-        ...prev,
-        clientName: newValue.full._id,  // store ID
-      
-      }));
-    } else {
-      setQuotationData((prev) => ({ ...prev, clientName: "" }));
-    }
-  }}
-  onInputChange={(event, newInputValue) => {
-    setQuotationData((prev) => ({ ...prev, clientName: newInputValue }));
-  }}
-  renderInput={(params) => (
-    <TextField
-      {...params}
-      variant="outlined"
-      sx={{
-        width: "330px",
-        "& .MuiInputBase-root": { height: "40px" },
-        "& .MuiOutlinedInput-input": { padding: "8px" },
-      }}
-    />
-  )}
-/>
+              <Autocomplete
+                id="clientName"
+                options={firms.map((firm) => ({
+                  label: firm.clientName,
+                  value: firm._id,
+                  full: firm,
+                }))}
+                getOptionLabel={(option) =>
+                  typeof option === "string" ? option : option.label
+                }
+                value={
+                  firms.find((f) => f._id === quotationData.clientName)?.clientName ||
+                  quotationData.clientName ||
+                  ""
+                }
+                onChange={(event, newValue) => {
+                  if (newValue?.full) {
+                    setQuotationData((prev) => ({
+                      ...prev,
+                      clientName: newValue.full._id,  // store ID
+
+                    }));
+                  } else {
+                    setQuotationData((prev) => ({ ...prev, clientName: "" }));
+                  }
+                }}
+                onInputChange={(event, newInputValue) => {
+                  setQuotationData((prev) => ({ ...prev, clientName: newInputValue }));
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    variant="outlined"
+                    sx={{
+                      width: "330px",
+                      "& .MuiInputBase-root": { height: "40px" },
+                      "& .MuiOutlinedInput-input": { padding: "8px" },
+                    }}
+                  />
+                )}
+              />
 
             </Grid>
 
@@ -582,35 +582,35 @@ const handleEdit = (quotation) => {
           </Button>
         </form>
       </Paper>
-   <Dialog
-  open={openListModal}
-  onClose={() => setOpenListModal(false)}
-  maxWidth="md"
-  fullWidth
->
-  <Box p={3}>
-    <Typography variant="h6" mb={2}>
-      All Quotations
-    </Typography>
+      <Dialog
+        open={openListModal}
+        onClose={() => setOpenListModal(false)}
+        maxWidth="md"
+        fullWidth
+      >
+        <Box p={3}>
+          <Typography variant="h6" mb={2}>
+            All Quotations
+          </Typography>
 
-    {/* ⭐ DATA GRID ADDED HERE ⭐ */}
-    <div style={{ height: 350, width: "100%" }}>
-      <DataGrid
-        rows={quotations || []}
-        columns={quotationColumns}
-        getRowId={(row) => row._id}
-        pageSizeOptions={[5, 10]}
-        disableRowSelectionOnClick
-        sx={{
-          "& .header-style": {
-            fontWeight: "bold",
-            fontSize: "16px",
-          },
-        }}
-      />
-    </div>
-  </Box>
-</Dialog>
+
+          <div style={{ height: 350, width: "100%" }}>
+            <DataGrid
+              rows={quotations || []}
+              columns={quotationColumns}
+              getRowId={(row) => row._id}
+              pageSizeOptions={[5, 10]}
+              disableRowSelectionOnClick
+              sx={{
+                "& .header-style": {
+                  fontWeight: "bold",
+                  fontSize: "16px",
+                },
+              }}
+            />
+          </div>
+        </Box>
+      </Dialog>
 
       <Dialog open={!!selectedQuotation} onClose={() => setSelectedQuotation(null)} maxWidth="sm" fullWidth>
         <Box p={3}>
@@ -623,10 +623,10 @@ const handleEdit = (quotation) => {
                 <TableBody>
                   <TableRow>
                     <TableCell><b>Client Name</b></TableCell>
-                    <TableCell>{selectedQuotation.client.clientName|| "-"}</TableCell>
+                    <TableCell>{selectedQuotation.client.clientName || "-"}</TableCell>
 
                   </TableRow>
-                  
+
                   <TableRow>
                     <TableCell><b>Status</b></TableCell>
                     <TableCell>{selectedQuotation.status}</TableCell>
@@ -639,7 +639,7 @@ const handleEdit = (quotation) => {
                     <TableCell><b>Expiry Date</b></TableCell>
                     <TableCell>{selectedQuotation.expiryDate}</TableCell>
                   </TableRow>
-                 
+
                   {selectedQuotation.items?.map((item, idx) => (
                     <React.Fragment key={idx}>
                       <TableRow>
@@ -650,10 +650,10 @@ const handleEdit = (quotation) => {
                         <TableCell>Unit</TableCell>
                         <TableCell>{item.unit}</TableCell>
                       </TableRow>
-                       <TableRow>
-                    <TableCell>Tax %</TableCell>
-                    <TableCell>{item.tax}</TableCell>
-                  </TableRow>
+                      <TableRow>
+                        <TableCell>Tax %</TableCell>
+                        <TableCell>{item.tax}</TableCell>
+                      </TableRow>
                       <TableRow>
                         <TableCell>Rate</TableCell>
                         <TableCell>{item.rate}</TableCell>

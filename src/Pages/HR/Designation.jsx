@@ -194,9 +194,9 @@ const Designations = () => {
   );
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", fontFamily: "Montserrat, sans-serif", mt: -4 }}>
+    <Box sx={{ p: 3, maxWidth: 1230, mx: "auto", fontFamily: "Montserrat, sans-serif", mt: -4,mr:-4,ml:-4  }}>
       {/* Header */}
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} >
         <Typography variant="h5" fontWeight={600} sx={{ color: "#222", fontFamily: "Montserrat" }}>
           {editId ? "Update Designation" : "Add Designation"}
         </Typography>
@@ -412,12 +412,30 @@ const Designations = () => {
                     sortable: false,
                     renderCell: (params) => (
                       <>
-                        <IconButton onClick={() => handleEdit(params.row)} color="success">
-                          <EditIcon fontSize="small" />
-                        </IconButton>
-                        <IconButton onClick={() => handleDelete(params.row.id)} color="error">
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
+                       <IconButton
+  onClick={() => handleEdit(params.row)}
+  color="success"
+  sx={{
+    border: "1px solid green",
+    padding: "4px",
+    borderRadius: "8px"
+  }}
+>
+  <EditIcon fontSize="small" />
+</IconButton>
+
+<IconButton
+  onClick={() => handleDelete(params.row.id)}
+  color="error"
+  sx={{
+    border: "1px solid red",
+    padding: "4px",
+    borderRadius: "8px"
+  }}
+>
+  <DeleteIcon fontSize="small" />
+</IconButton>
+
                       </>
                     ),
                   },

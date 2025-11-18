@@ -203,6 +203,17 @@ export default function SidebarLayout() {
                     </ListItemIcon>
                     <ListItemText primary="Expenses" />
                   </ListItemButton>
+
+                          <ListItemButton
+                    sx={{ pl: 6 }}
+                    selected={location.pathname.startsWith("/payment")}
+                    onClick={() => navigate("/payment")}
+                  >
+                    <ListItemIcon sx={{ minWidth: 30 }}>
+                      <AssessmentIcon fontSize="small" />
+                    </ListItemIcon>
+                    <ListItemText primary="Payment" />
+                  </ListItemButton>
                 </List>
               </Collapse>
             </>

@@ -33,6 +33,7 @@ function ClaimRequest() {
   const fetchClaims = async () => {
     try {
       const response = await claimsService.getClaims();
+      console.log("Fetched claims:", response);
       const data = response?.data || response;
       const claimArray = Array.isArray(data) ? data : [data];
       setClaims(claimArray);
@@ -237,19 +238,20 @@ function ClaimRequest() {
                   <TableCell>{claim.category || "-"}</TableCell>
                   <TableCell>{claim.amount || "-"}</TableCell>
                   <TableCell>{claim.description || "-"}</TableCell>
-                  <TableCell>
-                    {claim.proof ? (
-                      <a
-                        href={`/${claim.proof}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        View Proof
-                      </a>
-                    ) : (
-                      "-"
-                    )}
-                  </TableCell>
+          <TableCell>
+  {claim.proof ? (
+    <a
+      href={`https://backend.revo.co.in/${claim.proof.replace("public/", "")}`}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      View Proof
+    </a>
+  ) : (
+    "-"
+  )}
+</TableCell>
+
                   <TableCell
                     sx={{
                       color:

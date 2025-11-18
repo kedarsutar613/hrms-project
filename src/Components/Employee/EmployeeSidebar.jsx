@@ -40,7 +40,7 @@ export default function EmployeeSidebar() {
   }
 
   return (
-    <Box sx={{ display: "flex" }}>
+    <Box sx={{ display: "flex",fontFamily: "Montserrat, sans-serif"  }}>
       {/* Sidebar Drawer */}
       <Drawer
         variant="permanent"

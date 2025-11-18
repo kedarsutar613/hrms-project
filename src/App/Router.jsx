@@ -40,6 +40,8 @@ import Attendance from "../Pages/Employee/Attendance";
 import Payrolladvance from "../Pages/Employee/Payroll";
 import Advancerequest from "../Pages/Employee/Advancerequest";
 import Bulkupload from "../Pages/HR/Bulkupload";
+import HRLeaverequests from "../Pages/HR/HRLeave-request";
+import Payment from "../Pages/SuperAdmin/Payment";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -63,6 +65,7 @@ export default function AppRouter() {
             <Route path="/invoicemasterpage" element={<InvoiceMasterPage />} />
             <Route path="/expenses" element={<Expenses />} />
             <Route path="/role" element={<Role />} />
+            <Route path="/payment" element={<Payment/>} /> 
           </Route>
         </Route>
 
@@ -85,6 +88,7 @@ export default function AppRouter() {
     <Route path="/leave" element={<Leave/>}/>
    <Route path="/configuration" element={<Configuration/>}/>
       <Route path="/bulkupload" element={<Bulkupload/>}/>
+       <Route path="/hrleave-request" element={<HRLeaverequests/>}/>
   </Route>
 </Route>
 

@@ -107,9 +107,7 @@ export default function AppHeader() {
 
         {/* RIGHT — ICONS + PROFILE MENU */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <IconButton color="default">
-            <LanguageIcon sx={{ color: "#555" }} />
-          </IconButton>
+         
 
           <IconButton color="default" onClick={() => navigate("/notifications")}>
             <Badge variant="dot" color="error">
@@ -117,11 +115,7 @@ export default function AppHeader() {
             </Badge>
           </IconButton>
 
-          <IconButton color="default">
-            <Badge variant="dot" color="success">
-              <MailIcon sx={{ color: "#555" }} />
-            </Badge>
-          </IconButton>
+        
 
           {/* PROFILE AVATAR */}
           <IconButton onClick={handleMenuOpen}>

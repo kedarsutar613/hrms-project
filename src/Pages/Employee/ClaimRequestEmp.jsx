@@ -33,6 +33,7 @@ function ClaimRequestEmp() {
   const fetchClaims = async () => {
     try {
       const response = await claimsService.getClaims();
+      console.log("Fetched claims:", response);
       const data = response?.data || response;
       const claimArray = Array.isArray(data) ? data : [data];
       setClaims(claimArray);
@@ -168,27 +169,27 @@ function ClaimRequestEmp() {
           </TextField>
         </Grid>
 
-       <Grid item xs={12} sm={3}>
-  <TextField
-    select
-    
-    name="category"
-    value={filters.category}
-    onChange={handleFilterChange}
-    fullWidth
-    SelectProps={{ displayEmpty: true }}
-  >
-    <MenuItem value="">
-      <em>Select Category</em>
-    </MenuItem>
-    <MenuItem value="Travel">Travel</MenuItem>
-    <MenuItem value="Food">Food</MenuItem>
-    <MenuItem value="Medical">Medical</MenuItem>
-    <MenuItem value="Accommodation">Accommodation</MenuItem>
-    <MenuItem value="Office Supplies">Office Supplies</MenuItem>
-    <MenuItem value="Other">Other</MenuItem>
-  </TextField>
-</Grid>
+        <Grid item xs={12} sm={3}>
+          <TextField
+            select
+
+            name="category"
+            value={filters.category}
+            onChange={handleFilterChange}
+            fullWidth
+            SelectProps={{ displayEmpty: true }}
+          >
+            <MenuItem value="">
+              <em>Select Category</em>
+            </MenuItem>
+            <MenuItem value="Travel">Travel</MenuItem>
+            <MenuItem value="Food">Food</MenuItem>
+            <MenuItem value="Medical">Medical</MenuItem>
+            <MenuItem value="Accommodation">Accommodation</MenuItem>
+            <MenuItem value="Office Supplies">Office Supplies</MenuItem>
+            <MenuItem value="Other">Other</MenuItem>
+          </TextField>
+        </Grid>
 
 
         <Grid item xs={12} sm={3}>
@@ -256,8 +257,8 @@ function ClaimRequestEmp() {
                         claim.status === "Approved"
                           ? "green"
                           : claim.status === "Rejected"
-                          ? "red"
-                          : "orange",
+                            ? "red"
+                            : "orange",
                       fontWeight: 600,
                     }}
                   >

@@ -26,10 +26,11 @@ import MonetizationOnIcon from "@mui/icons-material/MonetizationOn"; // Salary C
 import DescriptionIcon from "@mui/icons-material/Description"; // Salary Template
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong"; // Generate Payroll
 import SummarizeIcon from "@mui/icons-material/Summarize"; // PaySlip
-
+import BeachAccessIcon from "@mui/icons-material/BeachAccess";
 import BadgeIcon from "@mui/icons-material/Badge"; // HR Module Section
 import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn"; // Document Verification
-import BeachAccessIcon from "@mui/icons-material/BeachAccess"; // Leave
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+
 
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet"; // Finance Section
 
@@ -257,7 +258,7 @@ export default function HRSidebarLayout() {
                 <BadgeIcon />
               </ListItemIcon>
               <ListItemText
-                primary={<Typography sx={{ fontWeight: 500, fontSize: 15 }}>HR Module</Typography>}
+                primary={<Typography sx={{ fontWeight: 500, fontSize: 15 }}>HR</Typography>}
               />
               {openHR ? <ExpandLess /> : <ExpandMore />}
             </ListItemButton>
@@ -267,6 +268,7 @@ export default function HRSidebarLayout() {
                 {[
                   { name: "Document", path: "/document-verification", icon: <AssignmentTurnedInIcon /> },
                   { name: "Leave", path: "/leave", icon: <BeachAccessIcon /> },
+                  { name: "Leave-Request", path: "/hrleave-request", icon: < EventAvailableIcon/> },
                 ].map((item) => (
                   <ListItemButton
                     key={item.path}

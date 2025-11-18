@@ -120,27 +120,19 @@ export default function AppHeader() {
 
         {/* Right Section */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          <IconButton color="inherit">
-            <LanguageIcon />
-          </IconButton>
-
+       
           <IconButton color="inherit">
             <Badge variant="dot" color="error">
               <NotificationsIcon />
             </Badge>
           </IconButton>
 
-          <IconButton color="inherit">
-            <Badge variant="dot" color="success">
-              <MailIcon />
-            </Badge>
-          </IconButton>
 
           {/* Profile Avatar */}
           <IconButton onClick={handleMenuOpen}>
             <Avatar
               alt="Profile"
-              src="https://randomuser.me/api/portraits/women/44.jpg"
+              
               sx={{ width: 35, height: 35 }}
             />
           </IconButton>
