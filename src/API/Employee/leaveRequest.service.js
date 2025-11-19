@@ -27,6 +27,14 @@ export class LeaverequestService extends BaseService {
     );
   };
 
+    getMyLeaveBamnce = async () => {
+    return this.callApi(
+      `${this.resourceUrl}/leave-request/balance`,
+      "GET",
+      this.headers
+    );
+  };
+
   // ✅ Add a new leave request
   addLeaveRequest = async (requestData) => {
     return this.callApi(

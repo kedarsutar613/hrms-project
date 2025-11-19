@@ -89,9 +89,33 @@ function Leaverequests() {
     }
   };
 
+    // ✅ Fetch all user's leave requests
+  const fetchLeavebalance = async () => {
+    try {
+      const response = await leaveRequestService.getMyLeaveBamnce();
+      console.log("✅ Full API aaa:", response);
+
+      // 🟢 Handle all possible formats
+      const data = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.data)
+          ? response.data
+          : Array.isArray(response?.data?.data)
+            ? response.data.data
+            : [];
+
+      console.log("✅ Final Parsed Leave Requests:", data);
+
+      setLeaveRequests(data);
+    } catch (err) {
+      console.error("❌ Error fetching leave requests:", err);
+    }
+  };
+
 
   useEffect(() => {
     fetchLeaveTypes();
+    fetchLeavebalance ();
   }, []);
 
   const handleChange = (e) => {
@@ -274,6 +298,23 @@ function Leaverequests() {
             <Grid item xs={12} sm={6}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Number of Days
+              </Typography>
+              <TextField
+                fullWidth
+                name="numberOfDays"
+                value={formData.numberOfDays}
+                variant="outlined"
+                InputProps={{ readOnly: true }}
+                sx={{
+                  width: "100px",
+                  "& .MuiInputBase-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                }}
+              />
+            </Grid>
+                <Grid item xs={12} sm={6}>
+              <Typography variant="body2" sx={{ mb: 1 }}>
+              Remaining Days
               </Typography>
               <TextField
                 fullWidth
