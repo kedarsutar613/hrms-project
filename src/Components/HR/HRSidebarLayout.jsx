@@ -30,8 +30,7 @@ import BeachAccessIcon from "@mui/icons-material/BeachAccess";
 import BadgeIcon from "@mui/icons-material/Badge"; // HR Module Section
 import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn"; // Document Verification
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
-
-
+import RequestQuoteIcon from "@mui/icons-material/RequestQuote";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet"; // Finance Section
 
 import ExpandLess from "@mui/icons-material/ExpandLess";
@@ -56,6 +55,7 @@ export default function HRSidebarLayout() {
   const handleMasterClick = () => setOpenMaster(!openMaster);
   const handleFinanceClick = () => setOpenFinance(!openFinance);
   const handleHRClick = () => setOpenHR(!openHR);
+  
 
   return (
     <Box sx={{ display: "flex" }}>
@@ -222,7 +222,7 @@ export default function HRSidebarLayout() {
                 </Collapse>
                 {[
                   { name: "Generate Payroll", path: "/genrate-payroll", icon: <ReceiptLongIcon /> },
-                  { name: "PaySlip", path: "/payslip", icon: <SummarizeIcon /> },
+                  // { name: "PaySlip", path: "/payslip", icon: <SummarizeIcon /> },
                 ].map((item) => (
                   <ListItemButton
                     key={item.path}
@@ -268,7 +268,7 @@ export default function HRSidebarLayout() {
                 {[
                   { name: "Document", path: "/document-verification", icon: <AssignmentTurnedInIcon /> },
                   { name: "Leave", path: "/leave", icon: <BeachAccessIcon /> },
-                  { name: "Leave-Request", path: "/hrleave-request", icon: < EventAvailableIcon/> },
+                  // { name: "Leave-Request", path: "/hrleave-request", icon: < EventAvailableIcon/> },
                 ].map((item) => (
                   <ListItemButton
                     key={item.path}
@@ -298,17 +298,58 @@ export default function HRSidebarLayout() {
           </List>
 
           {/* Finance */}
-          <List>
-            <ListItemButton onClick={handleFinanceClick} sx={{ borderRadius: 1.5 }}>
-              <ListItemIcon sx={{ minWidth: 35, color: "#666" }}>
-                <AccountBalanceWalletIcon />
-              </ListItemIcon>
-              <ListItemText
-                primary={<Typography sx={{ fontWeight: 500, fontSize: 15 }}>Finance</Typography>}
-              />
-              {openFinance ? <ExpandLess /> : <ExpandMore />}
-            </ListItemButton>
-          </List>
+{/* FINANCE Module */}
+<List>
+  <ListItemButton onClick={handleFinanceClick} sx={{ borderRadius: 1.5 }}>
+    <ListItemIcon sx={{ minWidth: 35, color: "#666" }}>
+      <AccountBalanceWalletIcon />
+    </ListItemIcon>
+    <ListItemText
+      primary={<Typography sx={{ fontWeight: 500, fontSize: 15 }}>Finance</Typography>}
+    />
+    {openFinance ? <ExpandLess /> : <ExpandMore />}
+  </ListItemButton>
+
+  <Collapse in={openFinance} timeout="auto" unmountOnExit>
+    <List component="div" disablePadding>
+      {[
+        {
+          name: "Advance Requests",
+          path: "/hr-advancerequest",
+          icon: <RequestQuoteIcon />,
+        },
+        // you can add more submenu items here
+      ].map((item) => (
+        <ListItemButton
+          key={item.path}
+          sx={{
+            pl: 4,
+            borderRadius: 1,
+            ...(location.pathname === item.path
+              ? {
+                  backgroundColor: "#a8e06330",
+                  "& .MuiListItemIcon-root, & .MuiListItemText-primary": {
+                    color: "primary.main",
+                    fontWeight: 600,
+                  },
+                }
+              : {
+                  "&:hover": { backgroundColor: "#f5f5f5" },
+                }),
+          }}
+          onClick={() => navigate(item.path)}
+        >
+          <ListItemIcon sx={{ minWidth: 35, color: "#666" }}>
+            {item.icon}
+          </ListItemIcon>
+
+          <ListItemText primary={item.name} />
+        </ListItemButton>
+      ))}
+    </List>
+  </Collapse>
+</List>
+
         </Box>
       </Drawer>
 

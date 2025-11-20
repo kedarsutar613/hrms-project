@@ -32,16 +32,12 @@ export default function VacancyProcess() {
         minHeight: "100vh",
         display: "flex",
         gap: 2,
+        ml: -5
       }}
     >
     
       <Box flex={3}>
-        <Typography variant="h5" fontWeight={600} mb={1}>
-          UX Designer
-        </Typography>
-        <Typography variant="body2" color="text.secondary" mb={2}>
-          Berlin, Germany
-        </Typography>
+    
 
         {/* Stats Row */}
         <Box sx={{ display: "flex", gap: 2, mb: 2 }}>

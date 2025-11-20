@@ -105,6 +105,7 @@ const QuotationMasterPage = () => {
       console.error("Error fetching quotations:", err.response?.data || err.message);
     }
   };
+  
   const handleChange = (e) => {
     const { name, value } = e.target;
     setQuotationData((prev) => ({
@@ -183,6 +184,8 @@ const QuotationMasterPage = () => {
       console.error("Error saving quotation:", err.response?.data || err.message);
     }
   };
+
+  
   const quotationColumns = [
     {
       field: "clientName",
@@ -283,6 +286,12 @@ const QuotationMasterPage = () => {
       }
     }
   };
+  const handleRemoveRow = (index) => {
+    const updatedItems = [...items];
+    updatedItems.splice(index, 1);
+    setItems(updatedItems);
+  };
+
 
 
   return (
@@ -310,7 +319,7 @@ const QuotationMasterPage = () => {
               <Autocomplete
                 id="clientName"
                 options={firms.map((firm) => ({
-                  label: firm.clientName,
+                  label: firm.companyName,
                   value: firm._id,
                   full: firm,
                 }))}
@@ -318,7 +327,7 @@ const QuotationMasterPage = () => {
                   typeof option === "string" ? option : option.label
                 }
                 value={
-                  firms.find((f) => f._id === quotationData.clientName)?.clientName ||
+                  firms.find((f) => f._id === quotationData.clientName)?.companyName ||
                   quotationData.clientName ||
                   ""
                 }
@@ -490,6 +499,7 @@ const QuotationMasterPage = () => {
                   <TableCell>Quantity</TableCell>
                   <TableCell>Amount</TableCell>
                   <TableCell>GST (%)</TableCell>
+                  <TableCell></TableCell>
                 </TableRow>
               </TableHead>
 
@@ -562,22 +572,34 @@ const QuotationMasterPage = () => {
                         size="small"
                       />
                     </TableCell>
+
+                    {/* ➕ Remove Button */}
+                    <TableCell>
+                      <Button
+                        variant="outlined"
+                        color="error"
+                        onClick={() => handleRemoveRow(index)}
+                      >
+                        Remove
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
 
                 <TableRow>
-                  <TableCell colSpan={6}>
+                  <TableCell colSpan={7}>
                     <Button variant="outlined" onClick={handleAddRow}>
                       + Add New
                     </Button>
                   </TableCell>
                 </TableRow>
               </TableBody>
+
             </Table>
           </TableContainer>
 
 
-          <Button type="submit" variant="contained" color="primary" sx={{ mt: 2 }}>
+          <Button type="submit" variant="contained" color="primary" sx={{ mt: 2,ml:110 }}>
             {editId ? "Update Quotation" : "Add Quotation"}
           </Button>
         </form>

@@ -168,7 +168,7 @@ export default function SidebarLayout() {
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <AssessmentIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Firm / Client" />
+                    <ListItemText primary="Firm" />
                   </ListItemButton>
 
                   <ListItemButton
@@ -221,8 +221,8 @@ export default function SidebarLayout() {
 
           {/* Reports */}
           <ListItemButton
-            onClick={() => navigate("/users")}
-            selected={location.pathname === "/users"}
+            onClick={() => navigate("/report")}
+            selected={location.pathname === "/report"}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
               <PeopleIcon />

@@ -816,10 +816,10 @@ const mapped = {
   code: full.code || "",
   email: full.email || "",
   phone: full.phone || "",
-  company: full.company || "",   // ✅ FIXED
+  company: full.company || "",   
 
-  photo: full.photo || "",       // ✅ FIXED
-  familyPhoto: full.familyPhoto || "", // ✅ FIXED
+  photo: full.photo || "",       
+  familyPhoto: full.familyPhoto || "", 
 
   dateOfBirth: formatDate(full.dateOfBirth),
   gender: full.gender || "",
@@ -857,9 +857,6 @@ const mapped = {
 
   reimbursementApplicable: full.isReimbursementApplicable ? "Yes" : "No",
 
-  // Addresses
-
-  // Permanent
   permFlat: full.permanentAddress?.flat || "",
   permPremiseOrBuilding: full.permanentAddress?.building || "",
   permRoadStreetLane: full.permanentAddress?.road || "",
@@ -1133,6 +1130,16 @@ const mapped = {
       [name]: checked,
     }));
   };
+  const calculateBasedOnValue = (monthlySalary, basedOn) => {
+  if (!basedOn || !monthlySalary) return 0;
+
+  // convert "60%" → 60
+  const percent = parseFloat(basedOn.replace("%", ""));
+  if (isNaN(percent)) return 0;
+
+  return Math.round((monthlySalary * percent) / 100);
+};
+
 
 
 
@@ -2723,6 +2730,9 @@ const mapped = {
           <Typography variant="body2">
             Basic : {selectedTemplate.basicPercentage || 0}%
           </Typography>
+          <Typography>
+            Basic Value:  {employData.basicFixed || 0}
+          </Typography>
         </Box>
       )}
 
@@ -2737,9 +2747,8 @@ const mapped = {
                   <TableCell sx={{ fontWeight: "bold" }}>Based On</TableCell>
                   <TableCell sx={{ fontWeight: "bold" }}>Is ESICApplicable</TableCell>
                   <TableCell sx={{ fontWeight: "bold" }}>Is PFApplicable</TableCell>
-
-
-                  <TableCell sx={{ fontWeight: "bold" }}>Percentage</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Percentage</TableCell>
+               
                 </TableRow>
 
                 {selectedTemplate.components.map((c, index) => (
@@ -4008,8 +4017,8 @@ const renderStep6 = () => (
 
   return (
 
-    <Box p={3}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+    <Box p={3} ml={-2} >
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} mt={-3}>
         <Typography variant="h4" fontWeight="bold">{editId ? "Update Employee" : "Add Employee"}</Typography>
         <Button variant="outlined" onClick={() => setView("list")}>View All Employes</Button>
       </Box>

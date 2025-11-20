@@ -125,7 +125,7 @@ export default function DocumentVerification() {
       let existing = null;
       try {
         existing = await service.getDocumentsByEmployeeId(employeeId);
-      } catch {}
+      } catch { }
       if (existing && existing.employeeId) {
         await service.updateDocuments(employeeId, fd);
         toast.success("Document updated successfully");
@@ -230,13 +230,13 @@ export default function DocumentVerification() {
         <TableContainer component={Paper}>
           <Table>
             <TableHead>
-             <TableRow sx={{ backgroundColor: '#f9f9f9' }}>
-  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Employee</TableCell>
-  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Employee ID</TableCell>
+              <TableRow sx={{ backgroundColor: '#f9f9f9' }}>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Employee</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Employee ID</TableCell>
 
-  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Created</TableCell>
-  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
-</TableRow>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Created</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
+              </TableRow>
 
             </TableHead>
             <TableBody>
@@ -244,7 +244,7 @@ export default function DocumentVerification() {
                 <TableRow key={r._id}>
                   <TableCell>{r.name} {r.code ? `(${r.code})` : ""}</TableCell>
                   <TableCell>{r.employeeId}</TableCell>
-                 
+
                   <TableCell>{r.createdAt ? String(r.createdAt).split("T")[0] : "-"}</TableCell>
                   <TableCell>
                     <IconButton onClick={() => handleViewRow(r)} color="info"><VisibilityIcon /></IconButton>

@@ -15,9 +15,11 @@ import {
   Button,
   FormControlLabel,
   Stack,
-
   FormGroup,
-
+  Stepper,
+  Step,
+  StepLabel,
+  StepContent,
 
 } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
@@ -44,6 +46,7 @@ function Configuration() {
   const [departments, setDepartments] = useState([]);
 const [designations, setDesignations] = useState([]);
 const [employees, setEmployees] = useState([]);
+const [activeStep, setActiveStep] = useState(0);
 
 const [selectedDepartment, setSelectedDepartment] = useState("");
 const [selectedDesignation, setSelectedDesignation] = useState("");
@@ -173,7 +176,7 @@ const fetchDesignationsByDepartment = async (departmentId, isLeave = false) => {
 const fetchEmployeesByDesignation = async (designationId, isLeave = false) => {
   try {
     const res = await employeeService.getEmployeesByDesignation(designationId);
-    
+    console.log("✅ Employees fetched:", res);
 
     const data = res?.data;
     const list = Array.isArray(data)
@@ -248,304 +251,366 @@ const fetchEmployeesByDesignation = async (designationId, isLeave = false) => {
       toast.error("Failed to save configuration.");
     }
   };
+const steps = [
+  "Salary ",
+  "Claim ",
+  "Leave ",
+  "Working Days & Weekdays",
+  "General",
+];
 
-  // 🔹 UI
-  return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: "bold" }}>
-        Configuration Settings
-      </Typography>
-
-      {/* Table Section */}
+return (
+  <Box sx={{ p: 3 }}>
+    <Typography variant="h4" sx={{ mb: 3, fontWeight: "bold" }}>
+      Configuration Settings
+    </Typography>
 
 
-      {configItems.map((item, index) => (
-        <TableRow key={index}>
-          <TableCell>
-            <Typography
-              variant="body1"
-              sx={{
-                fontWeight: 500,
-                color: "#333",
-                paddingY: 1,
+   
+
+
+    <Box
+      sx={{
+        p: 3,
+        border: "1px solid #ddd",
+        borderRadius: 2,
+        boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+      }}
+    >
+         
+        <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
+             {steps.map((label, index) => (
+               <Step key={label}>
+                 <StepLabel onClick={() => setActiveStep(index)} sx={{ cursor: 'pointer' }}>{label}</StepLabel>
+               </Step>
+             ))}
+           </Stepper>
+      {activeStep === 0 && (
+        <>
+          {configItems.map((item, index) => (
+            <TableRow key={index}>
+              <TableCell>
+                <Typography sx={{ fontWeight: 500 }}>{item.name}</Typography>
+              </TableCell>
+
+              <TableCell align="center">
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={item.addToCTC}
+                      onChange={(e) =>
+                        handleChange(index, "addToCTC", e.target.checked)
+                      }
+                    />
+                  }
+                  label="Add to CTC"
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+
+          <Button variant="contained" sx={{ mt: 2,ml:120 }} onClick={() => setActiveStep(1)}>
+            Next
+          </Button>
+        </>
+      )}
+
+     
+      {activeStep === 1 && (
+        <>
+          <Typography sx={{ mb: 1 }}></Typography>
+
+          <Box display="flex" gap={2} flexWrap="wrap">
+            {/* Department */}
+            <TextField
+              select
+              label="Department"
+              value={selectedDepartment}
+              onChange={(e) => {
+                const id = e.target.value;
+                setSelectedDepartment(id);
+                setSelectedDesignation("");
+                setSelectedEmployee("");
+                fetchDesignationsByDepartment(id, false);
               }}
+              sx={{ width: 230 }}
+              size="small"
             >
-              {item.name}
-            </Typography>
-          </TableCell>
+              {departments.map((dept) => (
+                <MenuItem key={dept._id} value={dept._id}>
+                  {dept.name}
+                </MenuItem>
+              ))}
+            </TextField>
 
+            {/* Designation */}
+            <TextField
+              select
+              label="Designation"
+              value={selectedDesignation}
+              onChange={(e) => {
+                const id = e.target.value;
+                setSelectedDesignation(id);
+                setSelectedEmployee("");
+                fetchEmployeesByDesignation(id, false);
+              }}
+              sx={{ width: 230 }}
+              size="small"
+            >
+              {designations.map((d) => (
+                <MenuItem key={d._id} value={d._id}>
+                  {d.name}
+                </MenuItem>
+              ))}
+            </TextField>
 
+            {/* Employee */}
+         <Box
+  sx={{
+    width: 300,
+    border: "1px solid #ccc",
+    borderRadius: 2,
+    p: 2,
+    maxHeight: 200,
+    overflowY: "auto",
+  }}
+>
+  <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
 
-          <TableCell align="center">
+  {employees.map((emp) => (
+    <FormControlLabel
+      key={emp._id}
+      control={
+        <Checkbox
+          checked={selectedEmployee.includes(emp._id)}
+          onChange={() => {
+            if (selectedEmployee.includes(emp._id)) {
+              setSelectedEmployee(
+                selectedEmployee.filter((id) => id !== emp._id)
+              );
+            } else {
+              setSelectedEmployee([...selectedEmployee, emp._id]);
+            }
+          }}
+        />
+      }
+      label={emp.name}
+      sx={{ display: "block" }}
+    />
+  ))}
+</Box>
+
+          </Box>
+
+          <Box mt={2}>
+             <Button sx={{ ml:115 }}onClick={() => setActiveStep(0)}>Back</Button>
+            <Button variant="contained" onClick={() => setActiveStep(2)} sx={{ mr: 2 }}>
+              Next
+            </Button>
+           
+          </Box>
+        </>
+      )}
+
+      {/* ---------------- STEP 3 ---------------- */}
+      {activeStep === 2 && (
+        <>
+          <Typography sx={{ mb: 1 }}></Typography>
+
+          <Box display="flex" gap={2} flexWrap="wrap">
+            {/* Department */}
+            <TextField
+              select
+              label="Department"
+              value={leaveDepartment}
+              onChange={(e) => {
+                const id = e.target.value;
+                setLeaveDepartment(id);
+                setLeaveDesignation("");
+                setLeaveEmployee("");
+                fetchDesignationsByDepartment(id, true);
+              }}
+              sx={{ width: 230 }}
+              size="small"
+            >
+              {departments.map((dept) => (
+                <MenuItem key={dept._id} value={dept._id}>
+                  {dept.name}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            {/* Designation */}
+            <TextField
+              select
+              label="Designation"
+              value={leaveDesignation}
+              onChange={(e) => {
+                const id = e.target.value;
+                setLeaveDesignation(id);
+                setLeaveEmployee("");
+                fetchEmployeesByDesignation(id, true);
+              }}
+              sx={{ width: 230 }}
+              size="small"
+            >
+              {leaveDesignations.map((d) => (
+                <MenuItem key={d._id} value={d._id}>
+                  {d.name}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            {/* Employee */}
+           <Box
+  sx={{
+    width: 300,
+    border: "1px solid #ccc",
+    borderRadius: 2,
+    p: 2,
+    maxHeight: 200,
+    overflowY: "auto",
+  }}
+>
+  <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
+
+  {leaveEmployees.map((emp) => (
+    <FormControlLabel
+      key={emp._id}
+      control={
+        <Checkbox
+          checked={leaveEmployee.includes(emp._id)}
+          onChange={() => {
+            if (leaveEmployee.includes(emp._id)) {
+              setLeaveEmployee(
+                leaveEmployee.filter((id) => id !== emp._id)
+              );
+            } else {
+              setLeaveEmployee([...leaveEmployee, emp._id]);
+            }
+          }}
+        />
+      }
+      label={emp.name}
+      sx={{ display: "block" }}
+    />
+  ))}
+</Box>
+
+          </Box>
+
+          <Box mt={2}>
+            <Button  sx={{ ml:115 }} onClick={() => setActiveStep(1)}>Back</Button>
+            <Button variant="contained" onClick={() => setActiveStep(3)}>
+              Next
+            </Button>
+            
+          </Box>
+        </>
+      )}
+
+      {/* ---------------- STEP 4 ---------------- */}
+      {activeStep === 3 && (
+        <>
+          <Box display="flex" alignItems="center" gap={1}>
+            <Typography sx={{ fontWeight: 500 }}>Working Days in Month:</Typography>
+            <TextField
+              type="number"
+              size="small"
+              value={daysInMonth}
+              onChange={(e) => setDaysInMonth(e.target.value)}
+              sx={{ width: 150 }}
+            />
+          </Box>
+
+          <Typography sx={{ mt: 2, mb: 1, fontWeight: 500 }}>
+            Select Weekdays:
+          </Typography>
+
+          <FormGroup row>
             <FormControlLabel
               control={
                 <Checkbox
-                  checked={item.addToCTC}
-                  onChange={(e) =>
-                    handleChange(index, "addToCTC", e.target.checked)
+                  checked={selectedDays.length === daysOfWeek.length}
+                  indeterminate={
+                    selectedDays.length > 0 &&
+                    selectedDays.length < daysOfWeek.length
                   }
+                  onChange={handleSelectAll}
                 />
               }
-              label="Add to CTC"
+              label="All Days"
             />
-          </TableCell>
 
-        </TableRow>
-      ))}
+            {daysOfWeek.map((day) => (
+              <FormControlLabel
+                key={day}
+                control={
+                  <Checkbox
+                    checked={selectedDays.includes(day)}
+                    onChange={() => handleDayToggle(day)}
+                  />
+                }
+                label={day}
+              />
+            ))}
+          </FormGroup>
 
+          <Box mt={2}>
+             <Button sx={{ ml:115 }}onClick={() => setActiveStep(2)}>Back</Button>
+            <Button variant="contained" onClick={() => setActiveStep(4)} sx={{ mr: 2 }}>
+              Next
+            </Button>
+           
+          </Box>
+        </>
+      )}
 
-      {/* OT Section */}
-
-      <FormControlLabel
-        control={
-          <Checkbox
-            checked={otApplicable}
-            onChange={(e) => setOtApplicable(e.target.checked)}
-          />
-        }
-        label="OT Applicable"
-      />
-
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-        <Typography sx={{ fontWeight: 500 }}>Based On:</Typography>
-        <TextField
-          select
-          size="small"
-          value={basedOn}
-          onChange={(e) => setBasedOn(e.target.value)}
-          sx={{ width: 150 }}
-          disabled={!otApplicable}
-        >
-          <MenuItem value="">Select</MenuItem>
-          {basedOnOptions.map((option, i) => (
-            <MenuItem key={i} value={option}>
-              {option}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Box>
-  <Typography variant="body2" sx={{ mb: 1, mt: 2 }}>
-  Claim Reporting Person
-</Typography>
-
-<Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
-  {/* Department */}
-  <TextField
-    select
-    label="Department"
-    value={selectedDepartment || ""}
-    onChange={(e) => {
-      const id = e.target.value;
-      setSelectedDepartment(id);
-      setSelectedDesignation("");
-      setSelectedEmployee("");
-      fetchDesignationsByDepartment(id, false); // "false" → Claim section
-    }}
-    sx={{ width: 230 }}
-    size="small"
-  >
-    {departments.length > 0 ? (
-      departments.map((dept) => (
-        <MenuItem key={dept._id} value={dept._id}>
-          {dept.name}
-        </MenuItem>
-      ))
-    ) : (
-      <MenuItem disabled>No departments found</MenuItem>
-    )}
-  </TextField>
-
-  {/* Designation */}
-  <TextField
-    select
-    label="Designation"
-    value={selectedDesignation || ""}
-    onChange={(e) => {
-      const id = e.target.value;
-      setSelectedDesignation(id);
-      setSelectedEmployee("");
-      fetchEmployeesByDesignation(id, false); // "false" → Claim section
-    }}
-    sx={{ width: 230 }}
-    size="small"
-  >
-    {designations.length > 0 ? (
-      designations.map((d) => (
-        <MenuItem key={d._id} value={d._id}>
-          {d.name}
-        </MenuItem>
-      ))
-    ) : (
-      <MenuItem disabled>No designations found</MenuItem>
-    )}
-  </TextField>
-
-  {/* Employee */}
-  <TextField
-    select
-    label="Employee"
-    value={selectedEmployee || ""}
-    onChange={(e) => setSelectedEmployee(e.target.value)}
-    sx={{ width: 230 }}
-    size="small"
-  >
-    {employees.length > 0 ? (
-      employees.map((emp) => (
-        <MenuItem key={emp._id} value={emp._id}>
-          {emp.name}
-        </MenuItem>
-      ))
-    ) : (
-      <MenuItem disabled>No employees found</MenuItem>
-    )}
-  </TextField>
-</Box>
-
-
-
-<Typography variant="body2" sx={{ mb: 1, mt: 3, fontWeight: 500 }}>
-  Leave Reporting Person
-</Typography>
-
-<Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
-  {/* Department */}
-  <TextField
-    select
-    label="Department"
-    value={leaveDepartment}
-    onChange={(e) => {
-      const id = e.target.value;
-      setLeaveDepartment(id);
-      setLeaveDesignation("");
-      setLeaveEmployee("");
-      fetchDesignationsByDepartment(id, true);
-    }}
-    sx={{ width: 230 }}
-    size="small"
-  >
-    {departments.length > 0 ? (
-      departments.map((dept) => (
-        <MenuItem key={dept._id} value={dept._id}>
-          {dept.name}
-        </MenuItem>
-      ))
-    ) : (
-      <MenuItem disabled>No departments found</MenuItem>
-    )}
-  </TextField>
-
-  {/* Designation */}
-  <TextField
-    select
-    label="Designation"
-    value={leaveDesignation}
-    onChange={(e) => {
-      const id = e.target.value;
-      setLeaveDesignation(id);
-      setLeaveEmployee("");
-      fetchEmployeesByDesignation(id, true);
-    }}
-    sx={{ width: 230 }}
-    size="small"
-  >
-    {leaveDesignations.length > 0 ? (
-      leaveDesignations.map((d) => (
-        <MenuItem key={d._id} value={d._id}>
-          {d.name}
-        </MenuItem>
-      ))
-    ) : (
-      <MenuItem disabled>No designations found</MenuItem>
-    )}
-  </TextField>
-
-  {/* Employee */}
-  <TextField
-    select
-    label="Employee"
-    value={leaveEmployee}
-    onChange={(e) => setLeaveEmployee(e.target.value)}
-    sx={{ width: 230 }}
-    size="small"
-  >
-    {leaveEmployees.length > 0 ? (
-      leaveEmployees.map((emp) => (
-        <MenuItem key={emp._id} value={emp._id}>
-          {emp.name}
-        </MenuItem>
-      ))
-    ) : (
-      <MenuItem disabled>No employees found</MenuItem>
-    )}
-  </TextField>
-</Box>
-
-
-
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 2 }}>
-        <Typography sx={{ fontWeight: 500 }}>Working Days in Month:</Typography>
-        <TextField
-  type="number"
-  size="small"
-  value={daysInMonth}
-  onChange={(e) => setDaysInMonth(e.target.value)}
-  sx={{ width: 150 }}
-  inputProps={{ min: 0, max: 31 }}
-  placeholder="Enter days"
-/>
-
-      </Box>
-      <Box sx={{ mt: 2 }}>
-        {/* ✅ Manual Working Days Input */}
-
-
-        {/* ✅ Show All Day Checkboxes */}
-        <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Weekdays:</Typography>
-        <FormGroup row>
-          <FormControlLabel
+      {/* ---------------- STEP 5 ---------------- */}
+      {activeStep === 4 && (
+        <>
+                  <FormControlLabel
             control={
               <Checkbox
-                checked={selectedDays.length === daysOfWeek.length}
-                indeterminate={
-                  selectedDays.length > 0 &&
-                  selectedDays.length < daysOfWeek.length
-                }
-                onChange={handleSelectAll}
+                checked={otApplicable}
+                onChange={(e) => setOtApplicable(e.target.checked)}
               />
             }
-            label="All Days"
+            label="OT Applicable"
           />
-          {daysOfWeek.map((day) => (
-            <FormControlLabel
-              key={day}
-              control={
-                <Checkbox
-                  checked={selectedDays.includes(day)}
-                  onChange={() => handleDayToggle(day)}
-                />
-              }
-              label={day}
-            />
-          ))}
-        </FormGroup>
-      </Box>
 
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Typography sx={{ fontWeight: 500 }}>Based On:</Typography>
+            <TextField
+              select
+              size="small"
+              value={basedOn}
+              onChange={(e) => setBasedOn(e.target.value)}
+              sx={{ width: 150 }}
+              disabled={!otApplicable}
+            >
+              <MenuItem value="">Select</MenuItem>
+              {basedOnOptions.map((option, i) => (
+                <MenuItem key={i} value={option}>
+                  {option}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Box>
 
-
-      <Button
-        variant="contained"
-        color="primary"
-        sx={{ ml: "auto", ml: 130 }}
-        onClick={handleSubmit}
-
-      >
-        Save
-      </Button>
-
-
-      <ToastContainer position="top-right" autoClose={3000} />
+       
+          <Button sx={{ ml:110 }}onClick={() => setActiveStep(3) }>Back</Button>
+             <Button variant="contained" color="primary" onClick={handleSubmit} sx={{ ml:120 ,mt:-7}}>
+            Save
+          </Button>
+        </>
+      )}
     </Box>
-  );
+
+    <ToastContainer position="top-right" autoClose={3000} />
+  </Box>
+);
+
 }
 
 export default Configuration;

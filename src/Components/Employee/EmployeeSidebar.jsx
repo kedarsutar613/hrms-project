@@ -62,7 +62,7 @@ export default function EmployeeSidebar() {
             alignItems: "center",
             justifyContent: "center",
             py: 2,
-            background: "linear-gradient(90deg, #4481eb, #04befe)",
+            background: "linear-gradient(90deg,#fff)",
             color: "#fff",
           }}
         >
@@ -99,7 +99,7 @@ export default function EmployeeSidebar() {
           </ListItemButton>
 
           {/* Claim */}
-          {hasClaimPermission && ( // ⚡ show only if Claim permission
+      
             <ListItemButton
               sx={{ pl: 2 }}
               onClick={() => navigate("/finance")}
@@ -110,7 +110,7 @@ export default function EmployeeSidebar() {
               </ListItemIcon>
               <ListItemText primary="Claim" />
             </ListItemButton>
-          )}
+         
 
           {/* Claim Request */}
           {hasClaimPermission && ( // ⚡ show only if Claim permission
@@ -127,7 +127,7 @@ export default function EmployeeSidebar() {
           )}
 
           {/* Leave Request - only if Leave permission */}
-          {hasLeavePermission && ( // ⚡ show only if user has Leave permission
+         
             <ListItemButton
               sx={{ pl: 2 }}
               onClick={() => navigate("/leave-request")}
@@ -138,7 +138,7 @@ export default function EmployeeSidebar() {
               </ListItemIcon>
               <ListItemText primary="Leave Request" />
             </ListItemButton>
-          )}
+         
 
           {/* Manage Leave - only if Leave permission */}
           {hasLeavePermission && ( // ⚡ show only if user has Leave permission
@@ -155,7 +155,7 @@ export default function EmployeeSidebar() {
           )}
 
           {/* Attendance */}
-          <ListItemButton
+          {/* <ListItemButton
             sx={{ pl: 2 }}
             onClick={() => navigate("/attendance")}
             selected={location.pathname === "/attendance"}
@@ -164,7 +164,7 @@ export default function EmployeeSidebar() {
               <AssessmentIcon />
             </ListItemIcon>
             <ListItemText primary="Attendance" />
-          </ListItemButton>
+          </ListItemButton> */}
 
             <ListItemButton
             sx={{ pl: 2 }}

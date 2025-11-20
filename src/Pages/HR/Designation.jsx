@@ -185,7 +185,7 @@ const Designations = () => {
     }
   };
 
-  
+
   const filteredDesignations = designations.filter(
     (d) =>
       d.name?.toLowerCase().includes(search.toLowerCase()) ||
@@ -194,7 +194,7 @@ const Designations = () => {
   );
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1230, mx: "auto", fontFamily: "Montserrat, sans-serif", mt: -4,mr:-4,ml:-4  }}>
+    <Box sx={{ p: 3, maxWidth: 1230, mx: "auto", fontFamily: "Montserrat, sans-serif", mt: -4, mr: -4, ml: -4 }}>
       {/* Header */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} >
         <Typography variant="h5" fontWeight={600} sx={{ color: "#222", fontFamily: "Montserrat" }}>
@@ -211,7 +211,7 @@ const Designations = () => {
             fontSize: "15px",
             fontWeight: 500,
             px: 3,
-           
+
           }}
         >
           View All Designations
@@ -222,21 +222,23 @@ const Designations = () => {
       <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
-            {/* Name */}
+            
+             {/* Designation ID */}
             <Grid item xs={12} sm={4}>
               <Typography fontWeight={500} sx={{ mb: 1, fontFamily: "Montserrat" }}>
-                Name
+                Designation ID
               </Typography>
               <TextField
                 fullWidth
-                name="name"
-                value={designationData.name}
+                name="designationId"
+                value={designationData.designationId}
                 onChange={handleChange}
                 variant="outlined"
                 sx={{ "& .MuiOutlinedInput-input": { fontFamily: "Montserrat", py: 1 } }}
-                required
               />
             </Grid>
+
+          
 
             {/* Department */}
             <Grid item xs={12} sm={4}>
@@ -253,7 +255,7 @@ const Designations = () => {
                 sx={{ "& .MuiOutlinedInput-input": { fontFamily: "Montserrat", py: 1 } }}
                 required
               >
-              
+
                 {departments.map((department) => (
                   <MenuItem key={department._id} value={department._id}>
                     {department.name}{" "}
@@ -263,18 +265,19 @@ const Designations = () => {
               </TextField>
             </Grid>
 
-            {/* Designation ID */}
-            <Grid item xs={12} sm={4}>
+           
+              <Grid item xs={12} sm={4}>
               <Typography fontWeight={500} sx={{ mb: 1, fontFamily: "Montserrat" }}>
-                Designation ID
+                Name
               </Typography>
               <TextField
                 fullWidth
-                name="designationId"
-                value={designationData.designationId}
+                name="name"
+                value={designationData.name}
                 onChange={handleChange}
                 variant="outlined"
                 sx={{ "& .MuiOutlinedInput-input": { fontFamily: "Montserrat", py: 1 } }}
+                required
               />
             </Grid>
 
@@ -331,7 +334,7 @@ const Designations = () => {
                   backgroundColor: "#0a3672",
                   fontFamily: "Montserrat",
                   fontWeight: 600,
-                 
+
                 }}
               >
                 {loading ? "Saving..." : editId ? "Update" : "Save"}
@@ -412,29 +415,29 @@ const Designations = () => {
                     sortable: false,
                     renderCell: (params) => (
                       <>
-                       <IconButton
-  onClick={() => handleEdit(params.row)}
-  color="success"
-  sx={{
-    border: "1px solid green",
-    padding: "4px",
-    borderRadius: "8px"
-  }}
->
-  <EditIcon fontSize="small" />
-</IconButton>
+                        <IconButton
+                          onClick={() => handleEdit(params.row)}
+                          color="success"
+                          sx={{
+                            border: "1px solid green",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                        >
+                          <EditIcon fontSize="small" />
+                        </IconButton>
 
-<IconButton
-  onClick={() => handleDelete(params.row.id)}
-  color="error"
-  sx={{
-    border: "1px solid red",
-    padding: "4px",
-    borderRadius: "8px"
-  }}
->
-  <DeleteIcon fontSize="small" />
-</IconButton>
+                        <IconButton
+                          onClick={() => handleDelete(params.row.id)}
+                          color="error"
+                          sx={{
+                            border: "1px solid red",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
 
                       </>
                     ),
@@ -483,7 +486,7 @@ const Designations = () => {
             onClick={() => setOpenListModal(false)}
             sx={{ position: "absolute", right: 8, top: 8 }}
           >
-            
+
           </IconButton>
         </DialogTitle>
 

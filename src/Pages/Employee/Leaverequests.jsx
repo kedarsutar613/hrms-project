@@ -36,6 +36,8 @@ function Leaverequests() {
   const [selectedLeave, setSelectedLeave] = useState(null);
   const [openListModal, setOpenListModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [leaveBalance, setLeaveBalance] = useState([]);
+
   const [formData, setFormData] = useState({
     leaveType: "",
     description: "",
@@ -66,13 +68,13 @@ function Leaverequests() {
   };
 
 
-  // ✅ Fetch all user's leave requests
+
   const fetchLeaveRequests = async () => {
     try {
       const response = await leaveRequestService.getMyLeaveRequests();
       console.log("✅ Full API Response:", response);
 
-      // 🟢 Handle all possible formats
+      
       const data = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
@@ -81,7 +83,6 @@ function Leaverequests() {
             ? response.data.data
             : [];
 
-      console.log("✅ Final Parsed Leave Requests:", data);
 
       setLeaveRequests(data);
     } catch (err) {
@@ -89,57 +90,63 @@ function Leaverequests() {
     }
   };
 
-    // ✅ Fetch all user's leave requests
-  const fetchLeavebalance = async () => {
-    try {
-      const response = await leaveRequestService.getMyLeaveBamnce();
-      console.log("✅ Full API aaa:", response);
+const fetchLeaveRequestsById = async (leaveTypeId) => {
+  if (!leaveTypeId) return; // skip initial load
 
-      // 🟢 Handle all possible formats
-      const data = Array.isArray(response)
-        ? response
-        : Array.isArray(response?.data)
-          ? response.data
-          : Array.isArray(response?.data?.data)
-            ? response.data.data
-            : [];
+  try {
+    const response = await leaveRequestService.getMyLeaveRequestsById(leaveTypeId);
+    console.log("📌 API Leave Balance:", response);
 
-      console.log("✅ Final Parsed Leave Requests:", data);
+    const data = Array.isArray(response?.data)
+      ? response.data
+      : Array.isArray(response)
+      ? response
+      : [];
 
-      setLeaveRequests(data);
-    } catch (err) {
-      console.error("❌ Error fetching leave requests:", err);
-    }
-  };
+    setLeaveBalance(data);
+  } catch (err) {
+    console.error("❌ Error fetching leave balance:", err);
+  }
+};
+
 
 
   useEffect(() => {
     fetchLeaveTypes();
-    fetchLeavebalance ();
+    fetchLeaveRequestsById();
   }, []);
+const handleChange = (e) => {
+  const { name, value } = e.target;
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  setFormData((prev) => {
+    const updated = { ...prev, [name]: value };
 
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: value };
+    // ⭐ When leave type selected → find remaining days
+    if (name === "leaveType") {
+      const match = leaveBalance.find(
+        (item) => item.leaveTypeId === value
+      );
 
-      // ✅ Auto-calculate number of days if both dates exist
-      if (updated.fromDate && updated.toDate) {
-        const from = new Date(updated.fromDate);
-        const to = new Date(updated.toDate);
+      updated.numberOfDays = match?.remaining ?? 0;
+    }
 
-        if (!isNaN(from) && !isNaN(to) && to >= from) {
-          const diff = Math.ceil((to - from) / (1000 * 60 * 60 * 24)) + 1;
-          updated.numberOfDays = diff;
-        } else {
-          updated.numberOfDays = 0;
-        }
+    // ⭐ Auto calculate leave days when selecting dates
+    if (updated.fromDate && updated.toDate) {
+      const from = new Date(updated.fromDate);
+      const to = new Date(updated.toDate);
+
+      if (!isNaN(from) && !isNaN(to) && to >= from) {
+        updated.numberOfDays =
+          Math.ceil((to - from) / (1000 * 60 * 60 * 24)) + 1;
+      } else {
+        updated.numberOfDays = 0;
       }
+    }
 
-      return updated;
-    });
-  };
+    return updated;
+  });
+};
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -208,7 +215,10 @@ function Leaverequests() {
                 fullWidth
                 name="leaveType"
                 value={formData.leaveType}
-                onChange={handleChange}
+                 onChange={(e) => {
+    handleChange(e);
+    fetchLeaveRequestsById(e.target.value); // 🔥 pass ID here
+  }}
                 variant="outlined"
                 sx={{
                   width: "230px",
@@ -312,23 +322,26 @@ function Leaverequests() {
                 }}
               />
             </Grid>
-                <Grid item xs={12} sm={6}>
-              <Typography variant="body2" sx={{ mb: 1 }}>
-              Remaining Days
-              </Typography>
-              <TextField
-                fullWidth
-                name="numberOfDays"
-                value={formData.numberOfDays}
-                variant="outlined"
-                InputProps={{ readOnly: true }}
-                sx={{
-                  width: "100px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
-                }}
-              />
-            </Grid>
+            {/* Number of Days */}
+          <Grid item xs={12} sm={6}>
+  <Typography variant="body2" sx={{ mb: 1 }}>
+    Remaining Days
+  </Typography>
+
+  <TextField
+    fullWidth
+    value={leaveBalance[0]?.remaining ?? 0}
+    variant="outlined"
+    InputProps={{ readOnly: true }}
+    sx={{
+      width: "100px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+    }}
+  />
+</Grid>
+
+
           </Grid>
 
           <Box display="flex" justifyContent="flex-end" mt={8}>

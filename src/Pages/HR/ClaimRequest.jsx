@@ -116,7 +116,7 @@ function ClaimRequest() {
     applyFilters();
   }, [filters, claims]);
 
-  // ✅ Extract unique categories for dropdown
+  
   const uniqueCategories = [...new Set(claims.map((c) => c.category).filter(Boolean))];
 
   return (

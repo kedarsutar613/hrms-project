@@ -38,9 +38,10 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { InvoiceService } from "../../API/SuperAdmin/Invoice.Service";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { FirmMasterService } from "../../API/SuperAdmin/Firm.Service";
 import { DataGrid } from "@mui/x-data-grid";
 const invoiceService = new InvoiceService();
-
+const firmService = new FirmMasterService();
 const InvoiceMasterPage = () => {
   const [invoiceData, setInvoiceData] = useState({
     client: "",
@@ -50,6 +51,7 @@ const InvoiceMasterPage = () => {
     terms: "",
     taxRate: 0,
     subTotal: 0,
+    taxTotal: 0,
     total: 0,
     balanceDue: 0,
     pan: "",
@@ -86,11 +88,29 @@ const InvoiceMasterPage = () => {
   const [invoices, setInvoices] = useState([]);
   const [editId, setEditId] = useState(null);
   const [view, setView] = useState("form");
-
+   const [firms, setFirms] = useState([]);
 
   useEffect(() => {
     fetchInvoices();
+    fetchFirms();
   }, []);
+
+
+
+  const fetchFirms = async () => {
+    try {
+      const response = await firmService.getFirm();
+      console.log("Full response:", response);
+
+
+      const data = response?.data || response;
+
+
+      setFirms(Array.isArray(data) ? data : [data]);
+    } catch (err) {
+      console.error("Error fetching firms:", err);
+    }
+  };
 
   const fetchInvoices = async () => {
     try {
@@ -126,14 +146,22 @@ const InvoiceMasterPage = () => {
 
   useEffect(() => {
     calculateTotals();
-  }, [items, invoiceData.taxRate]);
+  }, [items]);
 
   const calculateTotals = () => {
-    const subTotal = items.reduce((acc, item) => acc + item.amount, 0);
-    const total = subTotal + (subTotal * (Number(invoiceData.taxRate) || 0)) / 100;
+    const subTotal = items.reduce(
+      (acc, item) => acc + (item.quantity || 0) * (item.rate || 0),
+      0
+    );
+    const taxTotal = items.reduce(
+      (acc, item) => acc + (item.quantity || 0) * (item.rate || 0) * ((item.tax || 0) / 100),
+      0
+    );
+    const total = subTotal + taxTotal;
     setInvoiceData((prev) => ({
       ...prev,
       subTotal,
+      taxTotal, // Use taxTotal from per-item calculation
       total,
       balanceDue: total,
     }));
@@ -182,7 +210,7 @@ const InvoiceMasterPage = () => {
         })),
 
         subTotal: invoiceData.subTotal,
-        taxTotal: (invoiceData.subTotal * invoiceData.taxRate) / 100,
+        taxTotal:invoiceData.taxTotal,
         total: invoiceData.total,
         paid: invoiceData.paid || 0,
       };
@@ -226,7 +254,6 @@ const InvoiceMasterPage = () => {
     setInvoiceData({
       client: invoice.client || "",
       firm: invoice.firm || "",
-      invoiceNumber: invoice.invoiceNumber || "",
       invoiceDate: invoice.invoiceDate ? invoice.invoiceDate.split("T")[0] : "",
       dueDate: invoice.dueDate ? invoice.dueDate.split("T")[0] : "",
 
@@ -297,7 +324,7 @@ const InvoiceMasterPage = () => {
     } else {
       updatedItems[index][field] = value;
     }
-    updatedItems[index].amount = updatedItems[index].rate * updatedItems[index].quantity;
+    updatedItems[index].amount = (updatedItems[index].rate || 0) * (updatedItems[index].quantity || 0);
     setItems(updatedItems);
   };
 
@@ -307,7 +334,6 @@ const InvoiceMasterPage = () => {
     updatedItems.splice(index, 1);
     setItems(updatedItems);
   };
-
 const invoiceColumns = [
   {
     field: "client",
@@ -319,9 +345,28 @@ const invoiceColumns = [
     field: "invoiceDate",
     headerName: "Invoice Date",
     flex: 1,
-   
     headerClassName: "header-style",
   },
+
+  {
+    field: "pdfLink",
+    headerName: "PDF",
+    flex: 1,
+    sortable: false,
+    renderCell: (params) => (
+      <Button
+        variant="outlined"
+        color="primary"
+        href={params.row.pdfLink}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Download PDF
+      </Button>
+    ),
+    headerClassName: "header-style",
+  },
+
   {
     field: "actions",
     headerName: "Actions",
@@ -350,6 +395,7 @@ const invoiceColumns = [
     headerClassName: "header-style",
   },
 ];
+
 
   return (
     <Box p={3} mt={-3}>
@@ -383,74 +429,43 @@ const invoiceColumns = [
                 Firm
               </label>
 
-              <TextField
-                id="client"
-                name="client"
-                value={invoiceData.client || ""}
-                onChange={handleChange}
-                variant="outlined"
-                size="small"
-                sx={{
-                  width: "200px",
-                  "& .MuiOutlinedInput-root": {
-                    height: "40px",
-                    "& fieldset": {
-                      borderColor: "#ccc",
-                    },
-                    "&:hover fieldset": {
-                      borderColor: "#1976d2",
-                    },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "#1976d2",
-                    },
-                  },
-                  "& .MuiOutlinedInput-input": {
-                    padding: "8px",
-                  }, mt: -1,
-                }}
-              />
-            </Box>
+         <TextField
+  select
+ 
+  name="client"
+  value={invoiceData.client || ""}
+  onChange={(e) => {
+    const id = e.target.value;
 
+    // Find selected firm
+    const selectedFirm = firms.find((f) => f._id === id);
 
-            <Box sx={{ display: "flex", flexDirection: "column", gap: "6px", mt: -1 }}>
-              <label
-                htmlFor="invoiceNumber"
-                style={{
-                  marginBottom: "6px",
-                  fontWeight: 500,
-                  fontSize: "14px",
-                  color: "#333",
-                }}
-              >
-                Invoice Number
-              </label>
+    setInvoiceData((prev) => ({
+      ...prev,
+      client: id,                              // store firm ID
+      companyName: selectedFirm?.companyName || "" // store COMPANY NAME
+    }));
+  }}
+  size="small"
+  sx={{
+    width: "200px",
+    "& .MuiOutlinedInput-root": {
+      height: "40px",
+      "& fieldset": { borderColor: "#ccc" },
+      "&:hover fieldset": { borderColor: "#1976d2" },
+      "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+    },
+    "& .MuiOutlinedInput-input": { padding: "8px" },
+    mt: -1,
+  }}
+>
+  {firms.map((firm) => (
+    <MenuItem key={firm._id} value={firm._id}>
+      {firm.companyName} {/* SHOW COMPANY NAME */}
+    </MenuItem>
+  ))}
+</TextField>
 
-              <TextField
-                id="invoiceNumber"
-                name="invoiceNumber"
-                value={invoiceData.invoiceNumber || ""}
-                onChange={handleChange}
-                variant="outlined"
-                size="small"
-                sx={{
-                  width: "120px",
-                  "& .MuiOutlinedInput-root": {
-                    height: "40px",
-                    "& fieldset": {
-                      borderColor: "#ccc",
-                    },
-                    "&:hover fieldset": {
-                      borderColor: "#1976d2",
-                    },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "#1976d2",
-                    },
-                  },
-                  "& .MuiOutlinedInput-input": {
-                    padding: "8px",
-                  }, mt: -1,
-                }}
-              />
             </Box>
 
 
@@ -708,7 +723,7 @@ const invoiceColumns = [
 
             {/* BILL TO Section */}
 
-            <Box sx={{ display: "flex", flexDirection: "column", gap: "6px", mt: 4, ml: -19 }}>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: "6px", mt: 4, ml: -21 }}>
               <label htmlFor="billTo.recipientName" style={{
                 marginBottom: "6px",
                 fontWeight: 500,
@@ -1065,10 +1080,9 @@ const invoiceColumns = [
                 >
                   Total
                 </label>
-
                 <TextField
                   id="total"
-                  value={invoiceData.subTotal ? invoiceData.subTotal.toFixed(2) : "0.00"}
+                  value={invoiceData.total ? invoiceData.total.toFixed(2) : "0.00"}
                   InputProps={{ readOnly: true }}
                   variant="outlined"
                   sx={{
@@ -1095,18 +1109,12 @@ const invoiceColumns = [
 
                   }}
                 >
-                  Tax Total
+                  Sub Total
                 </label>
                 <TextField
-
-                  type="number"
-                  value={invoiceData.taxRate || 0}
-                  onChange={(e) =>
-                    setInvoiceData((prev) => ({
-                      ...prev,
-                      taxRate: Number(e.target.value) || 0,
-                    }))
-                  }
+                  id="subTotal"
+                  value={invoiceData.subTotal ? invoiceData.subTotal.toFixed(2) : "0.00"}
+                  InputProps={{ readOnly: true }}
                   variant="outlined"
                   sx={{
                     width: "200px",
@@ -1131,11 +1139,11 @@ const invoiceColumns = [
 
                   }}
                 >
-                  Sub Total
+                  Tax Total
                 </label>
                 <TextField
-
-                  value={invoiceData.total ? invoiceData.total.toFixed(2) : "0.00"}
+                  id="taxTotal"
+                  value={invoiceData.taxTotal ? invoiceData.taxTotal.toFixed(2) : "0.00"}
                   InputProps={{ readOnly: true }}
                   variant="outlined"
                   sx={{
@@ -1351,11 +1359,6 @@ const invoiceColumns = [
               <Table>
                 <TableBody>
                   <TableRow>
-                    <TableCell><b>Invoice Number</b></TableCell>
-                    <TableCell>{selectdInvoice.invoiceNumber || "-"}</TableCell>
-                  </TableRow>
-
-                  <TableRow>
                     <TableCell><b>Client</b></TableCell>
                     <TableCell>{selectdInvoice.client || "-"}</TableCell>
                   </TableRow>
@@ -1481,3 +1484,4 @@ const invoiceColumns = [
 };
 
 export default InvoiceMasterPage;
+

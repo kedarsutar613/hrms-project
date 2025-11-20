@@ -17,6 +17,7 @@ import MailIcon from "@mui/icons-material/Mail";
 import LanguageIcon from "@mui/icons-material/Language";
 import { AuthService } from "../../API/Auth.service";
 import { useNavigate } from "react-router-dom";
+import RevoLogo from "../../assets/revo-logo.png";
 
 export default function AppHeader() {
   const [anchorEl, setAnchorEl] = useState(null);
@@ -72,71 +73,69 @@ export default function AppHeader() {
     <AppBar
       position="fixed"
       sx={{
-        background: "linear-gradient(90deg, #4481eb, #04befe)",
+        background: "linear-gradient(90deg, #fff)",
         zIndex: (theme) => theme.zIndex.drawer + 1,
-        boxShadow: "none",
+        boxShadow: "0px 1px 4px rgba(0, 0, 0, 0.1)",
       }}
     >
       <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
         {/* Left Section */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          <Typography
-            variant="h6"
-            noWrap
-            sx={{
-              fontWeight: "bold",
-              display: "flex",
-              alignItems: "center",
-              gap: 1,
+       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+  
+  {/* 🔵 Revo Logo */}
+  <Box
+    component="img"
+    src={RevoLogo}
+    alt="Revo Logo"
+     sx={{
+              height: 45,   
+              ml:3,
+              width: "auto",
+              objectFit: "contain",
             }}
-          >
-            <Box
-              component="span"
-              sx={{
-                display: "inline-flex",
-                bgcolor: "white",
-                color: "#4481eb",
-                borderRadius: "50%",
-                width: 30,
-                height: 30,
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 16,
-                fontWeight: "bold",
-              }}
-            >
-              HR
-            </Box>
-            {/* 👇 Dynamic name */}
-            {userName ? `Welcome ${userName}` : "Welcome"}
-          </Typography>
+  />
 
-          {/* Search bar */}
-          <Box
-            sx={{
-              position: "relative",
-              borderRadius: 2,
-              backgroundColor: "rgba(255,255,255,0.2)",
-              "&:hover": { backgroundColor: "rgba(255,255,255,0.3)" },
-              ml: 1,
-              width: "400px",
-              marginLeft: "250px",
-              display: "flex",
-              alignItems: "center",
-              px: 1,
-            }}
-          >
-            <SearchIcon sx={{ color: "#fff", fontSize: 20 }} />
-            <InputBase
-              placeholder="Search…"
-              inputProps={{ "aria-label": "search" }}
-              sx={{ color: "#fff", ml: 1, width: "100%" }}
-            />
-          </Box>
-        </Box>
+  <Typography
+    variant="h6"
+    noWrap
+    sx={{
+      fontWeight: "bold",
+      display: "flex",
+      alignItems: "center",
+      gap: 1,
+    }}
+  >
+   
+    {userName ? `Welcome ${userName}` : "Welcome"}
+  </Typography>
+
+  {/* Search bar */}
+  <Box
+    sx={{
+      position: "relative",
+      borderRadius: 2,
+      backgroundColor: "rgba(255,255,255,0.2)",
+      "&:hover": { backgroundColor: "rgba(255,255,255,0.3)" },
+      ml: 1,
+      width: "400px",
+      marginLeft: "250px",
+      display: "flex",
+      alignItems: "center",
+      px: 1,
+    }}
+  >
+    <SearchIcon sx={{ color: "#fff", fontSize: 20 }} />
+    <InputBase
+      placeholder="Search…"
+      inputProps={{ "aria-label": "search" }}
+      sx={{ color: "#fff", ml: 1, width: "100%" }}
+    />
+  </Box>
+
+</Box>
 
         {/* Right Section */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 2 ,color:"#555"}}>
           
 
           <IconButton color="inherit" onClick={() => navigate("/notificationsemp")}>

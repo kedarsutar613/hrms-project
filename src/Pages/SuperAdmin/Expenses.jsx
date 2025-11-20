@@ -23,7 +23,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { ExpensesService } from "../../API/SuperAdmin/Expenses.services";
 import { FirmMasterService } from "../../API/SuperAdmin/Firm.Service";
-
+import { DataGrid } from "@mui/x-data-grid";
 const expensesService = new ExpensesService();
 const firmService = new FirmMasterService();
 
@@ -41,6 +41,8 @@ const Expenses = () => {
   const [firms, setFirms] = useState([]);
   const [editId, setEditId] = useState(null);
   const [selectedExpense, setSelectedExpense] = useState(null); // For View modal
+const [view, setView] = useState("form");
+
 
   useEffect(() => {
     fetchFirms();
@@ -168,6 +170,7 @@ const Expenses = () => {
       receiptPhoto: null,
     });
     setEditId(expense._id);
+    setView("form");
   };
 
   const handleDelete = async (id) => {
@@ -191,6 +194,54 @@ const Expenses = () => {
   const handleCloseView = () => {
     setSelectedExpense(null);
   };
+const expenseColumns = [
+  {
+    field: "clientName",
+    headerName: "Client Name",
+    flex: 1,
+    valueGetter: (params) => params?.row?.firm?.clientName || "",
+  },
+  {
+    field: "companyName",
+    headerName: "Company Name",
+    flex: 1,
+    valueGetter: (params) => params?.row?.firm?.companyName || "",
+  },
+  {
+    field: "category",
+    headerName: "Category",
+    flex: 1,
+  },
+  {
+    field: "amount",
+    headerName: "Amount",
+    flex: 1,
+  },
+  {
+    field: "date",
+    headerName: "Date",
+    flex: 1,
+    valueGetter: (params) =>
+      params?.row?.date ? params.row.date.split("T")[0] : "",
+  },
+  {
+    field: "actions",
+    headerName: "Actions",
+    flex: 1,
+    renderCell: (params) => (
+      <>
+        <Button onClick={() => handleEdit(params.row)}>
+          <EditIcon />
+        </Button>
+        <Button onClick={() => handleDelete(params.row._id)}>
+          <DeleteIcon />
+        </Button>
+      </>
+    ),
+  },
+];
+
+
 
   return (
     <Box p={3} mt={-2}>
@@ -198,17 +249,19 @@ const Expenses = () => {
         <Typography variant="h5">
           {editId ? "Update Expense" : "Add Expense"}
         </Typography>
-{/* 
-        <Button
-          variant="outlined"
-          onClick={() => {
-            setView("list");
-          }}
-        >
-          View All Expenses
-        </Button> */}
-      </Box>
+<Button
+  variant="outlined"
+  onClick={() => {
+    setView("list");
+    fetchExpenses();
+  }}
+>
+  View All Expenses
+</Button>
 
+
+      </Box>
+ {view === "form" && (
       <Paper elevation={3} sx={{ p: 3 }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
@@ -450,8 +503,22 @@ const Expenses = () => {
               {editId ? "Update Expense" : "Add Expense"}
             </Button>
           </Box>
+          
         </form>
+        
       </Paper>
+)}
+{view === "list" && (
+  <div style={{ height: 400, width: "100%", marginTop: "20px" }}>
+    <DataGrid
+      rows={expenses}
+      columns={expenseColumns}
+      getRowId={(row) => row._id}
+      pageSizeOptions={[5, 10]}
+    />
+  </div>
+)}
+
     </Box>
 
   );

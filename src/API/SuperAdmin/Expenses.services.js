@@ -28,7 +28,7 @@ addexpenses = async (formData) => {
 
 updateexpenses = async (id, formData) => {
 
-  return axios.patch(`${this.resourceUrl}/expenses/${id}`, formData, {
+  return axios.put(`${this.resourceUrl}/company-expenses/${id}`, formData, {
   
     headers: {
       ...(localStorage.getItem("token")
@@ -42,7 +42,7 @@ updateexpenses = async (id, formData) => {
   // Delete a plan by id
   deleteexpenses = async (id) => {
     return this.callApi(
-      `${this.resourceUrl}/expenses/${id}`,
+      `${this.resourceUrl}/company-expenses/${id}`,
       "DELETE",
       { "Content-Type": "application/json" },
       {}

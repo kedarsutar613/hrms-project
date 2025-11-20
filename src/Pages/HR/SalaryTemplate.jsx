@@ -147,22 +147,38 @@ function SalaryTemplate() {
     }
   };
 
+const handleChange = (e) => {
+  const { name, value } = e.target;
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  // ---------- VALIDATION: BASIC PERCENTAGE ----------
+  if (name === "basicPercentage") {
+    const regex = /^\d{0,3}(\.\d{0,2})?$/; 
+    // allows: 0–999 and optional .xx
 
-    // If totalGross changed, recalc all fixedValues
-    if (name === "totalGross") {
-      const total = parseFloat(value) || 0;
-      const updatedItems = items.map((item) => {
-        const percentage = parseFloat(item.percentageOfGross) || 0;
-        return { ...item, fixedValue: (total * percentage / 100).toFixed(2) };
-      });
-      setItems(updatedItems);
+    if (value === "" || regex.test(value)) {
+      setFormData((prev) => ({ ...prev, basicPercentage: value }));
     }
-  };
+    return; // stop further logic for this field
+  }
 
+  // -------------- NORMAL UPDATE ----------------
+  setFormData((prev) => ({ ...prev, [name]: value }));
+
+  // -------------- IF TOTAL GROSS CHANGE THEN RECALCULATE --------------
+  if (name === "totalGross") {
+    const total = parseFloat(value) || 0;
+
+    const updatedItems = items.map((item) => {
+      const percentage = parseFloat(item.percentageOfGross) || 0;
+      return {
+        ...item,
+        fixedValue: (total * percentage / 100).toFixed(2)
+      };
+    });
+
+    setItems(updatedItems);
+  }
+};
 
   const handleCheckboxChange = (e) => {
     const { checked } = e.target;
@@ -374,7 +390,7 @@ function SalaryTemplate() {
     setOpenViewModal(true);
   };
 
-   const columns = [
+  const columns = [
     {
       field: "templateName",
       headerName: "Template Name",
@@ -685,7 +701,7 @@ function SalaryTemplate() {
                   </Grid> */}
 
                   {/* Submit Button */}
-                  <Grid mt={45} ml={40}>
+                  <Grid mt={2} ml={120}>
                     <Button
                       type="submit"
                       variant="contained"
@@ -700,7 +716,7 @@ function SalaryTemplate() {
                 </Grid>
               </Grid>
             </Grid>
-            <Grid item xs={12} md={4} mt={-60} ml={90}>
+            <Grid item xs={12} md={4} mt={-55} ml={90}>
               <Card variant="outlined" sx={{ backgroundColor: '#f5f5f5' }}>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>Calculation Example</Typography>
@@ -740,40 +756,40 @@ function SalaryTemplate() {
 
           </Grid>
 
-          
+
         </form>
       </Paper>
       <ToastContainer position="top-right" autoClose={3000} />
-  <Dialog
-      open={openListModal}
-      onClose={() => setOpenListModal(false)}
-      maxWidth="md"
-      fullWidth
-    >
-      <DialogTitle>All Salary Templates</DialogTitle>
+      <Dialog
+        open={openListModal}
+        onClose={() => setOpenListModal(false)}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle>All Salary Templates</DialogTitle>
 
-      <DialogContent>
-        <div style={{ height: 350, width: "100%" }}>
-          <DataGrid
-            rows={rows}
-            columns={columns}
-            pageSizeOptions={[5, 10, 20]}
-            initialState={{
-              pagination: { paginationModel: { pageSize: 10 } },
-            }}
-          />
-        </div>
-      </DialogContent>
+        <DialogContent>
+          <div style={{ height: 350, width: "100%" }}>
+            <DataGrid
+              rows={rows}
+              columns={columns}
+              pageSizeOptions={[5, 10, 20]}
+              initialState={{
+                pagination: { paginationModel: { pageSize: 10 } },
+              }}
+            />
+          </div>
+        </DialogContent>
 
-      <DialogActions sx={{ justifyContent: "flex-end", pr: 2 }}>
-        <Button
-          variant="contained"
-          onClick={() => setOpenListModal(false)}
-        >
-          Close
-        </Button>
-      </DialogActions>
-    </Dialog>
+        <DialogActions sx={{ justifyContent: "flex-end", pr: 2 }}>
+          <Button
+            variant="contained"
+            onClick={() => setOpenListModal(false)}
+          >
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
       <Dialog open={openViewModal} onClose={() => setOpenViewModal(false)} maxWidth="md" fullWidth>
         <DialogTitle>View Salary Template</DialogTitle>
         <DialogContent>
