@@ -26,6 +26,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { LeaveService } from "../../API/HR Services/Leave.service";
 import { LeaverequestService } from "../../API/Employee/leaveRequest.service";
+import { DataGrid } from "@mui/x-data-grid";
 
 const leaveService = new LeaveService();
 const leaveRequestService = new LeaverequestService();
@@ -36,7 +37,9 @@ function Leaverequests() {
   const [selectedLeave, setSelectedLeave] = useState(null);
   const [openListModal, setOpenListModal] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [leaveBalance, setLeaveBalance] = useState([]);
+  const [leaveBalance, setLeaveBalance] = useState({});
+  const [showRequests, setShowRequests] = useState(false);
+
 
   const [formData, setFormData] = useState({
     leaveType: "",
@@ -74,7 +77,7 @@ function Leaverequests() {
       const response = await leaveRequestService.getMyLeaveRequests();
       console.log("✅ Full API Response:", response);
 
-      
+
       const data = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
@@ -90,62 +93,59 @@ function Leaverequests() {
     }
   };
 
-const fetchLeaveRequestsById = async (leaveTypeId) => {
-  if (!leaveTypeId) return; // skip initial load
+  const fetchLeaveRequestsById = async (leaveTypeId) => {
+    if (!leaveTypeId) return;
 
-  try {
-    const response = await leaveRequestService.getMyLeaveRequestsById(leaveTypeId);
-    console.log("📌 API Leave Balance:", response);
+    try {
+      const response = await leaveRequestService.getMyLeaveRequestsById(leaveTypeId);
 
-    const data = Array.isArray(response?.data)
-      ? response.data
-      : Array.isArray(response)
-      ? response
-      : [];
+      console.log("📌 API Leave Balance:", response);
 
-    setLeaveBalance(data);
-  } catch (err) {
-    console.error("❌ Error fetching leave balance:", err);
-  }
-};
+      // store as object, no array
+      const data = response?.data || response || {};
+      setLeaveBalance(data);
+
+    } catch (err) {
+      console.error("❌ Error fetching leave balance:", err);
+    }
+  };
 
 
 
   useEffect(() => {
     fetchLeaveTypes();
     fetchLeaveRequestsById();
+    fetchLeaveRequests(); 
   }, []);
-const handleChange = (e) => {
-  const { name, value } = e.target;
 
-  setFormData((prev) => {
-    const updated = { ...prev, [name]: value };
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-    // ⭐ When leave type selected → find remaining days
-    if (name === "leaveType") {
-      const match = leaveBalance.find(
-        (item) => item.leaveTypeId === value
-      );
+    setFormData((prev) => {
+      const updated = { ...prev, [name]: value };
 
-      updated.numberOfDays = match?.remaining ?? 0;
-    }
-
-    // ⭐ Auto calculate leave days when selecting dates
-    if (updated.fromDate && updated.toDate) {
-      const from = new Date(updated.fromDate);
-      const to = new Date(updated.toDate);
-
-      if (!isNaN(from) && !isNaN(to) && to >= from) {
-        updated.numberOfDays =
-          Math.ceil((to - from) / (1000 * 60 * 60 * 24)) + 1;
-      } else {
-        updated.numberOfDays = 0;
+      // When selecting leave type → use leaveBalance object
+      if (name === "leaveType") {
+        updated.numberOfDays = leaveBalance?.remaining ?? 0;
       }
-    }
 
-    return updated;
-  });
-};
+      // Auto calculate leave days when selecting dates
+      if (updated.fromDate && updated.toDate) {
+        const from = new Date(updated.fromDate);
+        const to = new Date(updated.toDate);
+
+        if (!isNaN(from) && !isNaN(to) && to >= from) {
+          updated.numberOfDays =
+            Math.ceil((to - from) / (1000 * 60 * 60 * 24)) + 1;
+        } else {
+          updated.numberOfDays = 0;
+        }
+      }
+
+      return updated;
+    });
+  };
+
 
 
   const handleSubmit = async (e) => {
@@ -183,22 +183,68 @@ const handleChange = (e) => {
     }
   };
 
+  const columns = [
+{
+  field: "leaveType",
+  headerName: "Leave Type",
+  flex: 1,
+  valueGetter: (params) =>
+    params?.row?.leaveType?.title || "-",
+}
+
+,
+
+    {
+      field: "fromDate",
+      headerName: "From",
+      flex: 1,
+      renderCell: (params) => {
+      const date = params.value;
+      if (!date) return "";
+      const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
+      return formattedDate;
+    },
+
+    },
+    {
+      field: "toDate",
+      headerName: "To",
+      flex: 1,
+      renderCell: (params) => {
+      const date = params.value;
+      if (!date) return "";
+      const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
+      return formattedDate;
+    },
+
+    },
+    {
+      field: "numberOfDays",
+      headerName: "Days",
+      flex: 1,
+    },
+    {
+      field: "description",
+      headerName: "Description",
+      flex: 1,
+    },
+    {
+      field: "status",
+      headerName: "Status",
+      flex: 1,
+    },
+  ];
+
+
+
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -4,ml: -3 }}>
       {/* Header */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h4" fontWeight="bold">
           Request Leave
         </Typography>
-        <Button
-          variant="outlined"
-          onClick={() => {
-            setOpenListModal(true);
-            fetchLeaveRequests();
-          }}
-        >
-          View All Requests
-        </Button>
+        
       </Box>
 
       {/* Form Section */}
@@ -215,10 +261,10 @@ const handleChange = (e) => {
                 fullWidth
                 name="leaveType"
                 value={formData.leaveType}
-                 onChange={(e) => {
-    handleChange(e);
-    fetchLeaveRequestsById(e.target.value); // 🔥 pass ID here
-  }}
+                onChange={(e) => {
+                  handleChange(e);
+                  fetchLeaveRequestsById(e.target.value); // 🔥 pass ID here
+                }}
                 variant="outlined"
                 sx={{
                   width: "230px",
@@ -323,28 +369,29 @@ const handleChange = (e) => {
               />
             </Grid>
             {/* Number of Days */}
-          <Grid item xs={12} sm={6}>
-  <Typography variant="body2" sx={{ mb: 1 }}>
-    Remaining Days
-  </Typography>
+            <Grid item xs={12} sm={6}>
+              <Typography variant="body2" sx={{ mb: 1 }}>
+                Remaining Days
+              </Typography>
 
-  <TextField
-    fullWidth
-    value={leaveBalance[0]?.remaining ?? 0}
-    variant="outlined"
-    InputProps={{ readOnly: true }}
-    sx={{
-      width: "100px",
-      "& .MuiInputBase-root": { height: "40px" },
-      "& .MuiOutlinedInput-input": { padding: "8px" },
-    }}
-  />
-</Grid>
+              <TextField
+                fullWidth
+                value={leaveBalance?.remaining ?? 0}
+                variant="outlined"
+                InputProps={{ readOnly: true }}
+                sx={{
+                  width: "100px",
+                  "& .MuiInputBase-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                }}
+              />
+            </Grid>
+
 
 
           </Grid>
 
-          <Box display="flex" justifyContent="flex-end" mt={8}>
+          <Box display="flex" justifyContent="flex-end" mt={3} >
             <Button
               type="submit"
               variant="contained"
@@ -355,58 +402,30 @@ const handleChange = (e) => {
             </Button>
           </Box>
         </form>
-      </Paper>
 
-      {/* All Requests Dialog */}
-      <Dialog
-        open={openListModal}
-        onClose={() => setOpenListModal(false)}
-        maxWidth="lg"
-        fullWidth
-      >
-        <DialogTitle>All Leave Requests</DialogTitle>
-        <DialogContent dividers>
-          <TableContainer component={Paper}>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>Leave Type</TableCell>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>From</TableCell>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>To</TableCell>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>Days</TableCell>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>Description</TableCell>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>Status</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {Array.isArray(leaveRequests) && leaveRequests.length > 0 ? (
-                  leaveRequests.map((leave) => (
-                    <TableRow key={leave._id}>
-                      <TableCell>{leave.leaveType?.title || "-"}</TableCell>
-                      <TableCell>{leave.fromDate?.split("T")[0]}</TableCell>
-                      <TableCell>{leave.toDate?.split("T")[0]}</TableCell>
-                      <TableCell>{leave.numberOfDays}</TableCell>
-                      <TableCell>{leave.description}</TableCell>
-                      <TableCell> {leave.status} </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={6} align="center">
-                      No leave requests found
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
+        <DialogContent sx={{ mt: 2 }}
+          dividers >
+          <Box sx={{ height: 350, width: "100%", mt: 2 }}>
+  <DataGrid
+    rows={leaveRequests.map((row) => ({
+      
+  id: row._id,
+  ...row,   
+  
+}))}
+
+    columns={columns}
+    pageSize={10}
+    rowsPerPageOptions={[10, 20, 50]}
+    disableSelectionOnClick
+  />
+</Box>
+
         </DialogContent>
-        <Box display="flex" justifyContent="flex-end" p={2}>
-          <Button onClick={() => setOpenListModal(false)} variant="contained">
-            Close
-          </Button>
-        </Box>
-      </Dialog>
+      </Paper>
+    
+
+
 
       <ToastContainer position="top-right" autoClose={3000} />
     </Box>
