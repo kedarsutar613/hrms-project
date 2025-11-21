@@ -20,6 +20,7 @@ import {
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AdvancesService } from "../../API/Employee/Advances.service";
+import { DataGrid } from "@mui/x-data-grid";
 
 const advancesService = new AdvancesService();
 
@@ -105,10 +106,31 @@ function Payrolladvance() {
 
   // ✅ Fetch only once when dialog opens
   useEffect(() => {
-    if (openListModal) {
+    
       fetchAdvance();
-    }
+    
   }, [openListModal]);
+
+  const advanceColumns = [
+  {
+    field: "amount",
+    headerName: "Amount (₹)",
+    flex: 1,
+  },
+  {
+    field: "reason",
+    headerName: "Reason",
+    flex: 1,
+  },
+  {
+    field: "status",
+    headerName: "Status",
+    flex: 1,
+    valueGetter: (params) => params?.row?.status || "Pending",
+  },
+   
+];
+
 
   return (
     <Box
@@ -123,31 +145,30 @@ function Payrolladvance() {
         display="flex"
         justifyContent="space-between"
         alignItems="center"
-        mb={2}
-      >
+        mb={2} mt={-9}       >
         <Typography variant="h4" fontWeight="bold">
        Advance
         </Typography>
-        <Button
+        {/* <Button
           variant="outlined"
           onClick={() => setOpenListModal(true)}
         >
           View Payroll
-        </Button>
+        </Button> */}
       </Box>
 
       {/* Form */}
-      <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
+      <Paper elevation={3} sx={{ p: 3 ,ml:-3 }}>
         <form onSubmit={handleSubmit}>
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
-              gap: 3,
+              gap: 3
             }}
           >
             {/* Amount Field */}
-            <Box>
+            <Box mt={1}>
               <Typography variant="body2">Amount</Typography>
               <TextField
                 name="amount"
@@ -192,58 +213,69 @@ function Payrolladvance() {
             </Button>
           </Box>
         </form>
+         <DialogTitle>All Payroll Advances</DialogTitle>
+          <DialogContent  dividers>
+    {loadingList ? (
+      <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
+        <CircularProgress />
+      </Box>
+    ) : advanceList.length > 0 ? (
+      <Box sx={{ height: 350, width: "100%" }}>
+        <DataGrid
+          rows={advanceList.map((item) => ({
+            id: item._id,
+            ...item,
+          }))}
+          columns={advanceColumns}
+          pageSize={10}
+          rowsPerPageOptions={[10, 20, 50]}
+          disableSelectionOnClick
+        />
+      </Box>
+    ) : (
+      <Typography sx={{ p: 2 }}>No advance records found.</Typography>
+    )}
+  </DialogContent>
+
       </Paper>
 
       {/* ✅ Advance List Dialog */}
-      <Dialog
-        open={openListModal}
-        onClose={() => setOpenListModal(false)}
-        fullWidth
-        maxWidth="md"
-      >
-        <DialogTitle>All Payroll Advances</DialogTitle>
-        <DialogContent dividers>
-          {loadingList ? (
-            <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
-              <CircularProgress />
-            </Box>
-          ) : advanceList.length > 0 ? (
-            <TableContainer component={Paper}>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell><b>Amount (₹)</b></TableCell>
-                    <TableCell><b>Reason</b></TableCell>
-                    <TableCell><b>Status</b></TableCell>
-                    <TableCell><b>Approver</b></TableCell>
-                    <TableCell><b>Date</b></TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {advanceList.map((item) => (
-                    <TableRow key={item._id}>
-                      <TableCell>{item.amount}</TableCell>
-                      <TableCell>{item.reason}</TableCell>
-                      <TableCell>{item.status || "Pending"}</TableCell>
-                      <TableCell>{item.approverId?.name || "-"}</TableCell>
-                      <TableCell>
-                        {item.createdAt
-                          ? new Date(item.createdAt).toLocaleString()
-                          : "-"}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          ) : (
-            <Typography sx={{ p: 2 }}>No advance records found.</Typography>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenListModal(false)}>Close</Button>
-        </DialogActions>
-      </Dialog>
+  {/* <Dialog
+  open={openListModal}
+  onClose={() => setOpenListModal(false)}
+  fullWidth
+  maxWidth="md"
+>
+  <DialogTitle>All Payroll Advances</DialogTitle>
+
+  <DialogContent dividers>
+    {loadingList ? (
+      <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
+        <CircularProgress />
+      </Box>
+    ) : advanceList.length > 0 ? (
+      <Box sx={{ height: 400, width: "100%" }}>
+        <DataGrid
+          rows={advanceList.map((item) => ({
+            id: item._id,
+            ...item,
+          }))}
+          columns={advanceColumns}
+          pageSize={10}
+          rowsPerPageOptions={[10, 20, 50]}
+          disableSelectionOnClick
+        />
+      </Box>
+    ) : (
+      <Typography sx={{ p: 2 }}>No advance records found.</Typography>
+    )}
+  </DialogContent>
+
+  <DialogActions>
+    <Button onClick={() => setOpenListModal(false)}>Close</Button>
+  </DialogActions>
+</Dialog> */}
+
 
       {/* ✅ Toast Notifications */}
       <ToastContainer position="top-right" autoClose={3000} />

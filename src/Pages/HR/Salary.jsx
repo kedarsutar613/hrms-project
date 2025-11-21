@@ -76,7 +76,7 @@ const Salary = () => {
       type: formData.type?.toLowerCase() || "",
       basedOn: formData.basedOn?.toLowerCase() || "",
       isPFApplicable: formData.isPFApplicable || false,
-      isESICApplicable: item.isESICApplicable || item.isESIApplicable || false,
+      isESICApplicable: formData.isESICApplicable || false,
       status: formData.status ? "Active" : "Inactive",
     };
 
@@ -233,7 +233,7 @@ const Salary = () => {
 
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" , mt: -4, mr: -4, ml: -4 }}>
       {/* Header */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h4" fontWeight="bold">
@@ -413,3 +413,4 @@ const Salary = () => {
 };
 
 export default Salary;
+

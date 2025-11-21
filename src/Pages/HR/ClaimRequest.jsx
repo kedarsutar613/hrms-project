@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import { ClaimsService } from "../../API/HR Services/Finance.service";
 import { toast } from "react-toastify";
+import { DataGrid } from "@mui/x-data-grid";
 
 const claimsService = new ClaimsService();
 

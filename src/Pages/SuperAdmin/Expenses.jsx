@@ -244,9 +244,9 @@ const expenseColumns = [
 
 
   return (
-    <Box p={3} mt={-2}>
+    <Box p={3} sx={{ maxWidth: 1200, mx: "auto", mt: -4, mr: -4, ml: -4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h5">
+        <Typography variant="h4" fontWeight={600}>
           {editId ? "Update Expense" : "Add Expense"}
         </Typography>
 <Button

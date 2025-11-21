@@ -335,8 +335,8 @@ const Timesheet = () => {
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <Box p={3}>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+      <Box p={3} ml={-2} >
+        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} mt={-4} >
           <Typography variant="h4" fontWeight="bold">
             Timesheet
           </Typography>

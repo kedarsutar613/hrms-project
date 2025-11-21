@@ -197,7 +197,7 @@ const Designations = () => {
     <Box sx={{ p: 3, maxWidth: 1230, mx: "auto", fontFamily: "Montserrat, sans-serif", mt: -4, mr: -4, ml: -4 }}>
       {/* Header */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} >
-        <Typography variant="h5" fontWeight={600} sx={{ color: "#222", fontFamily: "Montserrat" }}>
+        <Typography variant="h4" fontWeight={600} sx={{ color: "#222", fontFamily: "Montserrat" }}>
           {editId ? "Update Designation" : "Add Designation"}
         </Typography>
         <Button
@@ -224,7 +224,7 @@ const Designations = () => {
           <Grid container spacing={2}>
             
              {/* Designation ID */}
-            <Grid item xs={12} sm={4}>
+            {/* <Grid item xs={12} sm={4}>
               <Typography fontWeight={500} sx={{ mb: 1, fontFamily: "Montserrat" }}>
                 Designation ID
               </Typography>
@@ -236,7 +236,7 @@ const Designations = () => {
                 variant="outlined"
                 sx={{ "& .MuiOutlinedInput-input": { fontFamily: "Montserrat", py: 1 } }}
               />
-            </Grid>
+            </Grid> */}
 
           
 

@@ -141,7 +141,7 @@ const handleUpload = async () => {
         backgroundColor: "#fafafa",
       }}
     >
-      <Typography variant="h6" sx={{ mb: 3 }}>
+      <Typography variant="h4" sx={{ mb: 3 }} fontWeight={600}>
         Bulk Upload
       </Typography>
 

@@ -252,9 +252,10 @@ const handleEdit = (firm) => {
 
   return (
 
-    <Box p={3} mt={-3}>
+    <Box p={3} sx={{ maxWidth: 1200, mx: "auto", mt: -4, mr: -4, ml: -4 }}>
+
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h5" mb={2}>
+        <Typography variant="h4" mb={2} fontWeight={600}>
           {editId ? "Update Firm" : "Add Firm"}
         </Typography>
 
@@ -263,9 +264,9 @@ const handleEdit = (firm) => {
         </Button>
 
 
-      </Box>
+      </Box >
 
-      <Paper elevation={3} sx={{ p: 3 }}>
+      <Paper elevation={3} sx={{ p:3, mt:-2} }>
         <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
           {steps.map((label, index) => (
             <Step key={label}>

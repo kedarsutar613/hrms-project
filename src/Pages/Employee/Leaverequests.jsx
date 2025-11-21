@@ -188,8 +188,9 @@ function Leaverequests() {
   field: "leaveType",
   headerName: "Leave Type",
   flex: 1,
-  valueGetter: (params) =>
-    params?.row?.leaveType?.title || "-",
+  renderCell: (params) => {
+    return params.row?.leaveType?.title || "-";
+  }
 }
 
 ,
@@ -402,8 +403,8 @@ function Leaverequests() {
             </Button>
           </Box>
         </form>
-
-        <DialogContent sx={{ mt: 2 }}
+      <DialogTitle>Leave Request</DialogTitle>
+        <DialogContent 
           dividers >
           <Box sx={{ height: 350, width: "100%", mt: 2 }}>
   <DataGrid

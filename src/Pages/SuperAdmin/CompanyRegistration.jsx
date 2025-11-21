@@ -1967,9 +1967,9 @@ const handleEdit = (company) => {
   return (
 
 
-    <Box p={3}>
+    <Box p={3} sx={{  mt: -4, mr: -4, ml: -4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h5">{editId ? "Update Company" : "Add Company"}</Typography>
+        <Typography variant="h4" fontWeight={600}>{editId ? "Update Company" : "Add Company"}</Typography>
         <Button variant="outlined" onClick={() => setView("list")}>View All Companies</Button>
       </Box>
       <Paper elevation={3} sx={{ p: 3 }}>

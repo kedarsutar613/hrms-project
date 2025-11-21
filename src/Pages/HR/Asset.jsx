@@ -296,12 +296,12 @@ const Assets = () => {
   
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto",  mt: -4, mr: -4, ml: -4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h4" fontWeight="bold">{editId ? "Update Asset" : "Add Asset"}</Typography>
-        <Button variant="outlined" onClick={() => setListDialogOpen(true)}>
+        {/* <Button variant="outlined" onClick={() => setListDialogOpen(true)}>
           View All Assets
-        </Button>
+        </Button> */}
       </Box>
 
       {/* Form */}
@@ -563,16 +563,7 @@ const Assets = () => {
             </Button>
           </Box>
         </form>
-      </Paper>
-
-
-<Dialog
-  fullWidth
-  maxWidth="lg"
-  open={listDialogOpen}
-  onClose={() => setListDialogOpen(false)}
->
-  <DialogTitle>
+        <DialogTitle>
     All Assets
     <IconButton
       aria-label="close"
@@ -681,16 +672,11 @@ const Assets = () => {
       />
     </div>
 
-    <Button
-      onClick={() => setListDialogOpen(false)}
-      variant="contained"
-      color="primary"
-      sx={{ mt: 2,ml:130 }}
-    >
-      Close
-    </Button>
+   
   </DialogContent>
-</Dialog>
+      </Paper>
+
+
 
 
       <Dialog open={!!selectedAsset} onClose={() => setSelectedAsset(null)} maxWidth="lg" fullWidth>

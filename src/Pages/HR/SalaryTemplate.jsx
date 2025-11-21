@@ -92,6 +92,32 @@ function SalaryTemplate() {
   const exampleTotal =
     exampleBasic + exampleComponents.reduce((sum, comp) => sum + (comp.type?.toLowerCase() === 'deduction' ? -comp.value : comp.value), 0);
 
+   // Suggestion calculation
+   const basicBasedComponents = items.filter(
+     (item) =>
+       item.status === "Active" &&
+       item.componentName?.toLowerCase() !== "basic" &&
+       item.basedOn?.toLowerCase() === "basic"
+   );
+ 
+   const currentBasicBasedNetPercentage = basicBasedComponents.reduce((sum, comp) => {
+     const percentage = parseFloat(comp.percentage) || 0;
+     return sum + (comp.componentType?.toLowerCase() === 'deduction' ? -percentage : percentage);
+   }, 0);
+ 
+   const grossBasedComponents = items.filter(
+     (item) =>
+       item.status === "Active" &&
+       item.componentName?.toLowerCase() !== "basic" &&
+       item.basedOn?.toLowerCase() === "gross"
+   );
+ 
+   const currentGrossBasedNetPercentage = grossBasedComponents.reduce((sum, comp) => {
+     const percentage = parseFloat(comp.percentage) || 0;
+     return sum + (comp.componentType?.toLowerCase() === 'deduction' ? -percentage : percentage);
+   }, 0);
+   const suggestedGrossNetPercentage = 100 - basicPercentage * (1 + currentBasicBasedNetPercentage / 100);
+
   const fetchSalary = async () => {
     try {
       setLoading(true);
@@ -239,54 +265,12 @@ const handleChange = (e) => {
         status: formData.status,
         components: items
           .filter(
-            (item) =>
-              item.status === "Active" &&
-              item.componentId &&
-              item.componentName?.toLowerCase() !== "basic"
-          )
-          .map((item) => ({
-            component: item.componentId,
-            percentage: Number(
-              item.percentage ||
-              item.percentageOfGross ||
-              item.basicPercentage ||
-              0
-            ),
-            basedOn:
-              item.basedOn?.toLowerCase() === "gross"
-                ? "Gross"
-                : item.basedOn?.toLowerCase() === "basic"
-                  ? "Basic"
-                  : "Gross", // default fallback
-          })),
-        components: items
-          .filter(
-            (item) =>
-              item.status === "Active" &&
-              item.componentId &&
-              item.componentName?.toLowerCase() !== "basic"
-          )
-          .map((item) => ({
-            component: item.componentId,
-            percentage: Number(
-              item.percentage ||
-              item.percentageOfGross ||
-              item.basicPercentage ||
-              0
-            ),
-            basedOn:
-              item.basedOn?.toLowerCase() === "gross"
-                ? "Gross"
-                : item.basedOn?.toLowerCase() === "basic"
-                  ? "Basic"
-                  : "Gross", // default fallback
-          })),
-        components: items
-          .filter(
-            (item) =>
-              item.status === "Active" &&
-              item.componentId &&
-              item.componentName?.toLowerCase() !== "basic"
+            (item) => {
+              const isPartOfTemplate = item.percentage !== undefined && item.percentage !== null && item.percentage !== "";
+              return isPartOfTemplate &&
+                item.componentId &&
+                item.componentName?.toLowerCase() !== "basic";
+            }
           )
           .map((item) => ({
             component: item.componentId,
@@ -456,12 +440,12 @@ const handleChange = (e) => {
   }));
 
   return (
-    <Box sx={{ maxWidth: 1150, mx: "auto", mt: 5 }}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+    <Box sx={{ maxWidth: 1150, mx: "auto",mt:-1,ml:-1}}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}  >
         <Typography variant="h4" fontWeight="bold">
           {editId ? " Salary Template" : "Salary Template"}
         </Typography>
-        <Button
+        {/* <Button
           variant="outlined"
           onClick={() => {
             setOpenListModal(true);
@@ -469,7 +453,7 @@ const handleChange = (e) => {
           }}
         >
           View All Salary
-        </Button>
+        </Button> */}
       </Box>
 
       <Paper sx={{ p: 4, borderRadius: 1 }}>
@@ -716,7 +700,7 @@ const handleChange = (e) => {
                 </Grid>
               </Grid>
             </Grid>
-            <Grid item xs={12} md={4} mt={-55} ml={90}>
+            <Grid item xs={12} md={4} mt={-70} ml={90}>
               <Card variant="outlined" sx={{ backgroundColor: '#f5f5f5' }}>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>Calculation Example</Typography>
@@ -749,6 +733,15 @@ const handleChange = (e) => {
                       <Typography variant="body1" color="textSecondary">Remaining</Typography>
                       <Typography variant="body1" color="textSecondary">₹{(exampleGross - exampleTotal).toFixed(2)}</Typography>
                     </Grid>
+                    {(exampleGross - exampleTotal).toFixed(2) !== '0.00' && (
+                      <Typography variant="caption" color="textSecondary" display="block" mt={1}>
+                        To make the remaining amount zero, the net percentage (Earnings - Deductions) for components based on Gross Salary should be{' '}
+                        <strong>
+                          {suggestedGrossNetPercentage.toFixed(2)}%
+                        </strong>.
+                        It is currently <strong>{currentGrossBasedNetPercentage.toFixed(2)}%</strong>.
+                      </Typography>
+                    )}
                   </Box>
                 </CardContent>
               </Card>
@@ -757,7 +750,21 @@ const handleChange = (e) => {
           </Grid>
 
 
-        </form>
+        </form >
+         <DialogTitle mt={-2}>All Salary Templates</DialogTitle>
+
+        <DialogContent dividers>
+          <div style={{ height: 350, width: "100%" }}>
+            <DataGrid
+              rows={rows}
+              columns={columns}
+              pageSizeOptions={[5, 10, 20]}
+              initialState={{
+                pagination: { paginationModel: { pageSize: 10 } },
+              }}
+            />
+          </div>
+        </DialogContent>
       </Paper>
       <ToastContainer position="top-right" autoClose={3000} />
       <Dialog

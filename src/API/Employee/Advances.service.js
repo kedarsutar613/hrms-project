@@ -41,7 +41,7 @@ export class AdvancesService extends BaseService {
 updateAdvanceStatus = async (id, updateData) => {
   return this.callApi(
     `${this.resourceUrl}/advances/${id}/status`,
-    "PUT",
+    "PATCH",
     this.headers,
     updateData
   );

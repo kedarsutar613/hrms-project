@@ -195,13 +195,13 @@ const handleDelete = async (id) => {
   }, []);
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto",mt:-3 ,mt: -3, mr: -4, ml: -4 }}>
       {/* Header + Button */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h4" fontWeight="bold">
           Add Leave
         </Typography>
-      <Button
+      {/* <Button
   variant="outlined"
   onClick={async () => {
     await fetchLeaves(); // ✅ Wait for data
@@ -209,7 +209,7 @@ const handleDelete = async (id) => {
   }}
 >
   View Leave
-</Button>
+</Button> */}
 
       </Box>
 
@@ -305,6 +305,28 @@ const handleDelete = async (id) => {
 
           </Box>
         </form>
+        <DialogTitle>All Leave Records</DialogTitle>
+
+  <DialogContent dividers>
+
+    {/* ⭐ REPLACED TABLE WITH DATAGRID HERE ⭐ */}
+    <div style={{ height: 350, width: "100%" }}>
+      <DataGrid
+        rows={leaves || []}                 // <-- show data
+        columns={leaveColumns}              // <-- show columns
+        getRowId={(row) => row._id}         // <-- required for MUI
+        pageSizeOptions={[5, 10, 20]}
+        disableRowSelectionOnClick
+        sx={{
+          "& .header-style": {
+            fontWeight: "bold",
+            fontSize: "16px",
+          },
+        }}
+      />
+    </div>
+
+  </DialogContent>
       </Paper>
 
 <Dialog

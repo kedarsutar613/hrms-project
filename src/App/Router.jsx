@@ -44,6 +44,7 @@ import HRLeaverequests from "../Pages/HR/HRLeave-request";
 import Payment from "../Pages/SuperAdmin/Payment";
 import HrAdvancerequest from "../Pages/HR/HrAdvancerequest";
 import Report from "../Pages/SuperAdmin/Report";
+import DocumentMaster from "../Pages/HR/DocumentMaster";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -93,6 +94,7 @@ export default function AppRouter() {
       <Route path="/bulkupload" element={<Bulkupload/>}/>
        <Route path="/hrleave-request" element={<HRLeaverequests/>}/>
         <Route path="/hr-advancerequest" element={<HrAdvancerequest/>}/>
+      <Route path="/document-master" element={<DocumentMaster/>}/>
   </Route>
 </Route>
 

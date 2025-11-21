@@ -50,6 +50,7 @@ const Departments = () => {
 
   useEffect(() => {
     fetchDepartments();
+    
   }, []);
 
   const handleChange = (e) => {
@@ -194,16 +195,7 @@ const Departments = () => {
     flex: 1,
     headerClassName: "header-style",
   },
-  {
-    field: "createdAt",
-    headerName: "Created At",
-    flex: 1,
-    valueGetter: (params) => {
-      const date = params?.row?.createdAt;
-      return date ? new Date(date).toLocaleDateString() : "-";
-    },
-    headerClassName: "header-style",
-  },
+  
   {
     field: "actions",
     headerName: "Actions",
@@ -229,13 +221,13 @@ const Departments = () => {
 
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -1, mr: -4, ml: -4}}>
       {/* Header */}
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} mt={-3} >
         <Typography variant="h4" fontWeight="bold">
           {editId ? "Update Department" : "Add Department"}
         </Typography>
-        <Button
+        {/* <Button
           variant="outlined"
           onClick={() => {
             setOpenListModal(true);
@@ -243,7 +235,7 @@ const Departments = () => {
           }}
         >
           View All Department
-        </Button>
+        </Button> */}
       </Box>
 
       <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}>
@@ -324,6 +316,25 @@ const Departments = () => {
             </Button>
           </Box>
         </form>
+        <DialogTitle>All Departments</DialogTitle>
+
+  <DialogContent dividers>
+    <div style={{ height: 350, width: "100%" }}>
+      <DataGrid
+        rows={departments || []}
+        columns={columns}
+        getRowId={(row) => row._id}
+        pageSizeOptions={[5, 10, 20]}
+        disableRowSelectionOnClick
+        sx={{
+          "& .header-style": {
+            fontWeight: "bold",
+            fontSize: "18px",
+          },
+        }}
+      />
+    </div>
+  </DialogContent>
       </Paper>
 
 

@@ -119,9 +119,9 @@ export default function Payment() {
     }, []);
 
     return (
-        <Box sx={{ p: 3 }}>
+        <Box sx={{ maxWidth: 1200, mx: "auto", mt: -2, ml: -1}}>
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                <Typography variant="h5" mb={2}>
+                <Typography variant="h4" fontWeight={600} mb={2}>
                     {"Payment Entry"}
                 </Typography>
 
@@ -131,7 +131,7 @@ export default function Payment() {
 
 
             </Box>
-            <Paper sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
+            <Paper sx={{ p: 3, maxWidth: 1200, mx: "auto",mt:-2 }}>
 
 
                 <Grid container spacing={3}>

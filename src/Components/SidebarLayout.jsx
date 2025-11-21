@@ -132,7 +132,7 @@ export default function SidebarLayout() {
                     <ListItemText primary="Company" />
                   </ListItemButton>
 
-                  <ListItemButton
+                  {/* <ListItemButton
                     sx={{ pl: 6 }}
                     selected={location.pathname === "/sales"}
                     onClick={() => navigate("/sales")}
@@ -141,7 +141,7 @@ export default function SidebarLayout() {
                       <BarChartIcon fontSize="small" />
                     </ListItemIcon>
                     <ListItemText primary="Allowed Roles" />
-                  </ListItemButton>
+                  </ListItemButton> */}
                 </List>
               </Collapse>
             </>

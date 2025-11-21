@@ -27,7 +27,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { DocumentVerificationService } from "../../API/HR Services/DocumnetVerification.service";
 import { EmployeService } from "../../API/HR Services/Employee.service";
-
+import { DocumentmasterService } from "../../API/HR Services/Document.service";
 const initialDocuments = {
   aadhaarCard: null,
   marksheet10th: null,
@@ -61,8 +61,11 @@ const documentOptions = [
 export default function DocumentVerification() {
   const service = new DocumentVerificationService();
   const employeService = new EmployeService();
+const documentService = new DocumentmasterService();
+   const [documents, setDocuments] = useState([]);
+   const [employeeDocuments, setEmployeeDocuments] = useState(initialDocuments);
+const [documentMasters, setDocumentMasters] = useState([]);
 
-  const [documents, setDocuments] = useState(initialDocuments);
   const [employeeId, setEmployeeId] = useState("");
   const [selectedDocType, setSelectedDocType] = useState("");
   const [file, setFile] = useState(null);
@@ -102,7 +105,6 @@ export default function DocumentVerification() {
     }
   };
 
-  // Build FormData for upload/update
   const buildFormData = () => {
     const fd = new FormData();
     fd.append("employeeId", employeeId);
@@ -143,6 +145,26 @@ export default function DocumentVerification() {
       setIsSubmitting(false);
     }
   };
+
+
+  const fetchDocumentsmaster = async () => {
+  try {
+    const response = await documentService.getDocumentmaster();
+
+    const data =
+      Array.isArray(response?.data) ? response.data :
+      Array.isArray(response) ? response :
+      [];
+
+    setDocumentMasters(data); // FIXED
+
+  } catch (error) {
+    console.error("Fetch Error:", error);
+    toast.error("Failed to fetch documents");
+  }
+};
+
+  
 
   // List View Data Fetch
   const fetchAllDocuments = async () => {
@@ -210,6 +232,11 @@ export default function DocumentVerification() {
       toast.error("Failed to load document details");
     }
   };
+
+  useEffect(() => {
+   fetchDocumentsmaster();
+  }, []);
+
 
   // List View
   if (view === "list") {
@@ -301,8 +328,8 @@ export default function DocumentVerification() {
 
   // Form View
   return (
-    <Box p={3}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+    <Box p={3} sx={{ maxWidth: 1200, mx: "auto",mt: -3 ,mr: -4, ml: -4  }}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} >
         <Typography variant="h4" fontWeight="bold">Upload Employee Document</Typography>
         <Button variant="outlined" onClick={() => { setView("list"); fetchAllDocuments(); }}>
           View All List
@@ -323,11 +350,11 @@ export default function DocumentVerification() {
                   setEmployeeId(val);
                   fetchDocuments(val);
                 }}
-                sx={{ width: 330 }}
+                sx={{ width: 330}}
               >
                 {employees.map((emp) => (
-                  <MenuItem key={emp._id || emp.id} value={emp._id || emp.id}>
-                    {emp.name || emp.fullName || emp.code || String(emp._id || emp.id)}
+                  <MenuItem key={emp._id || emp.id} value={emp._id || emp.id} >
+                    {emp.name } ({emp.code })
                   </MenuItem>
                 ))}
               </TextField>
@@ -338,18 +365,22 @@ export default function DocumentVerification() {
           <Grid container spacing={3} mb={2}>
             <Grid item>
               <label style={{ marginBottom: 8, display: "block" }}>Document Type</label>
-              <TextField
-                select
-                value={selectedDocType}
-                onChange={(e) => setSelectedDocType(e.target.value)}
-                sx={{ width: 330 }}
-              >
-                {documentOptions.map((doc) => (
-                  <MenuItem key={doc.value} value={doc.value}>
-                    {doc.label}
-                  </MenuItem>
-                ))}
-              </TextField>
+             <TextField
+  select
+  value={selectedDocType}
+  onChange={(e) => setSelectedDocType(e.target.value)}
+  sx={{ width: 330 }}
+>
+  {documentMasters.map((docm) => (
+    <MenuItem 
+      key={docm.value || docm._id} 
+      value={docm.value || docm._id}
+    >
+      {docm.title || docm.name}
+    </MenuItem>
+  ))}
+</TextField>
+
             </Grid>
           </Grid>
 

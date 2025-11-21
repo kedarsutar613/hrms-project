@@ -58,8 +58,8 @@ function Report() {
   ];
 
   return (
-    <div style={{ height: 600, width: "100%", padding: "20px" }}>
-      <h2>Invoice Report</h2>
+    <div style={{ height: 600, width: "100%", padding: "20px" ,marginTop:'-40px'}} >
+      <h1>Invoice Report</h1>
       <DataGrid
         rows={invoices}
         columns={columns}

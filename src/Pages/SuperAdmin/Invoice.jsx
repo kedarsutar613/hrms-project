@@ -182,7 +182,7 @@ const InvoiceMasterPage = () => {
     e.preventDefault();
     try {
       const payload = {
-        client: invoiceData.client, // you will map using dropdown later
+        client: invoiceData.companyName || invoiceData.client, // Send companyName, fallback to ID
 
         invoiceDate: invoiceData.invoiceDate,
         dueDate: invoiceData.dueDate,
@@ -339,13 +339,19 @@ const invoiceColumns = [
     field: "client",
     headerName: "Client Name",
     flex: 1,
-    headerClassName: "header-style",
+    headerClassName: "header-style"
   },
   {
     field: "invoiceDate",
     headerName: "Invoice Date",
     flex: 1,
     headerClassName: "header-style",
+    renderCell: (params) => {
+      const date = params.value;
+      if (!date) return "";
+      const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
+      return formattedDate;
+    },
   },
 
   {
@@ -398,9 +404,9 @@ const invoiceColumns = [
 
 
   return (
-    <Box p={3} mt={-3}>
+    <Box p={3} sx={{ maxWidth: 1200, mx: "auto", mt: -4, mr: -4, ml: -4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h5" mb={2}>
+        <Typography variant="h4" mb={2} fontWeight={600}>
           {editId ? "Update Invoice" : "Add Invoice"}
         </Typography>
 
@@ -413,7 +419,7 @@ const invoiceColumns = [
       </Box>
 
 
-      <Paper elevation={3} sx={{ p: 3 }}>
+      <Paper elevation={3} sx={{ p: 3 ,mt:-2}}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: -1 }}>

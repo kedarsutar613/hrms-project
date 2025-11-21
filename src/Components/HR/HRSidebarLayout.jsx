@@ -32,7 +32,7 @@ import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn"; // 
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import RequestQuoteIcon from "@mui/icons-material/RequestQuote";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet"; // Finance Section
-
+import FolderIcon from "@mui/icons-material/Folder";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 
@@ -266,9 +266,11 @@ export default function HRSidebarLayout() {
             <Collapse in={openHR} timeout="auto" unmountOnExit>
               <List component="div" disablePadding>
                 {[
+                  { name: "Document Master", path: "/document-master", icon: <FolderIcon /> },
+                     { name: "Leave Master", path: "/leave", icon: <BeachAccessIcon /> },
                   { name: "Document", path: "/document-verification", icon: <AssignmentTurnedInIcon /> },
-                  { name: "Leave", path: "/leave", icon: <BeachAccessIcon /> },
-                  // { name: "Leave-Request", path: "/hrleave-request", icon: < EventAvailableIcon/> },
+               
+                  
                 ].map((item) => (
                   <ListItemButton
                     key={item.path}

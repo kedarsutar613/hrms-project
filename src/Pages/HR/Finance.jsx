@@ -23,7 +23,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { EmployeService } from "../../API/HR Services/Employee.service";
 import { ClaimsService } from "../../API/HR Services/Finance.service";
 import { Edit, Delete, Visibility } from "@mui/icons-material";
-
+import { DataGrid } from "@mui/x-data-grid";
 const employeService = new EmployeService();
 const claimsService = new ClaimsService();
 
@@ -181,21 +181,75 @@ const filteredClaims = claims.filter((claim) => {
   return matchCategory && matchStatus && matchDate;
 });
 
+const claimColumns = [
+ 
+  {
+  field: "claimDate",
+  headerName: "Claim Date",
+  flex: 1,
+ renderCell: (params) => {
+      const date = params.value;
+      if (!date) return "";
+      const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
+      return formattedDate;
+    },
+}
+,
+  { field: "category", headerName: "Category", flex: 1 },
+  { field: "amount", headerName: "Amount", flex: 1 },
+  { field: "status", headerName: "Status", flex: 1 },
+  {
+    field: "proof",
+    headerName: "Proof",
+    flex: 1,
+    renderCell: (params) =>
+      params.row.proof ? (
+        <a
+          href={`https://backend.revo.co.in${params.row.proof.replace(/^public[\\/]+/, "/")}`}
+          target="_blank"
+          rel="noreferrer"
+          style={{ color: "#1976d2", fontWeight: 500 }}
+        >
+          View Proof
+        </a>
+      ) : (
+        "No File"
+      ),
+  },
+  { field: "description", headerName: "Description", flex: 1 },
+  {
+    field: "actions",
+    headerName: "Actions",
+    flex: 1,
+    renderCell: (params) => (
+      <>
+        <IconButton onClick={() => handleEdit(params.row)} color="primary">
+          <Edit />
+        </IconButton>
+        <IconButton onClick={() => handleDelete(params.row._id)} color="error">
+          <Delete />
+        </IconButton>
+      </>
+    ),
+  },
+];
+
+
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" ,ml:-3}}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} mt={-4} >
           <Typography variant="h4" fontWeight="bold" mb={2}>
       Claim 
       </Typography>
-        <Button variant="outlined" onClick={() => setOpenListModal(true)}>
+        {/* <Button variant="outlined" onClick={() => setOpenListModal(true)}>
           View All Claim
-        </Button>
+        </Button> */}
         
       </Box>
 
     
-      <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
+      <Paper elevation={3} sx={{ p: 3, borderRadius: 2,mt:-2 }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={3}>
             {/* Claim ID */}
@@ -346,189 +400,74 @@ const filteredClaims = claims.filter((claim) => {
                 type="submit"
                 variant="contained"
                 color="primary"
-                sx={{ mt: 3, width: '150px', height: '40px', ml: 120 }}
+                sx={{ mt: 1, width: '150px', height: '40px', ml: 120 }}
               >
                 {formData._id ? "Update " : "Save"}
               </Button>
             </Grid>
           </Grid>
         </form>
+         <DialogContent>
+
+  {/* 🔍 Filter Section */}
+  <Box display="flex" gap={2} mb={2} marginTop={1}>
+    <TextField
+      select
+      label="Filter by Category"
+      value={filters.category}
+      onChange={(e) => setFilters({ ...filters, category: e.target.value })}
+      sx={{ width: 200 }}
+      size="small"
+    >
+      <MenuItem value="">All Categories</MenuItem>
+      {["Travel", "Food", "Medical", "Accommodation", "Office Supplies", "Other"].map((cat) => (
+        <MenuItem key={cat} value={cat}>{cat}</MenuItem>
+      ))}
+    </TextField>
+
+    <TextField
+      select
+      label="Filter by Status"
+      value={filters.status}
+      onChange={(e) => setFilters({ ...filters, status: e.target.value })}
+      sx={{ width: 200 }}
+      size="small"
+    >
+      <MenuItem value="">All Status</MenuItem>
+      {["Pending", "Approved", "Rejected"].map((status) => (
+        <MenuItem key={status} value={status}>{status}</MenuItem>
+      ))}
+    </TextField>
+
+    <TextField
+      label="Filter by Date"
+      type="date"
+      value={filters.date}
+      onChange={(e) => setFilters({ ...filters, date: e.target.value })}
+      sx={{ width: 200 }}
+      size="small"
+      InputLabelProps={{ shrink: true }}
+    />
+  </Box>
+
+  {/* ✅ DataGrid Table */}
+  <Box height={350} mt={2}>
+    <DataGrid
+      rows={filteredClaims.map((claim) => ({
+        id: claim._id,
+        ...claim,
+      }))}
+      columns={claimColumns}
+      pageSize={10}
+      rowsPerPageOptions={[10, 20, 50]}
+      disableSelectionOnClick
+    />
+  </Box>
+</DialogContent>
+
         <ToastContainer position="top-right" autoClose={3000} />
       </Paper>
 
-    {/* View All Claims Dialog */}
-<Dialog
-  open={openListModal}
-  onClose={() => setOpenListModal(false)}
-  maxWidth="md"
-  fullWidth
->
-  <DialogTitle>All Claims</DialogTitle>
-
-  <DialogContent>
-    {/* 🔍 Filter Section */}
-    <Box display="flex" gap={2} mb={2} mt={1}>
-      {/* Category Filter */}
-      <TextField
-        select
-        label="Filter by Category"
-        value={filters.category}
-        onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-        sx={{ width: 200 }}
-        size="small"
-      >
-        <MenuItem value="">All Categories</MenuItem>
-        {[
-          "Travel",
-          "Food",
-          "Medical",
-          "Accommodation",
-          "Office Supplies",
-          "Other",
-        ].map((cat) => (
-          <MenuItem key={cat} value={cat}>
-            {cat}
-          </MenuItem>
-        ))}
-      </TextField>
-
-      {/* Status Filter */}
-      <TextField
-        select
-        label="Filter by Status"
-        value={filters.status}
-        onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-        sx={{ width: 200 }}
-        size="small"
-      >
-        <MenuItem value="">All Status</MenuItem>
-        {["Pending", "Approved", "Rejected"].map((status) => (
-          <MenuItem key={status} value={status}>
-            {status}
-          </MenuItem>
-        ))}
-      </TextField>
-
-  
-      <TextField
-        label="Filter by Date"
-        type="date"
-        value={filters.date}
-        onChange={(e) => setFilters({ ...filters, date: e.target.value })}
-        sx={{ width: 200 }}
-        size="small"
-        InputLabelProps={{ shrink: true }}
-      />
-    </Box>
-
-    
-    <TableContainer component={Paper}>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
-              Claim Date
-            </TableCell>
-            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
-              Category
-            </TableCell>
-            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
-              Amount
-            </TableCell>
-            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
-              Status
-            </TableCell>
-            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
-              Proof
-            </TableCell>
-            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
-              Description
-            </TableCell>
-            <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>
-              Actions
-            </TableCell>
-          </TableRow>
-        </TableHead>
-
-        <TableBody>
-          {filteredClaims.map((claim) => (
-            <TableRow key={claim._id}>
-              <TableCell>
-                {new Date(claim.claimDate).toLocaleDateString("en-GB", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </TableCell>
-              <TableCell>{claim.category}</TableCell>
-              <TableCell>{claim.amount}</TableCell>
-              <TableCell>{claim.status}</TableCell>
-              <TableCell>
-                {claim.proof ? (
-                  <a
-                    href={`https://backend.revo.co.in${claim.proof.replace(
-                      /^public[\\/]+/,
-                      "/"
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{
-                      color: "#1976d2",
-                      textDecoration: "none",
-                      fontWeight: 500,
-                    }}
-                  >
-                    View Proof
-                  </a>
-                ) : (
-                  <Typography color="textSecondary">No File</Typography>
-                )}
-              </TableCell>
-              <TableCell>{claim.description}</TableCell>
-              <TableCell>
-                {/* ✅ Hide Edit button for Approved / Rejected */}
-                {claim.status !== "Approved" &&
-                  claim.status !== "Rejected" && (
-                    <IconButton
-                      onClick={() => handleEdit(claim)}
-                      color="primary"
-                    >
-                      <Edit />
-                    </IconButton>
-                  )}
-
-                {/* 🗑 Always show delete */}
-                <IconButton
-                  onClick={() => handleDelete(claim._id)}
-                  color="error"
-                >
-                  <Delete />
-                </IconButton>
-              </TableCell>
-            </TableRow>
-          ))}
-
-          {filteredClaims.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={7}>
-                <Typography align="center">No claims found</Typography>
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </TableContainer>
-  </DialogContent>
-
-  <Box display="flex" justifyContent="flex-end" p={2}>
-    <Button
-      onClick={() => setOpenListModal(false)}
-      variant="contained"
-    >
-      Close
-    </Button>
-  </Box>
-</Dialog>
 
 
     </Box>

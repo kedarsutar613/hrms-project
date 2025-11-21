@@ -614,16 +614,16 @@ const financeDetails = {
 const compensationDetails = {
   // 🧾 Template reference
   salaryTemplate: employData.salaryTemplate || "",
-  
+ 
   // 💰 Salary breakdown
   monthlySalary: Number(employData.monthlySalary) || 0,
   yearlySalary: Number(employData.yearlySalary) || 0,
-  
+ 
   // 🧮 PF fields
   isEmployerPF: employData.isPFApplicable || false,  // Checkbox (Is Employer PF)
   isESICApplicable: employData.isESICApplicable || false, // Checkbox (Is ESIC Applicable)
   addBasicToPf: employData.addBasicToPf || false,  // Checkbox (Add Basic to PF)
-  
+ 
   employeePFMonthly: Number(employData.employeePFMonthly) || 0,
   employeePFAnnually: Number(employData.employeePFAnnually) || 0,
   employerPFMonthly: Number(employData.employerPFMonthly) || 0,
@@ -811,15 +811,15 @@ const handleEdit = async (row) => {
       setSalaryTemplates(templates);
     }
 const mapped = {
-  
+ 
   name: full.name || "",
   code: full.code || "",
   email: full.email || "",
   phone: full.phone || "",
-  company: full.company || "",   
+  company: full.company || "",  
 
-  photo: full.photo || "",       
-  familyPhoto: full.familyPhoto || "", 
+  photo: full.photo || "",      
+  familyPhoto: full.familyPhoto || "",
 
   dateOfBirth: formatDate(full.dateOfBirth),
   gender: full.gender || "",
@@ -908,7 +908,7 @@ const mapped = {
   uan: full.financeDetails?.uan || "",
   esiNumber: full.financeDetails?.esiNumber || "",
 
-  
+ 
   recruitmentAgency: full.otherDetails?.recruitmentAgency || "",
   workLocation: full.otherDetails?.workLocation || "",
   laptops: full.otherDetails?.laptops || [],        // Already OK
@@ -2748,6 +2748,7 @@ const mapped = {
                   <TableCell sx={{ fontWeight: "bold" }}>Is ESICApplicable</TableCell>
                   <TableCell sx={{ fontWeight: "bold" }}>Is PFApplicable</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>Percentage</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Value</TableCell>
                
                 </TableRow>
 
@@ -2760,6 +2761,19 @@ const mapped = {
                       <TableCell>{c.component?.isESIApplicable ? "Yes" : "No"}</TableCell>
       <TableCell>{c.component?.isPFApplicable ? "Yes" : "No"}</TableCell>
                     <TableCell>{c.percentage ? `${c.percentage}%` : "—"}</TableCell>
+                    <TableCell>
+                      {(() => {
+                        const monthlySalary = parseFloat(employData.monthlySalary) || 0;
+                        const basicFixed = parseFloat(employData.basicFixed) || 0;
+                        const percentage = parseFloat(c.percentage) || 0;
+
+                        if (c.basedOn?.toLowerCase() === 'basic') {
+                          return Math.round((basicFixed * percentage) / 100);
+                        }
+                        // Default to Gross salary
+                        return Math.round((monthlySalary * percentage) / 100);
+                      })()}
+                    </TableCell>
                   </TableRow>
                 ))}
               </>
@@ -2990,8 +3004,8 @@ const mapped = {
                   name="ctc"
                   value={employData.ctc || 0}
                   onChange={handleChange}
-                  size="small" 
-                  
+                  size="small"
+                 
                 />
               </TableCell>
             </TableRow>
@@ -4017,7 +4031,7 @@ const renderStep6 = () => (
 
   return (
 
-    <Box p={3} ml={-2} >
+    <Box p={3} sx={{ mt: -1, mr: -4, ml: -4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} mt={-3}>
         <Typography variant="h4" fontWeight="bold">{editId ? "Update Employee" : "Add Employee"}</Typography>
         <Button variant="outlined" onClick={() => setView("list")}>View All Employes</Button>
@@ -4080,4 +4094,3 @@ const renderStep6 = () => (
 };
 
 export default Employee;
-
