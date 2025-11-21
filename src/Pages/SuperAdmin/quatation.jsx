@@ -191,8 +191,13 @@ const QuotationMasterPage = () => {
       field: "clientName",
       headerName: "Client Name",
       flex: 1,
-
-      headerClassName: "header-style",
+renderCell: (params) => {
+    return params.row?.
+client?.
+clientName
+|| "-";
+  }
+   
     },
 
     {

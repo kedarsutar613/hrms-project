@@ -138,6 +138,7 @@ function Payrolladvance() {
         maxWidth: 1200,
         margin: "40px auto",
         padding: 3,
+        mt: 4, mr: -4, ml: -1
       }}
     >
       {/* Header + Button */}
@@ -145,7 +146,7 @@ function Payrolladvance() {
         display="flex"
         justifyContent="space-between"
         alignItems="center"
-        mb={2} mt={-9}       >
+        mb={2} mt={-9}     ml={-3}  >
         <Typography variant="h4" fontWeight="bold">
        Advance
         </Typography>

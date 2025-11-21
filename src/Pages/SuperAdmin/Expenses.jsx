@@ -47,6 +47,7 @@ const [view, setView] = useState("form");
   useEffect(() => {
     fetchFirms();
     fetchExpenses();
+    fetchExpenses();
   }, []);
 
   const API_BASE_URL = "https://backend.revo.co.in";
@@ -199,13 +200,17 @@ const expenseColumns = [
     field: "clientName",
     headerName: "Client Name",
     flex: 1,
-    valueGetter: (params) => params?.row?.firm?.clientName || "",
+  renderCell: (params) => {
+    return params.row?.firm?.clientName|| "-";
+  }
   },
   {
     field: "companyName",
     headerName: "Company Name",
     flex: 1,
-    valueGetter: (params) => params?.row?.firm?.companyName || "",
+    renderCell: (params) => {
+    return params.row?.firm?.companyName|| "-";
+  }
   },
   {
     field: "category",
@@ -221,8 +226,13 @@ const expenseColumns = [
     field: "date",
     headerName: "Date",
     flex: 1,
-    valueGetter: (params) =>
-      params?.row?.date ? params.row.date.split("T")[0] : "",
+   renderCell: (params) => {
+      const date = params.value;
+      if (!date) return "";
+      const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
+      return formattedDate;
+    },
+      
   },
   {
     field: "actions",
@@ -249,7 +259,7 @@ const expenseColumns = [
         <Typography variant="h4" fontWeight={600}>
           {editId ? "Update Expense" : "Add Expense"}
         </Typography>
-<Button
+{/* <Button
   variant="outlined"
   onClick={() => {
     setView("list");
@@ -257,7 +267,7 @@ const expenseColumns = [
   }}
 >
   View All Expenses
-</Button>
+</Button> */}
 
 
       </Box>
@@ -505,10 +515,7 @@ const expenseColumns = [
           </Box>
           
         </form>
-        
-      </Paper>
-)}
-{view === "list" && (
+       
   <div style={{ height: 400, width: "100%", marginTop: "20px" }}>
     <DataGrid
       rows={expenses}
@@ -517,7 +524,10 @@ const expenseColumns = [
       pageSizeOptions={[5, 10]}
     />
   </div>
+
+      </Paper>
 )}
+
 
     </Box>
 

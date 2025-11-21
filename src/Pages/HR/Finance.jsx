@@ -237,7 +237,7 @@ const claimColumns = [
 
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" ,ml:-3}}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" , mt: -1, mr: -4, ml: -4}}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} mt={-4} >
           <Typography variant="h4" fontWeight="bold" mb={2}>
       Claim 
@@ -249,7 +249,7 @@ const claimColumns = [
       </Box>
 
     
-      <Paper elevation={3} sx={{ p: 3, borderRadius: 2,mt:-2 }}>
+      <Paper elevation={3} sx={{ p: 3,mt:-2 }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={3}>
             {/* Claim ID */}

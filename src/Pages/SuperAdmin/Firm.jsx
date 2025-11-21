@@ -26,6 +26,7 @@ import { FirmMasterService } from "../../API/SuperAdmin/Firm.Service";
 import { CompanyService } from "../../API/SuperAdmin/Company.Service";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { DataGrid } from "@mui/x-data-grid";
 
 const firmService = new FirmMasterService();
 const companyService = new CompanyService();
@@ -604,53 +605,79 @@ const handleEdit = (firm) => {
         draggable
         pauseOnHover
       />
-      <Dialog open={openListModal} onClose={() => setOpenListModal(false)} maxWidth="md" fullWidth>
-        <Box p={3}>
-          <Typography variant="h6" mb={2}>
-            All Firms
-          </Typography>
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Company Name</TableCell>
+    <Dialog open={openListModal} onClose={() => setOpenListModal(false)} maxWidth="md" fullWidth>
+  <Box p={3}>
+    <Typography variant="h6" mb={2}>
+      All Firms
+    </Typography>
 
-                  <TableCell>GST %</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Action</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {firms.map((firm) => (
-                  <TableRow key={firm._id}>
-                    <TableCell>{firm.companyName}</TableCell>
+    <div style={{ height: 350, width: "100%" }}>
+      <DataGrid
+        rows={firms}
+        getRowId={(row) => row._id}   // unique row Key
+        columns={[
+          {
+            field: "companyName",
+            headerName: "Company Name",
+            flex: 1,
+          },
+          {
+            field: "gstSlab",
+            headerName: "GST %",
+            width: 120,
+          },
+          {
+            field: "status",
+            headerName: "Status",
+            width: 120,
+          },
+          {
+            field: "actions",
+            headerName: "Actions",
+            width: 160,
+            sortable: false,
+            renderCell: (params) => (
+              <>
+                <IconButton
+                  onClick={() => {
+                    handleEdit(params.row);
+                    setOpenListModal(false);
+                  }}
+                  color="primary"
+                >
+                  <EditIcon />
+                </IconButton>
 
-                    <TableCell>{firm.gstSlab}</TableCell>
-                    <TableCell>{firm.status}</TableCell>
-                    <TableCell>
-                      <IconButton onClick={() => { handleEdit(firm); setOpenListModal(false); }} color="primary">
-                        <EditIcon />
-                      </IconButton>
-                      <IconButton onClick={() => handleDelete(firm._id)} color="primary">
-                        <DeleteIcon />
-                      </IconButton>
-                      <IconButton onClick={() => setSelectedFirm(firm)} color="primary">
-                        <VisibilityIcon />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
+                <IconButton
+                  onClick={() => handleDelete(params.row._id)}
+                  color="error"
+                >
+                  <DeleteIcon />
+                </IconButton>
 
-            </Table>
-          </TableContainer>
-          <Box mt={2} display="flex" justifyContent="flex-end">
-            <Button onClick={() => setOpenListModal(false)} variant="outlined">
-              Close
-            </Button>
-          </Box>
-        </Box>
-      </Dialog>
+                <IconButton
+                  onClick={() => setSelectedFirm(params.row)}
+                  color="info"
+                >
+                  <VisibilityIcon />
+                </IconButton>
+              </>
+            ),
+          },
+        ]}
+        pageSize={10}
+        rowsPerPageOptions={[10, 20, 50]}
+        disableSelectionOnClick
+      />
+    </div>
+
+    <Box mt={2} display="flex" justifyContent="flex-end">
+      <Button onClick={() => setOpenListModal(false)} variant="outlined">
+        Close
+      </Button>
+    </Box>
+  </Box>
+</Dialog>
 
       {/* Firm Details Dialog */}
  <Dialog

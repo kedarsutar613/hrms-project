@@ -1695,47 +1695,62 @@ const handleEdit = (company) => {
   );
  
 
-  if (view === "list") {
-    return (
-      <Box p={3}>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-          <Typography variant="h5">Companies List</Typography>
-          <Button variant="contained" onClick={() => setView('form')}>Add New Company</Button>
-        </Box>
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Company Name</TableCell>
-                <TableCell>Email</TableCell>
-                <TableCell>Phone</TableCell>
-                <TableCell>Plan</TableCell>
-                <TableCell>Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {companies.map((c) => (
-                <TableRow key={c.company_id}>
-                  <TableCell>{c.name}</TableCell>
-                  <TableCell>{c.email}</TableCell>
-                  <TableCell>{c.countryCodePhoneNo}</TableCell>
-                  <TableCell>{c.plan ? c.plan.planName : "-"}</TableCell>
+if (view === "list") {
+  return (
+    <Box p={3}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Typography variant="h5">Companies List</Typography>
+        <Button variant="contained" onClick={() => setView("form")}>
+          Add New Company
+        </Button>
+      </Box>
 
-                  <TableCell>
-                    <IconButton onClick={() => handleView(c)} color="info">
-                      <VisibilityIcon />
-                    </IconButton>
-                    <IconButton onClick={() => handleEdit(c)} color="primary">
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton onClick={() => handleDelete(c._id)} color="error">
-                      <DeleteIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
+      <div style={{ height: 500, width: "100%" }}>
+        <DataGrid
+          rows={companies}
+          getRowId={(row) => row.company_id || row._id}
+          columns={[
+            { field: "name", headerName: "Company Name", flex: 1 },
+            { field: "email", headerName: "Email", flex: 1 },
+            { field: "countryCodePhoneNo", headerName: "Phone", flex: 1 },
 
-           <Dialog open={!!selectedCompany} onClose={handleClose} maxWidth="md" fullWidth>
+            {
+              field: "plan",
+              headerName: "Plan",
+              flex: 1,
+              renderCell: (params) =>
+                params.row?.plan?.planName || "-"
+            },
+
+            {
+              field: "actions",
+              headerName: "Actions",
+              flex: 1,
+              renderCell: (params) => (
+                <>
+                  <IconButton 
+                    onClick={() => handleView(params.row)} 
+                    color="info"
+                  >
+                    <VisibilityIcon />
+                  </IconButton>
+
+                  <IconButton onClick={() => handleEdit(params.row)} color="primary">
+                    <EditIcon />
+                  </IconButton>
+
+                  <IconButton onClick={() => handleDelete(params.row._id)} color="error">
+                    <DeleteIcon />
+                  </IconButton>
+                </>
+              ),
+            },
+          ]}
+          pageSize={10}
+        />
+      </div>
+
+                 <Dialog open={!!selectedCompany} onClose={handleClose} maxWidth="md" fullWidth>
   <DialogTitle>Company Details</DialogTitle>
   <DialogContent>
     {selectedCompany && (
@@ -1942,27 +1957,13 @@ const handleEdit = (company) => {
 
 
 
-              {companies.length === 0 && (
-                <TableRow><TableCell colSpan={5} align="center">No companies found</TableCell></TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        <ToastContainer
-          position="top-right"
-          autoClose={3000}
-          hideProgressBar={false}
-          newestOnTop
-          closeOnClick
-          rtl={false}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-        />
+      <ToastContainer position="top-right" autoClose={3000} />
+    </Box>
+  );
+}
 
-      </Box>
-    );
-  }
+
+
 
   return (
 

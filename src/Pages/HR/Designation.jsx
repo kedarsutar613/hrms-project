@@ -200,7 +200,7 @@ const Designations = () => {
         <Typography variant="h4" fontWeight={600} sx={{ color: "#222", fontFamily: "Montserrat" }}>
           {editId ? "Update Designation" : "Add Designation"}
         </Typography>
-        <Button
+        {/* <Button
           variant="contained"
           onClick={() => setOpenListModal(true)}
           sx={{
@@ -215,7 +215,7 @@ const Designations = () => {
           }}
         >
           View All Designations
-        </Button>
+        </Button> */}
       </Box>
 
       {/* Form */}

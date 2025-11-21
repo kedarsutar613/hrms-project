@@ -239,7 +239,7 @@ function Leaverequests() {
 
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -4,ml: -3 }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -5,ml: -4 }}>
       {/* Header */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h4" fontWeight="bold">
