@@ -3,14 +3,18 @@ import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   Box,
   Drawer,
+  List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
   Toolbar,
   Typography,
+  Collapse,
 } from "@mui/material";
 import WidgetsIcon from "@mui/icons-material/Widgets";
 import AssessmentIcon from "@mui/icons-material/Assessment";
+import ExpandLess from "@mui/icons-material/ExpandLess";
+import ExpandMore from "@mui/icons-material/ExpandMore";
 import AppHeader from "./EmployeeHeader";
 
 const drawerWidth = 240;
@@ -19,28 +23,31 @@ export default function EmployeeSidebar() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // SINGLE accordion state (only one open at a time)
+  const [openMenu, setOpenMenu] = useState(null);
+  const toggleMenu = (menuName) => {
+    setOpenMenu((prev) => (prev === menuName ? null : menuName));
+  };
+
   // Safely get user and permissions
   let user = null;
   let hasClaimPermission = false;
-  let hasLeavePermission = false; // ⚡ add this line
+  let hasLeavePermission = false;
 
   try {
     const userStr = localStorage.getItem("user");
     if (userStr) {
       user = JSON.parse(userStr);
-
-      // ⚡ check for multiple permissions
       const permissions = Array.isArray(user.permissions) ? user.permissions : [];
-
       hasClaimPermission = permissions.includes("Claim");
-      hasLeavePermission = permissions.includes("Leave"); // ⚡ check for Leave permission
+      hasLeavePermission = permissions.includes("Leave");
     }
   } catch (error) {
     console.error("Error parsing user data:", error);
   }
 
   return (
-    <Box sx={{ display: "flex",fontFamily: "Montserrat, sans-serif"  }}>
+    <Box sx={{ display: "flex", fontFamily: "Montserrat, sans-serif" }}>
       {/* Sidebar Drawer */}
       <Drawer
         variant="permanent"
@@ -62,19 +69,19 @@ export default function EmployeeSidebar() {
             alignItems: "center",
             justifyContent: "center",
             py: 2,
-            background: "linear-gradient(90deg,#fff)",
-            color: "#fff",
+            background: "#fff",
+            color: "#111",
           }}
         >
           <Typography variant="h6" fontWeight="bold">
-            Gradient able
+            Employee Panel
           </Typography>
         </Box>
 
         <Toolbar />
 
         {/* Sidebar Navigation */}
-        <Box sx={{ px: 2, py: 1, mt: "-60px" }}>
+        <Box sx={{ px: 2, py: 1, mt: "-70px" }}>
           {/* Dashboard */}
           <ListItemButton
             onClick={() => navigate("/employee-dashboard")}
@@ -98,75 +105,84 @@ export default function EmployeeSidebar() {
             <ListItemText primary="Timesheet" />
           </ListItemButton>
 
-          {/* Claim */}
-      
-            <ListItemButton
-              sx={{ pl: 2 }}
-              onClick={() => navigate("/finance")}
-              selected={location.pathname === "/finance"}
-            >
-              <ListItemIcon sx={{ minWidth: 35 }}>
-                <AssessmentIcon />
-              </ListItemIcon>
-              <ListItemText primary="Claim" />
-            </ListItemButton>
-         
-
-          {/* Claim Request */}
-          {hasClaimPermission && ( // ⚡ show only if Claim permission
-            <ListItemButton
-              sx={{ pl: 2 }}
-              onClick={() => navigate("/claim-request")}
-              selected={location.pathname === "/claim-request"}
-            >
-              <ListItemIcon sx={{ minWidth: 35 }}>
-                <AssessmentIcon />
-              </ListItemIcon>
-              <ListItemText primary="Claim Request" />
-            </ListItemButton>
-          )}
-
-          {/* Leave Request - only if Leave permission */}
-         
-            <ListItemButton
-              sx={{ pl: 2 }}
-              onClick={() => navigate("/leave-request")}
-              selected={location.pathname === "/leave-request"}
-            >
-              <ListItemIcon sx={{ minWidth: 35 }}>
-                <AssessmentIcon />
-              </ListItemIcon>
-              <ListItemText primary="Leave Request" />
-            </ListItemButton>
-         
-
-          {/* Manage Leave - only if Leave permission */}
-          {hasLeavePermission && ( // ⚡ show only if user has Leave permission
-            <ListItemButton
-              sx={{ pl: 2 }}
-              onClick={() => navigate("/manageleave")}
-              selected={location.pathname === "/manageleave"}
-            >
-              <ListItemIcon sx={{ minWidth: 35 }}>
-                <AssessmentIcon />
-              </ListItemIcon>
-              <ListItemText primary="Manage Leave" />
-            </ListItemButton>
-          )}
-
-          {/* Attendance */}
-          {/* <ListItemButton
-            sx={{ pl: 2 }}
-            onClick={() => navigate("/attendance")}
-            selected={location.pathname === "/attendance"}
-          >
+          {/* CLAIM section (collapsible). click header -> toggleMenu('claim') */}
+          <ListItemButton onClick={() => toggleMenu("claim")}>
             <ListItemIcon sx={{ minWidth: 35 }}>
               <AssessmentIcon />
             </ListItemIcon>
-            <ListItemText primary="Attendance" />
-          </ListItemButton> */}
+            <ListItemText primary="Claim" />
+            {openMenu === "claim" ? <ExpandLess /> : <ExpandMore />}
+          </ListItemButton>
 
-            <ListItemButton
+          <Collapse in={openMenu === "claim"} timeout="auto" unmountOnExit>
+            <List component="div" disablePadding>
+              {/* Claim (always visible as submenu) */}
+              <ListItemButton
+                sx={{ pl: 6 }}
+                onClick={() => navigate("/finance")}
+                selected={location.pathname === "/finance"}
+              >
+                <ListItemIcon sx={{ minWidth: 30 }}>
+                  <AssessmentIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText primary="Claim" />
+              </ListItemButton>
+
+              {/* Claim Request (permission guarded) */}
+              {hasClaimPermission && (
+                <ListItemButton
+                  sx={{ pl: 6 }}
+                  onClick={() => navigate("/claim-request")}
+                  selected={location.pathname === "/claim-request"}
+                >
+                  <ListItemIcon sx={{ minWidth: 30 }}>
+                    <AssessmentIcon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText primary="Claim Request" />
+                </ListItemButton>
+              )}
+            </List>
+          </Collapse>
+
+          {/* LEAVE section (collapsible). click header -> toggleMenu('leave') */}
+          <ListItemButton onClick={() => toggleMenu("leave")}>
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="Leave" />
+            {openMenu === "leave" ? <ExpandLess /> : <ExpandMore />}
+          </ListItemButton>
+
+          <Collapse in={openMenu === "leave"} timeout="auto" unmountOnExit>
+            <List component="div" disablePadding>
+              <ListItemButton
+                sx={{ pl: 6 }}
+                onClick={() => navigate("/leave-request")}
+                selected={location.pathname === "/leave-request"}
+              >
+                <ListItemIcon sx={{ minWidth: 30 }}>
+                  <AssessmentIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText primary="Leave Request" />
+              </ListItemButton>
+
+              {hasLeavePermission && (
+                <ListItemButton
+                  sx={{ pl: 6 }}
+                  onClick={() => navigate("/manageleave")}
+                  selected={location.pathname === "/manageleave"}
+                >
+                  <ListItemIcon sx={{ minWidth: 30 }}>
+                    <AssessmentIcon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText primary="Manage Leave" />
+                </ListItemButton>
+              )}
+            </List>
+          </Collapse>
+
+          {/* Payroll */}
+          <ListItemButton
             sx={{ pl: 2 }}
             onClick={() => navigate("/payrolladvance")}
             selected={location.pathname === "/payrolladvance"}
@@ -177,8 +193,8 @@ export default function EmployeeSidebar() {
             <ListItemText primary="Payroll" />
           </ListItemButton>
 
-
-           <ListItemButton
+          {/* Advance Request */}
+          <ListItemButton
             sx={{ pl: 2 }}
             onClick={() => navigate("/advancerequest")}
             selected={location.pathname === "/advancerequest"}

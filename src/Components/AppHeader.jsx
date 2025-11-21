@@ -16,6 +16,7 @@ import NotificationsIcon from "@mui/icons-material/Notifications";
 import MailIcon from "@mui/icons-material/Mail";
 import LanguageIcon from "@mui/icons-material/Language";
 import { AuthService } from "../API/Auth.service"; 
+import RevoLogo from "../assets/revo-logo.png";
 
 export default function AppHeader() {
   const [anchorEl, setAnchorEl] = useState(null);
@@ -55,44 +56,28 @@ export default function AppHeader() {
     <AppBar
       position="fixed"
       sx={{
-        background: "linear-gradient(90deg, #00a592, #04befe)",
+        backgroundColor: "#fff",
+        color: "#333",
         zIndex: (theme) => theme.zIndex.drawer + 1,
-        boxShadow: "none",
+        boxShadow: "0px 1px 4px rgba(0, 0, 0, 0.1)",
       }}
     >
       <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
         {/* Left Section */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          {/* Logo */}
-          <Typography
-            variant="h6"
-            noWrap
-            sx={{
-              fontWeight: "bold",
-              display: "flex",
-              alignItems: "center",
-              gap: 1,
-            }}
-          >
-            <Box
-              component="span"
-              sx={{
-                display: "inline-flex",
-                bgcolor: "white",
-                color: "#4481eb",
-                borderRadius: "50%",
-                width: 30,
-                height: 30,
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 16,
-                fontWeight: "bold",
-              }}
-            >
-              HR
+     <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+              <Box
+                component="img"
+                src={RevoLogo}
+                alt="Revo Logo"
+                sx={{
+                  height: 45,   
+                  ml:3,
+                  width: "auto",
+                  objectFit: "contain",
+                }}
+              />
             </Box>
-            HRMS
-          </Typography>
 
           {/* Search bar */}
           <Box

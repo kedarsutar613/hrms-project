@@ -220,10 +220,11 @@ clientName
       field: "actions",
       headerName: "Action",
       flex: 1,
+      width: 160,
       sortable: false,
       renderCell: (params) => (
         <>
-          <Button onClick={() => handleEdit(params.row)}>
+          <Button onClick={() => handleEdit(params.row)} >
             <EditIcon />
           </Button>
 
@@ -636,7 +637,13 @@ clientName
               }}
             />
           </div>
+          <Box mt={2} display="flex" justifyContent="flex-end">
+                <Button onClick={() => setOpenListModal(false)} variant="outlined">
+                  Close
+                </Button>
+              </Box>
         </Box>
+        
       </Dialog>
 
       <Dialog open={!!selectedQuotation} onClose={() => setSelectedQuotation(null)} maxWidth="sm" fullWidth>

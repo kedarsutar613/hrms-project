@@ -11,6 +11,7 @@ import {
   Typography,
   Collapse,
 } from "@mui/material";
+
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import AssessmentIcon from "@mui/icons-material/Assessment";
 import BarChartIcon from "@mui/icons-material/BarChart";
@@ -25,10 +26,15 @@ const drawerWidth = 240;
 export default function SidebarLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [openMaster, setOpenMaster] = useState(false);
-  const [openBilling, setOpenBilling] = useState(false);
 
-  // Get user role safely
+  // 🔥 NEW SINGLE STATE FOR ALL MENUS
+  const [openMenu, setOpenMenu] = useState(null);
+
+  // 🔥 NEW FUNCTION TO OPEN + AUTO CLOSE OTHER MENUS
+  const toggleMenu = (menuName) => {
+    setOpenMenu((prev) => (prev === menuName ? null : menuName));
+  };
+
   let role;
   try {
     const userStr = localStorage.getItem("user");
@@ -39,7 +45,7 @@ export default function SidebarLayout() {
 
   return (
     <Box sx={{ display: "flex" }}>
-      {/* Sidebar Drawer */}
+      {/* Sidebar */}
       <Drawer
         variant="permanent"
         sx={{
@@ -50,27 +56,11 @@ export default function SidebarLayout() {
             boxSizing: "border-box",
             background: "#fff",
             borderRight: "1px solid #eee",
-            height: "100vh", // Full viewport height
+            height: "100vh",
             top: 0,
           },
         }}
       >
-        {/* App Title */}
-        {/* <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            py: 2,
-            background: "linear-gradient(90deg, #4481eb, #04befe)",
-            color: "#fff",
-          }}
-        >
-          <Typography variant="h6" fontWeight="bold">
-            Gradient Able
-          </Typography>
-        </Box> */}
-
         <Toolbar />
 
         {/* Navigation List */}
@@ -86,18 +76,18 @@ export default function SidebarLayout() {
             <ListItemText primary="Dashboard" />
           </ListItemButton>
 
-          {/* Masters Menu */}
+          {/* 🔵 Masters Menu */}
           {role === "SUPER-ADMIN" && (
             <>
-              <ListItemButton onClick={() => setOpenMaster(!openMaster)}>
+              <ListItemButton onClick={() => toggleMenu("master")}>
                 <ListItemIcon sx={{ minWidth: 35 }}>
                   <DashboardIcon />
                 </ListItemIcon>
                 <ListItemText primary="Masters" />
-                {openMaster ? <ExpandLess /> : <ExpandMore />}
+                {openMenu === "master" ? <ExpandLess /> : <ExpandMore />}
               </ListItemButton>
 
-              <Collapse in={openMaster} timeout="auto" unmountOnExit>
+              <Collapse in={openMenu === "master"} timeout="auto" unmountOnExit>
                 <List component="div" disablePadding>
                   <ListItemButton
                     sx={{ pl: 6 }}
@@ -131,34 +121,23 @@ export default function SidebarLayout() {
                     </ListItemIcon>
                     <ListItemText primary="Company" />
                   </ListItemButton>
-
-                  {/* <ListItemButton
-                    sx={{ pl: 6 }}
-                    selected={location.pathname === "/sales"}
-                    onClick={() => navigate("/sales")}
-                  >
-                    <ListItemIcon sx={{ minWidth: 30 }}>
-                      <BarChartIcon fontSize="small" />
-                    </ListItemIcon>
-                    <ListItemText primary="Allowed Roles" />
-                  </ListItemButton> */}
                 </List>
               </Collapse>
             </>
           )}
 
-          {/* Billing Menu */}
+          {/* 🔵 Billing Menu */}
           {role === "SUPER-ADMIN" && (
             <>
-              <ListItemButton onClick={() => setOpenBilling(!openBilling)}>
+              <ListItemButton onClick={() => toggleMenu("billing")}>
                 <ListItemIcon sx={{ minWidth: 35 }}>
                   <DashboardIcon />
                 </ListItemIcon>
                 <ListItemText primary="Billing" />
-                {openBilling ? <ExpandLess /> : <ExpandMore />}
+                {openMenu === "billing" ? <ExpandLess /> : <ExpandMore />}
               </ListItemButton>
 
-              <Collapse in={openBilling} timeout="auto" unmountOnExit>
+              <Collapse in={openMenu === "billing"} timeout="auto" unmountOnExit>
                 <List component="div" disablePadding>
                   <ListItemButton
                     sx={{ pl: 6 }}
@@ -204,7 +183,7 @@ export default function SidebarLayout() {
                     <ListItemText primary="Expenses" />
                   </ListItemButton>
 
-                          <ListItemButton
+                  <ListItemButton
                     sx={{ pl: 6 }}
                     selected={location.pathname.startsWith("/payment")}
                     onClick={() => navigate("/payment")}
@@ -238,7 +217,7 @@ export default function SidebarLayout() {
         sx={{
           flexGrow: 1,
           p: 3,
-          minHeight: "100vh", // Fill full height
+          minHeight: "100vh",
           backgroundColor: "#f5f5f5",
         }}
       >

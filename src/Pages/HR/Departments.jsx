@@ -203,11 +203,19 @@ const Departments = () => {
     sortable: false,
     renderCell: (params) => (
       <>
-        <IconButton color="primary" onClick={() => handleEdit(params.row)}>
+        <IconButton color="primary" onClick={() => handleEdit(params.row)}  sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}>
           <EditIcon />
         </IconButton>
 
-        <IconButton color="error" onClick={() => handleDelete(params.row?._id)}>
+        <IconButton color="error" onClick={() => handleDelete(params.row?._id)}  sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}>
           <DeleteIcon />
         </IconButton>
       </>

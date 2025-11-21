@@ -644,6 +644,11 @@ const Assets = () => {
                 <IconButton
                   onClick={() => handleView(params.row)}
                   color="info"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
                 >
                   <VisibilityIcon />
                 </IconButton>
@@ -651,6 +656,11 @@ const Assets = () => {
                 <IconButton
                   onClick={() => handleEdit(params.row)}
                   color="primary"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
                 >
                   <EditIcon />
                 </IconButton>
@@ -658,6 +668,11 @@ const Assets = () => {
                 <IconButton
                   onClick={() => handleDelete(params.row._id)}
                   color="error"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
                 >
                   <DeleteIcon />
                 </IconButton>

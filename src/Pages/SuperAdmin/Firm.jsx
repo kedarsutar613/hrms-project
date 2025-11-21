@@ -643,7 +643,13 @@ const handleEdit = (firm) => {
                     handleEdit(params.row);
                     setOpenListModal(false);
                   }}
+                  
                   color="primary"
+                    sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
                 >
                   <EditIcon />
                 </IconButton>
@@ -651,6 +657,11 @@ const handleEdit = (firm) => {
                 <IconButton
                   onClick={() => handleDelete(params.row._id)}
                   color="error"
+                    sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
                 >
                   <DeleteIcon />
                 </IconButton>
@@ -658,6 +669,11 @@ const handleEdit = (firm) => {
                 <IconButton
                   onClick={() => setSelectedFirm(params.row)}
                   color="info"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
                 >
                   <VisibilityIcon />
                 </IconButton>
