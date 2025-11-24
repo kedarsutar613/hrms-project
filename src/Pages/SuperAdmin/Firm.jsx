@@ -570,7 +570,7 @@ const handleEdit = (firm) => {
           </Grid>
 
           {/* Navigation Buttons */}
-          <Box mt={2} ml={120}>
+          <Box mt={2} ml={110}>
             {activeStep > 0 && (
               <Button onClick={handleBack} variant="outlined" sx={{ mr: 2 }}>
                 Back
@@ -581,7 +581,7 @@ const handleEdit = (firm) => {
                 Next
               </Button>
             ) : (
-              <Button type="submit" variant="contained" color="primary">
+              <Button type="submit" variant="contained" color="primary"  >
                 {editId ? "Update Firm" : "Add Firm"}
               </Button>
             )}

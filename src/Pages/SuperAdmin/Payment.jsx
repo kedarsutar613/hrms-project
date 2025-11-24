@@ -260,7 +260,7 @@ export default function Payment() {
                 </Grid>
 
                 {/* Buttons */}
-                <Box sx={{ display: "flex", justifyContent: "space-between", mt: 3, ml: 113 }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", mt: 3, ml: 120 }}>
                     <Button variant="contained" color="primary" onClick={handleSubmit}>
                         Submit
                     </Button>

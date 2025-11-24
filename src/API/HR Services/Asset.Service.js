@@ -47,4 +47,30 @@ export class AssetService extends BaseService {
       {} 
     );
   };
+
+addAssetsCategory = async (payload) => {
+  return this.callApi(
+    `${this.resourceUrl}/asset-categories`,
+    "POST",
+    this.headers,
+    payload
+  );
+};
+
+getAssetsCategories = async () => {
+  return this.callApi(
+    `${this.resourceUrl}/asset-categories`,
+    "GET",
+    this.headers
+  );
+};
+
+deleteAssetsCategory = async (id) => {
+  return this.callApi(
+    `${this.resourceUrl}/asset-categories/${id}`,
+    "DELETE",
+    this.headers
+  );
+};
+
 }

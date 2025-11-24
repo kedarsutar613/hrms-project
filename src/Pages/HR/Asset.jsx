@@ -56,6 +56,8 @@ const Assets = () => {
   const [editId, setEditId] = useState(null);
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [listDialogOpen, setListDialogOpen] = useState(false);
+  const [categoryOptions, setCategoryOptions] = useState([]);
+
   const [confirmationModal, setConfirmationModal] = useState({
     open: false,
     message: "",
@@ -66,6 +68,7 @@ const Assets = () => {
   useEffect(() => {
     fetchAssets();
     fetchEmployees();
+    fetchCategories();
   }, []);
 
   const fetchAssets = async () => {
@@ -81,6 +84,17 @@ const Assets = () => {
       setAssets([]);
     }
   };
+const fetchCategories = async () => {
+  try {
+    const resp = await assetService.getAssetsCategories();
+    console.log("Categories →", resp);
+
+    setCategoryOptions(resp?.data || []);  // ⬅️ Full objects saved!
+  } catch (err) {
+    console.error("Error in get:", err);
+    toast.error("Failed to load categories");
+  }
+};
 
   const fetchEmployees = async () => {
     try {
@@ -291,7 +305,7 @@ const Assets = () => {
     toast.info("Asset allocation cancelled");
   };
 
-  const categoryOptions = ["Laptop", "Mobile", "Desktop", "Furniture", "Vehicle", "Others"];
+
 
   
 
@@ -309,32 +323,35 @@ const Assets = () => {
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             {/* Category */}
-            <Grid item xs={12} sm={4}>
-              <Typography variant="body2" sx={{ mb: 1 }}>
-                Category
-              </Typography>
-              <TextField
-                select
-                fullWidth
-                name="category"
-                value={assetData.category}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{
-                  width: '200px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
-                required
-              >
-                <MenuItem value="">Select Category</MenuItem>
-                {categoryOptions.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
+         <Grid item xs={12} sm={4}>
+  <Typography variant="body2" sx={{ mb: 1 }}>
+    Category
+  </Typography>
+ <TextField
+  select
+  fullWidth
+  name="category"
+  value={assetData.category || ""}
+  onChange={handleChange}
+  variant="outlined"
+  sx={{
+    width: '200px',
+    '& .MuiInputBase-root': { height: '40px' },
+    '& .MuiOutlinedInput-input': { padding: '8px' },
+  }}
+  required
+>
+  <MenuItem value="">Select Category</MenuItem>
+
+ {categoryOptions.map((option) => (
+  <MenuItem key={option._id} value={option._id}>
+    {option.category}
+  </MenuItem>
+))}
+
+</TextField>
+
+</Grid>
 
             {/* Model Name */}
             <Grid item xs={12} sm={4}>

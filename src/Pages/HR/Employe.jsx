@@ -473,7 +473,7 @@ const [educationalDetails, setEducationalDetails] = useState([]);
   const fetchCompanies = async () => {
     try {
       const response = await employeService.getEmploye();
-      console.log("Employees:", response);
+      console.log("Employees all:", response);
       setCompanies(response || []);
     } catch (err) {
       console.error("Error fetching employees:", err.message);
@@ -512,6 +512,7 @@ const [educationalDetails, setEducationalDetails] = useState([]);
       nationality: employData.nationality,
       fathersName: employData.fatherName,
       mothersName: employData.motherName,
+       manager: employData.manager,   
       maritalStatus: employData.maritalStatus,
       dateOfMarriage: employData.dateOfMarriage,
       spouse: employData.spouse,
@@ -534,6 +535,7 @@ const [educationalDetails, setEducationalDetails] = useState([]);
       reasonForLeaving: employData.reason,
       dateOfDeath: employData.dateOfDeath,
       isReimbursementApplicable: employData.reimbursementApplicable === "Yes",
+       isActive: employData.isActive === true,
     };
 
     // 🏠 Addresses
@@ -644,8 +646,7 @@ const compensationDetails = {
 };
 
 
-    // 🧩 Other Details
-  // 🎓 Other / Additional Details
+  
 const otherDetails = {
   recruitmentAgency: employData.recruitmentAgency || "",
 
@@ -739,9 +740,9 @@ const familyDetails = (Array.isArray(familyMembers) ? familyMembers : []).map(
       if (v) formData.append(`residentialAddress.${k}`, v);
     });
 
-    // ✅ Conditional append: create vs update
+   
     if (editId) {
-      // 🟢 Update mode → append nested keys
+   
       Object.entries(financeDetails).forEach(([k, v]) => {
         if (v !== undefined && v !== null && v !== "")
           formData.append(`financeDetails.${k}`, v);
@@ -843,6 +844,9 @@ const mapped = {
   joiningDate: formatDate(full.joiningDate),
   department: full.department?._id || full.department || "",
   designation: full.designation?._id || full.designation || "",
+    
+  manager: full.manager?._id || full.manager || "",
+isActive: full.isActive === true,
 
   probationPeriod: full.probationPeriod || "",
   confirmationDate: formatDate(full.confirmationDate),
@@ -2092,6 +2096,57 @@ const mapped = {
             sx={{ width: '190px', '& .MuiInputBase-root': { height: '40px' } }}
           />
         </Grid>
+
+<Grid item>
+  <label htmlFor="manager" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>
+    Manager
+  </label>
+  <TextField
+    id="manager"
+    name="manager"
+    select
+    value={employData.manager || ""}
+    onChange={handleChange}
+    variant="outlined"
+    sx={{ width: '190px', '& .MuiInputBase-root': { height: '40px' } }}
+  >
+    {companies.map((emp) => (
+      <MenuItem key={emp._id} value={emp._id}>
+        {emp.name}
+      </MenuItem>
+    ))}
+  </TextField>
+</Grid>
+
+<Grid item>
+  <FormControlLabel
+    control={
+      <Checkbox
+        id="isActive"
+        name="isActive"
+        checked={employData.isActive === true}
+        onChange={(e) =>
+          handleChange({
+            target: {
+              name: "isActive",
+              value: e.target.checked,
+            },
+          })
+        }
+        color="primary"
+      />
+    }
+    label="Is Active"
+    sx={{
+      "& .MuiFormControlLabel-label": {
+        fontWeight: 500,
+        color: "#444",
+      },
+      mt: 3,
+    }}
+  />
+</Grid>
+
 
         {/* Reimbursement Applicable */}
         <Grid item>

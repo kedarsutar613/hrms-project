@@ -88,7 +88,7 @@ const InvoiceMasterPage = () => {
   const [invoices, setInvoices] = useState([]);
   const [editId, setEditId] = useState(null);
   const [view, setView] = useState("form");
-   const [firms, setFirms] = useState([]);
+  const [firms, setFirms] = useState([]);
 
   useEffect(() => {
     fetchInvoices();
@@ -210,7 +210,7 @@ const InvoiceMasterPage = () => {
         })),
 
         subTotal: invoiceData.subTotal,
-        taxTotal:invoiceData.taxTotal,
+        taxTotal: invoiceData.taxTotal,
         total: invoiceData.total,
         paid: invoiceData.paid || 0,
       };
@@ -334,73 +334,73 @@ const InvoiceMasterPage = () => {
     updatedItems.splice(index, 1);
     setItems(updatedItems);
   };
-const invoiceColumns = [
-  {
-    field: "client",
-    headerName: "Client Name",
-    flex: 1,
-    headerClassName: "header-style"
-  },
-  {
-    field: "invoiceDate",
-    headerName: "Invoice Date",
-    flex: 1,
-    headerClassName: "header-style",
-    renderCell: (params) => {
-      const date = params.value;
-      if (!date) return "";
-      const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
-      return formattedDate;
+  const invoiceColumns = [
+    {
+      field: "client",
+      headerName: "Client Name",
+      flex: 1,
+      headerClassName: "header-style"
     },
-  },
+    {
+      field: "invoiceDate",
+      headerName: "Invoice Date",
+      flex: 1,
+      headerClassName: "header-style",
+      renderCell: (params) => {
+        const date = params.value;
+        if (!date) return "";
+        const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
+        return formattedDate;
+      },
+    },
 
-  {
-    field: "pdfLink",
-    headerName: "PDF",
-    flex: 1,
-    sortable: false,
-    renderCell: (params) => (
-      <Button
-        variant="outlined"
-        color="primary"
-        href={params.row.pdfLink}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Download PDF
-      </Button>
-    ),
-    headerClassName: "header-style",
-  },
-
-  {
-    field: "actions",
-    headerName: "Actions",
-    flex: 1,
-    sortable: false,
-    renderCell: (params) => (
-      <>
+    {
+      field: "pdfLink",
+      headerName: "PDF",
+      flex: 1,
+      sortable: false,
+      renderCell: (params) => (
         <Button
-          onClick={() => {
-            handleEdit(params.row);
-            setOpenListModal(false);
-          }}
+          variant="outlined"
+          color="primary"
+          href={params.row.pdfLink}
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          <EditIcon />
+          Download PDF
         </Button>
+      ),
+      headerClassName: "header-style",
+    },
 
-        <Button onClick={() => handleDelete(params.row._id)}>
-          <DeleteIcon />
-        </Button>
+    {
+      field: "actions",
+      headerName: "Actions",
+      flex: 1,
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <Button
+            onClick={() => {
+              handleEdit(params.row);
+              setOpenListModal(false);
+            }}
+          >
+            <EditIcon />
+          </Button>
 
-        <Button onClick={() => setSelectedInvoice(params.row)}>
-          <VisibilityIcon />
-        </Button>
-      </>
-    ),
-    headerClassName: "header-style",
-  },
-];
+          <Button onClick={() => handleDelete(params.row._id)}>
+            <DeleteIcon />
+          </Button>
+
+          <Button onClick={() => setSelectedInvoice(params.row)}>
+            <VisibilityIcon />
+          </Button>
+        </>
+      ),
+      headerClassName: "header-style",
+    },
+  ];
 
 
   return (
@@ -419,7 +419,7 @@ const invoiceColumns = [
       </Box>
 
 
-      <Paper elevation={3} sx={{ p: 3 ,mt:-2}}>
+      <Paper elevation={3} sx={{ p: 3, mt: -2 }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: -1 }}>
@@ -435,42 +435,42 @@ const invoiceColumns = [
                 Firm
               </label>
 
-         <TextField
-  select
- 
-  name="client"
-  value={invoiceData.client || ""}
-  onChange={(e) => {
-    const id = e.target.value;
+              <TextField
+                select
 
-    // Find selected firm
-    const selectedFirm = firms.find((f) => f._id === id);
+                name="client"
+                value={invoiceData.client || ""}
+                onChange={(e) => {
+                  const id = e.target.value;
 
-    setInvoiceData((prev) => ({
-      ...prev,
-      client: id,                              // store firm ID
-      companyName: selectedFirm?.companyName || "" // store COMPANY NAME
-    }));
-  }}
-  size="small"
-  sx={{
-    width: "200px",
-    "& .MuiOutlinedInput-root": {
-      height: "40px",
-      "& fieldset": { borderColor: "#ccc" },
-      "&:hover fieldset": { borderColor: "#1976d2" },
-      "&.Mui-focused fieldset": { borderColor: "#1976d2" },
-    },
-    "& .MuiOutlinedInput-input": { padding: "8px" },
-    mt: -1,
-  }}
->
-  {firms.map((firm) => (
-    <MenuItem key={firm._id} value={firm._id}>
-      {firm.companyName} {/* SHOW COMPANY NAME */}
-    </MenuItem>
-  ))}
-</TextField>
+                  // Find selected firm
+                  const selectedFirm = firms.find((f) => f._id === id);
+
+                  setInvoiceData((prev) => ({
+                    ...prev,
+                    client: id,                              // store firm ID
+                    companyName: selectedFirm?.companyName || "" // store COMPANY NAME
+                  }));
+                }}
+                size="small"
+                sx={{
+                  width: "200px",
+                  "& .MuiOutlinedInput-root": {
+                    height: "40px",
+                    "& fieldset": { borderColor: "#ccc" },
+                    "&:hover fieldset": { borderColor: "#1976d2" },
+                    "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+                  },
+                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  mt: -1,
+                }}
+              >
+                {firms.map((firm) => (
+                  <MenuItem key={firm._id} value={firm._id}>
+                    {firm.companyName} {/* SHOW COMPANY NAME */}
+                  </MenuItem>
+                ))}
+              </TextField>
 
             </Box>
 
@@ -1201,8 +1201,8 @@ const invoiceColumns = [
 
 
 
-          <Box mt={2} ml={115}>
-            <Button type="submit" variant="contained" color="primary">
+          <Box mt={3} ml={115}>
+            <Button type="submit" variant="contained" color="primary" >
               {editId ? "Update Invoice" : "Add Invoice"}
             </Button>
           </Box>
@@ -1319,35 +1319,35 @@ const invoiceColumns = [
       />
 
 
-  <Dialog
-  open={openListModal}
-  onClose={() => setOpenListModal(false)}
-  maxWidth="md"
-  fullWidth
->
-  <Box p={3}>
-    <Typography variant="h6" mb={2}>
-      All Invoices
-    </Typography>
+      <Dialog
+        open={openListModal}
+        onClose={() => setOpenListModal(false)}
+        maxWidth="md"
+        fullWidth
+      >
+        <Box p={3}>
+          <Typography variant="h6" mb={2}>
+            All Invoices
+          </Typography>
 
-    {/* ⭐ DATA GRID HERE ⭐ */}
-    <div style={{ height: 350, width: "100%" }}>
-      <DataGrid
-        rows={invoices || []}
-        columns={invoiceColumns}
-        getRowId={(row) => row._id}
-        pageSizeOptions={[5, 10]}
-        disableRowSelectionOnClick
-        sx={{
-          "& .header-style": {
-            fontWeight: "bold",
-            fontSize: "16px",
-          },
-        }}
-      />
-    </div>
-  </Box>
-</Dialog>
+          {/* ⭐ DATA GRID HERE ⭐ */}
+          <div style={{ height: 350, width: "100%" }}>
+            <DataGrid
+              rows={invoices || []}
+              columns={invoiceColumns}
+              getRowId={(row) => row._id}
+              pageSizeOptions={[5, 10]}
+              disableRowSelectionOnClick
+              sx={{
+                "& .header-style": {
+                  fontWeight: "bold",
+                  fontSize: "16px",
+                },
+              }}
+            />
+          </div>
+        </Box>
+      </Dialog>
 
       <Dialog
         open={!!selectdInvoice}

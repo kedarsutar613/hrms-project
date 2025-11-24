@@ -226,6 +226,8 @@ const CompanyManagement = () => {
     const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
     return panRegex.test(pan.toUpperCase());
   };
+
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -276,10 +278,14 @@ const CompanyManagement = () => {
     }
   };
 
+
 const handleEdit = (company) => {
-  const formatDate = (dateString) => (dateString ? dateString.split("T")[0] : "");
+  const formatDate = (d) => (d ? String(d).split("T")[0] : "");
+
+  console.log("Company Edit Data →", company);
 
   setCompanyData({
+    // Basic company profile
     code: company.code || "",
     cin: company.cin || "",
     name: company.name || "",
@@ -291,45 +297,40 @@ const handleEdit = (company) => {
     pincode: company.pincode || "",
     state: company.state || "",
     typeOfCompany: company.typeOfCompany || "",
-    pan: company.pan || "",
-    tan: company.tan || "",
-    registrationYear: company.registrationYear || "",
-    registrationNo: company.registrationNo || "",
+
+    // Contact
     countryCodePhoneNo: company.countryCodePhoneNo || "",
+    phone: company.phone || "",
     email: company.email || "",
     website: company.website || "",
-    logo: company.logo || "",
+
+    // PAN / TAN / Tax
+    pan: company.pan || "",
+    tan: company.tan || "",
+    tdsCircle: company.tdsCircle || "",
+    tanRegNo: company.tanRegNo || "",
+    typeOfDeductor: company.typeOfDeductor || "",
+    gstin: company.gstin || "",
+    ainOfPAO_TO_CDDO: company.ainOfPAO_TO_CDDO || "",
+
+    // PF / ESIC / PT
     pfNumber: company.pfNumber || "",
     pfCoverageDate: formatDate(company.pfCoverageDate),
     esicNumber: company.esicNumber || "",
     esicCoverageDate: formatDate(company.esicCoverageDate),
     ptRegCertificateNumber: company.ptRegCertificateNumber || "",
     ptEnrCertificateNumber: company.ptEnrCertificateNumber || "",
-    plan: company.plan?._id || company.plan || "",
-    leaveSetupType: company.leaveSetupType || "",
+    lwfRegNumber: company.lwfRegNumber || "",
+    labourIdentificationNo: company.labourIdentificationNo || "",
+
+    // Person responsible
     responsiblePerson: company.responsiblePerson || "",
     authorizedPersonName: company.authorizedPersonName || "",
     designation: company.designation || "",
-    establishmentCode: company.establishmentCode || "",
-    regionCode: company.regionCode || "",
-    officeCode: company.officeCode || "",
-    extensionCode: company.extensionCode || "",
-    estId: company.estId || "",
-    fromYear: company.fromYear || "",
-    toYear: company.toYear || "",
-    pfContribution: company.pfContribution || "",
-    emprPercentage: company.emprPercentage || "",
-    emplPercentage: company.emplPercentage || "",
-    account2: company.account2 || "",
-    account21: company.account21 || "",
-    account22: company.account22 || "",
-    retirementAge: company.retirementAge || "",
-    salaryLimit: company.salaryLimit || "",
-    pfSalaryLimit: company.pfSalaryLimit || "",
-    groupNo: company.groupNo || "",
-    pensionSalaryLimit: company.pensionSalaryLimit || "",
-    dateOfBirth: formatDate(company.dateOfBirth),
     sex: company.sex || "",
+    dateOfBirth: formatDate(company.dateOfBirth),
+
+    // Authorized Person Address
     authPersonFlat: company.authPersonFlat || "",
     authPersonPremiseOrBuilding: company.authPersonPremiseOrBuilding || "",
     authPersonRoadStreetLane: company.authPersonRoadStreetLane || "",
@@ -338,38 +339,36 @@ const handleEdit = (company) => {
     authPersonPincode: company.authPersonPincode || "",
     authPersonState: company.authPersonState || "",
     authPersonCountryCodePhone: company.authPersonCountryCodePhone || "",
-    gstin: company.gstin || "",
-    typeOfDeductor: company.typeOfDeductor || "",
-    tdsCircle: company.tdsCircle || "",
-    tanRegNo: company.tanRegNo || "",
-    ainOfPAO_TO_CDDO: company.ainOfPAO_TO_CDDO || "",
-    lwfRegNumber: company.lwfRegNumber || "",
-    labourIdentificationNo: company.labourIdentificationNo || "",
+    authPersonEmail: company.authPersonEmail || "",
+    authPersonPAN: company.authPersonPAN || "",
+
+    // Employer Relationship
     branchOrDivision: company.branchOrDivision || "",
     principleEmployerName: company.principleEmployerName || "",
     principleEmployerAddress: company.principleEmployerAddress || "",
-    authPersonCountryCode: company.authPersonCountryCode || "",
-    authPersonPhone: company.authPersonPhone || "",
-    authPersonEmail: company.authPersonEmail || "",
-    authPersonPAN: company.authPersonPAN || "",
-    countryCode: company.countryCode || "",
-    phone: company.phone || "",
-    documentUpload: company.documentUpload || null,
+
+    // Plan info
+    plan: company.plan?._id || company.plan || "",
+
+    // Logo/File
+    logo: company.logo || null,
+
+    // Leave setup
+    leaveSetupType: company.leaveSetupType || "",
   });
 
-  setEditId(company._id || company.company_id);
-  setView("form");
+  // Edit Mode
+  setEditId(company._id);
 
+  // Move user to correct step in form
   let stepToOpen = 0;
-
-  if (company.gstin || company.tdsCircle || company.typeOfDeductor) {
-    stepToOpen = 2;
-  } else if (company.authorizedPersonName || company.designation) {
-    stepToOpen = 1;
-  }
-
+  if (company.gstin || company.tdsCircle) stepToOpen = 2;
+  else if (company.authorizedPersonName || company.designation) stepToOpen = 1;
   setActiveStep(stepToOpen);
+
+  setView("form");
 };
+
 
   const handleDelete = async (id) => {
     if (!id) {
@@ -1998,14 +1997,14 @@ if (view === "list") {
         </Stepper>
 
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (activeStep === steps.length - 1) {
-              handleSubmit(e);
-            } else {
-              handleNext();
-            }
-          }}
+        onSubmit={(e) => {
+    if (activeStep === steps.length - 1) {
+      handleSubmit(e); // 👈 pass event correctly
+    } else {
+      e.preventDefault(); // 👈 prevent default only for Next button
+      handleNext();
+    }
+  }}
           noValidate
         >
           {activeStep === 0 && renderStep1()}

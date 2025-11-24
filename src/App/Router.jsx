@@ -45,6 +45,7 @@ import Payment from "../Pages/SuperAdmin/Payment";
 import HrAdvancerequest from "../Pages/HR/HrAdvancerequest";
 import Report from "../Pages/SuperAdmin/Report";
 import DocumentMaster from "../Pages/HR/DocumentMaster";
+import AssetCategories from "../Pages/HR/Asset-Categories";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -53,11 +54,11 @@ export default function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-      
+
         <Route path="/login" element={<Login />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
 
-        
+
         <Route element={<ProtectedRoute allowedRoles={["SUPER-ADMIN"]} />}>
           <Route element={<SidebarLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
@@ -68,59 +69,60 @@ export default function AppRouter() {
             <Route path="/invoicemasterpage" element={<InvoiceMasterPage />} />
             <Route path="/expenses" element={<Expenses />} />
             <Route path="/role" element={<Role />} />
-            <Route path="/payment" element={<Payment/>} /> 
-              <Route path="/report" element={<Report/>}/>  
+            <Route path="/payment" element={<Payment />} />
+            <Route path="/report" element={<Report />} />
           </Route>
         </Route>
 
-      
-      <Route element={<ProtectedRoute allowedRoles={["HR"]} />}>
-  <Route element={<HRSidebarLayout />}>
-    <Route path="/hr-dashboard" element={<HRDashboard />} />
-    <Route path="/employe" element={<Employe />} />
-    <Route path="/assets" element={<Assets />} />
-    <Route path="/designations" element={<Designations />} />
-   < Route path="/payroll" element={<Payroll />} />
-   <Route path="/salary" element={<Salary />} />
-   <Route path="/salary-template" element={<SalaryTemplate />} />
-   <Route path="/department" element={<Departments/>}/>
-   <Route path="/genrate-payroll" element={<GeneratePayroll/>}/>
-    <Route path="/payslip" element={<PaySlip/>}/>
-    
-     <Route path="/document-verification" element={<DocumentVerifiction/>}/>
-   <Route path="/notifications" element={<NotificationsPage/>}/>
-    <Route path="/leave" element={<Leave/>}/>
-   <Route path="/configuration" element={<Configuration/>}/>
-      <Route path="/bulkupload" element={<Bulkupload/>}/>
-       <Route path="/hrleave-request" element={<HRLeaverequests/>}/>
-        <Route path="/hr-advancerequest" element={<HrAdvancerequest/>}/>
-      <Route path="/document-master" element={<DocumentMaster/>}/>
-  </Route>
-</Route>
+
+        <Route element={<ProtectedRoute allowedRoles={["HR"]} />}>
+          <Route element={<HRSidebarLayout />}>
+            <Route path="/hr-dashboard" element={<HRDashboard />} />
+            <Route path="/employe" element={<Employe />} />
+            <Route path="/assets" element={<Assets />} />
+            <Route path="/designations" element={<Designations />} />
+            < Route path="/payroll" element={<Payroll />} />
+            <Route path="/salary" element={<Salary />} />
+            <Route path="/salary-template" element={<SalaryTemplate />} />
+            <Route path="/department" element={<Departments />} />
+            <Route path="/genrate-payroll" element={<GeneratePayroll />} />
+            <Route path="/payslip" element={<PaySlip />} />
+
+            <Route path="/document-verification" element={<DocumentVerifiction />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/leave" element={<Leave />} />
+            <Route path="/configuration" element={<Configuration />} />
+            <Route path="/bulkupload" element={<Bulkupload />} />
+            <Route path="/hrleave-request" element={<HRLeaverequests />} />
+            <Route path="/hr-advancerequest" element={<HrAdvancerequest />} />
+            <Route path="/document-master" element={<DocumentMaster />} />
+             <Route path="/asset-categories" element={<AssetCategories />} />
+          </Route>
+        </Route>
 
 
-<Route element={<ProtectedRoute allowedRoles={["EMPLOYEE"]} />}>
-  <Route element={<EmployeeSidebar />}>
-    <Route path="/employee-dashboard" element={<EmployeeDashboard />} />
-    {/* <Route path="/timesheetemp" element={<TimesheetEmp/>}/> */}
-     <Route path="/timesheet" element={<Timesheet/>}/>
-   
-      {/* <Route path="/financeemp" element={<FinanceEmp/>}/> */}
-       <Route path="/finance" element={<Finance/>}/>
-        <Route path="/claim-request" element={<ClaimRequest/>}/>
-      {/* <Route path="/claim-requestemp" element={<ClaimRequestEmp/>}/> */}
-       <Route path="/notificationsemp" element={<NotificationsPageEmp/>}/>
-       <Route path="/leave-request" element={<Leaverequests/>}/>
-             <Route path="/manageleave" element={<Manageleave/>}/>
-              <Route path="/attendance" element={<Attendance/>}/>
-              <Route path="/payrolladvance" element={<Payrolladvance/>}/>
-                 <Route path="/advancerequest" element={<Advancerequest/>}/>
-                       
-  </Route>
-</Route>
+        <Route element={<ProtectedRoute allowedRoles={["EMPLOYEE"]} />}>
+          <Route element={<EmployeeSidebar />}>
+            <Route path="/employee-dashboard" element={<EmployeeDashboard />} />
+            {/* <Route path="/timesheetemp" element={<TimesheetEmp/>}/> */}
+            <Route path="/timesheet" element={<Timesheet />} />
+
+            {/* <Route path="/financeemp" element={<FinanceEmp/>}/> */}
+            <Route path="/finance" element={<Finance />} />
+            <Route path="/claim-request" element={<ClaimRequest />} />
+            {/* <Route path="/claim-requestemp" element={<ClaimRequestEmp/>}/> */}
+            <Route path="/notificationsemp" element={<NotificationsPageEmp />} />
+            <Route path="/leave-request" element={<Leaverequests />} />
+            <Route path="/manageleave" element={<Manageleave />} />
+            <Route path="/attendance" element={<Attendance />} />
+            <Route path="/payrolladvance" element={<Payrolladvance />} />
+            <Route path="/advancerequest" element={<Advancerequest />} />
+
+          </Route>
+        </Route>
 
 
-        
+
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>

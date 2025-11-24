@@ -31,7 +31,7 @@ import BeachAccessIcon from "@mui/icons-material/BeachAccess";
 import FolderIcon from "@mui/icons-material/Folder";
 import RequestQuoteIcon from "@mui/icons-material/RequestQuote";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
-
+import Inventory2Icon from "@mui/icons-material/Inventory2";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 
@@ -268,7 +268,9 @@ const toggleSubMenu = (sub) => {
                 {[
                   { name: "Document Master", path: "/document-master", icon: <FolderIcon /> },
                   { name: "Leave Master", path: "/leave", icon: <BeachAccessIcon /> },
+                   { name: "Asset Master", path: "/asset-categories", icon: <Inventory2Icon /> },
                   { name: "Document", path: "/document-verification", icon: <AssignmentTurnedInIcon /> },
+                 
                 ].map((item) => (
                   <ListItemButton
                     key={item.path}

@@ -121,9 +121,9 @@ export default function VacancyProcess() {
               backgroundColor: "#fff",
             }}
           >
-            <Typography variant="h6" fontWeight="bold" color="#1976d2">
+            {/* <Typography variant="h6" fontWeight="bold" color="#1976d2">
               {isPunchedIn ? "Punched In" : "Not Punched In"}
-            </Typography>
+            </Typography> */}
 
             <Button
               variant="contained"
