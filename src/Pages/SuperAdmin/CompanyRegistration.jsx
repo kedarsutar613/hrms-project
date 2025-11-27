@@ -22,6 +22,7 @@ import {
   DialogContent,
   Card,
   CardContent,
+  DialogActions
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -58,7 +59,7 @@ const initialCompanyData = {
   tan: "",
   registrationYear: "",
   registrationNo: "",
- 
+
   email: "",
   website: "",
   logo: "",
@@ -82,15 +83,15 @@ const initialCompanyData = {
   toYear: "",
   pfContribution: "",
   emprPercentage: "",
-  emplPercentage : "",
-  account2 : "",
-  account21 : "",
-  account22 : "",
-  retirementAge : "",
-  salaryLimit : "",
-  pfSalaryLimit : "",
-  groupNo : "",
-  pensionSalaryLimit : "",
+  emplPercentage: "",
+  account2: "",
+  account21: "",
+  account22: "",
+  retirementAge: "",
+  salaryLimit: "",
+  pfSalaryLimit: "",
+  groupNo: "",
+  pensionSalaryLimit: "",
   dateOfBirth: "",
   sex: "",
   authPersonFlat: "",
@@ -117,13 +118,14 @@ const initialCompanyData = {
   authPersonPAN: "",
   countryCode: "",
   phone: "",
-   documentUpload: null,
+  documentUpload: null,
+  branchOrDivision: "",
 
-     bankName: "",
+  bankName: "",
   accountNumber: "",
-  labourId: "",
+  labourIdentificationNo: "",
   branch: "",
-  employerName: "",
+  principleEmployerName: "",
   address: "",
 };
 
@@ -140,6 +142,8 @@ const CompanyManagement = () => {
   const [states, setStates] = useState([]);
   const [districts, setDistricts] = useState([]);
   const [contrtrycode, setCountrycode] = useState([]);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [selectedId, setSelectedId] = useState(null);
 
 
   const handleChange = (e) => {
@@ -191,7 +195,7 @@ const CompanyManagement = () => {
   const fetchDistricts = async (stateCode) => {
     try {
       const response = await locationService.getDistricts(stateCode);
-     
+
       setDistricts(response?.data || []);
     } catch (err) {
       console.error("Error fetching districts:", err.message);
@@ -201,7 +205,7 @@ const CompanyManagement = () => {
   const fetchCountrycode = async () => {
     try {
       const response = await locationService.getCountrycode();
-     
+
       setCountrycode(response?.data || []);
     } catch (err) {
       console.log("Error fetching contrtrycode:", err.message);
@@ -236,152 +240,149 @@ const CompanyManagement = () => {
 
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  companyData.authPersonCountryCodePhone = undefined;
-  const formData = new FormData();
+    e.preventDefault();
+    companyData.authPersonCountryCodePhone = undefined;
+    const formData = new FormData();
 
-  // FIXED HERE
-  for (const key in companyData) {
-    if (companyData[key] !== undefined && companyData[key] !== null) {
-      formData.append(key, companyData[key]);
-    }
-  }
-
-  formData.append(
-    "countryCodePhoneNo",
-    `${companyData.countryCode || ""}${companyData.phone || ""}`
-  );
-
-  formData.append(
-    "authPersonCountryCodePhone",
-    `${companyData.authPersonCountryCode || ""}${companyData.authPersonPhone || ""}`
-  );
-
-  console.log("Payload before submit:");
-  for (let pair of formData.entries()) {
-    console.log(pair[0], pair[1]);
-  }
-
-  try {
-    if (editId) {
-      await companyService.updateCompany(editId, formData);
-      toast.success("Company updated successfully!");
-    } else {
-      await companyService.addCompany(formData);
-      toast.success("Company added successfully!");
-    }
-  } catch (err) {
-    toast.error(err.response?.data?.message || "Failed to save company");
-  }
-};
-const handleEdit = (company) => {
-  const formatDate = (d) => (d ? String(d).split("T")[0] : "");
-
-  console.log("Company Edit Data →", company);
-
-  setCompanyData({
-    // Basic company profile
-    code: company.code || "",
-    cin: company.cin || "",
-    name: company.name || "",
-    flat: company.flat || "",
-    premiseOrBuilding: company.premiseOrBuilding || "",
-    roadStreetLane: company.roadStreetLane || "",
-    areaLocation: company.areaLocation || "",
-    townCityDistrict: company.townCityDistrict || "",
-    pincode: company.pincode || "",
-    state: company.state || "",
-    typeOfCompany: company.typeOfCompany || "",
-
-  
-    phone: company.phone || "",
-    email: company.email || "",
-    website: company.website || "",
-
-    // PAN / TAN / Tax
-    pan: company.pan || "",
-    tan: company.tan || "",
-    tdsCircle: company.tdsCircle || "",
-    tanRegNo: company.tanRegNo || "",
-    typeOfDeductor: company.typeOfDeductor || "",
-    gstin: company.gstin || "",
-    ainOfPAO_TO_CDDO: company.ainOfPAO_TO_CDDO || "",
-
-    // PF / ESIC / PT
-    pfNumber: company.pfNumber || "",
-    pfCoverageDate: formatDate(company.pfCoverageDate),
-    esicNumber: company.esicNumber || "",
-    esicCoverageDate: formatDate(company.esicCoverageDate),
-    ptRegCertificateNumber: company.ptRegCertificateNumber || "",
-    ptEnrCertificateNumber: company.ptEnrCertificateNumber || "",
-    lwfRegNumber: company.lwfRegNumber || "",
-    labourIdentificationNo: company.labourIdentificationNo || "",
-
-    // Person responsible
-    responsiblePerson: company.responsiblePerson || "",
-    authorizedPersonName: company.authorizedPersonName || "",
-    designation: company.designation || "",
-    sex: company.sex || "",
-    dateOfBirth: formatDate(company.dateOfBirth),
-
-    // Authorized Person Address
-    authPersonFlat: company.authPersonFlat || "",
-    authPersonPremiseOrBuilding: company.authPersonPremiseOrBuilding || "",
-    authPersonRoadStreetLane: company.authPersonRoadStreetLane || "",
-    authPersonAreaLocation: company.authPersonAreaLocation || "",
-    authPersonTownCityDistrict: company.authPersonTownCityDistrict || "",
-    authPersonPincode: company.authPersonPincode || "",
-    authPersonState: company.authPersonState || "",
-    // ❌ REMOVED authPersonCountryCodePhone
-    authPersonEmail: company.authPersonEmail || "",
-    authPersonPAN: company.authPersonPAN || "",
-
-    // Employer Relationship
-    branchOrDivision: company.branchOrDivision || "",
-    principleEmployerName: company.principleEmployerName || "",
-    principleEmployerAddress: company.principleEmployerAddress || "",
-
-    // Plan info
-    plan: company.plan?._id || company.plan || "",
-
-    // Logo/File
-    logo: company.logo || null,
-
-    // Leave setup
-    leaveSetupType: company.leaveSetupType || "",
-  });
-
-  // Edit Mode
-  setEditId(company._id);
-
-  // Move user to correct step in form
-  let stepToOpen = 0;
-  if (company.gstin || company.tdsCircle) stepToOpen = 2;
-  else if (company.authorizedPersonName || company.designation) stepToOpen = 1;
-  setActiveStep(stepToOpen);
-
-  setView("form");
-};
-
-
-  const handleDelete = async (id) => {
-    if (!id) {
-      console.log("Deleting company with ID:", id);
-      toast.error("Company ID is missing");
-      return;
+    // FIXED HERE
+    for (const key in companyData) {
+      if (companyData[key] !== undefined && companyData[key] !== null) {
+        formData.append(key, companyData[key]);
+      }
     }
 
-    if (!window.confirm("Are you sure you want to delete this company?")) return;
+    formData.append(
+      "countryCodePhoneNo",
+      `${companyData.countryCode || ""}${companyData.phone || ""}`
+    );
+
+    formData.append(
+      "authPersonCountryCodePhone",
+      `${companyData.authPersonCountryCode || ""}${companyData.authPersonPhone || ""}`
+    );
+
+    console.log("Payload before submit:");
+    for (let pair of formData.entries()) {
+      console.log(pair[0], pair[1]);
+    }
 
     try {
-      await companyService.deleteCompany(id);
-
-      toast.success("Company deleted successfully!");
-      fetchCompanies(); // refresh list
+      if (editId) {
+        await companyService.updateCompany(editId, formData);
+        toast.success("Company updated successfully!");
+      } else {
+        await companyService.addCompany(formData);
+        toast.success("Company added successfully!");
+      }
     } catch (err) {
-      console.error("Error deleting company:", err.response?.data || err.message);
+      toast.error(err.response?.data?.message || "Failed to save company");
+    }
+  };
+  const handleEdit = (company) => {
+    const formatDate = (d) => (d ? String(d).split("T")[0] : "");
+
+    console.log("Company Edit Data →", company);
+
+    setCompanyData({
+      // Basic company profile
+      code: company.code || "",
+      cin: company.cin || "",
+      name: company.name || "",
+      flat: company.flat || "",
+      premiseOrBuilding: company.premiseOrBuilding || "",
+      roadStreetLane: company.roadStreetLane || "",
+      areaLocation: company.areaLocation || "",
+      townCityDistrict: company.townCityDistrict || "",
+      pincode: company.pincode || "",
+      state: company.state || "",
+      typeOfCompany: company.typeOfCompany || "",
+      branchOrDivision: company.branchOrDivision || "",
+      principleEmployerNam: company.principleEmployerName || "",
+
+
+      phone: company.phone || "",
+      email: company.email || "",
+      website: company.website || "",
+
+      // PAN / TAN / Tax
+      pan: company.pan || "",
+      tan: company.tan || "",
+      tdsCircle: company.tdsCircle || "",
+      tanRegNo: company.tanRegNo || "",
+      typeOfDeductor: company.typeOfDeductor || "",
+      gstin: company.gstin || "",
+      ainOfPAO_TO_CDDO: company.ainOfPAO_TO_CDDO || "",
+
+      // PF / ESIC / PT
+      pfNumber: company.pfNumber || "",
+      pfCoverageDate: formatDate(company.pfCoverageDate),
+      esicNumber: company.esicNumber || "",
+      esicCoverageDate: formatDate(company.esicCoverageDate),
+      ptRegCertificateNumber: company.ptRegCertificateNumber || "",
+      ptEnrCertificateNumber: company.ptEnrCertificateNumber || "",
+      lwfRegNumber: company.lwfRegNumber || "",
+      labourIdentificationNo: company.labourIdentificationNo || "",
+
+      // Person responsible
+      responsiblePerson: company.responsiblePerson || "",
+      authorizedPersonName: company.authorizedPersonName || "",
+      designation: company.designation || "",
+      sex: company.sex || "",
+      dateOfBirth: formatDate(company.dateOfBirth),
+
+
+      authPersonFlat: company.authPersonFlat || "",
+      authPersonPremiseOrBuilding: company.authPersonPremiseOrBuilding || "",
+      authPersonRoadStreetLane: company.authPersonRoadStreetLane || "",
+      authPersonAreaLocation: company.authPersonAreaLocation || "",
+      authPersonTownCityDistrict: company.authPersonTownCityDistrict || "",
+      authPersonPincode: company.authPersonPincode || "",
+      authPersonState: company.authPersonState || "",
+      // ❌ REMOVED authPersonCountryCodePhone
+      authPersonEmail: company.authPersonEmail || "",
+      authPersonPAN: company.authPersonPAN || "",
+
+      // Employer Relationship
+      branchOrDivision: company.branchOrDivision || "",
+      principleEmployerName: company.principleEmployerName || "",
+      principleEmployerAddress: company.principleEmployerAddress || "",
+
+      // Plan info
+      plan: company.plan?._id || company.plan || "",
+
+      // Logo/File
+      logo: company.logo || null,
+
+      // Leave setup
+      leaveSetupType: company.leaveSetupType || "",
+    });
+
+    // Edit Mode
+    setEditId(company._id);
+
+    // Move user to correct step in form
+    let stepToOpen = 0;
+    if (company.gstin || company.tdsCircle) stepToOpen = 2;
+    else if (company.authorizedPersonName || company.designation) stepToOpen = 1;
+    setActiveStep(stepToOpen);
+
+    setView("form");
+  };
+  const IMAGE_BASE_URL = "https://backend.revo.co.in/";
+
+
+  const handleConfirmDelete = async () => {
+    try {
+      await companyService.deleteCompany(`${selectedId}?force=true`);
+      toast.success("Company deleted successfully!");
+      fetchCompanies();
+    } catch (err) {
+      console.error("Delete error:", err);
       toast.error(err.response?.data?.message || "Failed to delete company");
     }
+
+    setOpenDeleteDialog(false);
+    setSelectedId(null);
   };
 
   const handleView = (company) => setSelectedCompany(company);
@@ -782,44 +783,75 @@ const handleEdit = (company) => {
       </Grid>
 
       {/* PF Number */}
-    
+
 
 
 
 
       <Grid item>
-        <label htmlFor="labourId" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Labour Identification No</label>
+        <label
+          htmlFor="labourIdentificationNo"
+          style={{ marginBottom: "8px", display: "block", marginTop: "-14px" }}
+        >
+          Labour Identification No
+        </label>
+
         <TextField
-          id="labourId"
-          name="labourId"
-          value={companyData.labourId}
+          id="labourIdentificationNo"
+          name="labourIdentificationNo"
+          value={companyData.labourIdentificationNo || ""}
           variant="outlined"
           onChange={handleChange}
-          sx={{ width: '160px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+          sx={{
+            width: "160px",
+            "& .MuiInputBase-root": { height: "40px" },
+            "& .MuiOutlinedInput-input": { padding: "8px" }
+          }}
         />
       </Grid>
 
       <Grid item>
-        <label htmlFor="branch" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Branch/Division</label>
+        <label
+          htmlFor="branchOrDivision"
+          style={{ marginBottom: "8px", display: "block", marginTop: "-14px" }}
+        >
+          Branch/Division
+        </label>
+
         <TextField
-          id="branch"
-          name="branch"
-          value={companyData.branch}
+          id="branchOrDivision"
+          name="branchOrDivision"
+          value={companyData.branchOrDivision || ""}
           variant="outlined"
           onChange={handleChange}
-          sx={{ width: '160px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+          sx={{
+            width: "160px",
+            "& .MuiInputBase-root": { height: "40px" },
+            "& .MuiOutlinedInput-input": { padding: "8px" },
+          }}
         />
       </Grid>
 
+
       <Grid item>
-        <label htmlFor="employerName" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Principal Employer Name</label>
+        <label
+          htmlFor="principleEmployerName"
+          style={{ marginBottom: "8px", display: "block", marginTop: "-14px" }}
+        >
+          Principal Employer Name
+        </label>
+
         <TextField
-          id="employerName"
-          name="employerName"
-          value={companyData.employerName}
+          id="principleEmployerName"
+          name="principleEmployerName"
+          value={companyData.principleEmployerName || ""}
           variant="outlined"
           onChange={handleChange}
-          sx={{ width: '230px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+          sx={{
+            width: "230px",
+            "& .MuiInputBase-root": { height: "40px" },
+            "& .MuiOutlinedInput-input": { padding: "8px" }
+          }}
         />
       </Grid>
 
@@ -901,18 +933,28 @@ const handleEdit = (company) => {
         </TextField>
       </Grid>
       <Grid item>
-        <label htmlFor="address" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Address</label>
+        <label
+          htmlFor="principleEmployerAddress"
+          style={{ marginBottom: "8px", display: "block", marginTop: "-14px" }}
+        >
+          Address
+        </label>
+
         <TextField
-          id="address"
-          name="address"
+          id="principleEmployerAddress"
+          name="principleEmployerAddress"
           multiline
           rows={3}
-          value={companyData.address}
+          value={companyData.principleEmployerAddress || ""}
           variant="outlined"
           onChange={handleChange}
-          sx={{ width: '700px', '& .MuiInputBase-root': {}, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+          sx={{
+            width: "700px",
+            "& .MuiOutlinedInput-input": { padding: "8px" }
+          }}
         />
       </Grid>
+
     </Grid>
 
   );
@@ -1057,7 +1099,7 @@ const handleEdit = (company) => {
         <Grid item>
           <label
             htmlFor="toYear"
-            style={{ marginBottom: '8px', display: 'block'}}
+            style={{ marginBottom: '8px', display: 'block' }}
           >
             To Year
           </label>
@@ -1099,7 +1141,7 @@ const handleEdit = (company) => {
       </Grid>
 
 
-       <Grid item>
+      <Grid item>
         <label
           htmlFor="employerPercentage"
           style={{ marginBottom: "8px", display: "block", marginTop: "-14px" }}
@@ -1123,7 +1165,7 @@ const handleEdit = (company) => {
 
 
 
-     
+
       <Grid item>
         <label
           htmlFor="employeePercentage"
@@ -1149,7 +1191,7 @@ const handleEdit = (company) => {
       <Grid item>
         <label
           htmlFor="account2"
-          style={{ marginBottom: '8px', display: 'block' ,marginTop: '-14px'}}
+          style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}
         >
           A/C 2
         </label>
@@ -1169,7 +1211,7 @@ const handleEdit = (company) => {
       <Grid item>
         <label
           htmlFor="account21"
-          style={{ marginBottom: '8px', display: 'block',marginTop: '-14px' }}
+          style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}
         >
           A/C 21
         </label>
@@ -1191,7 +1233,7 @@ const handleEdit = (company) => {
       <Grid item>
         <label
           htmlFor="account22"
-          style={{ marginBottom: '8px', display: 'block',marginTop: '-14px' }}
+          style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}
         >
           A/C 22
         </label>
@@ -1209,37 +1251,37 @@ const handleEdit = (company) => {
         />
       </Grid>
 
-<Grid item>
-  <label
-    htmlFor="salaryLimit"
-    style={{
-      marginBottom: '8px',
-      display: 'block',
-      marginTop: '-14px',
-    }}
-  >
-    Salary Limit
-  </label>
-  <TextField
-    id="salaryLimit"
-    name="salaryLimit"
-    value={companyData.salaryLimit || ""}
-    variant="outlined"
-    onChange={handleChange}
-    type="number"
-    sx={{
-      width: '120px',
-      '& .MuiInputBase-root': { height: '40px' },
-      '& .MuiOutlinedInput-input': { padding: '8px' },
-    }}
-  />
-</Grid>
+      <Grid item>
+        <label
+          htmlFor="salaryLimit"
+          style={{
+            marginBottom: '8px',
+            display: 'block',
+            marginTop: '-14px',
+          }}
+        >
+          Salary Limit
+        </label>
+        <TextField
+          id="salaryLimit"
+          name="salaryLimit"
+          value={companyData.salaryLimit || ""}
+          variant="outlined"
+          onChange={handleChange}
+          type="number"
+          sx={{
+            width: '120px',
+            '& .MuiInputBase-root': { height: '40px' },
+            '& .MuiOutlinedInput-input': { padding: '8px' },
+          }}
+        />
+      </Grid>
 
 
       <Grid item>
         <label
           htmlFor="retirementAge"
-          style={{ marginBottom: '8px', display: 'block' ,marginTop: '-14px' }}
+          style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}
         >
           Retirement Age
         </label>
@@ -1261,7 +1303,7 @@ const handleEdit = (company) => {
       <Grid item>
         <label
           htmlFor="pensionSalaryLimit"
-          style={{ marginBottom: '8px', display: 'block' ,marginTop: '-14px' }}
+          style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}
         >
           Pension Salary Limit
         </label>
@@ -1283,7 +1325,7 @@ const handleEdit = (company) => {
       <Grid item>
         <label
           htmlFor="pfSalaryLimit"
-          style={{ marginBottom: '8px', display: 'block' ,marginTop: '-14px' }}
+          style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}
         >
           PF Salary Limit
         </label>
@@ -1348,7 +1390,7 @@ const handleEdit = (company) => {
           InputLabelProps={{ shrink: true }}
         />
       </Grid>
-        <Grid item>
+      <Grid item>
         <label htmlFor="pfNumber" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>PF Number</label>
         <TextField
           id="pfNumber"
@@ -1454,18 +1496,28 @@ const handleEdit = (company) => {
           sx={{ width: '190px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
         />
       </Grid>
-
       <Grid item>
-        <label htmlFor="lwf" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>LWF Reg No</label>
+        <label
+          htmlFor="lwfRegNumber"
+          style={{ marginBottom: "8px", display: "block", marginTop: "-14px" }}
+        >
+          LWF Reg No
+        </label>
+
         <TextField
-          id="lwf"
-          name="lwf"
-          value={companyData.lwf}
+          id="lwfRegNumber"
+          name="lwfRegNumber"
+          value={companyData.lwfRegNumber || ""}
           variant="outlined"
           onChange={handleChange}
-          sx={{ width: '130px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
+          sx={{
+            width: "130px",
+            "& .MuiInputBase-root": { height: "40px" },
+            "& .MuiOutlinedInput-input": { padding: "8px" }
+          }}
         />
       </Grid>
+
 
     </Grid>
 
@@ -1686,289 +1738,314 @@ const handleEdit = (company) => {
       </Grid>
     </Grid>
   );
- 
 
-if (view === "list") {
-  return (
-    <Box p={3}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h5">Companies List</Typography>
-        <Button variant="contained" onClick={() => setView("form")}>
-          Add New Company
-        </Button>
+
+  if (view === "list") {
+    return (
+      <Box p={3}>
+        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+          <Typography variant="h5">Companies List</Typography>
+          <Button variant="contained" onClick={() => setView("form")}>
+            Add New Company
+          </Button>
+        </Box>
+
+        <div style={{ height: 500, width: "100%" }}>
+          <DataGrid
+            rows={companies}
+            getRowId={(row) => row.company_id || row._id}
+            columns={[
+              { field: "name", headerName: "Company Name", flex: 1 },
+              { field: "email", headerName: "Email", flex: 1 },
+              { field: "countryCodePhoneNo", headerName: "Phone", flex: 1 },
+
+              {
+                field: "plan",
+                headerName: "Plan",
+                flex: 1,
+                renderCell: (params) =>
+                  params.row?.plan?.planName || "-"
+              },
+
+              {
+                field: "actions",
+                headerName: "Actions",
+                flex: 1,
+                renderCell: (params) => (
+                  <>
+                    <IconButton
+                      onClick={() => handleView(params.row)}
+                      color="info"
+                      sx={{
+                        border: "1px solid",
+                        padding: "4px",
+                        borderRadius: "8px"
+                      }}
+                    >
+                      <VisibilityIcon />
+                    </IconButton>
+
+                    <IconButton onClick={() => handleEdit(params.row)} color="primary"
+                      sx={{
+                        border: "1px solid ",
+                        padding: "4px",
+                        borderRadius: "8px"
+                      }}>
+                      <EditIcon />
+                    </IconButton>
+                    <IconButton
+                      onClick={() => {
+                        setSelectedId(params.row._id);
+                        setOpenDeleteDialog(true);
+                      }}
+                      color="error"
+                      sx={{
+                        border: "1px solid",
+                        padding: "4px",
+                        borderRadius: "8px"
+                      }}
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+
+                  </>
+                ),
+              },
+            ]}
+            pageSize={10}
+          />
+        </div>
+
+        <Dialog open={!!selectedCompany} onClose={handleClose} maxWidth="md" fullWidth>
+          <DialogTitle>Company Details</DialogTitle>
+          <DialogContent>
+            {selectedCompany && (
+              <TableContainer>
+                <Table>
+                  <TableBody>
+                    {/* === Basic Info === */}
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Company Code</TableCell>
+                      <TableCell>{selectedCompany.code || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Company Name</TableCell>
+                      <TableCell>{selectedCompany.name || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>CIN</TableCell>
+                      <TableCell>{selectedCompany.cin || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>PAN</TableCell>
+                      <TableCell>{selectedCompany.pan || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>TAN</TableCell>
+                      <TableCell>{selectedCompany.tan || "-"}</TableCell>
+                    </TableRow>
+
+                    {/* === Contact Info === */}
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Email</TableCell>
+                      <TableCell>{selectedCompany.email || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Phone</TableCell>
+                      <TableCell>{selectedCompany.countryCodePhoneNo || selectedCompany.countryCodePhoneNo || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Website</TableCell>
+                      <TableCell>{selectedCompany.website || "-"}</TableCell>
+                    </TableRow>
+
+                    {/* === Address === */}
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Flat / Premise</TableCell>
+                      <TableCell>
+                        {`${selectedCompany.flat || ""} ${selectedCompany.premiseOrBuilding || ""}`.trim() || "-"}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Road / Area</TableCell>
+                      <TableCell>
+                        {`${selectedCompany.roadStreetLane || ""}, ${selectedCompany.areaLocation || ""}`.trim() || "-"}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Town / City / District</TableCell>
+                      <TableCell>{selectedCompany.townCityDistrict || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>State</TableCell>
+                      <TableCell>{selectedCompany.state || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Pincode</TableCell>
+                      <TableCell>{selectedCompany.pincode || "-"}</TableCell>
+                    </TableRow>
+
+                    {/* === Registration & Legal Info === */}
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Registration Year</TableCell>
+                      <TableCell>{selectedCompany.registrationYear || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Registration No</TableCell>
+                      <TableCell>{selectedCompany.registrationNo || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Type of Company</TableCell>
+                      <TableCell>{selectedCompany.typeOfCompany || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Branch / Division</TableCell>
+                      <TableCell>{selectedCompany.branchOrDivision || "-"}</TableCell>
+                    </TableRow>
+
+                    {/* === Plan Info === */}
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Plan</TableCell>
+                      <TableCell>{selectedCompany.plan?.planName || selectedCompany.plan || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Plan Amount</TableCell>
+                      <TableCell>{selectedCompany.plan?.amount || "-"}</TableCell>
+                    </TableRow>
+
+                    {/* === PF & ESIC === */}
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>PF Number</TableCell>
+                      <TableCell>{selectedCompany.pfNumber || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>PF Coverage Date</TableCell>
+                      <TableCell>{selectedCompany.pfCoverageDate || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>ESIC Number</TableCell>
+                      <TableCell>{selectedCompany.esicNumber || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>ESIC Coverage Date</TableCell>
+                      <TableCell>{selectedCompany.esicCoverageDate || "-"}</TableCell>
+                    </TableRow>
+
+                    {/* === Contribution Details === */}
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Employer %</TableCell>
+                      <TableCell>{selectedCompany.emprPercentage || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Employee %</TableCell>
+                      <TableCell>{selectedCompany.emplPercentage || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>PF Salary Limit</TableCell>
+                      <TableCell>{selectedCompany.pfSalaryLimit || "-"}</TableCell>
+                    </TableRow>
+
+                    {/* === Authorized Person === */}
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Authorized Person Name</TableCell>
+                      <TableCell>{selectedCompany.authorizedPersonName || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Designation</TableCell>
+                      <TableCell>{selectedCompany.designation || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Date of Birth</TableCell>
+                      <TableCell>{selectedCompany.dateOfBirth || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Sex</TableCell>
+                      <TableCell>{selectedCompany.sex || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Authorized Email</TableCell>
+                      <TableCell>{selectedCompany.authPersonEmail || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Authorized Phone</TableCell>
+                      <TableCell>{selectedCompany.authPersonCountryCodePhone || "-"}</TableCell>
+                    </TableRow>
+
+                    {/* === Govt Identifiers === */}
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>GSTIN</TableCell>
+                      <TableCell>{selectedCompany.gstin || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>TDS Circle</TableCell>
+                      <TableCell>{selectedCompany.tdsCircle || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>LWF Reg Number</TableCell>
+                      <TableCell>{selectedCompany.lwfRegNumber || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Labour Identification No</TableCell>
+                      <TableCell>{selectedCompany.labourIdentificationNo || "-"}</TableCell>
+                    </TableRow>
+
+                    {/* === Employer Info === */}
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Principle Employer Name</TableCell>
+                      <TableCell>{selectedCompany.principleEmployerName || "-"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Principle Employer Address</TableCell>
+                      <TableCell>{selectedCompany.principleEmployerAddress || "-"}</TableCell>
+                    </TableRow>
+
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600 }}>Logo</TableCell>
+                      <TableCell>
+                        {selectedCompany.logo ? (
+                          <a
+                            href={`${IMAGE_BASE_URL}${selectedCompany.logo.replace("public/", "")}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <img
+                              src={`${IMAGE_BASE_URL}${selectedCompany.logo.replace("public/", "")}`}
+                              alt="Logo"
+                              style={{ maxWidth: "100px", borderRadius: "6px", cursor: "pointer" }}
+                            />
+                          </a>
+                        ) : (
+                          "-"
+                        )}
+                      </TableCell>
+                    </TableRow>
+
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+          </DialogContent>
+        </Dialog>
+
+
+        <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)}>
+          <DialogTitle>Confirm Delete</DialogTitle>
+
+          <DialogContent>
+            Are you sure you want to delete this company?
+          </DialogContent>
+
+          <DialogActions>
+            <Button onClick={() => setOpenDeleteDialog(false)}>No</Button>
+            <Button color="error" onClick={handleConfirmDelete}>Yes, Delete</Button>
+          </DialogActions>
+        </Dialog>
+
+
+        <ToastContainer position="top-right" autoClose={3000} />
       </Box>
-
-      <div style={{ height: 500, width: "100%" }}>
-        <DataGrid
-          rows={companies}
-          getRowId={(row) => row.company_id || row._id}
-          columns={[
-            { field: "name", headerName: "Company Name", flex: 1 },
-            { field: "email", headerName: "Email", flex: 1 },
-            { field: "countryCodePhoneNo", headerName: "Phone", flex: 1 },
-
-            {
-              field: "plan",
-              headerName: "Plan",
-              flex: 1,
-              renderCell: (params) =>
-                params.row?.plan?.planName || "-"
-            },
-
-            {
-              field: "actions",
-              headerName: "Actions",
-              flex: 1,
-              renderCell: (params) => (
-                <>
-                  <IconButton 
-                    onClick={() => handleView(params.row)} 
-                    color="info"
-                     sx={{
-                            border: "1px solid",
-                            padding: "4px",
-                            borderRadius: "8px"
-                          }}
-                  >
-                    <VisibilityIcon />
-                  </IconButton>
-
-                  <IconButton onClick={() => handleEdit(params.row)} color="primary"
-                     sx={{
-                            border: "1px solid ",
-                            padding: "4px",
-                            borderRadius: "8px"
-                          }}>
-                    <EditIcon />
-                  </IconButton>
-
-                  <IconButton onClick={() => handleDelete(params.row._id)} color="error"
-                     sx={{
-                            border: "1px solid ",
-                            padding: "4px",
-                            borderRadius: "8px"
-                          }}>
-                    <DeleteIcon />
-                  </IconButton>
-                </>
-              ),
-            },
-          ]}
-          pageSize={10}
-        />
-      </div>
-
-                 <Dialog open={!!selectedCompany} onClose={handleClose} maxWidth="md" fullWidth>
-  <DialogTitle>Company Details</DialogTitle>
-  <DialogContent>
-    {selectedCompany && (
-      <TableContainer>
-        <Table>
-          <TableBody>
-            {/* === Basic Info === */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Company Code</TableCell>
-              <TableCell>{selectedCompany.code || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Company Name</TableCell>
-              <TableCell>{selectedCompany.name || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>CIN</TableCell>
-              <TableCell>{selectedCompany.cin || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>PAN</TableCell>
-              <TableCell>{selectedCompany.pan || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>TAN</TableCell>
-              <TableCell>{selectedCompany.tan || "-"}</TableCell>
-            </TableRow>
-
-            {/* === Contact Info === */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Email</TableCell>
-              <TableCell>{selectedCompany.email || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Phone</TableCell>
-              <TableCell>{selectedCompany.phoneNumber || selectedCompany.phone || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Website</TableCell>
-              <TableCell>{selectedCompany.website || "-"}</TableCell>
-            </TableRow>
-
-            {/* === Address === */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Flat / Premise</TableCell>
-              <TableCell>
-                {`${selectedCompany.flat || ""} ${selectedCompany.premiseOrBuilding || ""}`.trim() || "-"}
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Road / Area</TableCell>
-              <TableCell>
-                {`${selectedCompany.roadStreetLane || ""}, ${selectedCompany.areaLocation || ""}`.trim() || "-"}
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Town / City / District</TableCell>
-              <TableCell>{selectedCompany.townCityDistrict || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>State</TableCell>
-              <TableCell>{selectedCompany.state || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Pincode</TableCell>
-              <TableCell>{selectedCompany.pincode || "-"}</TableCell>
-            </TableRow>
-
-            {/* === Registration & Legal Info === */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Registration Year</TableCell>
-              <TableCell>{selectedCompany.registrationYear || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Registration No</TableCell>
-              <TableCell>{selectedCompany.registrationNo || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Type of Company</TableCell>
-              <TableCell>{selectedCompany.typeOfCompany || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Branch / Division</TableCell>
-              <TableCell>{selectedCompany.branchOrDivision || "-"}</TableCell>
-            </TableRow>
-
-            {/* === Plan Info === */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Plan</TableCell>
-              <TableCell>{selectedCompany.plan?.planName || selectedCompany.plan || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Plan Amount</TableCell>
-              <TableCell>{selectedCompany.plan?.amount || "-"}</TableCell>
-            </TableRow>
-
-            {/* === PF & ESIC === */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>PF Number</TableCell>
-              <TableCell>{selectedCompany.pfNumber || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>PF Coverage Date</TableCell>
-              <TableCell>{selectedCompany.pfCoverageDate || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>ESIC Number</TableCell>
-              <TableCell>{selectedCompany.esicNumber || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>ESIC Coverage Date</TableCell>
-              <TableCell>{selectedCompany.esicCoverageDate || "-"}</TableCell>
-            </TableRow>
-
-            {/* === Contribution Details === */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Employer %</TableCell>
-              <TableCell>{selectedCompany.emprPercentage || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Employee %</TableCell>
-              <TableCell>{selectedCompany.emplPercentage || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>PF Salary Limit</TableCell>
-              <TableCell>{selectedCompany.pfSalaryLimit || "-"}</TableCell>
-            </TableRow>
-
-            {/* === Authorized Person === */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Authorized Person Name</TableCell>
-              <TableCell>{selectedCompany.authorizedPersonName || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Designation</TableCell>
-              <TableCell>{selectedCompany.designation || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Date of Birth</TableCell>
-              <TableCell>{selectedCompany.dateOfBirth || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Sex</TableCell>
-              <TableCell>{selectedCompany.sex || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Authorized Email</TableCell>
-              <TableCell>{selectedCompany.authPersonEmail || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Authorized Phone</TableCell>
-              <TableCell>{selectedCompany.authPersonCountryCodePhone || "-"}</TableCell>
-            </TableRow>
-
-            {/* === Govt Identifiers === */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>GSTIN</TableCell>
-              <TableCell>{selectedCompany.gstin || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>TDS Circle</TableCell>
-              <TableCell>{selectedCompany.tdsCircle || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>LWF Reg Number</TableCell>
-              <TableCell>{selectedCompany.lwfRegNumber || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Labour Identification No</TableCell>
-              <TableCell>{selectedCompany.labourIdentificationNo || "-"}</TableCell>
-            </TableRow>
-
-            {/* === Employer Info === */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Principle Employer Name</TableCell>
-              <TableCell>{selectedCompany.principleEmployerName || "-"}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Principle Employer Address</TableCell>
-              <TableCell>{selectedCompany.principleEmployerAddress || "-"}</TableCell>
-            </TableRow>
-
-            {/* === Logo === */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Logo</TableCell>
-              <TableCell>
-                {selectedCompany.logo ? (
-                  <img
-                    src={selectedCompany.logo}
-                    alt="Logo"
-                    style={{ maxWidth: "100px", borderRadius: "6px" }}
-                  />
-                ) : (
-                  "-"
-                )}
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </TableContainer>
-    )}
-  </DialogContent>
-</Dialog>
-
-
-
-      <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
-  );
-}
+    );
+  }
 
 
 
@@ -1976,7 +2053,7 @@ if (view === "list") {
   return (
 
 
-    <Box p={3} sx={{  mt: -4, mr: -4, ml: -4 }}>
+    <Box p={3} sx={{ mt: -4, mr: -4, ml: -4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h4" fontWeight={600}>{editId ? "Update Company" : "Add Company"}</Typography>
         <Button variant="outlined" onClick={() => setView("list")}>View All Companies</Button>
@@ -1991,14 +2068,14 @@ if (view === "list") {
         </Stepper>
 
         <form
-        onSubmit={(e) => {
-    if (activeStep === steps.length - 1) {
-      handleSubmit(e); 
-    } else {
-      e.preventDefault(); // 👈 prevent default only for Next button
-      handleNext();
-    }
-  }}
+          onSubmit={(e) => {
+            if (activeStep === steps.length - 1) {
+              handleSubmit(e);
+            } else {
+              e.preventDefault(); // 👈 prevent default only for Next button
+              handleNext();
+            }
+          }}
           noValidate
         >
           {activeStep === 0 && renderStep1()}
@@ -2032,7 +2109,6 @@ if (view === "list") {
 
 
       </Paper>
-
 
 
 

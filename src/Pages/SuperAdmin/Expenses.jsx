@@ -188,6 +188,8 @@ const [view, setView] = useState("form");
     }
   };
 
+  const IMAGE_BASE_URL = "https://backend.revo.co.in/";
+
   const handleView = (expense) => {
     setSelectedExpense(expense);
   };
@@ -195,22 +197,19 @@ const [view, setView] = useState("form");
   const handleCloseView = () => {
     setSelectedExpense(null);
   };
+
 const expenseColumns = [
   {
     field: "clientName",
     headerName: "Client Name",
     flex: 1,
-  renderCell: (params) => {
-    return params.row?.firm?.clientName|| "-";
-  }
+    renderCell: (params) => params.row?.firm?.clientName || "-"
   },
   {
     field: "companyName",
     headerName: "Company Name",
     flex: 1,
-    renderCell: (params) => {
-    return params.row?.firm?.companyName|| "-";
-  }
+    renderCell: (params) => params.row?.firm?.companyName || "-"
   },
   {
     field: "category",
@@ -226,30 +225,86 @@ const expenseColumns = [
     field: "date",
     headerName: "Date",
     flex: 1,
-   renderCell: (params) => {
+    renderCell: (params) => {
       const date = params.value;
-      if (!date) return "";
-      const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
-      return formattedDate;
+      if (!date) return "-";
+      return new Date(date).toLocaleDateString("en-CA");
     },
-      
   },
+
+  // ✅ NEW RECEIPT IMAGE COLUMN
+  {
+    field: "receiptPhoto",
+    headerName: "Receipt",
+    width: 120,
+    sortable: false,
+    renderCell: (params) => {
+      const photo = params.row.receiptPhoto;
+
+      if (!photo) return "-";
+
+      // replace backslashes → forward slashes
+      const cleanPath = photo.replace(/\\/g, "/");
+
+      // construct final URL
+      const imageUrl = `${IMAGE_BASE_URL}${cleanPath.replace("public/", "")}`;
+
+      return (
+        <a href={imageUrl} target="_blank" rel="noopener noreferrer">
+          <img
+            src={imageUrl}
+            alt="Receipt"
+            style={{
+              width: "50px",
+              height: "50px",
+              objectFit: "cover",
+              borderRadius: "6px",
+              border: "1px solid #ccc",
+              cursor: "pointer"
+            }}
+          />
+        </a>
+      );
+    },
+  },
+
   {
     field: "actions",
     headerName: "Actions",
     flex: 1,
     renderCell: (params) => (
       <>
-        <Button onClick={() => handleEdit(params.row)}>
+        <Button
+          onClick={() => handleEdit(params.row)}
+          color="primary"
+          sx={{
+            border: "1px solid #1976d2",
+            padding: "4px",
+            borderRadius: "8px",
+            minWidth: "40px",
+            mr: 1
+          }}
+        >
           <EditIcon />
         </Button>
-        <Button onClick={() => handleDelete(params.row._id)}>
+
+        <Button
+          onClick={() => handleDelete(params.row._id)}
+          color="error"
+          sx={{
+            border: "1px solid #d32f2f",
+            padding: "4px",
+            borderRadius: "8px",
+            minWidth: "40px"
+          }}
+        >
           <DeleteIcon />
         </Button>
       </>
     ),
   },
 ];
+
 
 
 

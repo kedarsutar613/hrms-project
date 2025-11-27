@@ -229,10 +229,47 @@ const QuotationMasterPage = () => {
       sortable: false,
       renderCell: (params) => (
         <>
-          <Button onClick={() => handleEdit(params.row)}><EditIcon /></Button>
-          <Button onClick={() => handleDelete(params.row._id)}><DeleteIcon /></Button>
-          <Button onClick={() => setSelectedQuotation(params.row)}><VisibilityIcon /></Button>
-        </>
+
+  <Button
+    onClick={() => setSelectedQuotation(params.row)}
+    color="info"
+    sx={{
+      border: "1px solid",
+      padding: "4px",
+      borderRadius: "8px",
+      minWidth: "40px"
+    }}
+  >
+    <VisibilityIcon />
+  </Button>
+  <Button
+    onClick={() => handleEdit(params.row)}
+    color="primary"
+    sx={{
+      border: "1px solid",
+      padding: "4px",
+      borderRadius: "8px",
+      minWidth: "40px"
+    }}
+  >
+    <EditIcon />
+  </Button>
+
+  <Button
+    onClick={() => handleDelete(params.row._id)}
+    color="error"
+    sx={{
+      border: "1px solid",
+      padding: "4px",
+      borderRadius: "8px",
+      minWidth: "40px"
+    }}
+  >
+    <DeleteIcon />
+  </Button>
+
+</>
+
       ),
       headerClassName: "header-style",
     }
@@ -298,24 +335,24 @@ const QuotationMasterPage = () => {
 
             <Grid item xs={12} sm={6}>
               <label style={{ marginBottom: "8px", display: "block" }}>Phone Number</label>
-            <TextField
-  id="contactPersonPhone"
-  name="contactPersonPhone"
-  value={quotationData.contactPersonPhone}
-  onChange={(e) => {
-    const value = e.target.value;
+              <TextField
+                id="contactPersonPhone"
+                name="contactPersonPhone"
+                value={quotationData.contactPersonPhone}
+                onChange={(e) => {
+                  const value = e.target.value;
 
-    // Allow only digits, and maximum 10 characters
-    if (/^\d{0,10}$/.test(value)) {
-      handleChange(e);
-    }
-  }}
-  variant="outlined"
-  sx={{
-    width: "330px",
-    "& .MuiInputBase-root": { height: "40px" }
-  }}
-/>
+                  // Allow only digits, and maximum 10 characters
+                  if (/^\d{0,10}$/.test(value)) {
+                    handleChange(e);
+                  }
+                }}
+                variant="outlined"
+                sx={{
+                  width: "330px",
+                  "& .MuiInputBase-root": { height: "40px" }
+                }}
+              />
 
             </Grid>
 
@@ -382,7 +419,7 @@ const QuotationMasterPage = () => {
         <Box p={3}>
           <Typography variant="h6" mb={2}>All Quotations</Typography>
           <div style={{ height: 350, width: "100%" }}>
-            <DataGrid rows={quotations || []} columns={quotationColumns} getRowId={(row) => row._id} pageSizeOptions={[5,10]} disableRowSelectionOnClick sx={{ "& .header-style": { fontWeight: "bold", fontSize: "16px" } }} />
+            <DataGrid rows={quotations || []} columns={quotationColumns} getRowId={(row) => row._id} pageSizeOptions={[5, 10]} disableRowSelectionOnClick sx={{ "& .header-style": { fontWeight: "bold", fontSize: "16px" } }} />
           </div>
           <Box mt={2} display="flex" justifyContent="flex-end">
             <Button onClick={() => setOpenListModal(false)} variant="outlined">Close</Button>
@@ -398,13 +435,13 @@ const QuotationMasterPage = () => {
               <Table>
                 <TableBody>
                   <TableRow><TableCell><b>Client Name</b></TableCell><TableCell>{selectedQuotation.client.clientName || "-"}</TableCell></TableRow>
-                   <TableRow><TableCell><b>Contact Number</b></TableCell><TableCell>{selectedQuotation.phone}</TableCell></TableRow>
+                  <TableRow><TableCell><b>Contact Number</b></TableCell><TableCell>{selectedQuotation.phone}</TableCell></TableRow>
                   <TableRow><TableCell><b>Status</b></TableCell><TableCell>{selectedQuotation.status}</TableCell></TableRow>
                   <TableRow><TableCell><b>Quotation Date</b></TableCell><TableCell>{selectedQuotation.quotationDate}</TableCell></TableRow>
                   <TableRow><TableCell><b>Expiry Date</b></TableCell><TableCell>{selectedQuotation.expiryDate}</TableCell></TableRow>
                   {selectedQuotation.items?.map((item, idx) => (
                     <React.Fragment key={idx}>
-                      <TableRow><TableCell><b>Item {idx+1}</b></TableCell><TableCell>{item.productOrServiceName}</TableCell></TableRow>
+                      <TableRow><TableCell><b>Item {idx + 1}</b></TableCell><TableCell>{item.productOrServiceName}</TableCell></TableRow>
                       <TableRow><TableCell>Unit</TableCell><TableCell>{item.unit}</TableCell></TableRow>
                       <TableRow><TableCell>Tax %</TableCell><TableCell>{item.tax}</TableCell></TableRow>
                       <TableRow><TableCell>Rate</TableCell><TableCell>{item.rate}</TableCell></TableRow>

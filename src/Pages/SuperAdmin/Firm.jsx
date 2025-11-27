@@ -165,7 +165,8 @@ const FirmMasterPage = () => {
 
     try {
       // Find selected company object
-      const selectedCompany = companies.find(c => c.name === firmData.firmName);
+      const selectedCompany = companies.find(c => c.name === firmData.companyName);
+
 
       const payload = {
         companyName: firmData.companyName,
@@ -207,34 +208,34 @@ const FirmMasterPage = () => {
     }
   };
 
-const handleEdit = (firm) => {
-  setFirmData({
-    companyName: firm.companyName || "",
-    clientName: firm.clientName || "",
-    gstin: firm.gstin || "",
-    pan: firm.pan || "",
-    flat: firm.flat || "",
-    building: firm.building || "",
-    road: firm.road || "",
-    area: firm.area || "",
-    city: firm.city || "",
-    pincode: firm.pincode || "",
-    state: firm.state || "",
-    phone: firm.phone || "",
-    email: firm.email || "",
-    currency: firm.currency || "",
-    status: firm.status || "Active",
-    bankName: firm.bankName || "",
-    accountNumber: firm.accountNumber || "",
-    ifscCode: firm.ifscCode || "",
-    gstSlab: parseInt(firm.gstSlab) || 0,
-    defaultTax: firm.defaultTax || "",
-    otherLicense: firm.otherLicense || "",
-    otherDetails: firm.otherDetails || "",
-  });
-  setEditId(firm._id);
-  setActiveStep(0);
-};
+  const handleEdit = (firm) => {
+    setFirmData({
+      companyName: firm.companyName || "",
+      clientName: firm.clientName || "",
+      gstin: firm.gstin || "",
+      pan: firm.pan || "",
+      flat: firm.flat || "",
+      building: firm.building || "",
+      road: firm.road || "",
+      area: firm.area || "",
+      city: firm.city || "",
+      pincode: firm.pincode || "",
+      state: firm.state || "",
+      phone: firm.phone || "",
+      email: firm.email || "",
+      currency: firm.currency || "",
+      status: firm.status || "Active",
+      bankName: firm.bankName || "",
+      accountNumber: firm.accountNumber || "",
+      ifscCode: firm.ifscCode || "",
+      gstSlab: parseInt(firm.gstSlab) || 0,
+      defaultTax: firm.defaultTax || "",
+      otherLicense: firm.otherLicense || "",
+      otherDetails: firm.otherDetails || "",
+    });
+    setEditId(firm._id);
+    setActiveStep(0);
+  };
 
 
 
@@ -267,7 +268,7 @@ const handleEdit = (firm) => {
 
       </Box >
 
-      <Paper elevation={3} sx={{ p:3, mt:-2} }>
+      <Paper elevation={3} sx={{ p: 3, mt: -2 }}>
         <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
           {steps.map((label, index) => (
             <Step key={label}>
@@ -300,7 +301,7 @@ const handleEdit = (firm) => {
                     name="companyName"
                     value={firmData.companyName}
                     onChange={handleChange}   // ✅ use this instead
-                  
+
                     variant="outlined"
                     sx={{
                       width: "330px",
@@ -444,25 +445,25 @@ const handleEdit = (firm) => {
 
                 <Grid item>
                   <label htmlFor="pincode" style={{ marginBottom: '8px', display: 'block' }}>Pincode</label>
-                 <TextField
-  id="pincode"
-  name="pincode"
-  value={firmData.pincode}
-  onChange={(e) => {
-    const value = e.target.value;
+                  <TextField
+                    id="pincode"
+                    name="pincode"
+                    value={firmData.pincode}
+                    onChange={(e) => {
+                      const value = e.target.value;
 
-    // Allow only numbers & max 6 digits
-    if (/^\d{0,6}$/.test(value)) {
-      handleChange(e);
-    }
-  }}
-  variant="outlined"
-  sx={{
-    width: "330px",
-    "& .MuiInputBase-root": { height: "40px" },
-    "& .MuiOutlinedInput-input": { padding: "8px" }
-  }}
-/>
+                      // Allow only numbers & max 6 digits
+                      if (/^\d{0,6}$/.test(value)) {
+                        handleChange(e);
+                      }
+                    }}
+                    variant="outlined"
+                    sx={{
+                      width: "330px",
+                      "& .MuiInputBase-root": { height: "40px" },
+                      "& .MuiOutlinedInput-input": { padding: "8px" }
+                    }}
+                  />
 
                 </Grid>
 
@@ -535,7 +536,7 @@ const handleEdit = (firm) => {
                         handleChange(e);
                       }
                     }}
-                    
+
                     variant="outlined"
                     sx={{
                       width: '330px',
@@ -581,29 +582,32 @@ const handleEdit = (firm) => {
             )}
           </Grid>
 
-          {/* Navigation Buttons */}
           <Box mt={2} ml={110}>
             {activeStep > 0 && (
-              <Button onClick={handleBack} variant="outlined" sx={{ mr: 2 }}>
+              <Button 
+                type="button"   // FIXED
+                onClick={handleBack} 
+                variant="outlined" 
+                sx={{ mr: 2 }}
+              >
                 Back
               </Button>
             )}
+
             {activeStep < steps.length - 1 ? (
-              <Button onClick={handleNext} variant="contained">
+              <Button 
+                type="button"   // FIXED
+                onClick={handleNext} 
+                variant="contained"
+              >
                 Next
               </Button>
             ) : (
-              <Button type="submit" variant="contained" color="primary"  >
+              <Button type="submit" variant="contained" color="primary">
                 {editId ? "Update Firm" : "Add Firm"}
               </Button>
             )}
-            {editId && (
-              <Button onClick={resetForm} variant="outlined" color="secondary" sx={{ ml: 2 }}>
-                Cancel
-              </Button>
-            )}
           </Box>
-
         </form>
       </Paper>
       <ToastContainer
@@ -617,169 +621,171 @@ const handleEdit = (firm) => {
         draggable
         pauseOnHover
       />
-    <Dialog open={openListModal} onClose={() => setOpenListModal(false)} maxWidth="md" fullWidth>
-  <Box p={3}>
-    <Typography variant="h6" mb={2}>
-      All Firms
-    </Typography>
+      <Dialog open={openListModal} onClose={() => setOpenListModal(false)} maxWidth="md" fullWidth>
+        <Box p={3}>
+          <Typography variant="h6" mb={2}>
+            All Firms
+          </Typography>
 
-    <div style={{ height: 350, width: "100%" }}>
-      <DataGrid
-        rows={firms}
-        getRowId={(row) => row._id}   // unique row Key
-        columns={[
-          {
-            field: "companyName",
-            headerName: "Company Name",
-            flex: 1,
-          },
-          {
-            field: "gstSlab",
-            headerName: "GST %",
-            width: 120,
-          },
-          {
-            field: "status",
-            headerName: "Status",
-            width: 120,
-          },
-          {
-            field: "actions",
-            headerName: "Actions",
-            width: 160,
-            sortable: false,
-            renderCell: (params) => (
-              <>
-                <IconButton
-                  onClick={() => {
-                    handleEdit(params.row);
-                    setOpenListModal(false);
-                  }}
-                  
-                  color="primary"
-                    sx={{
-                            border: "1px solid ",
-                            padding: "4px",
-                            borderRadius: "8px"
-                          }}
-                >
-                  <EditIcon />
-                </IconButton>
+          <div style={{ height: 350, width: "100%" }}>
+            <DataGrid
+              rows={firms}
+              getRowId={(row) => row._id}   // unique row Key
+              columns={[
+                {
+                  field: "companyName",
+                  headerName: "Company Name",
+                  flex: 1,
+                },
+                {
+                  field: "gstSlab",
+                  headerName: "GST %",
+                  width: 120,
+                },
+                {
+                  field: "status",
+                  headerName: "Status",
+                  width: 120,
+                },
+                {
+                  field: "actions",
+                  headerName: "Actions",
+                  width: 160,
+                  sortable: false,
+                  renderCell: (params) => (
+                    <>
+                     <IconButton
+                        onClick={() => setSelectedFirm(params.row)}
+                        color="info"
+                        sx={{
+                          border: "1px solid ",
+                          padding: "4px",
+                          borderRadius: "8px"
+                        }}
+                      >
+                        <VisibilityIcon />
+                      </IconButton>
+                      <IconButton
+                        onClick={() => {
+                          handleEdit(params.row);
+                          setView("form"); 
+                          setOpenListModal(false);
+                        }}
 
-                <IconButton
-                  onClick={() => handleDelete(params.row._id)}
-                  color="error"
-                    sx={{
-                            border: "1px solid ",
-                            padding: "4px",
-                            borderRadius: "8px"
-                          }}
-                >
-                  <DeleteIcon />
-                </IconButton>
+                        color="primary"
+                        sx={{
+                          border: "1px solid ",
+                          padding: "4px",
+                          borderRadius: "8px"
+                        }}
+                      >
+                        <EditIcon />
+                      </IconButton>
 
-                <IconButton
-                  onClick={() => setSelectedFirm(params.row)}
-                  color="info"
-                   sx={{
-                            border: "1px solid ",
-                            padding: "4px",
-                            borderRadius: "8px"
-                          }}
-                >
-                  <VisibilityIcon />
-                </IconButton>
-              </>
-            ),
-          },
-        ]}
-        pageSize={10}
-        rowsPerPageOptions={[10, 20, 50]}
-        disableSelectionOnClick
-      />
-    </div>
+                      <IconButton
+                        onClick={() => handleDelete(params.row._id)}
+                        color="error"
+                        sx={{
+                          border: "1px solid ",
+                          padding: "4px",
+                          borderRadius: "8px"
+                        }}
+                      >
+                        <DeleteIcon />
+                      </IconButton>
 
-    <Box mt={2} display="flex" justifyContent="flex-end">
-      <Button onClick={() => setOpenListModal(false)} variant="outlined">
-        Close
-      </Button>
-    </Box>
-  </Box>
-</Dialog>
+                     
+                    </>
+                  ),
+                },
+              ]}
+              pageSize={10}
+              rowsPerPageOptions={[10, 20, 50]}
+              disableSelectionOnClick
+            />
+          </div>
+
+          <Box mt={2} display="flex" justifyContent="flex-end">
+            <Button onClick={() => setOpenListModal(false)} variant="outlined">
+              Close
+            </Button>
+          </Box>
+        </Box>
+      </Dialog>
 
       {/* Firm Details Dialog */}
- <Dialog
-  open={!!selectedFirm}
-  onClose={() => setSelectedFirm(null)}
-  maxWidth="sm"
-  fullWidth
->
-  <Box p={3}>
-    <Typography variant="h6" mb={2}>
-      Firm Details
-    </Typography>
+      <Dialog
+        open={!!selectedFirm}
+        onClose={() => setSelectedFirm(null)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <Box p={3}>
+          <Typography variant="h6" mb={2}>
+            Firm Details
+          </Typography>
 
-    {selectedFirm && (
-      <TableContainer>
-        <Table>
-          <TableBody>
-            <TableRow>
-              <TableCell><b>Client Name</b></TableCell>
-              <TableCell>{selectedFirm.clientName}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell><b>Email</b></TableCell>
-              <TableCell>{selectedFirm.email}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell><b>Phone</b></TableCell>
-              <TableCell>{selectedFirm.phone}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell><b>GSTIN</b></TableCell>
-              <TableCell>{selectedFirm.gstin}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell><b>PAN</b></TableCell>
-              <TableCell>{selectedFirm.pan}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell><b>Bank Name</b></TableCell>
-              <TableCell>{selectedFirm.bankName}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell><b>Account Number</b></TableCell>
-              <TableCell>{selectedFirm.accountNumber}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell><b>IFSC Code</b></TableCell>
-              <TableCell>{selectedFirm.ifscCode}</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell><b>Address</b></TableCell>
-              <TableCell>
-                {`${selectedFirm.flat || ""}, ${selectedFirm.building || ""}, 
+          {selectedFirm && (
+            <TableContainer>
+              <Table>
+                <TableBody>
+                  <TableRow>
+                    <TableCell><b>Client Name</b></TableCell>
+                    <TableCell>{selectedFirm.clientName}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>Email</b></TableCell>
+                    <TableCell>{selectedFirm.email}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>Phone</b></TableCell>
+                    <TableCell>{selectedFirm.phone}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>GSTIN</b></TableCell>
+                    <TableCell>{selectedFirm.gstin}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>PAN</b></TableCell>
+                    <TableCell>{selectedFirm.pan}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>Bank Name</b></TableCell>
+                    <TableCell>{selectedFirm.bankName}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>Account Number</b></TableCell>
+                    <TableCell>{selectedFirm.accountNumber}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>IFSC Code</b></TableCell>
+                    <TableCell>{selectedFirm.ifscCode}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>Address</b></TableCell>
+                    <TableCell>
+                      {`${selectedFirm.flat || ""}, ${selectedFirm.building || ""}, 
 ${selectedFirm.road || ""}, ${selectedFirm.area || ""}, 
 ${selectedFirm.city || ""}, ${selectedFirm.state || ""}, 
 ${selectedFirm.pincode || ""}`}
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell><b>Status</b></TableCell>
-              <TableCell>{selectedFirm.status}</TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </TableContainer>
-    )}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell><b>Status</b></TableCell>
+                    <TableCell>{selectedFirm.status}</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
 
-    <Box mt={2} display="flex" justifyContent="flex-end">
-      <Button onClick={() => setSelectedFirm(null)} variant="outlined">
-        Close
-      </Button>
-    </Box>
-  </Box>
-</Dialog>
+          <Box mt={2} display="flex" justifyContent="flex-end">
+            <Button onClick={() => setSelectedFirm(null)} variant="outlined">
+              Close
+            </Button>
+          </Box>
+        </Box>
+      </Dialog>
 
     </Box>
 

@@ -379,24 +379,49 @@ const InvoiceMasterPage = () => {
       flex: 1,
       sortable: false,
       renderCell: (params) => (
-        <>
-          <Button
-            onClick={() => {
-              handleEdit(params.row);
-              setOpenListModal(false);
-            }}
-          >
-            <EditIcon />
-          </Button>
+       <>
 
-          <Button onClick={() => handleDelete(params.row._id)}>
-            <DeleteIcon />
-          </Button>
+  <Button
+    onClick={() => setSelectedInvoice(params.row)}
+     color="info"
+    sx={{
+      border: "1px solid",
+      padding: "4px",
+      borderRadius: "8px"
+    }}
+  >
+    <VisibilityIcon />
+  </Button>
+  <Button
+    onClick={() => {
+      handleEdit(params.row);
+      setOpenListModal(false);
+    }}
+     color="primary"
+    sx={{
+      border: "1px solid",
+      padding: "4px",
+      borderRadius: "8px"
+    }}
+  >
+    <EditIcon />
+  </Button>
 
-          <Button onClick={() => setSelectedInvoice(params.row)}>
-            <VisibilityIcon />
-          </Button>
-        </>
+  <Button
+    onClick={() => handleDelete(params.row._id)}
+     color="error"
+    sx={{
+      border: "1px solid",
+      padding: "4px",
+      borderRadius: "8px"
+      
+    }}
+  >
+    <DeleteIcon />
+  </Button>
+
+</>
+
       ),
       headerClassName: "header-style",
     },
