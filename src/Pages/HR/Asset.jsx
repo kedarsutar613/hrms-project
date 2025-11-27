@@ -44,8 +44,8 @@ const initialAssetData = {
   allocationDate: new Date().toISOString().split("T")[0],
   warrantyExpiry: "",
   force: false,
-  frontPhoto: null,
-  backPhoto: null,
+  assetPhoto1: null,
+  assetPhoto2: null,
 
 };
 
@@ -74,6 +74,7 @@ const Assets = () => {
   const fetchAssets = async () => {
     try {
       const response = await assetService.getAssets();
+      console.log("Assets →", response);
       const data = response?.data;
       if (Array.isArray(data)) setAssets(data);
       else if (data && typeof data === "object") setAssets([data]);
@@ -123,91 +124,87 @@ const fetchCategories = async () => {
     const { name, value } = e.target;
     setAssetData((prev) => ({ ...prev, [name]: value }));
   };
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // Validate required fields
+  if (!assetData.category) return toast.error("Please select a category");
+  if (!assetData.modelName) return toast.error("Please enter model name");
+  if (!assetData.manufacturer) return toast.error("Please enter manufacturer");
+  if (!assetData.allocatedTo) return toast.error("Please select an employee");
 
-    // Validate required fields
-    if (!assetData.category) {
-      toast.error("Please select a category");
+  // Only check photos while adding, NOT editing
+  if (!editId) {
+    if (!assetData.assetPhoto1) return toast.error("Please upload front photo");
+    if (!assetData.assetPhoto2) return toast.error("Please upload back photo");
+  }
+
+  // 🔥 Prepare FormData (IMPORTANT)
+  const formData = new FormData();
+  formData.append("category", assetData.category);
+  formData.append("modelName", assetData.modelName);
+  formData.append("manufacturer", assetData.manufacturer);
+  formData.append("serialNumber", assetData.serialNumber || "");
+  formData.append("allocatedTo", assetData.allocatedTo);
+  formData.append("purchaseCost", assetData.purchaseCost || 0);
+  formData.append("vendorName", assetData.vendorName || "");
+  formData.append("allocationDate", assetData.allocationDate);
+  formData.append("warrantyExpiry", assetData.warrantyExpiry || "");
+  formData.append("force", assetData.force);
+
+if (assetData.assetPhoto1) {
+  formData.append("assetPhoto1", assetData.assetPhoto1);
+}
+
+if (assetData.assetPhoto2) {
+  formData.append("assetPhoto2", assetData.assetPhoto2);
+}
+
+
+  try {
+    let response;
+
+    if (editId) {
+      // UPDATE
+      response = await assetService.updateAssets(editId, formData);
+      toast.success("Asset updated successfully!");
+      setEditId(null);
+    } else {
+      // ADD
+      response = await assetService.addAssets(formData);
+      toast.success("Asset added successfully!");
+    }
+
+    setAssetData(initialAssetData);
+    await fetchAssets();
+    setView("list");
+
+  } catch (err) {
+    console.log("Full error:", err);
+    console.log("Error response:", err.response);
+
+    // Duplicate asset allocation (409)
+    if (err.response?.status === 409 && err.response?.data?.message?.includes("already has")) {
+      const selectedEmployee = employees.find(emp => emp._id === assetData.allocatedTo);
+
+      const employeeName =
+        selectedEmployee?.name ||
+        `${selectedEmployee?.firstName || ""} ${selectedEmployee?.lastName || ""}`.trim();
+
+      setConfirmationModal({
+        open: true,
+        message: `This person already has this ${assetData.category} asset. Allocate again?`,
+        category: assetData.category,
+        serialNumber: assetData.serialNumber,
+        employeeName: employeeName || "Unknown"
+      });
+
       return;
     }
-    if (!assetData.modelName) {
-      toast.error("Please enter model name");
-      return;
-    }
-    if (!assetData.manufacturer) {
-      toast.error("Please enter manufacturer");
-      return;
-    }
-    if (!assetData.allocatedTo) {
-      toast.error("Please select an employee");
-      return;
-    }
-    if (!assetData.frontPhoto) {
-      toast.error("Please upload front photo");
-      return;
-    }
-    if (!assetData.backPhoto) {
-      toast.error("Please upload back photo");
-      return;
-    }
 
-
-    // Prepare data with proper types
-    const payload = {
-      category: assetData.category,
-      modelName: assetData.modelName,
-      manufacturer: assetData.manufacturer,
-      serialNumber: assetData.serialNumber || "",
-      allocatedTo: assetData.allocatedTo, // Employee ObjectId
-      purchaseCost: Number(assetData.purchaseCost) || 0,
-      vendorName: assetData.vendorName || "",
-      allocationDate: assetData.allocationDate,
-      warrantyExpiry: assetData.warrantyExpiry || "",
-      force: assetData.force
-    };
-
-
-
-    try {
-      if (editId) {
-        await assetService.updateAssets(editId, payload);
-        toast.success("Asset updated successfully!");
-        setEditId(null);
-      } else {
-        await assetService.addAssets(payload);
-        toast.success("Asset added successfully!");
-      }
-      setAssetData(initialAssetData);
-      await fetchAssets();
-      setView("list");
-    } catch (err) {
-      console.error("Full error:", err);
-      console.error("Error response:", err.response);
-
-      // Check if it's a conflict error (409 status)
-      if (err.response?.status === 409 && err.response?.data?.message?.includes("already has")) {
-        // Get employee name for the confirmation modal
-        const selectedEmployee = employees.find(emp => emp._id === assetData.allocatedTo);
-        const employeeName = selectedEmployee?.name ||
-          (selectedEmployee?.firstName ? `${selectedEmployee.firstName} ${selectedEmployee.lastName || ""}`.trim() : "Unknown");
-
-        // Show confirmation modal
-        setConfirmationModal({
-          open: true,
-          message: `This person has already allocated this ${assetData.category} asset, are you want to allocate again this asset (${assetData.category}${assetData.serialNumber ? ` - ${assetData.serialNumber}` : ""})?`,
-          category: assetData.category,
-          serialNumber: assetData.serialNumber,
-          employeeName: employeeName
-        });
-        return;
-      }
-
-      // const errorMessage = err.response?.data?.message || err.response?.data?.error || "Failed to save asset";
-      toast.error(errorMessage);
-    }
-  };
+    toast.error(err.response?.data?.message || "Failed to save asset");
+  }
+};
 
   const handleConfirmationYes = async () => {
     // Set force to true and retry the submission
@@ -280,7 +277,7 @@ const fetchCategories = async () => {
       : asset.allocatedTo || "";
 
     setAssetData({
-      category: asset.category || "",
+  category: asset.category?._id || "", 
       modelName: asset.modelName || "",
       manufacturer: asset.manufacturer || "",
       serialNumber: asset.serialNumber || "",
@@ -289,7 +286,10 @@ const fetchCategories = async () => {
       vendorName: asset.vendorName || "",
       allocationDate: formatDate(asset.allocationDate),
       warrantyExpiry: formatDate(asset.warrantyExpiry),
-      force: true
+      force: true,
+
+        assetPhoto1: null,
+  assetPhoto2: null,
     });
     setEditId(asset._id);
     setListDialogOpen(false);
@@ -533,15 +533,15 @@ const fetchCategories = async () => {
                 Upload
                 <input
                   type="file"
-                  name="frontPhoto"
+                  name="assetPhoto1"
                   accept="image/*"
                   hidden
                   onChange={handleFileChange}
                 />
               </Button>
-              {assetData.frontPhoto && (
+              {assetData.assetPhoto1 && (
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                  {assetData.frontPhoto.name}
+                  {assetData.assetPhoto1.name}
                 </Typography>
               )}
             </Grid>
@@ -559,15 +559,15 @@ const fetchCategories = async () => {
                 Upload
                 <input
                   type="file"
-                  name="backPhoto"
+                  name="assetPhoto2"
                   accept="image/*"
                   hidden
                   onChange={handleFileChange}
                 />
               </Button>
-              {assetData.backPhoto && (
+              {assetData.assetPhoto2 && (
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                  {assetData.backPhoto.name}
+                  {assetData.assetPhoto2.name}
                 </Typography>
               )}
             </Grid>
@@ -711,47 +711,130 @@ const fetchCategories = async () => {
 
 
 
-      <Dialog open={!!selectedAsset} onClose={() => setSelectedAsset(null)} maxWidth="lg" fullWidth>
-        <DialogTitle>
-          <Box display="flex" justifyContent="space-between" alignItems="center">
-            <Typography variant="h6">Asset Details</Typography>
-            <IconButton onClick={() => setSelectedAsset(null)} size="small"><CloseIcon /></IconButton>
-          </Box>
-        </DialogTitle>
-        <DialogContent>
-          {selectedAsset && (
-            <TableContainer>
-              <Table>
-                <TableBody>
-                  {[
-                    { label: "Asset ID", value: selectedAsset.assetId },
-                    { label: "Category", value: selectedAsset.category },
-                    { label: "Model Name", value: selectedAsset.modelName },
-                    { label: "Manufacturer", value: selectedAsset.manufacturer },
-                    { label: "Serial Number", value: selectedAsset.serialNumber },
-                    { label: "Allocated To", value: selectedAsset.allocatedTo?.name || `${selectedAsset.allocatedTo?.firstName || ""} ${selectedAsset.allocatedTo?.lastName || ""}`.trim() || "-" },
-                    { label: "Purchase Cost", value: `₹${Number(selectedAsset.purchaseCost || 0).toFixed(2)}` },
-                    { label: "Vendor Name", value: selectedAsset.vendorName },
-                    { label: "Allocation Date", value: selectedAsset.allocationDate ? new Date(selectedAsset.allocationDate).toLocaleDateString() : "-" },
-                    { label: "Warranty Expiry", value: selectedAsset.warrantyExpiry ? new Date(selectedAsset.warrantyExpiry).toLocaleDateString() : "-" },
-                    { label: "Return Date", value: selectedAsset.returnDate ? new Date(selectedAsset.returnDate).toLocaleDateString() : "Active" },
-                    { label: "Created At", value: selectedAsset.createdAt ? new Date(selectedAsset.createdAt).toLocaleDateString() : "-" },
-                    { label: "Updated At", value: selectedAsset.updatedAt ? new Date(selectedAsset.updatedAt).toLocaleDateString() : "-" },
-                  ].map((field, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell sx={{ fontWeight: 600, width: "40%" }}>{field.label}</TableCell>
-                      <TableCell>{field.value || "-"}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setSelectedAsset(null)} variant="contained" color="primary">Close</Button>
-        </DialogActions>
-      </Dialog>
+<Dialog open={!!selectedAsset} onClose={() => setSelectedAsset(null)} maxWidth="lg" fullWidth>
+  <DialogTitle>
+    <Box display="flex" justifyContent="space-between" alignItems="center">
+      <Typography variant="h6">Asset Details</Typography>
+      <IconButton onClick={() => setSelectedAsset(null)} size="small">
+        <CloseIcon />
+      </IconButton>
+    </Box>
+  </DialogTitle>
+
+  <DialogContent>
+    {selectedAsset && (
+      <TableContainer>
+        <Table>
+          <TableBody>
+            {[
+              { label: "Asset ID", value: selectedAsset.assetId },
+              
+              // FIXED CATEGORY (object → string)
+              { label: "Category", value: selectedAsset.category?.category || "-" },
+
+              { label: "Model Name", value: selectedAsset.modelName },
+              { label: "Manufacturer", value: selectedAsset.manufacturer },
+              { label: "Serial Number", value: selectedAsset.serialNumber },
+
+              {
+                label: "Allocated To",
+                value:
+                  selectedAsset.allocatedTo?.name ||
+                  `${selectedAsset.allocatedTo?.firstName || ""} ${selectedAsset.allocatedTo?.lastName || ""}`.trim() ||
+                  "-"
+              },
+
+              { label: "Purchase Cost", value: `₹${Number(selectedAsset.purchaseCost || 0).toFixed(2)}` },
+              { label: "Vendor Name", value: selectedAsset.vendorName },
+
+              {
+                label: "Allocation Date",
+                value: selectedAsset.allocationDate
+                  ? new Date(selectedAsset.allocationDate).toLocaleDateString()
+                  : "-"
+              },
+              {
+                label: "Warranty Expiry",
+                value: selectedAsset.warrantyExpiry
+                  ? new Date(selectedAsset.warrantyExpiry).toLocaleDateString()
+                  : "-"
+              },
+              {
+                label: "Return Date",
+                value: selectedAsset.returnDate
+                  ? new Date(selectedAsset.returnDate).toLocaleDateString()
+                  : "Active"
+              },
+             {
+  label: "Front Photo",
+  value: selectedAsset.assetPhoto1 ? (
+    <a
+      href={selectedAsset.assetPhoto1}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <img
+        src={selectedAsset.assetPhoto1}
+        alt="Front"
+        style={{
+          width: "120px",
+          height: "120px",
+          objectFit: "cover",
+          borderRadius: "8px",
+          cursor: "pointer"
+        }}
+      />
+    </a>
+  ) : (
+    "-"
+  )
+},
+{
+  label: "Back Photo",
+  value: selectedAsset.assetPhoto2 ? (
+    <a
+      href={selectedAsset.assetPhoto2}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <img
+        src={selectedAsset.assetPhoto2}
+        alt="Back"
+        style={{
+          width: "120px",
+          height: "120px",
+          objectFit: "cover",
+          borderRadius: "8px",
+          cursor: "pointer"
+        }}
+      />
+    </a>
+  ) : (
+    "-"
+  )
+},
+
+            ].map((field, idx) => (
+              <TableRow key={idx}>
+                <TableCell sx={{ fontWeight: 600, width: "40%" }}>{field.label}</TableCell>
+
+                {/* Safe rendering for strings, numbers, and fallback */}
+                <TableCell>{field.value || "-"}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    )}
+  </DialogContent>
+
+  <DialogActions>
+    <Button onClick={() => setSelectedAsset(null)} variant="contained" color="primary">
+      Close
+    </Button>
+  </DialogActions>
+</Dialog>
+
 
       <Dialog open={confirmationModal.open} onClose={handleConfirmationNo} maxWidth="sm" fullWidth>
         <DialogTitle>

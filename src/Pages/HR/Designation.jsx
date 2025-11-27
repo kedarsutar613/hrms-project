@@ -137,6 +137,7 @@ const Designations = () => {
   const fetchDesignations = async () => {
     try {
       const response = await designationService.getDesignations();
+      console.log("Designations →", response);
       const data = response?.data;
       if (Array.isArray(data)) setDesignations(data);
       else if (data && typeof data === "object") setDesignations([data]);

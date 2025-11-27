@@ -57,20 +57,20 @@ function Configuration() {
   const [leaveDesignations, setLeaveDesignations] = useState([]);
   const [leaveDesignation, setLeaveDesignation] = useState("");
   const [leaveEmployees, setLeaveEmployees] = useState([]);
- const [leaveEmployee, setLeaveEmployee] = useState([]);
+  const [leaveEmployee, setLeaveEmployee] = useState([]);
 
- 
+
   const [selectedDepartment, setSelectedDepartment] = useState([]);
 
   const [daysInMonth, setDaysInMonth] = useState("");
-const [selectedEmployee, setSelectedEmployee] = useState([]);
+  const [selectedEmployee, setSelectedEmployee] = useState([]);
 
   const [selectedDays, setSelectedDays] = useState([]);
-const [advanceDepartment, setAdvanceDepartment] = useState("");
-const [advanceDesignations, setAdvanceDesignations] = useState([]);
-const [advanceDesignation, setAdvanceDesignation] = useState("");
-const [advanceEmployees, setAdvanceEmployees] = useState([]);
-const [advanceEmployee, setAdvanceEmployee] = useState([]);
+  const [advanceDepartment, setAdvanceDepartment] = useState("");
+  const [advanceDesignations, setAdvanceDesignations] = useState([]);
+  const [advanceDesignation, setAdvanceDesignation] = useState("");
+  const [advanceEmployees, setAdvanceEmployees] = useState([]);
+  const [advanceEmployee, setAdvanceEmployee] = useState([]);
 
 
 
@@ -235,44 +235,44 @@ const [advanceEmployee, setAdvanceEmployee] = useState([]);
     const user = JSON.parse(localStorage.getItem("user"));
     const company = user?.company || user?._id || "";
 
-   const payload = {
-  company,
+    const payload = {
+      company,
 
-  pf: Number(configItems.find((i) => i.name === "PF")?.value || 0),
-  pfAddToCTC: configItems.find((i) => i.name === "PF")?.addToCTC || false,
+      pf: Number(configItems.find((i) => i.name === "PF")?.value || 0),
+      pfAddToCTC: configItems.find((i) => i.name === "PF")?.addToCTC || false,
 
-  esic: Number(configItems.find((i) => i.name === "ESIC")?.value || 0),
-  esicAddToCTC: configItems.find((i) => i.name === "ESIC")?.addToCTC || false,
+      esic: Number(configItems.find((i) => i.name === "ESIC")?.value || 0),
+      esicAddToCTC: configItems.find((i) => i.name === "ESIC")?.addToCTC || false,
 
-  mlwf: Number(configItems.find((i) => i.name === "MLWF")?.value || 0),
-  mlwfAddToCTC: configItems.find((i) => i.name === "MLWF")?.addToCTC || false,
+      mlwf: Number(configItems.find((i) => i.name === "MLWF")?.value || 0),
+      mlwfAddToCTC: configItems.find((i) => i.name === "MLWF")?.addToCTC || false,
 
-  ot: otApplicable,
-  otBasedOn: basedOn,
+      ot: otApplicable,
+      otBasedOn: basedOn,
 
-  approvers: [
-    {
-      requestType: "Leave",
-      approverIds: leaveEmployee,
-      isReportingPerson: leaveReporting
-    },
-    {
-      requestType: "Claim",
-      approverIds: selectedEmployee,
-      isReportingPerson: claimReporting
-    },
-    {
-      requestType: "Advance",
-      approverIds: advanceEmployee,
-      isReportingPerson: advanceReporting
-    }
-  ],
+      approvers: [
+        {
+          requestType: "Leave",
+          approverIds: leaveEmployee,
+          isReportingPerson: leaveReporting
+        },
+        {
+          requestType: "Claim",
+          approverIds: selectedEmployee,
+          isReportingPerson: claimReporting
+        },
+        {
+          requestType: "Advance",
+          approverIds: advanceEmployee,
+          isReportingPerson: advanceReporting
+        }
+      ],
 
-  workWeek: selectedDays,
-  payrollDaysInMonth: Number(daysInMonth || 0),
+      workWeek: selectedDays,
+      payrollDaysInMonth: Number(daysInMonth || 0),
 
-  timesheetMandatoryForDepts: timesheetDepts,
-};
+      timesheetMandatoryForDepts: timesheetDepts,
+    };
 
 
     try {
@@ -296,7 +296,7 @@ const [advanceEmployee, setAdvanceEmployee] = useState([]);
   ];
 
   return (
-    <Box sx={{ p: 3,  mt: -3, mr: -4, ml: -4}}>
+    <Box sx={{ p: 3, mt: -3, mr: -4, ml: -4 }}>
       <Typography variant="h4" sx={{ mb: 3, fontWeight: "bold" }}>
         Configuration Settings
       </Typography>
@@ -309,7 +309,7 @@ const [advanceEmployee, setAdvanceEmployee] = useState([]);
         sx={{
           p: 3,
           border: "1px solid #ddd",
-         
+
           boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
         }}
       >
@@ -625,7 +625,7 @@ const [advanceEmployee, setAdvanceEmployee] = useState([]);
           </>
         )}
 
-        {/* ---------------- STEP 5 ---------------- */}
+        
         {activeStep === 4 && (
           <>
             <FormControlLabel
@@ -676,14 +676,14 @@ const [advanceEmployee, setAdvanceEmployee] = useState([]);
                   key={dept._id}
                   control={
                     <Checkbox
-                   checked={timesheetDepts.includes(dept._id)}
-onChange={() => {
-  if (timesheetDepts.includes(dept._id)) {
-    setTimesheetDepts(timesheetDepts.filter((id) => id !== dept._id));
-  } else {
-    setTimesheetDepts([...timesheetDepts, dept._id]);
-  }
-}}
+                      checked={timesheetDepts.includes(dept._id)}
+                      onChange={() => {
+                        if (timesheetDepts.includes(dept._id)) {
+                          setTimesheetDepts(timesheetDepts.filter((id) => id !== dept._id));
+                        } else {
+                          setTimesheetDepts([...timesheetDepts, dept._id]);
+                        }
+                      }}
 
                     />
                   }
@@ -694,11 +694,14 @@ onChange={() => {
             </Box>
 
             <Button sx={{ ml: 110 }} onClick={() => setActiveStep(3)}>Back</Button>
-            
+            <Button variant="contained" onClick={() => setActiveStep(5)} sx={{ mr: 2 }}>
+              Next
+            </Button>
+
           </>
         )}
 
-           {activeStep === 5 && (
+        {activeStep === 5 && (
           <>
             <Typography sx={{ mb: 1 }}></Typography>
 
@@ -797,8 +800,8 @@ onChange={() => {
             <Box mt={2}>
               <Button sx={{ ml: 115 }} onClick={() => setActiveStep(1)}>Back</Button>
               <Button variant="contained" color="primary" onClick={handleSubmit} sx={{ ml: 125, mt: -7 }}>
-              Save
-            </Button>
+                Save
+              </Button>
 
             </Box>
           </>

@@ -157,6 +157,10 @@ const Employee = () => {
   const [companySettings, setCompanySettings] = useState({ pfLimit: 15000 });
   const [config, setConfig] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+ const [openDelete, setOpenDelete] = useState(false);
+const [deleteId, setDeleteId] = useState(null);
+
+
 const [educationalDetails, setEducationalDetails] = useState([]);
   // Helpers to map state codes <-> names
   const getStateNameByCode = (code) => {
@@ -1016,25 +1020,27 @@ isActive: full.isActive === true,
     updated.splice(index, 1);
     setEducation(updated);
   };
+const handleDelete = async (force) => {
+  if (!deleteId) {
+    toast.error("Employee ID missing");
+    return;
+  }
 
-  const handleDelete = async (id) => {
-    if (!id) {
-      console.log("Deleting employee with ID:", id);
-      toast.error("Employee ID is missing");
-      return;
-    }
+  try {
+    await employeService.deleteEmploye(`${deleteId}?force=${force}`);
 
-    if (!window.confirm("Are you sure you want to delete this employee?")) return;
+    toast.success(
+      force ? "Employee deleted permanently!" : "Employee delete cancelled!"
+    );
 
-    try {
-      await employeService.deleteEmploye(id);
-      toast.success("Employee deleted successfully!");
-      fetchCompanies(); // refresh list
-    } catch (err) {
-      console.error("Error deleting employee:", err.response?.data || err.message);
-      toast.error(err.response?.data?.message || "Failed to delete employee");
-    }
-  };
+    fetchCompanies();
+  } catch (err) {
+    toast.error(err.response?.data?.message || "Failed to delete employee");
+  }
+
+  setOpenDelete(false);
+};
+
 
   // State
   const [familyMembers, setFamilyMembers] = useState([
@@ -1097,12 +1103,12 @@ isActive: full.isActive === true,
     try {
       const full = await employeService.getEmployeById(row._id);
       console.log("ed", full)
-      // If financeDetails has salaryTemplate as id, fetch template name
+     
       const salaryTemplateId = full?.financeDetails?.salaryTemplate;
       if (salaryTemplateId && typeof salaryTemplateId === 'string') {
         try {
           const tpl = await salaryTemplateService.getTemplateById(salaryTemplateId);
-          // normalize to object if wrapped
+        
           const templateObj = tpl?.data || tpl;
           if (templateObj && templateObj.templateName) {
             full.salaryTemplate = { templateName: templateObj.templateName };
@@ -3514,10 +3520,17 @@ const renderStep6 = () => (
               <IconButton onClick={() => handleEdit(params.row)} color="primary">
                 <EditIcon />
               </IconButton>
+<IconButton
+  color="error"
+  onClick={() => {
+    setDeleteId(params.row._id);
+    setOpenDelete(true);
+  }}
+>
+  <DeleteIcon />
+</IconButton>
 
-              <IconButton onClick={() => handleDelete(params.row._id)} color="error">
-                <DeleteIcon />
-              </IconButton>
+
             </>
           ),
         },
@@ -3540,8 +3553,25 @@ const renderStep6 = () => (
           pauseOnHover
         />
 
+<Dialog open={openDelete} onClose={() => setOpenDelete(false)}>
+  <Box p={3}>
+    <Typography variant="h6" mb={2}>
+      Are you sure you want to delete this employee? All data associated with this employee will be permanently removed.
+    </Typography>
 
-    {/* Employee Details Dialog Model*/}
+    <Box display="flex" justifyContent="flex-end" gap={2}>
+      <Button variant="outlined" onClick={() => handleDelete(false)}>
+        No
+      </Button>
+
+      <Button variant="contained" color="error" onClick={() => handleDelete(true)}>
+        Yes
+      </Button>
+    </Box>
+  </Box>
+</Dialog>
+
+
               <Dialog open={!!selectedCompany} onClose={handleClose} maxWidth="md" fullWidth>
                 <DialogTitle>
                   <Box display="flex" alignItems="center" justifyContent="space-between">

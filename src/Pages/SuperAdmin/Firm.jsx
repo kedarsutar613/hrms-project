@@ -444,14 +444,26 @@ const handleEdit = (firm) => {
 
                 <Grid item>
                   <label htmlFor="pincode" style={{ marginBottom: '8px', display: 'block' }}>Pincode</label>
-                  <TextField
-                    id="pincode"
-                    name="pincode"
-                    value={firmData.pincode}
-                    onChange={handleChange}
-                    variant="outlined"
-                    sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-                  />
+                 <TextField
+  id="pincode"
+  name="pincode"
+  value={firmData.pincode}
+  onChange={(e) => {
+    const value = e.target.value;
+
+    // Allow only numbers & max 6 digits
+    if (/^\d{0,6}$/.test(value)) {
+      handleChange(e);
+    }
+  }}
+  variant="outlined"
+  sx={{
+    width: "330px",
+    "& .MuiInputBase-root": { height: "40px" },
+    "& .MuiOutlinedInput-input": { padding: "8px" }
+  }}
+/>
+
                 </Grid>
 
                 <Grid item>
@@ -523,7 +535,7 @@ const handleEdit = (firm) => {
                         handleChange(e);
                       }
                     }}
-                    placeholder="Enter phone number"
+                    
                     variant="outlined"
                     sx={{
                       width: '330px',

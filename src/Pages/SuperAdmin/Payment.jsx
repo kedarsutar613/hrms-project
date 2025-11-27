@@ -162,19 +162,26 @@ export default function Payment() {
                     </Grid>
                     <Grid item xs={12} sm={6}>
                         <label style={{ marginBottom: 8, display: "block" }}>Amount</label>
-                        <TextField
+                       <TextField
+  name="amount"
+  value={paymentData.amount}
+  onChange={(e) => {
+    const value = e.target.value;
 
-                            name="amount"
-                            value={paymentData.amount}
-                            onChange={handleChange}
-                            fullWidth
-                            InputLabelProps={{ shrink: true }}
-                            sx={{
-                                "& .MuiInputBase-root": { height: "40px" },
-                                "& .MuiOutlinedInput-input": { padding: "8px" },
-                            }}
-                        />
-                    </Grid>
+    // Allow only digits (no letters, no special chars, no "-")
+    if (/^\d*$/.test(value)) {
+      handleChange(e); // call your existing function
+    }
+  }}
+  fullWidth
+  InputLabelProps={{ shrink: true }}
+  sx={{
+    "& .MuiInputBase-root": { height: "40px" },
+    "& .MuiOutlinedInput-input": { padding: "8px" },
+  }}
+/>
+
+                              </Grid>
 
                     {/* Date */}
                     <Grid item xs={12} sm={6}>

@@ -11,15 +11,14 @@ export class CompanyService extends BaseService {
   }
 
 
-
-    addCompany = async (companyData) => {
-    // Axios will automatically set the Content-Type to multipart/form-data
-    // when you pass a FormData object.
+  addCompany = async (companyData) => {
     return axios.post(`${this.resourceUrl}/companies`, companyData, {
-      headers: this.getAuthHeaders(), // Use a helper to get auth headers if needed
+      headers: {
+        ...this.getAuthHeaders(),
+        "Content-Type": "multipart/form-data",
+      },
     });
-  };
-   
+  };
 getCompanies = async () => {
     return this.callApi(
       `${this.resourceUrl}/companies`,
@@ -39,7 +38,10 @@ getCompanies = async () => {
 
   updateCompany = async (id, companyData) => {
     return axios.put(`${this.resourceUrl}/companies/${id}`, companyData, {
-      headers: this.getAuthHeaders(), // Use a helper to get auth headers if needed
+      headers: {
+        ...this.getAuthHeaders(),
+        "Content-Type": "multipart/form-data",
+      },
     });
   };
 

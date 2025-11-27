@@ -58,7 +58,7 @@ const initialCompanyData = {
   tan: "",
   registrationYear: "",
   registrationNo: "",
-  countryCodePhoneNo: "",
+ 
   email: "",
   website: "",
   logo: "",
@@ -100,7 +100,7 @@ const initialCompanyData = {
   authPersonTownCityDistrict: "",
   authPersonPincode: "",
   authPersonState: "",
-  authPersonCountryCodePhone: "",
+
   gstin: "",
   typeOfDeductor: "",
   tdsCircle: "",
@@ -111,13 +111,20 @@ const initialCompanyData = {
   branchOrDivision: "",
   principleEmployerName: "",
   principleEmployerAddress: "",
-  authPersonCountryCode: "",
+
   authPersonPhone: "",
   authPersonEmail: "",
   authPersonPAN: "",
   countryCode: "",
   phone: "",
    documentUpload: null,
+
+     bankName: "",
+  accountNumber: "",
+  labourId: "",
+  branch: "",
+  employerName: "",
+  address: "",
 };
 
 
@@ -229,56 +236,44 @@ const CompanyManagement = () => {
 
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
+  companyData.authPersonCountryCodePhone = undefined;
+  const formData = new FormData();
 
-    const formData = new FormData();
-
-    for (const key in companyData) {
-      if (companyData[key]) {
-        formData.append(key, companyData[key]);
-      }
+  // FIXED HERE
+  for (const key in companyData) {
+    if (companyData[key] !== undefined && companyData[key] !== null) {
+      formData.append(key, companyData[key]);
     }
+  }
 
-    formData.append('countryCodePhoneNo', `${companyData.countryCode || ""}${companyData.phone || ""}`);
-    formData.append('authPersonCountryCodePhone', `${companyData.authPersonCountryCode || ""}${companyData.authPersonPhone || ""}`);
+  formData.append(
+    "countryCodePhoneNo",
+    `${companyData.countryCode || ""}${companyData.phone || ""}`
+  );
 
-    console.log("Payload before submit:", formData);
+  formData.append(
+    "authPersonCountryCodePhone",
+    `${companyData.authPersonCountryCode || ""}${companyData.authPersonPhone || ""}`
+  );
 
+  console.log("Payload before submit:");
+  for (let pair of formData.entries()) {
+    console.log(pair[0], pair[1]);
+  }
 
-    if (companyData.pan && !validatePAN(companyData.pan)) {
-      toast.error("Please enter a valid PAN number (Format: AAAAA0000A)");
-      return;
+  try {
+    if (editId) {
+      await companyService.updateCompany(editId, formData);
+      toast.success("Company updated successfully!");
+    } else {
+      await companyService.addCompany(formData);
+      toast.success("Company added successfully!");
     }
-
-    // Validate Authorized Person PAN if exists
-    if (companyData.authPersonPAN && !validatePAN(companyData.authPersonPAN)) {
-      toast.error("Please enter a valid Authorized Person PAN number");
-      return;
-    }
-
-    console.log("Submitting Company Data:", companyData);
-
-    try {
-      if (editId) {
-        console.log("Updating company with ID:", editId);
-        console.log("Update payload:", formData);
-        await companyService.updateCompany(editId, formData);
-        toast.success("Company updated successfully!");
-      } else {
-        console.log("Adding new company");
-        console.log("Add payload:", formData);
-        await companyService.addCompany(formData); // Fixed method name
-        toast.success("Company added successfully!");
-      }
-      // ... rest of your code
-    } catch (err) {
-      console.error("Full error object:", err);
-      console.error("Error response:", err.response);
-      toast.error(err.response?.data?.message || "Failed to save company");
-    }
-  };
-
-
+  } catch (err) {
+    toast.error(err.response?.data?.message || "Failed to save company");
+  }
+};
 const handleEdit = (company) => {
   const formatDate = (d) => (d ? String(d).split("T")[0] : "");
 
@@ -298,8 +293,7 @@ const handleEdit = (company) => {
     state: company.state || "",
     typeOfCompany: company.typeOfCompany || "",
 
-    // Contact
-    countryCodePhoneNo: company.countryCodePhoneNo || "",
+  
     phone: company.phone || "",
     email: company.email || "",
     website: company.website || "",
@@ -338,7 +332,7 @@ const handleEdit = (company) => {
     authPersonTownCityDistrict: company.authPersonTownCityDistrict || "",
     authPersonPincode: company.authPersonPincode || "",
     authPersonState: company.authPersonState || "",
-    authPersonCountryCodePhone: company.authPersonCountryCodePhone || "",
+    // ❌ REMOVED authPersonCountryCodePhone
     authPersonEmail: company.authPersonEmail || "",
     authPersonPAN: company.authPersonPAN || "",
 
@@ -1999,7 +1993,7 @@ if (view === "list") {
         <form
         onSubmit={(e) => {
     if (activeStep === steps.length - 1) {
-      handleSubmit(e); // 👈 pass event correctly
+      handleSubmit(e); 
     } else {
       e.preventDefault(); // 👈 prevent default only for Next button
       handleNext();
