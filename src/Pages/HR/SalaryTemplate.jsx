@@ -92,31 +92,31 @@ function SalaryTemplate() {
   const exampleTotal =
     exampleBasic + exampleComponents.reduce((sum, comp) => sum + (comp.type?.toLowerCase() === 'deduction' ? -comp.value : comp.value), 0);
 
-   // Suggestion calculation
-   const basicBasedComponents = items.filter(
-     (item) =>
-       item.status === "Active" &&
-       item.componentName?.toLowerCase() !== "basic" &&
-       item.basedOn?.toLowerCase() === "basic"
-   );
- 
-   const currentBasicBasedNetPercentage = basicBasedComponents.reduce((sum, comp) => {
-     const percentage = parseFloat(comp.percentage) || 0;
-     return sum + (comp.componentType?.toLowerCase() === 'deduction' ? -percentage : percentage);
-   }, 0);
- 
-   const grossBasedComponents = items.filter(
-     (item) =>
-       item.status === "Active" &&
-       item.componentName?.toLowerCase() !== "basic" &&
-       item.basedOn?.toLowerCase() === "gross"
-   );
- 
-   const currentGrossBasedNetPercentage = grossBasedComponents.reduce((sum, comp) => {
-     const percentage = parseFloat(comp.percentage) || 0;
-     return sum + (comp.componentType?.toLowerCase() === 'deduction' ? -percentage : percentage);
-   }, 0);
-   const suggestedGrossNetPercentage = 100 - basicPercentage * (1 + currentBasicBasedNetPercentage / 100);
+  // Suggestion calculation
+  const basicBasedComponents = items.filter(
+    (item) =>
+      item.status === "Active" &&
+      item.componentName?.toLowerCase() !== "basic" &&
+      item.basedOn?.toLowerCase() === "basic"
+  );
+
+  const currentBasicBasedNetPercentage = basicBasedComponents.reduce((sum, comp) => {
+    const percentage = parseFloat(comp.percentage) || 0;
+    return sum + (comp.componentType?.toLowerCase() === 'deduction' ? -percentage : percentage);
+  }, 0);
+
+  const grossBasedComponents = items.filter(
+    (item) =>
+      item.status === "Active" &&
+      item.componentName?.toLowerCase() !== "basic" &&
+      item.basedOn?.toLowerCase() === "gross"
+  );
+
+  const currentGrossBasedNetPercentage = grossBasedComponents.reduce((sum, comp) => {
+    const percentage = parseFloat(comp.percentage) || 0;
+    return sum + (comp.componentType?.toLowerCase() === 'deduction' ? -percentage : percentage);
+  }, 0);
+  const suggestedGrossNetPercentage = 100 - basicPercentage * (1 + currentBasicBasedNetPercentage / 100);
 
   const fetchSalary = async () => {
     try {
@@ -173,38 +173,38 @@ function SalaryTemplate() {
     }
   };
 
-const handleChange = (e) => {
-  const { name, value } = e.target;
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-  // ---------- VALIDATION: BASIC PERCENTAGE ----------
-  if (name === "basicPercentage") {
-    const regex = /^\d{0,3}(\.\d{0,2})?$/; 
-    // allows: 0–999 and optional .xx
+    // ---------- VALIDATION: BASIC PERCENTAGE ----------
+    if (name === "basicPercentage") {
+      const regex = /^\d{0,3}(\.\d{0,2})?$/;
+      // allows: 0–999 and optional .xx
 
-    if (value === "" || regex.test(value)) {
-      setFormData((prev) => ({ ...prev, basicPercentage: value }));
+      if (value === "" || regex.test(value)) {
+        setFormData((prev) => ({ ...prev, basicPercentage: value }));
+      }
+      return; // stop further logic for this field
     }
-    return; // stop further logic for this field
-  }
 
-  // -------------- NORMAL UPDATE ----------------
-  setFormData((prev) => ({ ...prev, [name]: value }));
+    // -------------- NORMAL UPDATE ----------------
+    setFormData((prev) => ({ ...prev, [name]: value }));
 
-  // -------------- IF TOTAL GROSS CHANGE THEN RECALCULATE --------------
-  if (name === "totalGross") {
-    const total = parseFloat(value) || 0;
+    // -------------- IF TOTAL GROSS CHANGE THEN RECALCULATE --------------
+    if (name === "totalGross") {
+      const total = parseFloat(value) || 0;
 
-    const updatedItems = items.map((item) => {
-      const percentage = parseFloat(item.percentageOfGross) || 0;
-      return {
-        ...item,
-        fixedValue: (total * percentage / 100).toFixed(2)
-      };
-    });
+      const updatedItems = items.map((item) => {
+        const percentage = parseFloat(item.percentageOfGross) || 0;
+        return {
+          ...item,
+          fixedValue: (total * percentage / 100).toFixed(2)
+        };
+      });
 
-    setItems(updatedItems);
-  }
-};
+      setItems(updatedItems);
+    }
+  };
 
   const handleCheckboxChange = (e) => {
     const { checked } = e.target;
@@ -265,12 +265,25 @@ const handleChange = (e) => {
         status: formData.status,
         components: items
           .filter(
-            (item) => {
-              const isPartOfTemplate = item.percentage !== undefined && item.percentage !== null && item.percentage !== "";
-              return isPartOfTemplate &&
-                item.componentId &&
-                item.componentName?.toLowerCase() !== "basic";
-            }
+           (item) => {
+  const hasPercentage =
+    item.percentage !== undefined &&
+    item.percentage !== null &&
+    item.percentage !== "";
+
+  const hasFixed =
+    item.fixedAmount !== undefined &&
+    item.fixedAmount !== null &&
+    item.fixedAmount !== "";
+
+  const isPartOfTemplate = hasPercentage || hasFixed;   // ⭐ NEW FIX
+
+  return (
+    isPartOfTemplate &&
+    item.componentId &&
+    item.componentName?.toLowerCase() !== "basic"
+  );
+}
           )
           .map((item) => ({
             component: item.componentId,
@@ -280,12 +293,13 @@ const handleChange = (e) => {
               item.basicPercentage ||
               0
             ),
+             fixedAmount: Number(item.fixedAmount || 0),
             basedOn:
               item.basedOn?.toLowerCase() === "gross"
                 ? "Gross"
                 : item.basedOn?.toLowerCase() === "basic"
                   ? "Basic"
-                  : "Gross", // default fallback
+                  : "Gross", 
           })),
 
       };
@@ -440,7 +454,7 @@ const handleChange = (e) => {
   }));
 
   return (
-    <Box sx={{ maxWidth: 1150, mx: "auto",mt:-1,ml:-1}}>
+    <Box sx={{ maxWidth: 1150, mx: "auto", mt: -1, ml: -1 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}  >
         <Typography variant="h4" fontWeight="bold">
           {editId ? " Salary Template" : "Salary Template"}
@@ -539,10 +553,34 @@ const handleChange = (e) => {
                   />
                 </Grid>
 
+                <Grid item>
+                  <label style={{ marginBottom: "8px", display: "block" }}>
+                    Status <span style={{ color: "red" }}>*</span>
+                  </label>
+
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={formData.status === "Active"}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            status: e.target.checked ? "Active" : "Inactive",
+                          })
+                        }
+                      />
+                    }
+                    label={formData.status === "Active" ? "Active" : "Inactive"}
+                  />
+                </Grid>
+
+
+
 
 
                 <Grid item xs={12}> <TableContainer> <Table>
-                  <TableHead> <TableRow> <TableCell>Component</TableCell> <TableCell>Based On</TableCell> <TableCell>Percentage</TableCell>
+                  <TableHead> <TableRow> <TableCell>Component</TableCell> <TableCell>Based On</TableCell>  <TableCell>Selct Value</TableCell> <TableCell>Percentage</TableCell>
+                   
                     {/* <TableCell>Fixed Amount</TableCell>  */}
                   </TableRow> </TableHead>
                   <TableBody>
@@ -584,32 +622,50 @@ const handleChange = (e) => {
                             </TextField>
                           </TableCell>
 
-                          <TableCell>
-                            <TextField
-                              type="number"
-                              value={item.percentage || ""}
-                              onChange={(e) =>
-                                handleItemChange(index, "percentage", e.target.value)
-                              }
-                              variant="outlined"
-                              size="small"
-                              InputProps={{
-                                endAdornment: <InputAdornment position="end">%</InputAdornment>,
-                              }}
-                            />
-                          </TableCell>
+                       <TableCell>
+  <TextField
+    select
+    value={item.based || ""}
+    onChange={(e) => handleItemChange(index, "based", e.target.value)}
+    variant="outlined"
+    size="small"
+    sx={{ minWidth: 130 }}
+  >
+    <MenuItem value="">Select</MenuItem>
+    <MenuItem value="fixedValue">Fixed Value</MenuItem>
+    <MenuItem value="percentage">Percentage</MenuItem>
+  </TextField>
+</TableCell>
+<TableCell>
+  <Box sx={{ width: 130 }}>
+    {item.based === "fixedValue" ? (
+      <TextField
+        type="number"
+        fullWidth
+        size="small"
+        value={item.fixedAmount ?? ""}
+        onChange={(e) => handleItemChange(index, "fixedAmount", e.target.value)}
+        placeholder="Fixed Amount"
+      />
+    ) : (
+      <TextField
+        type="number"
+        fullWidth
+        size="small"
+        value={item.percentage ?? ""}
+        onChange={(e) => handleItemChange(index, "percentage", e.target.value)}
+        placeholder="Percentage"
+        InputProps={{
+          endAdornment: <InputAdornment position="end">%</InputAdornment>,
+        }}
+      />
+    )}
+  </Box>
+</TableCell>
 
-                          {/* <TableCell>
-          <TextField
-            type="number"
-            value={item.fixedValue || ""}
-            onChange={(e) =>
-              handleItemChange(index, "fixedValue", e.target.value)
-            }
-            variant="outlined"
-            size="small"
-          />
-        </TableCell> */}
+
+                          
+
                         </TableRow>
                       ) : null
                     )}
@@ -619,70 +675,7 @@ const handleChange = (e) => {
                 {/* Effective Date */}
                 <Grid container spacing={3}>
 
-                  {/* Effective From */}
-                  {/* <Grid item xs={12} sm={6}>
-                <label style={{ marginBottom: "8px", display: "block" }}>Effective From</label>
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DatePicker
-                    value={formData.templateDate ? dayjs(formData.templateDate) : null}
-                    onChange={(newValue) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        templateDate: newValue ? dayjs(newValue).format("YYYY-MM-DD") : "",
-
-                      }))
-                    }
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-                        required
-                      />
-                    )}
-                  />
-                </LocalizationProvider>
-              </Grid> */}
-                  {/* <Grid item xs={12} sm={6}>
-                <label style={{ marginBottom: "8px", display: "block" }}>Effective To</label>
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DatePicker
-                    value={formData.effectiveTo ? dayjs(formData.effectiveTo) : null} // use a separate field
-                    onChange={(newValue) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        effectiveTo: newValue ? dayjs(newValue).format("YYYY-MM-DD") : "", // update separate field
-                      }))
-                    }
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        sx={{
-                          width: '330px',
-                          '& .MuiInputBase-root': { height: '40px' },
-                          '& .MuiOutlinedInput-input': { padding: '8px' },
-                        }}
-                        required
-                      />
-                    )}
-                  />
-                </LocalizationProvider>
-              </Grid> */}
-
-
-
-                  {/* Status Checkbox */}
-                  {/* <Grid item xs={12} sm={6} sx={{ display: "flex", alignItems: "center" }}>
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={formData.status === "Active"}
-                          onChange={handleCheckboxChange}
-                          name="status"
-                        />
-                      }
-                      label="Active"
-                    />
-                  </Grid> */}
+            
 
                   {/* Submit Button */}
                   <Grid mt={2} ml={120}>
@@ -700,7 +693,7 @@ const handleChange = (e) => {
                 </Grid>
               </Grid>
             </Grid>
-            <Grid item xs={12} md={4} mt={-70} ml={90}>
+            <Grid item xs={12} md={4} mt={-63} ml={95}>
               <Card variant="outlined" sx={{ backgroundColor: '#f5f5f5' }}>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>Calculation Example</Typography>
@@ -751,7 +744,7 @@ const handleChange = (e) => {
 
 
         </form >
-         <DialogTitle mt={-2}>All Salary Templates</DialogTitle>
+        <DialogTitle mt={-2}>All Salary Templates</DialogTitle>
 
         <DialogContent dividers>
           <div style={{ height: 350, width: "100%" }}>

@@ -80,6 +80,26 @@ function Configuration() {
   const [advanceReporting, setAdvanceReporting] = useState(false);
 
   const [timesheetDepts, setTimesheetDepts] = useState([]);
+  const [pfFields, setPfFields] = useState({
+    establishmentCode: "",
+    regionCode: "",
+    officeCode: "",
+    estId: "",
+    pfContributionPercentage: "",
+    employeePensionContribution: "",
+    employerPensionContribution: "",
+    account2: "",
+    account10: "",
+    account21: "",
+    account22: "",
+    retirementAge: "",
+    pensionSalaryLimit: "",
+    pfSalaryLimit: "",
+    groupNumber: "",
+    employeeESICContribution: "",
+    employerESICContribution: "",
+    esicSalaryLimit: ""
+  });
 
   const daysOfWeek = [
     "Monday",
@@ -99,7 +119,7 @@ function Configuration() {
     );
   };
 
-  // ✅ Handle "All Days" checkbox
+
   const handleSelectAll = (event) => {
     if (event.target.checked) {
       setSelectedDays(daysOfWeek);
@@ -108,62 +128,94 @@ function Configuration() {
     }
   };
 
-  const fetchconfigurations = async () => {
-    try {
-      const response = await service.getconfigurations();
-      console.log("✅ Data fetched:", response);
+const fetchconfigurations = async () => {
+  try {
+    const response = await service.getconfigurations();
+    console.log("✅ Data fetched:", response);
 
-      // Safely handle data structure
-      const data = response?.data?.data || response?.data || {};
+    const data = response?.data?.data || response?.data || {};
 
-      // ✅ Update PF, ESIC, MLWF table
-      const updatedItems = [
-        {
-          name: "PF",
-          value: data.pf ?? "",
-          addToCTC: data.pfAddToCTC ?? false,
-        },
-        {
-          name: "ESIC",
-          value: data.esic ?? "",
-          addToCTC: data.esicAddToCTC ?? false,
-        },
-        {
-          name: "MLWF",
-          value: data.mlwf ?? "",
-          addToCTC: data.mlwfAddToCTC ?? false,
-        },
-      ];
-      setConfigItems(updatedItems);
+    // ✅ Update PF / ESIC / MLWF table
+    const updatedItems = [
+      {
+        name: "PF",
+        value: data.pf ?? "",
+        addToCTC: data.pfAddToCTC ?? false,
+      },
+      {
+        name: "ESIC",
+        value: data.esic ?? "",
+        addToCTC: data.esicAddToCTC ?? false,
+      },
+      {
+        name: "MLWF",
+        value: data.mlwf ?? "",
+        addToCTC: data.mlwfAddToCTC ?? false,
+      },
+    ];
+    setConfigItems(updatedItems);
 
-      // ✅ OT fields
-      setOtApplicable(data.ot ?? false);
-      setBasedOn(data.otBasedOn ?? "");
+    // ✅ OT fields
+    setOtApplicable(data.ot ?? false);
+    setBasedOn(data.otBasedOn ?? "");
 
-      // ✅ Working days and week selection
-      setDaysInMonth(data.payrollDaysInMonth ?? "");
-      setSelectedDays(data.workWeek || []); // default selected weekdays
+    // ✅ Working days & week
+    setDaysInMonth(data.payrollDaysInMonth ?? "");
+    setSelectedDays(data.workWeek || []);
 
-      // ✅ Claim approvers (department → designation → employee)
-      if (data.approvers && data.approvers.length > 0) {
-        const claim = data.approvers[0];
-        setSelectedDepartment(claim.department || "");
-        setSelectedDesignation(claim.designation || "");
-        setSelectedEmployee(claim.employee || "");
-      }
+    // ***********************
+    //  APPROVER DEFAULTS FIX
+    // ***********************
 
-      // ✅ Leave approvers (second approver)
-      if (data.approvers && data.approvers.length > 1) {
-        const leave = data.approvers[1];
-        setLeaveDepartment(leave.department || "");
-        setLeaveDesignation(leave.designation || "");
-        setLeaveEmployee(leave.employee || "");
-      }
-
-    } catch (err) {
-      console.error("❌ Error fetching configurations:", err);
+    const leaveData = data.approvers?.find(a => a.requestType === "Leave");
+    if (leaveData) {
+      setLeaveEmployee(leaveData.approverIds || []);
+      setLeaveReporting(leaveData.isReportingPerson || false);
     }
-  };
+
+    const claimData = data.approvers?.find(a => a.requestType === "Claim");
+    if (claimData) {
+      setSelectedEmployee(claimData.approverIds || []);
+      setClaimReporting(claimData.isReportingPerson || false);
+    }
+
+    const advanceData = data.approvers?.find(a => a.requestType === "Advance");
+    if (advanceData) {
+      setAdvanceEmployee(advanceData.approverIds || []);
+      setAdvanceReporting(advanceData.isReportingPerson || false);
+    }
+
+    // ****************************
+    //   PF & ESIC FIELDS DEFAULTS
+    // ****************************
+    setPfFields({
+      establishmentCode: data.establishmentCode || "",
+      regionCode: data.regionCode || "",
+      officeCode: data.officeCode || "",
+      estId: data.estId || "",
+      pfContributionPercentage: data.pfContributionPercentage || "",
+      employeePensionContribution: data.employeePensionContribution || "",
+      employerPensionContribution: data.employerPensionContribution || "",
+      account2: data.account2 || "",
+      account10: data.account10 || "",
+      account21: data.account21 || "",
+      account22: data.account22 || "",
+      retirementAge: data.retirementAge || "",
+      pensionSalaryLimit: data.pensionSalaryLimit || "",
+      pfSalaryLimit: data.pfSalaryLimit || "",
+      groupNumber: data.groupNumber || "",
+      employeeESICContribution: data.employeeESICContribution || "",
+      employerESICContribution: data.employerESICContribution || "",
+      esicSalaryLimit: data.esicSalaryLimit || ""
+    });
+
+    // Timesheet departments
+    setTimesheetDepts(data.timesheetMandatoryForDepts || []);
+
+  } catch (err) {
+    console.error("❌ Error fetching configurations:", err);
+  }
+};
 
   const fetchDepartments = async () => {
     try {
@@ -194,9 +246,9 @@ function Configuration() {
   };
 
   // ✅ Fetch employees (shared by Claim & Leave sections)
-  const fetchEmployeesByDesignation = async (designationId, isLeave = false) => {
+  const fetchEmployeesByDesignation = async ( isLeave = false) => {
     try {
-      const res = await employeeService.getEmployeesByDesignation(designationId);
+      const res = await employeeService.getEmploye();
       console.log("✅ Employees fetched:", res);
 
       const data = res?.data;
@@ -272,6 +324,27 @@ function Configuration() {
       payrollDaysInMonth: Number(daysInMonth || 0),
 
       timesheetMandatoryForDepts: timesheetDepts,
+
+
+      establishmentCode: pfFields.establishmentCode,
+      regionCode: pfFields.regionCode,
+      officeCode: pfFields.officeCode,
+      estId: pfFields.estId,
+      pfContributionPercentage: Number(pfFields.pfContributionPercentage),
+      employeePensionContribution: Number(pfFields.employeePensionContribution),
+      employerPensionContribution: Number(pfFields.employerPensionContribution),
+      account2: Number(pfFields.account2),
+      account10: Number(pfFields.account10),
+      account21: Number(pfFields.account21),
+      account22: Number(pfFields.account22),
+      retirementAge: Number(pfFields.retirementAge),
+      pensionSalaryLimit: Number(pfFields.pensionSalaryLimit),
+      pfSalaryLimit: Number(pfFields.pfSalaryLimit),
+      groupNumber: pfFields.groupNumber,
+      employeeESICContribution: Number(pfFields.employeeESICContribution),
+      employerESICContribution: Number(pfFields.employerESICContribution),
+      esicSalaryLimit: Number(pfFields.esicSalaryLimit),
+
     };
 
 
@@ -293,6 +366,7 @@ function Configuration() {
     "Working Days & Weekdays",
     "General",
     "Advanvce",
+    "Salary EMP",
   ];
 
   return (
@@ -400,44 +474,40 @@ function Configuration() {
                 ))}
               </TextField>
 
-              {/* Employee */}
-              <Box
-                sx={{
-                  width: 300,
-                  border: "1px solid #ccc",
-                  borderRadius: 2,
-                  p: 2,
-                  maxHeight: 200,
-                  overflowY: "auto",
-                }}
-              >
-                <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
+       <Box
+  sx={{
+    width: 300,
+    border: "1px solid #ccc",
+    borderRadius: 2,
+    p: 2,
+    maxHeight: 200,
+    overflowY: "auto",
+  }}
+>
+  <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
+{employees.map((emp) => (
+  <FormControlLabel
+    key={emp._id}
+    control={ 
+      // USE THIS ▼
+      <Checkbox
+        checked={selectedEmployee.includes(emp._id)}
+        onChange={() => {
+          if (selectedEmployee.includes(emp._id)) {
+            setSelectedEmployee(selectedEmployee.filter(id => id !== emp._id));
+          } else {
+            setSelectedEmployee([...selectedEmployee, emp._id]);
+          }
+        }}
+      />
+    }
+    label={emp.name}
+    sx={{ display: "block" }}
+  />
+))}
 
-                {employees.map((emp) => (
-                  <FormControlLabel
-                    key={emp._id}
-                    control={
-                      <Checkbox
-                        checked={selectedEmployee.includes(emp._id)}
-                        onChange={() => {
-                          if (selectedEmployee.includes(emp._id)) {
-                            setSelectedEmployee(
-                              selectedEmployee.filter((id) => id !== emp._id)
-                            );
-                          } else {
-                            setSelectedEmployee([...selectedEmployee, emp._id]);
-                          }
-                        }}
-                      />
-                    }
-                    label={emp.name}
-                    sx={{ display: "block" }}
-                  />
+</Box>
 
-                ))}
-
-
-              </Box>
               <FormControlLabel
                 control={
                   <Checkbox
@@ -510,41 +580,41 @@ function Configuration() {
                 ))}
               </TextField>
 
-              {/* Employee */}
-              <Box
-                sx={{
-                  width: 300,
-                  border: "1px solid #ccc",
-                  borderRadius: 2,
-                  p: 2,
-                  maxHeight: 200,
-                  overflowY: "auto",
-                }}
-              >
-                <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
+      <Box
+  sx={{
+    width: 300,
+    border: "1px solid #ccc",
+    borderRadius: 2,
+    p: 2,
+    maxHeight: 200,
+    overflowY: "auto",
+  }}
+>
+  <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
 
-                {leaveEmployees.map((emp) => (
-                  <FormControlLabel
-                    key={emp._id}
-                    control={
-                      <Checkbox
-                        checked={leaveEmployee.includes(emp._id)}
-                        onChange={() => {
-                          if (leaveEmployee.includes(emp._id)) {
-                            setLeaveEmployee(
-                              leaveEmployee.filter((id) => id !== emp._id)
-                            );
-                          } else {
-                            setLeaveEmployee([...leaveEmployee, emp._id]);
-                          }
-                        }}
-                      />
-                    }
-                    label={emp.name}
-                    sx={{ display: "block" }}
-                  />
-                ))}
-              </Box>
+ {leaveEmployees.map((emp) => (
+  <FormControlLabel
+    key={emp._id}
+    control={
+      // USE THIS ▼
+      <Checkbox
+        checked={leaveEmployee.includes(emp._id)}
+        onChange={() => {
+          if (leaveEmployee.includes(emp._id)) {
+            setLeaveEmployee(leaveEmployee.filter(id => id !== emp._id));
+          } else {
+            setLeaveEmployee([...leaveEmployee, emp._id]);
+          }
+        }}
+      />
+    }
+    label={emp.name}
+    sx={{ display: "block" }}
+  />
+))}
+
+</Box>
+
               <FormControlLabel
                 control={
                   <Checkbox
@@ -625,7 +695,7 @@ function Configuration() {
           </>
         )}
 
-        
+
         {activeStep === 4 && (
           <>
             <FormControlLabel
@@ -748,42 +818,41 @@ function Configuration() {
                   </MenuItem>
                 ))}
               </TextField>
+               <Box
+  sx={{
+    width: 300,
+    border: "1px solid #ccc",
+    borderRadius: 2,
+    p: 2,
+    maxHeight: 200,
+    overflowY: "auto",
+  }}
+>
+  <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
 
-              {/* Employee */}
-              <Box
-                sx={{
-                  width: 300,
-                  border: "1px solid #ccc",
-                  borderRadius: 2,
-                  p: 2,
-                  maxHeight: 200,
-                  overflowY: "auto",
-                }}
-              >
-                <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
+  {employees.map((emp) => (
+    <FormControlLabel
+      key={emp._id}
+      control={
+        <Checkbox
+          checked={selectedEmployee.includes(emp._id)}
+          onChange={() => {
+            if (selectedEmployee.includes(emp._id)) {
+              setSelectedEmployee(
+                selectedEmployee.filter((id) => id !== emp._id)
+              );
+            } else {
+              setSelectedEmployee([...selectedEmployee, emp._id]);
+            }
+          }}
+        />
+      }
+      label={emp.name}
+      sx={{ display: "block" }}
+    />
+  ))}
+</Box>
 
-                {leaveEmployees.map((emp) => (
-                  <FormControlLabel
-                    key={emp._id}
-                    control={
-                      <Checkbox
-                        checked={leaveEmployee.includes(emp._id)}
-                        onChange={() => {
-                          if (leaveEmployee.includes(emp._id)) {
-                            setLeaveEmployee(
-                              leaveEmployee.filter((id) => id !== emp._id)
-                            );
-                          } else {
-                            setLeaveEmployee([...leaveEmployee, emp._id]);
-                          }
-                        }}
-                      />
-                    }
-                    label={emp.name}
-                    sx={{ display: "block" }}
-                  />
-                ))}
-              </Box>
               <FormControlLabel
                 control={
                   <Checkbox
@@ -793,8 +862,228 @@ function Configuration() {
                 }
                 label="Is Reporting Person"
               />
+              <Button sx={{ ml: 110 }} onClick={() => setActiveStep(4)}>Back</Button>
+              <Button variant="contained" onClick={() => setActiveStep()} sx={{ mr: 2 }}>
+                Next
+              </Button>
+
+            </Box>
 
 
+          </>
+        )}
+
+        {activeStep === 6 && (
+          <>
+            <Typography sx={{ mb: 2, fontWeight: 600 }}>
+              PF & ESIC Information
+            </Typography>
+
+            <Box display="flex" gap={2} flexWrap="wrap">
+              <TextField
+                size="small"
+                label="Establishment Code"
+                value={pfFields.establishmentCode}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, establishmentCode: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                label="Region Code"
+                value={pfFields.regionCode}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, regionCode: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                label="Office Code"
+                value={pfFields.officeCode}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, officeCode: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                label="Est ID"
+                value={pfFields.estId}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, estId: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="PF Contribution %"
+                value={pfFields.pfContributionPercentage}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, pfContributionPercentage: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="Employee Pension Contribution %"
+                value={pfFields.employeePensionContribution}
+                onChange={(e) =>
+                  setPfFields({
+                    ...pfFields,
+                    employeePensionContribution: e.target.value,
+                  })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="Employer Pension Contribution %"
+                value={pfFields.employerPensionContribution}
+                onChange={(e) =>
+                  setPfFields({
+                    ...pfFields,
+                    employerPensionContribution: e.target.value,
+                  })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="Account 2"
+                value={pfFields.account2}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, account2: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="Account 10"
+                value={pfFields.account10}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, account10: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="Account 21"
+                value={pfFields.account21}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, account21: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="Account 22"
+                value={pfFields.account22}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, account22: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="Retirement Age"
+                value={pfFields.retirementAge}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, retirementAge: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="Pension Salary Limit"
+                value={pfFields.pensionSalaryLimit}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, pensionSalaryLimit: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="PF Salary Limit"
+                value={pfFields.pfSalaryLimit}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, pfSalaryLimit: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                label="Group Number"
+                value={pfFields.groupNumber}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, groupNumber: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="Employee ESIC Contribution %"
+                value={pfFields.employeeESICContribution}
+                onChange={(e) =>
+                  setPfFields({
+                    ...pfFields,
+                    employeeESICContribution: e.target.value,
+                  })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="Employer ESIC Contribution %"
+                value={pfFields.employerESICContribution}
+                onChange={(e) =>
+                  setPfFields({
+                    ...pfFields,
+                    employerESICContribution: e.target.value,
+                  })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                type="number"
+                label="ESIC Salary Limit"
+                value={pfFields.esicSalaryLimit}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, esicSalaryLimit: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
             </Box>
 
             <Box mt={2}>
@@ -806,6 +1095,9 @@ function Configuration() {
             </Box>
           </>
         )}
+
+
+
       </Box>
 
       <ToastContainer position="top-right" autoClose={3000} />

@@ -50,14 +50,14 @@ const Departments = () => {
 
   useEffect(() => {
     fetchDepartments();
-    
+
   }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setDepartmentData((prev) => ({ ...prev, [name]: value }));
   };
-  // Handle checkbox change
+  
   const handleCheckboxChange = (e) => {
     const { name, checked } = e.target;
     setFormData((prev) => ({ ...prev, [name]: checked }));
@@ -67,13 +67,12 @@ const Departments = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validate required fields
+    
     if (!departmentData.name) {
       toast.error("Please enter department name");
       return;
     }
 
-    // Prepare data with proper types
     const payload = {
       name: departmentData.name,
       departmentId: departmentData.departmentId || "",
@@ -124,13 +123,13 @@ const Departments = () => {
       }
     } catch (err) {
       console.error("Error fetching departments:", err);
-      
+
       setDepartments([]);
     }
   };
   // Handle Edit click
   const handleEdit = (department) => {
-    // Populate the form with selected department data
+   
     setDepartmentData({
       name: department.name || "",
       departmentId: department.departmentId || "",
@@ -140,9 +139,9 @@ const Departments = () => {
     // Set the ID for editing
     setEditId(department._id);
 
-    // Close any open dialog (if you are showing the table in a modal)
-    setOpenListModal(false);   // <-- Close the modal/list
-    setSelectedDepartment(null); // <-- Close details dialog if open
+   
+    setOpenListModal(false);  
+    setSelectedDepartment(null); 
 
     // Switch view to form
     setView("form");
@@ -151,23 +150,23 @@ const Departments = () => {
   const handleDelete = async (_id) => {
     if (!_id) return toast.error("Invalid ID");
 
-    // Confirm before deleting
+    
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this salary component?"
     );
     if (!confirmDelete) return;
 
     try {
-      // Delete API call
+     
       await departmentService.deleteDepartment(_id);
-
+       toast.success("Deleted successfully!");
       // Update local list after successful delete
       setSalaryList((prevList) => prevList.filter((item) => item._id !== _id));
 
       toast.success("Deleted successfully!");
     } catch (err) {
       console.error("Error deleting salary component:", err);
-     
+
     }
   };
 
@@ -177,59 +176,59 @@ const Departments = () => {
   };
 
   const columns = [
-  {
-    field: "name",
-    headerName: "Department Name",
-    flex: 1,
-    headerClassName: "header-style",
-  },
-  {
-    field: "departmentId",
-    headerName: "Department ID",
-    flex: 1,
-    headerClassName: "header-style",
-  },
-  {
-    field: "description",
-    headerName: "Description",
-    flex: 1,
-    headerClassName: "header-style",
-  },
-  
-  {
-    field: "actions",
-    headerName: "Actions",
-    flex: 1,
-    sortable: false,
-    renderCell: (params) => (
-      <>
-        <IconButton color="primary" onClick={() => handleEdit(params.row)}  sx={{
-                            border: "1px solid ",
-                            padding: "4px",
-                            borderRadius: "8px"
-                          }}>
-          <EditIcon />
-        </IconButton>
+    {
+      field: "name",
+      headerName: "Department Name",
+      flex: 1,
+      headerClassName: "header-style",
+    },
+    {
+      field: "departmentId",
+      headerName: "Department ID",
+      flex: 1,
+      headerClassName: "header-style",
+    },
+    {
+      field: "description",
+      headerName: "Description",
+      flex: 1,
+      headerClassName: "header-style",
+    },
 
-        <IconButton color="error" onClick={() => handleDelete(params.row?._id)}  sx={{
-                            border: "1px solid ",
-                            padding: "4px",
-                            borderRadius: "8px"
-                          }}>
-          <DeleteIcon />
-        </IconButton>
-      </>
-    ),
-    headerClassName: "header-style",
-  },
-];
+    {
+      field: "actions",
+      headerName: "Actions",
+      flex: 1,
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <IconButton color="primary" onClick={() => handleEdit(params.row)} sx={{
+            border: "1px solid ",
+            padding: "4px",
+            borderRadius: "8px"
+          }}>
+            <EditIcon />
+          </IconButton>
+
+          <IconButton color="error" onClick={() => handleDelete(params.row?._id)} sx={{
+            border: "1px solid ",
+            padding: "4px",
+            borderRadius: "8px"
+          }}>
+            <DeleteIcon />
+          </IconButton>
+        </>
+      ),
+      headerClassName: "header-style",
+    },
+  ];
 
 
 
 
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -1, mr: -4, ml: -4}}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -1, mr: -4, ml: -4 }}>
       {/* Header */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} mt={-3} >
         <Typography variant="h4" fontWeight="bold">
@@ -273,7 +272,7 @@ const Departments = () => {
 
             {/* Department ID */}
             <Grid item xs={12} sm={6}>
-              <Typography variant="body2" sx={{ mb: 1}}>
+              <Typography variant="body2" sx={{ mb: 1 }}>
                 Department ID<span style={{ color: 'red' }}>*</span>
               </Typography>
               <TextField
@@ -291,26 +290,26 @@ const Departments = () => {
               />
             </Grid>
 
-             <Grid item xs={12} sm={4}>
-            <Typography variant="body2" sx={{ mb: 1 }}>
-              Description
-            </Typography>
-            <TextField
-              fullWidth
-              name="description"
-              value={departmentData.description || ""}
-              onChange={handleChange}
-              variant="outlined"
-              multiline
-               sx={{
-                      width: '330px',
-                      '& .MuiInputBase-root': { height: '40px' },
-                      '& .MuiOutlinedInput-input': { padding: '8px' },
-                    }}
-            />
-          </Grid>
-          
-          
+            <Grid item xs={12} sm={4}>
+              <Typography variant="body2" sx={{ mb: 1 }}>
+                Description
+              </Typography>
+              <TextField
+                fullWidth
+                name="description"
+                value={departmentData.description || ""}
+                onChange={handleChange}
+                variant="outlined"
+                multiline
+                sx={{
+                  width: '330px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                }}
+              />
+            </Grid>
+
+
           </Grid>
 
           <Box display="flex" justifyContent="flex-end" mt={3}>
@@ -326,59 +325,59 @@ const Departments = () => {
         </form>
         <DialogTitle>All Departments</DialogTitle>
 
-  <DialogContent dividers>
-    <div style={{ height: 350, width: "100%" }}>
-      <DataGrid
-        rows={departments || []}
-        columns={columns}
-        getRowId={(row) => row._id}
-        pageSizeOptions={[5, 10, 20]}
-        disableRowSelectionOnClick
-        sx={{
-          "& .header-style": {
-            fontWeight: "bold",
-            fontSize: "18px",
-          },
-        }}
-      />
-    </div>
-  </DialogContent>
+        <DialogContent dividers>
+          <div style={{ height: 350, width: "100%" }}>
+            <DataGrid
+              rows={departments || []}
+              columns={columns}
+              getRowId={(row) => row._id}
+              pageSizeOptions={[5, 10, 20]}
+              disableRowSelectionOnClick
+              sx={{
+                "& .header-style": {
+                  fontWeight: "bold",
+                  fontSize: "18px",
+                },
+              }}
+            />
+          </div>
+        </DialogContent>
       </Paper>
 
 
 
-<Dialog
-  open={openListModal}
-  onClose={() => setOpenListModal(false)}
-  maxWidth="lg"
-  fullWidth
->
-  <DialogTitle>All Departments</DialogTitle>
+      <Dialog
+        open={openListModal}
+        onClose={() => setOpenListModal(false)}
+        maxWidth="lg"
+        fullWidth
+      >
+        <DialogTitle>All Departments</DialogTitle>
 
-  <DialogContent dividers>
-    <div style={{ height: 350, width: "100%" }}>
-      <DataGrid
-        rows={departments || []}
-        columns={columns}
-        getRowId={(row) => row._id}
-        pageSizeOptions={[5, 10, 20]}
-        disableRowSelectionOnClick
-        sx={{
-          "& .header-style": {
-            fontWeight: "bold",
-            fontSize: "18px",
-          },
-        }}
-      />
-    </div>
-  </DialogContent>
+        <DialogContent dividers>
+          <div style={{ height: 350, width: "100%" }}>
+            <DataGrid
+              rows={departments || []}
+              columns={columns}
+              getRowId={(row) => row._id}
+              pageSizeOptions={[5, 10, 20]}
+              disableRowSelectionOnClick
+              sx={{
+                "& .header-style": {
+                  fontWeight: "bold",
+                  fontSize: "18px",
+                },
+              }}
+            />
+          </div>
+        </DialogContent>
 
-  <Box display="flex" justifyContent="flex-end" p={2}>
-    <Button onClick={() => setOpenListModal(false)} variant="contained">
-      Close
-    </Button>
-  </Box>
-</Dialog>
+        <Box display="flex" justifyContent="flex-end" p={2}>
+          <Button onClick={() => setOpenListModal(false)} variant="contained">
+            Close
+          </Button>
+        </Box>
+      </Dialog>
 
 
       <Dialog

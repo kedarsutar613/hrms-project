@@ -67,6 +67,11 @@ const initialCompanyData = {
   code: "",
   name: "",
 
+  pt: 0,                 // Professional Tax
+  tds: 0,                // Tax Deducted at Source
+  includePFInCTC: true,  // Checkbox state for Employer PF
+  includeESICInCTC: true, // Checkbox state for Employer ESIC
+
   // Permanent Address
   permFlat: "",
   permPremiseOrBuilding: "",
@@ -137,7 +142,123 @@ const initialCompanyData = {
   addBasicToPf: true,
 };
 
+// Helper to calculate the full breakdown based on your rules
+const calculateSalaryStructure = (grossSalary, template) => {
+  if (!template || !grossSalary) return { basic: 0, components: [] };
 
+  // 1. Calculate Basic
+  const basic = parseFloat(((grossSalary * (template.basicPercentage || 0)) / 100).toFixed(2));
+
+  let totalWithoutBalance = basic;
+  const calculatedComponents = [];
+
+  // 2. Process Non-Balancing Components first
+  if (template.components) {
+    template.components.forEach((comp) => {
+      if (comp.isBalancingComponent) return; // Skip balancing for now
+
+      let value = 0;
+
+      // RULE A: Fixed Amount takes priority
+      if (comp.fixedAmount && comp.fixedAmount > 0) {
+        value = comp.fixedAmount;
+      }
+      // RULE B: Percentage of Basic
+      else if (comp.percentage > 0 && comp.basedOn === "Basic") {
+        value = parseFloat(((basic * comp.percentage) / 100).toFixed(2));
+      }
+      // RULE C: Percentage of Gross
+      else if (comp.percentage > 0) {
+        value = parseFloat(((grossSalary * comp.percentage) / 100).toFixed(2));
+      }
+
+      totalWithoutBalance += value;
+     
+      // Store calculated value with the component definition
+      calculatedComponents.push({ ...comp, value });
+    });
+
+    // 3. Process Balancing Component (The "Other" component)
+    const balancingComp = template.components.find((c) => c.isBalancingComponent);
+    if (balancingComp) {
+      let balancingValue = parseFloat((grossSalary - totalWithoutBalance).toFixed(2));
+      if (balancingValue < 0) balancingValue = 0; // Prevent negative salary
+
+      calculatedComponents.push({ ...balancingComp, value: balancingValue });
+    }
+  }
+
+  return { basic, components: calculatedComponents };
+};
+
+
+const calculateNewRegimeTDS = (grossSalaryYearly) => {
+  // 1. Standard Deduction (New Regime FY 24-25 is ₹75,000)
+  const standardDeduction = 75000;
+ 
+  // 2. Net Taxable Income
+  let taxableIncome = grossSalaryYearly - standardDeduction;
+ 
+  // If income is less than basic exemption, no tax
+  if (taxableIncome <= 300000) {
+    return 0;
+  }
+
+  // 3. Rebate u/s 87A: If Taxable Income <= 7,00,000, Tax is NIL
+  if (taxableIncome <= 700000) {
+    return 0;
+  }
+
+  // 4. Calculate Tax based on Slabs (FY 2024-25)
+  let tax = 0;
+
+  // Slab 1: 3L to 7L (5%)
+  if (taxableIncome > 300000) {
+    const slabAmount = Math.min(taxableIncome, 700000) - 300000;
+    tax += slabAmount * 0.05;
+  }
+
+  // Slab 2: 7L to 10L (10%)
+  if (taxableIncome > 700000) {
+    const slabAmount = Math.min(taxableIncome, 1000000) - 700000;
+    tax += slabAmount * 0.10;
+  }
+
+  // Slab 3: 10L to 12L (15%)
+  if (taxableIncome > 1000000) {
+    const slabAmount = Math.min(taxableIncome, 1200000) - 1000000;
+    tax += slabAmount * 0.15;
+  }
+
+  // Slab 4: 12L to 15L (20%)
+  if (taxableIncome > 1200000) {
+    const slabAmount = Math.min(taxableIncome, 1500000) - 1200000;
+    tax += slabAmount * 0.20;
+  }
+
+  // Slab 5: Above 15L (30%)
+  if (taxableIncome > 1500000) {
+    const slabAmount = taxableIncome - 1500000;
+    tax += slabAmount * 0.30;
+  }
+
+  // 5. Surcharge (Simplified for Salaried)
+  // > 50L: 10%, > 1Cr: 15%, > 2Cr: 25%
+  let surcharge = 0;
+  if (taxableIncome > 5000000 && taxableIncome <= 10000000) surcharge = tax * 0.10;
+  else if (taxableIncome > 10000000 && taxableIncome <= 20000000) surcharge = tax * 0.15;
+  else if (taxableIncome > 20000000) surcharge = tax * 0.25;
+
+  let totalTaxBeforeCess = tax + surcharge;
+
+  // 6. Health & Education Cess (4%)
+  const cess = totalTaxBeforeCess * 0.04;
+
+  const totalAnnualTax = totalTaxBeforeCess + cess;
+
+  // Return Monthly TDS (rounded)
+  return parseFloat((totalAnnualTax / 12).toFixed(2));
+};
 
 const Employee = () => {
   const [plans, setPlans] = useState([]);
@@ -189,119 +310,126 @@ const [educationalDetails, setEducationalDetails] = useState([]);
     const { name, value, type, files } = e.target;
 
     if (type === "file") {
-      setEmployData((prev) => ({
-        ...prev,
-        [name]: files[0],
-      }));
+      setEmployData((prev) => ({ ...prev, [name]: files[0] }));
     } else {
       setEmployData((prev) => {
-        const isCheckbox = type === 'checkbox';
+        const isCheckbox = type === "checkbox";
         const updated = { ...prev, [name]: isCheckbox ? e.target.checked : value };
+
+        // 1. CAPTURE MASTER SETTINGS
+        const isPFEnabled = updated.pfApplicable === "Enabled" || updated.pfApplicable === "International Worker";
+        const isESICEnabled = updated.esiApplicable === "Yes" || updated.esiApplicable === true;
+       
         let monthlySalary = parseFloat(prev.monthlySalary) || 0;
 
-
+        // 2. HANDLE SALARY INPUTS
         if (name === "monthlySalary") {
           const monthly = parseFloat(value) || 0;
-          updated.yearlySalary = Math.round(monthly * 12);
+          updated.yearlySalary = parseFloat((monthly * 12).toFixed(2));
           monthlySalary = monthly;
         }
-
         if (name === "yearlySalary") {
           const yearly = parseFloat(value) || 0;
-          monthlySalary = Math.round(yearly / 12);
+          monthlySalary = parseFloat((yearly / 12).toFixed(2));
           updated.monthlySalary = monthlySalary;
         }
 
-        const addBasicToPf = name === 'addBasicToPf' ? e.target.checked : prev.addBasicToPf;
-        const templateId = name === "salaryTemplate" ? value : prev.salaryTemplate;
-        const selectedTemplateObj = salaryTemplates.find(t => t._id === templateId);
+        // --- 2.5 CALCULATE PT ---
+        let calculatedPT = 0;
+        const currentGender = updated.gender;
+        if (currentGender === "Male") {
+          if (monthlySalary > 9999) calculatedPT = 200;
+          else if (monthlySalary >= 7500) calculatedPT = 175;
+          else calculatedPT = 0;
+        } else if (currentGender === "Female") {
+          if (monthlySalary >= 25000) calculatedPT = 200;
+          else calculatedPT = 0;
+        }
+        updated.pt = calculatedPT;
 
-        let pfEligibleSalary = 0;
-        let esicEligibleSalary = 0;
+        // --- 2.6 SET MLWF VALUES ---
+        updated.employeeMlwf = 25;
+        updated.employerMlwf = 75;
+
+        // --- 2.7 CALCULATE TDS (NEW TAX REGIME) --- [cite: 111, 133]
+        // We calculate based on Yearly Gross Salary
+        const yearlyGross = parseFloat(updated.yearlySalary) || 0;
+        const monthlyTDS = calculateNewRegimeTDS(yearlyGross);
+        updated.tds = monthlyTDS;
+        // ------------------------------------------
+
+        // 3. CALCULATE COMPONENTS & PF BASE
+        const templateId = updated.salaryTemplate;
+        const selectedTemplateObj = salaryTemplates.find((t) => t._id === templateId) || selectedTemplate;
+
+        let pfBaseAmount = 0;
         let monthlyBasic = 0;
 
         if (selectedTemplateObj && monthlySalary > 0) {
-          const basicPercentage = parseFloat(selectedTemplateObj.basicPercentage) || 0;
-          monthlyBasic = (monthlySalary * basicPercentage) / 100;
+          const { basic, components } = calculateSalaryStructure(monthlySalary, selectedTemplateObj);
+          monthlyBasic = basic;
+          pfBaseAmount = monthlyBasic;
 
-          if (addBasicToPf) {
-            pfEligibleSalary += monthlyBasic;
-          }
-
-          selectedTemplateObj.components.forEach(c => {
-            let componentValue = 0;
-            const percentage = parseFloat(c.percentage) || 0;
-            if (c.basedOn?.toLowerCase() === 'basic') {
-              componentValue = (monthlyBasic * percentage) / 100;
-            } else { // Default to Gross
-              componentValue = (monthlySalary * percentage) / 100;
-            }
-
-            if (c.component?.isPFApplicable) {
-              pfEligibleSalary += componentValue;
-            }
-            if (c.component?.isESIApplicable) {
-              esicEligibleSalary += componentValue;
+          components.forEach((comp) => {
+            if (comp.component?.isPFApplicable) {
+               pfBaseAmount += comp.value;
             }
           });
         }
 
-        updated.basicFixed = Math.round(monthlyBasic);
+        updated.basicFixed = parseFloat(monthlyBasic.toFixed(2));
 
-        // PF Calculation based on isPFApplicable components
-        if (pfEligibleSalary > 0) {
-          const pfLimit = companySettings.pfLimit || 15000;
-          const pfBase = Math.min(pfEligibleSalary, pfLimit);
-          const pfAmount = Math.round(pfBase * 0.12);
+        // 4. CALCULATE PF
+        if (isPFEnabled && pfBaseAmount > 0) {
+          const pfLimit = config?.pfSalaryLimit ? parseFloat(config.pfSalaryLimit) : 15000;
+          const pfRate = config?.pfContributionPercentage ? parseFloat(config.pfContributionPercentage) / 100 : 0.12;
+          const effectiveBase = updated.noLimit ? pfBaseAmount : Math.min(pfBaseAmount, pfLimit);
+          const pfAmount = parseFloat((effectiveBase * pfRate).toFixed(2));
+         
           updated.employeePFMonthly = pfAmount;
           updated.employerPFMonthly = pfAmount;
         } else {
-          // Fallback to basic if no components are marked for PF
-          const pfLimit = companySettings.pfLimit || 15000;
-          const pfEligibleAmount = Math.min(monthlyBasic, pfLimit);
-          const pfAmount = Math.round(pfEligibleAmount * 0.12);
-          updated.employeePFMonthly = pfAmount;
-          updated.employerPFMonthly = pfAmount;
+          updated.employeePFMonthly = 0;
+          updated.employerPFMonthly = 0;
         }
-        updated.employeePFAnnually = (updated.employeePFMonthly || 0) * 12;
-        updated.employerPFAnnually = (updated.employerPFMonthly || 0) * 12;
+        updated.employeePFAnnually = updated.employeePFMonthly * 12;
+        updated.employerPFAnnually = updated.employerPFMonthly * 12;
 
-        // ESIC Calculation based on isESICApplicable components
-        const totalForESICCheck = monthlySalary - esicEligibleSalary;
+        // 5. CALCULATE ESIC
+        const esicBase = monthlySalary;
+        const esicLimit = config?.esicSalaryLimit ? parseFloat(config.esicSalaryLimit) : 21000;
+        const employeeEsicRate = config?.employeeESICContribution ? parseFloat(config.employeeESICContribution) / 100 : 0.0075;
+        const employerEsicRate = config?.employerESICContribution ? parseFloat(config.employerESICContribution) / 100 : 0.0325;
 
-        if (totalForESICCheck > 0 && totalForESICCheck <= 21000 && esicEligibleSalary > 0) {
-          updated.employeeESICMonthly = Math.floor((totalForESICCheck * 0.75) / 100);
-          updated.employerESICMonthly = Math.floor((totalForESICCheck * 3.25) / 100);
+        if (isESICEnabled && esicBase > 0 && esicBase <= esicLimit) {
+          updated.employeeESICMonthly = parseFloat(Math.ceil(esicBase * employeeEsicRate).toFixed(2));
+          updated.employerESICMonthly = parseFloat(Math.ceil(esicBase * employerEsicRate).toFixed(2));
         } else {
           updated.employeeESICMonthly = 0;
           updated.employerESICMonthly = 0;
         }
-        // console.log(employeeESICMonthly);
-        // console.log(employerESICMonthly);
-        updated.employeeESICAnnually = (updated.employeeESICMonthly || 0) * 12;
-        updated.employerESICAnnually = (updated.employerESICMonthly || 0) * 12;
+        updated.employeeESICAnnually = updated.employeeESICMonthly * 12;
+        updated.employerESICAnnually = updated.employerESICMonthly * 12;
 
-        // Rename old fields to new monthly fields for consistency
+        // Sync legacy fields
         updated.employeePF = updated.employeePFMonthly;
         updated.employerPf = updated.employerPFMonthly;
         updated.employeeESIC = updated.employeeESICMonthly;
         updated.employerESIC = updated.employerESICMonthly;
 
-        const yearlySalary = parseFloat(updated.yearlySalary) || 0;
-        const employerPfAnnually = parseFloat(updated.employerPFAnnually) || 0;
-        const employerESIC = parseFloat(updated.employerESICAnnually) || 0;
-        const employerMlwf = parseFloat(updated.employerMlwf) || 0;
+        // 6. CALCULATE CTC
+        const annualGross = parseFloat(updated.yearlySalary) || 0;
+        const annualEmployerPF = updated.employerPFAnnually || 0;
+        const annualEmployerESIC = updated.employerESICAnnually || 0;
+        const annualEmployerMLWF = (parseFloat(updated.employerMlwf) || 0) * 2;
 
-        let ctc = yearlySalary + employerMlwf;
+        let ctc = annualGross + annualEmployerMLWF;
 
-        if (config?.pfAddToCTC !== false) {
-          ctc += employerPfAnnually;
-        }
-        if (config?.esicAddToCTC !== false) {
-          ctc += employerESIC;
-        }
+        if (updated.includePFInCTC) ctc += annualEmployerPF;
+        if (updated.includeESICInCTC) ctc += annualEmployerESIC;
 
-        updated.ctc = Math.round(ctc);
+        updated.ctc = parseFloat(ctc.toFixed(2));
+
         return updated;
       });
 
@@ -310,7 +438,6 @@ const [educationalDetails, setEducationalDetails] = useState([]);
       }
     }
   };
-
 
   const payload = {
   };
@@ -516,7 +643,7 @@ const [educationalDetails, setEducationalDetails] = useState([]);
       nationality: employData.nationality,
       fathersName: employData.fatherName,
       mothersName: employData.motherName,
-       manager: employData.manager,   
+       manager: employData.manager,  
       maritalStatus: employData.maritalStatus,
       dateOfMarriage: employData.dateOfMarriage,
       spouse: employData.spouse,
@@ -650,7 +777,7 @@ const compensationDetails = {
 };
 
 
-  
+ 
 const otherDetails = {
   recruitmentAgency: employData.recruitmentAgency || "",
 
@@ -848,7 +975,7 @@ const mapped = {
   joiningDate: formatDate(full.joiningDate),
   department: full.department?._id || full.department || "",
   designation: full.designation?._id || full.designation || "",
-    
+   
   manager: full.manager?._id || full.manager || "",
 isActive: full.isActive === true,
 
@@ -1108,7 +1235,7 @@ const handleDelete = async (force) => {
       if (salaryTemplateId && typeof salaryTemplateId === 'string') {
         try {
           const tpl = await salaryTemplateService.getTemplateById(salaryTemplateId);
-        
+       
           const templateObj = tpl?.data || tpl;
           if (templateObj && templateObj.templateName) {
             full.salaryTemplate = { templateName: templateObj.templateName };
@@ -2776,308 +2903,291 @@ const handleDelete = async (force) => {
     </Grid>
   );
 
-  const renderStep3 = () => (
-    <Box sx={{ p: 2 }}>
-      <Typography variant="h6" sx={{ mb: 2, fontWeight: "bold", color: "#333" }}>
-        Salary Structure
-      </Typography>
+  const renderStep3 = () => {
+    // 1. Get Current Inputs
+    const monthlyGrossInput = parseFloat(employData.monthlySalary) || 0;
+   
+    // 2. Calculate Structure
+    const structure = calculateSalaryStructure(monthlyGrossInput, selectedTemplate);
 
-      {/* Show template info */}
-      {selectedTemplate && (
-        <Box sx={{ mb: 2 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
-            Template: {selectedTemplate.templateName}
-          </Typography>
-          <Typography variant="body2">
-            Basic : {selectedTemplate.basicPercentage || 0}%
-          </Typography>
-          <Typography>
-            Basic Value:  {employData.basicFixed || 0}
-          </Typography>
-        </Box>
-      )}
+    // 3. Separate Components
+    const earningComponents = structure.components.filter(c => c.component?.type !== 'Deduction');
+    const deductionComponents = structure.components.filter(c => c.component?.type === 'Deduction');
 
-      <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 3 }}>
-        <Table>
-          <TableBody>
-            {/* ✅ Dynamic components from template */}
-            {selectedTemplate?.components?.length > 0 && (
-              <>
-                <TableRow>
-                  <TableCell sx={{ fontWeight: "bold" }}>Component Name</TableCell>
-                  <TableCell sx={{ fontWeight: "bold" }}>Based On</TableCell>
-                  <TableCell sx={{ fontWeight: "bold" }}>Is ESICApplicable</TableCell>
-                  <TableCell sx={{ fontWeight: "bold" }}>Is PFApplicable</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>Percentage</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>Value</TableCell>
-               
+    // 4. Calculate Totals
+    const totalEarningsMonthly = structure.basic + earningComponents.reduce((acc, curr) => acc + curr.value, 0);
+    const totalEarningsYearly = totalEarningsMonthly * 12;
+
+    const pt = parseFloat(employData.pt) || 0;
+    const tds = parseFloat(employData.tds) || 0;
+   
+    // Statutory Monthly (Excluding MLWF for "Standard Month" view)
+    const statutoryDeductionsMonthly = (employData.employeePFMonthly || 0) + (employData.employeeESICMonthly || 0) + pt + tds;
+   
+    // Dynamic Deductions
+    const dynamicDeductionsMonthly = deductionComponents.reduce((acc, curr) => acc + curr.value, 0);
+
+    // Total Deduction Monthly (Standard Month)
+    const totalDeductionMonthly = statutoryDeductionsMonthly + dynamicDeductionsMonthly;
+   
+    // Total Deduction Yearly (Includes MLWF * 2)
+    const mlwfAnnualEmployee = (employData.employeeMlwf || 0) * 2;
+    const totalDeductionYearly = (totalDeductionMonthly * 12) + mlwfAnnualEmployee;
+
+    // Net Salary
+    const netMonthly = totalEarningsMonthly - totalDeductionMonthly;
+    const netYearly = (totalEarningsYearly - totalDeductionYearly);
+
+    const formatMoney = (amount) => (amount ? parseFloat(amount).toFixed(2).toLocaleString() : "0.00");
+
+    return (
+      <Box sx={{ p: 2 }}>
+        <Typography variant="h6" sx={{ mb: 2, fontWeight: "bold", color: "#333" }}>
+          Salary Breakdown & Input
+        </Typography>
+
+        {/* INPUT SECTION */}
+        <Paper elevation={0} sx={{ p: 2, mb: 3, bgcolor: "#e3f2fd", border: '1px solid #90caf9', borderRadius: 2 }}>
+          <Grid container spacing={3} alignItems="center">
+            <Grid item xs={12} sm={6}>
+              <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px', color: '#1565c0' }}>
+                Enter Monthly Gross Salary
+              </label>
+              <TextField
+                fullWidth
+                type="number"
+                name="monthlySalary"
+                value={employData.monthlySalary}
+                onChange={handleChange}
+                variant="outlined"
+                size="small"
+                sx={{ bgcolor: 'white' }}
+                InputProps={{
+                  startAdornment: <Typography sx={{ mr: 1, color: 'gray' }}>₹</Typography>
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <Typography variant="subtitle2" color="textSecondary">Yearly Gross Salary (Auto)</Typography>
+              <Typography variant="h6" fontWeight="bold">
+                ₹ {formatMoney(employData.yearlySalary)}
+              </Typography>
+            </Grid>
+          </Grid>
+        </Paper>
+
+        {/* SECTION A: EARNINGS */}
+        <Typography variant="subtitle1" sx={{ fontWeight: "bold", mt: 2, color: '#2e7d32' }}>
+          A. Earnings (Allowances)
+        </Typography>
+        <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 2, mb: 3 }}>
+          <Table size="small">
+            <TableHead>
+              <TableRow sx={{ backgroundColor: "#f1f8e9" }}>
+                <TableCell sx={{ fontWeight: "bold" }}>Component Name</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Calculation Logic</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }} align="right">Monthly</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }} align="right">Yearly</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              <TableRow>
+                <TableCell>Basic Salary</TableCell>
+                <TableCell>{selectedTemplate?.basicPercentage}% of Gross</TableCell>
+                <TableCell align="right">{formatMoney(structure.basic)}</TableCell>
+                <TableCell align="right">{formatMoney(structure.basic * 12)}</TableCell>
+              </TableRow>
+
+              {earningComponents.map((c, index) => (
+                <TableRow key={`earn-${index}`}>
+                  <TableCell>{c.component?.componentName || c.component?.name || "Other Allowance"}</TableCell>
+                  <TableCell>
+                    {c.isBalancingComponent ? "Balancing Component" : c.fixedAmount > 0 ? "Fixed Amount" : `${c.percentage}% of ${c.basedOn}`}
+                  </TableCell>
+                  <TableCell align="right">{formatMoney(c.value)}</TableCell>
+                  <TableCell align="right">{formatMoney(c.value * 12)}</TableCell>
                 </TableRow>
+              ))}
 
-                {selectedTemplate.components.map((c, index) => (
-                  <TableRow key={index}>
-                    <TableCell>
-                      {c.component?.componentName || "—"}
-                    </TableCell>
-                    <TableCell>{c.basedOn || "—"}</TableCell>
-                      <TableCell>{c.component?.isESIApplicable ? "Yes" : "No"}</TableCell>
-      <TableCell>{c.component?.isPFApplicable ? "Yes" : "No"}</TableCell>
-                    <TableCell>{c.percentage ? `${c.percentage}%` : "—"}</TableCell>
-                    <TableCell>
-                      {(() => {
-                        const monthlySalary = parseFloat(employData.monthlySalary) || 0;
-                        const basicFixed = parseFloat(employData.basicFixed) || 0;
-                        const percentage = parseFloat(c.percentage) || 0;
+              <TableRow sx={{ backgroundColor: "#f1f8e9", borderTop: "2px solid #a5d6a7" }}>
+                <TableCell colSpan={2} sx={{ fontWeight: "bold" }}>Total Earnings (A)</TableCell>
+                <TableCell align="right" sx={{ fontWeight: "bold" }}>{formatMoney(totalEarningsMonthly)}</TableCell>
+                <TableCell align="right" sx={{ fontWeight: "bold" }}>{formatMoney(totalEarningsYearly)}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </TableContainer>
 
-                        if (c.basedOn?.toLowerCase() === 'basic') {
-                          return Math.round((basicFixed * percentage) / 100);
-                        }
-                        // Default to Gross salary
-                        return Math.round((monthlySalary * percentage) / 100);
-                      })()}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </>
-            )}
+        {/* SECTION B: DEDUCTIONS */}
+        <Typography variant="subtitle1" sx={{ fontWeight: "bold", mt: 2, color: '#c62828' }}>
+          B. Deductions (Employee Contribution)
+        </Typography>
+        <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 2, mb: 3 }}>
+          <Table size="small">
+            <TableHead>
+              <TableRow sx={{ backgroundColor: "#ffebee" }}>
+                <TableCell sx={{ fontWeight: "bold" }}>Deduction Head</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Type</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }} align="right">Monthly</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }} align="right">Yearly</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {deductionComponents.map((c, index) => (
+                <TableRow key={`deduct-${index}`}>
+                  <TableCell>{c.component?.componentName || c.component?.name}</TableCell>
+                  <TableCell>Salary Deduction</TableCell>
+                  <TableCell align="right">{formatMoney(c.value)}</TableCell>
+                  <TableCell align="right">{formatMoney(c.value * 12)}</TableCell>
+                </TableRow>
+              ))}
 
+              <TableRow>
+                <TableCell>Provident Fund (PF)</TableCell>
+                <TableCell>Statutory</TableCell>
+                <TableCell align="right">{formatMoney(employData.employeePFMonthly)}</TableCell>
+                <TableCell align="right">{formatMoney(employData.employeePFAnnually)}</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>ESIC</TableCell>
+                <TableCell>Statutory</TableCell>
+                <TableCell align="right">{formatMoney(employData.employeeESICMonthly)}</TableCell>
+                <TableCell align="right">{formatMoney(employData.employeeESICAnnually)}</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>Professional Tax (PT)</TableCell>
+                <TableCell>Statutory</TableCell>
+                <TableCell align="right">{formatMoney(employData.pt)}</TableCell>
+                <TableCell align="right">{formatMoney(employData.pt * 12)}</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>TDS (New Regime)</TableCell>
+                <TableCell>Statutory</TableCell>
+                <TableCell align="right">{formatMoney(employData.tds)}</TableCell>
+                <TableCell align="right">{formatMoney(employData.tds * 12)}</TableCell>
+              </TableRow>
+             
+              {/* MLWF ROW - Non-editable */}
+              <TableRow>
+                <TableCell>MLWF (Twice a Year)</TableCell>
+                <TableCell>Statutory (Jun & Dec)</TableCell>
+                <TableCell align="right" sx={{ color: 'text.secondary' }}>
+                  {formatMoney(employData.employeeMlwf)}
+                </TableCell>
+                <TableCell align="right">
+                  {formatMoney(mlwfAnnualEmployee)} {/* 25 * 2 */}
+                </TableCell>
+              </TableRow>
 
+              <TableRow sx={{ backgroundColor: "#ffebee", borderTop: "2px solid #ef9a9a" }}>
+                <TableCell colSpan={2} sx={{ fontWeight: "bold" }}>Total Deductions (B)</TableCell>
+                <TableCell align="right" sx={{ fontWeight: "bold" }}>
+                  {formatMoney(totalDeductionMonthly)}
+                  <Typography variant="caption" display="block" sx={{fontSize: '0.65rem'}}>
+                    (Excl. MLWF)
+                  </Typography>
+                </TableCell>
+                <TableCell align="right" sx={{ fontWeight: "bold" }}>{formatMoney(totalDeductionYearly)}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </TableContainer>
 
+        {/* NET SALARY */}
+        <Paper elevation={2} sx={{ p: 2, mb: 3, bgcolor: "#e8f5e9", textAlign: 'center' }}>
+           <Typography variant="h6" sx={{ color: '#2e7d32', fontWeight: 'bold' }}>
+             Net Salary In Hand (A - B) = ₹ {formatMoney(netMonthly)}
+           </Typography>
+           <Typography variant="caption" display="block">
+             (Standard Monthly. June/Dec will be less by ₹{employData.employeeMlwf})
+           </Typography>
+        </Paper>
 
-
-
-
-
-          </TableBody>
-        </Table>
-      </TableContainer>
-
-      <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 3 }}>
-        <Table>
-          <TableBody>
-
-            <Grid item xs={12} sm={3} sx={{ ml: 2 }}>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={employData.isPFApplicable}
-                    onChange={handleCheckboxChange}
-                    name="is Employer PF"
+        {/* SECTION C: EMPLOYER CONTRIBUTION & CTC */}
+        <Typography variant="subtitle1" sx={{ fontWeight: "bold", mt: 2, color: '#f57c00' }}>
+          C. Employer Contribution Towards
+        </Typography>
+        <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: 2, mb: 3 }}>
+          <Table size="small">
+            <TableHead>
+              <TableRow sx={{ backgroundColor: "#fff3e0" }}>
+                <TableCell sx={{ fontWeight: "bold" }}>Contribution Head</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Include in CTC</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }} align="right">Monthly</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }} align="right">Yearly</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              <TableRow>
+                <TableCell>Employer PF</TableCell>
+                <TableCell>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={employData.includePFInCTC}
+                        onChange={handleChange}
+                        name="includePFInCTC"
+                        size="small"
+                        color="warning"
+                      />
+                    }
+                    label={<Typography variant="body2">Add</Typography>}
                   />
-                }
-                label="Is Employer PF"
-              />
-            </Grid>
-            <Grid item xs={12} sm={3} sx={{ mt: -5, ml: 25 }}>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={employData.isESICApplicable}
-                    onChange={handleCheckboxChange}
-                    name="isESICApplicable"
+                </TableCell>
+                <TableCell align="right">{formatMoney(employData.employerPFMonthly)}</TableCell>
+                <TableCell align="right">{formatMoney(employData.employerPFAnnually)}</TableCell>
+              </TableRow>
+
+              <TableRow>
+                <TableCell>Employer ESIC</TableCell>
+                <TableCell>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={employData.includeESICInCTC}
+                        onChange={handleChange}
+                        name="includeESICInCTC"
+                        size="small"
+                        color="warning"
+                      />
+                    }
+                    label={<Typography variant="body2">Add</Typography>}
                   />
-                }
-                label="Is ESIC Applicable"
-              />
-            </Grid>
-            <Grid  sx={{ mt: -5.5, ml: 50 }}>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={employData.addBasicToPf}
-                    onChange={handleCheckboxChange}
-                    name="addBasicToPf"
-                  />
-                }
-                label="Add Basic to PF"
-              />
-            </Grid>
+                </TableCell>
+                <TableCell align="right">{formatMoney(employData.employerESICMonthly)}</TableCell>
+                <TableCell align="right">{formatMoney(employData.employerESICAnnually)}</TableCell>
+              </TableRow>
 
+              {/* Employer MLWF - Non-editable */}
+              <TableRow>
+                <TableCell>Employer MLWF (Twice a Year)</TableCell>
+                <TableCell>
+                   <Typography variant="caption">(Always Included)</Typography>
+                </TableCell>
+                <TableCell align="right" sx={{ color: 'text.secondary' }}>
+                   {formatMoney(employData.employerMlwf)}
+                </TableCell>
+                <TableCell align="right">{formatMoney((employData.employerMlwf || 0) * 2)}</TableCell>
+              </TableRow>
 
-            {/* Row 1 */}
-            <TableRow>
-              <TableCell>Monthly Salary</TableCell>
-              <TableCell>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="monthlySalary"
-                  value={employData.monthlySalary || 0}
-                  onChange={handleChange}
-                  size="small"
-                />
-              </TableCell>
-              <TableCell>Yearly Salary</TableCell>
-              <TableCell>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="yearlySalary"
-                  value={employData.yearlySalary || 0}
-                  onChange={handleChange}
-                  size="small"
-                />
-              </TableCell>
-            </TableRow>
-
-            {/* Row 2 - PF */}
-            <TableRow>
-              <TableCell>Employee PF Monthly</TableCell>
-              <TableCell>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="employeePFMonthly"
-                  value={employData.employeePFMonthly || 0}
-                  onChange={handleChange}
-                  size="small"
-                  disabled={config && config.pfAddToCTC === false} // 👈 disable if false
-                />
-              </TableCell>
-              <TableCell>Employee PF Annually</TableCell>
-              <TableCell>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="employeePFAnnually"
-                  value={employData.employeePFAnnually || 0}
-                  onChange={handleChange}
-                  size="small"
-                  disabled
-                />
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell>Employer PF Monthly</TableCell>
-              <TableCell>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="employerPFMonthly"
-                  value={employData.employerPFMonthly || 0}
-                  onChange={handleChange}
-                  size="small"
-                  disabled={config && config.pfAddToCTC === false} // 👈 disable if false
-                />
-              </TableCell>
-              <TableCell>Employer PF Annually</TableCell>
-              <TableCell>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="employerPFAnnually"
-                  value={employData.employerPFAnnually || 0}
-                  onChange={handleChange}
-                  size="small"
-                  disabled
-                />
-              </TableCell>
-            </TableRow>
-
-            {/* Row 3 - MLWF */}
-            <TableRow>
-              <TableCell>Employee MLWF</TableCell>
-              <TableCell colSpan={1}>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="employeeMlwf"
-                  value={employData.employeeMlwf || 0}
-                  onChange={handleChange}
-                  size="small"
-                  disabled={config && config.mlwfAddToCTC === false} // 👈 disable if false
-                />
-              </TableCell>
-              <TableCell >Employer MLWF</TableCell>
-              <TableCell>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="employerMlwf"
-                  value={employData.employerMlwf || 0}
-                  onChange={handleChange}
-                  size="small"
-                  disabled={config && config.mlwfAddToCTC === false} // 👈 disable if false
-                />
-              </TableCell>
-            </TableRow>
-
-            {/* Row 4 - ESIC */}
-            <TableRow>
-              <TableCell>Employee ESIC Monthly</TableCell>
-              <TableCell>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="employeeESICMonthly"
-                  value={employData.employeeESICMonthly || 0}
-                  onChange={handleChange}
-                  size="small"
-                  disabled={config && config.esicAddToCTC === false} // 👈 disable if false
-                />
-              </TableCell>
-              <TableCell>Employee ESIC Annually</TableCell>
-              <TableCell>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="employeeESICAnnually"
-                  value={employData.employeeESICAnnually || 0}
-                  onChange={handleChange}
-                  size="small"
-                  disabled
-                />
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell>Employer ESIC Monthly</TableCell>
-              <TableCell>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="employerESICMonthly"
-                  value={employData.employerESICMonthly || 0}
-                  onChange={handleChange}
-                  size="small"
-                  disabled={config && config.esicAddToCTC === false} // 👈 disable if false
-                />
-              </TableCell>
-              <TableCell>Employer ESIC Annually</TableCell>
-              <TableCell>
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="employerESICAnnually"
-                  value={employData.employerESICAnnually || 0}
-                  onChange={handleChange}
-                  size="small"
-                  disabled
-                />
-              </TableCell>
-            </TableRow>
-
-            {/* Row 5 - CTC */}
-            <TableRow>
-              <TableCell>CTC</TableCell>
-              <TableCell colSpan={4} >
-                <TextField
-                  fullWidth
-                  type="number"
-                  name="ctc"
-                  value={employData.ctc || 0}
-                  onChange={handleChange}
-                  size="small"
-                 
-                />
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </Box>
-
-
-
-  );
+              {/* FINAL CTC ROW */}
+              <TableRow sx={{ backgroundColor: "#333", color: 'white' }}>
+                <TableCell colSpan={2} sx={{ fontWeight: "bold", fontSize: "1.1rem", color: 'white' }}>
+                  Total CTC
+                </TableCell>
+                <TableCell align="right" sx={{ fontWeight: "bold", fontSize: "1.1rem", color: 'white' }}>
+                  {formatMoney(employData.ctc / 12)}
+                </TableCell>
+                <TableCell align="right" sx={{ fontWeight: "bold", fontSize: "1.1rem", color: 'white' }}>
+                  {formatMoney(employData.ctc)}
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Box>
+    );
+  };
 
   const renderStep4 = () => (
 
