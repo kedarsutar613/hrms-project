@@ -18,7 +18,7 @@ export class PayrollService extends BaseService {
   // Add new plan
   addPayroll = async (planData) => {
     return this.callApi(
-      `${this.resourceUrl}/payroll`,
+      `${this.resourceUrl}/generate-payroll/generate`,
       "POST",
       {
         ...this.headers,

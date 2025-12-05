@@ -22,7 +22,7 @@ function HrAdvancerequest() {
   const [advanceList, setAdvanceList] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // ✅ Fetch advance requests for team
+  
   const fetchAdvancesTeam = async () => {
     try {
       setLoading(true);

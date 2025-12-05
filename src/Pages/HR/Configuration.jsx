@@ -128,94 +128,94 @@ function Configuration() {
     }
   };
 
-const fetchconfigurations = async () => {
-  try {
-    const response = await service.getconfigurations();
-    console.log("✅ Data fetched:", response);
+  const fetchconfigurations = async () => {
+    try {
+      const response = await service.getconfigurations();
+      console.log("✅ Data fetched:", response);
 
-    const data = response?.data?.data || response?.data || {};
+      const data = response?.data?.data || response?.data || {};
 
-    // ✅ Update PF / ESIC / MLWF table
-    const updatedItems = [
-      {
-        name: "PF",
-        value: data.pf ?? "",
-        addToCTC: data.pfAddToCTC ?? false,
-      },
-      {
-        name: "ESIC",
-        value: data.esic ?? "",
-        addToCTC: data.esicAddToCTC ?? false,
-      },
-      {
-        name: "MLWF",
-        value: data.mlwf ?? "",
-        addToCTC: data.mlwfAddToCTC ?? false,
-      },
-    ];
-    setConfigItems(updatedItems);
+      // ✅ Update PF / ESIC / MLWF table
+      const updatedItems = [
+        {
+          name: "PF",
+          value: data.pf ?? "",
+          addToCTC: data.pfAddToCTC ?? false,
+        },
+        {
+          name: "ESIC",
+          value: data.esic ?? "",
+          addToCTC: data.esicAddToCTC ?? false,
+        },
+        {
+          name: "MLWF",
+          value: data.mlwf ?? "",
+          addToCTC: data.mlwfAddToCTC ?? false,
+        },
+      ];
+      setConfigItems(updatedItems);
 
-    // ✅ OT fields
-    setOtApplicable(data.ot ?? false);
-    setBasedOn(data.otBasedOn ?? "");
+      // ✅ OT fields
+      setOtApplicable(data.ot ?? false);
+      setBasedOn(data.otBasedOn ?? "");
 
-    // ✅ Working days & week
-    setDaysInMonth(data.payrollDaysInMonth ?? "");
-    setSelectedDays(data.workWeek || []);
+      // ✅ Working days & week
+      setDaysInMonth(data.payrollDaysInMonth ?? "");
+      setSelectedDays(data.workWeek || []);
 
-    // ***********************
-    //  APPROVER DEFAULTS FIX
-    // ***********************
+      // ***********************
+      //  APPROVER DEFAULTS FIX
+      // ***********************
 
-    const leaveData = data.approvers?.find(a => a.requestType === "Leave");
-    if (leaveData) {
-      setLeaveEmployee(leaveData.approverIds || []);
-      setLeaveReporting(leaveData.isReportingPerson || false);
+      const leaveData = data.approvers?.find(a => a.requestType === "Leave");
+      if (leaveData) {
+        setLeaveEmployee(leaveData.approverIds || []);
+        setLeaveReporting(leaveData.isReportingPerson || false);
+      }
+
+      const claimData = data.approvers?.find(a => a.requestType === "Claim");
+      if (claimData) {
+        setSelectedEmployee(claimData.approverIds || []);
+        setClaimReporting(claimData.isReportingPerson || false);
+      }
+
+      const advanceData = data.approvers?.find(a => a.requestType === "Advance");
+      if (advanceData) {
+        setAdvanceEmployee(advanceData.approverIds || []);
+        setAdvanceReporting(advanceData.isReportingPerson || false);
+      }
+
+      // ****************************
+      //   PF & ESIC FIELDS DEFAULTS
+      // ****************************
+      setPfFields({
+        establishmentCode: data.establishmentCode || "",
+        regionCode: data.regionCode || "",
+        officeCode: data.officeCode || "",
+        estId: data.estId || "",
+        pfContributionPercentage: data.pfContributionPercentage || "",
+        employeePensionContribution: data.employeePensionContribution || "",
+        employerPensionContribution: data.employerPensionContribution || "",
+        account2: data.account2 || "",
+        account10: data.account10 || "",
+        account21: data.account21 || "",
+        account22: data.account22 || "",
+        retirementAge: data.retirementAge || "",
+        pensionSalaryLimit: data.pensionSalaryLimit || "",
+        pfSalaryLimit: data.pfSalaryLimit || "",
+        groupNumber: data.groupNumber || "",
+        employeeESICContribution: data.employeeESICContribution || "",
+        employerESICContribution: data.employerESICContribution || "",
+        esicSalaryLimit: data.esicSalaryLimit || ""
+      });
+
+      // Timesheet departments
+      setTimesheetDepts(data.timesheetMandatoryForDepts || []);
+
+    } catch (err) {
+      console.error("❌ Error fetching configurations:", err);
     }
-
-    const claimData = data.approvers?.find(a => a.requestType === "Claim");
-    if (claimData) {
-      setSelectedEmployee(claimData.approverIds || []);
-      setClaimReporting(claimData.isReportingPerson || false);
-    }
-
-    const advanceData = data.approvers?.find(a => a.requestType === "Advance");
-    if (advanceData) {
-      setAdvanceEmployee(advanceData.approverIds || []);
-      setAdvanceReporting(advanceData.isReportingPerson || false);
-    }
-
-    // ****************************
-    //   PF & ESIC FIELDS DEFAULTS
-    // ****************************
-    setPfFields({
-      establishmentCode: data.establishmentCode || "",
-      regionCode: data.regionCode || "",
-      officeCode: data.officeCode || "",
-      estId: data.estId || "",
-      pfContributionPercentage: data.pfContributionPercentage || "",
-      employeePensionContribution: data.employeePensionContribution || "",
-      employerPensionContribution: data.employerPensionContribution || "",
-      account2: data.account2 || "",
-      account10: data.account10 || "",
-      account21: data.account21 || "",
-      account22: data.account22 || "",
-      retirementAge: data.retirementAge || "",
-      pensionSalaryLimit: data.pensionSalaryLimit || "",
-      pfSalaryLimit: data.pfSalaryLimit || "",
-      groupNumber: data.groupNumber || "",
-      employeeESICContribution: data.employeeESICContribution || "",
-      employerESICContribution: data.employerESICContribution || "",
-      esicSalaryLimit: data.esicSalaryLimit || ""
-    });
-
-    // Timesheet departments
-    setTimesheetDepts(data.timesheetMandatoryForDepts || []);
-
-  } catch (err) {
-    console.error("❌ Error fetching configurations:", err);
-  }
-};
+  };
 
   const fetchDepartments = async () => {
     try {
@@ -246,7 +246,7 @@ const fetchconfigurations = async () => {
   };
 
   // ✅ Fetch employees (shared by Claim & Leave sections)
-  const fetchEmployeesByDesignation = async ( isLeave = false) => {
+  const fetchEmployeesByDesignation = async (isLeave = false) => {
     try {
       const res = await employeeService.getEmploye();
       console.log("✅ Employees fetched:", res);
@@ -474,39 +474,39 @@ const fetchconfigurations = async () => {
                 ))}
               </TextField>
 
-       <Box
-  sx={{
-    width: 300,
-    border: "1px solid #ccc",
-    borderRadius: 2,
-    p: 2,
-    maxHeight: 200,
-    overflowY: "auto",
-  }}
->
-  <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
-{employees.map((emp) => (
-  <FormControlLabel
-    key={emp._id}
-    control={ 
-      // USE THIS ▼
-      <Checkbox
-        checked={selectedEmployee.includes(emp._id)}
-        onChange={() => {
-          if (selectedEmployee.includes(emp._id)) {
-            setSelectedEmployee(selectedEmployee.filter(id => id !== emp._id));
-          } else {
-            setSelectedEmployee([...selectedEmployee, emp._id]);
-          }
-        }}
-      />
-    }
-    label={emp.name}
-    sx={{ display: "block" }}
-  />
-))}
+              <Box
+                sx={{
+                  width: 300,
+                  border: "1px solid #ccc",
+                  borderRadius: 2,
+                  p: 2,
+                  maxHeight: 200,
+                  overflowY: "auto",
+                }}
+              >
+                <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
+                {employees.map((emp) => (
+                  <FormControlLabel
+                    key={emp._id}
+                    control={
+                      // USE THIS ▼
+                      <Checkbox
+                        checked={selectedEmployee.includes(emp._id)}
+                        onChange={() => {
+                          if (selectedEmployee.includes(emp._id)) {
+                            setSelectedEmployee(selectedEmployee.filter(id => id !== emp._id));
+                          } else {
+                            setSelectedEmployee([...selectedEmployee, emp._id]);
+                          }
+                        }}
+                      />
+                    }
+                    label={emp.name}
+                    sx={{ display: "block" }}
+                  />
+                ))}
 
-</Box>
+              </Box>
 
               <FormControlLabel
                 control={
@@ -580,40 +580,40 @@ const fetchconfigurations = async () => {
                 ))}
               </TextField>
 
-      <Box
-  sx={{
-    width: 300,
-    border: "1px solid #ccc",
-    borderRadius: 2,
-    p: 2,
-    maxHeight: 200,
-    overflowY: "auto",
-  }}
->
-  <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
+              <Box
+                sx={{
+                  width: 300,
+                  border: "1px solid #ccc",
+                  borderRadius: 2,
+                  p: 2,
+                  maxHeight: 200,
+                  overflowY: "auto",
+                }}
+              >
+                <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
 
- {leaveEmployees.map((emp) => (
-  <FormControlLabel
-    key={emp._id}
-    control={
-      // USE THIS ▼
-      <Checkbox
-        checked={leaveEmployee.includes(emp._id)}
-        onChange={() => {
-          if (leaveEmployee.includes(emp._id)) {
-            setLeaveEmployee(leaveEmployee.filter(id => id !== emp._id));
-          } else {
-            setLeaveEmployee([...leaveEmployee, emp._id]);
-          }
-        }}
-      />
-    }
-    label={emp.name}
-    sx={{ display: "block" }}
-  />
-))}
+                {leaveEmployees.map((emp) => (
+                  <FormControlLabel
+                    key={emp._id}
+                    control={
+                      // USE THIS ▼
+                      <Checkbox
+                        checked={leaveEmployee.includes(emp._id)}
+                        onChange={() => {
+                          if (leaveEmployee.includes(emp._id)) {
+                            setLeaveEmployee(leaveEmployee.filter(id => id !== emp._id));
+                          } else {
+                            setLeaveEmployee([...leaveEmployee, emp._id]);
+                          }
+                        }}
+                      />
+                    }
+                    label={emp.name}
+                    sx={{ display: "block" }}
+                  />
+                ))}
 
-</Box>
+              </Box>
 
               <FormControlLabel
                 control={
@@ -818,40 +818,40 @@ const fetchconfigurations = async () => {
                   </MenuItem>
                 ))}
               </TextField>
-               <Box
-  sx={{
-    width: 300,
-    border: "1px solid #ccc",
-    borderRadius: 2,
-    p: 2,
-    maxHeight: 200,
-    overflowY: "auto",
-  }}
->
-  <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
+              <Box
+                sx={{
+                  width: 300,
+                  border: "1px solid #ccc",
+                  borderRadius: 2,
+                  p: 2,
+                  maxHeight: 200,
+                  overflowY: "auto",
+                }}
+              >
+                <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
 
-  {employees.map((emp) => (
-    <FormControlLabel
-      key={emp._id}
-      control={
-        <Checkbox
-          checked={selectedEmployee.includes(emp._id)}
-          onChange={() => {
-            if (selectedEmployee.includes(emp._id)) {
-              setSelectedEmployee(
-                selectedEmployee.filter((id) => id !== emp._id)
-              );
-            } else {
-              setSelectedEmployee([...selectedEmployee, emp._id]);
-            }
-          }}
-        />
-      }
-      label={emp.name}
-      sx={{ display: "block" }}
-    />
-  ))}
-</Box>
+                {employees.map((emp) => (
+                  <FormControlLabel
+                    key={emp._id}
+                    control={
+                      <Checkbox
+                        checked={selectedEmployee.includes(emp._id)}
+                        onChange={() => {
+                          if (selectedEmployee.includes(emp._id)) {
+                            setSelectedEmployee(
+                              selectedEmployee.filter((id) => id !== emp._id)
+                            );
+                          } else {
+                            setSelectedEmployee([...selectedEmployee, emp._id]);
+                          }
+                        }}
+                      />
+                    }
+                    label={emp.name}
+                    sx={{ display: "block" }}
+                  />
+                ))}
+              </Box>
 
               <FormControlLabel
                 control={

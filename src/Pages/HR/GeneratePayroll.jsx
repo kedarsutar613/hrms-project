@@ -29,7 +29,7 @@ const configService = new ConfigurationsService();
 const designationService = new DesignationService();
 const employeService = new EmployeService();
 const generatePayrollService = new GeneratePayrollService();
-const payrollService = new PayrollService(); // Use PayrollService for adding records
+const payrollService = new PayrollService();
 
 function GeneratePayroll() {
   const [formData, setFormData] = useState({
@@ -46,12 +46,10 @@ function GeneratePayroll() {
   const [selectedEmployees, setSelectedEmployees] = useState(new Set());
   const [config, setConfig] = useState(null);
 
-  
   useEffect(() => {
     fetchDesignations();
     fetchConfigurations();
   }, []);
-
 
   useEffect(() => {
     if (employees.length > 0) {
@@ -76,8 +74,9 @@ function GeneratePayroll() {
   const fetchConfigurations = async () => {
     try {
       const response = await configService.getconfigurations();
-      
-      const configData = Array.isArray(response?.data) ? response.data[0] : response?.data;
+      const configData = Array.isArray(response?.data)
+        ? response.data[0]
+        : response?.data;
       setConfig(configData);
     } catch (error) {
       console.error("❌ Error fetching configurations:", error);
@@ -85,22 +84,16 @@ function GeneratePayroll() {
     }
   };
 
-  
   const fetchDesignations = async () => {
     try {
       const response = await designationService.getDesignations();
-      console.log("📦 Designation API Response:", response);
-
-      // handle response shape safely
-      const data =
-        Array.isArray(response)
-          ? response
-          : Array.isArray(response?.data)
-          ? response.data
-          : Array.isArray(response?.data?.data)
-          ? response.data.data
-          : [];
-
+      const data = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.data)
+        ? response.data
+        : Array.isArray(response?.data?.data)
+        ? response.data.data
+        : [];
       setDesignations(data);
     } catch (error) {
       console.error("❌ Error fetching designations:", error);
@@ -109,30 +102,23 @@ function GeneratePayroll() {
     }
   };
 
-  // ✅ Fetch Employees based on designation
   const fetchEmployeesByDesignation = async (designationId) => {
     if (!designationId) {
       setEmployees([]);
       return;
     }
-
     try {
-      const response = await employeService.getEmployeesByDesignation(designationId);
-      console.log("👥 Raw Employee API Response:", response);
-
-      // ✅ Handle different API response structures
-      const data =
-        Array.isArray(response)
-          ? response
-          : Array.isArray(response?.data)
-          ? response.data
-          : Array.isArray(response?.data?.data)
-          ? response.data.data
-          : [];
-
-      console.log("✅ Final Employee List (Array):", data);
+      const response = await employeService.getEmployeesByDesignation(
+        designationId
+      );
+      const data = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.data)
+        ? response.data
+        : Array.isArray(response?.data?.data)
+        ? response.data.data
+        : [];
       setEmployees(data);
-      // After fetching employees, fetch their advance details
       if (data.length > 0) {
         const employeeIds = data.map((emp) => emp._id);
         fetchPayrollStatuses(formData.month, formData.year);
@@ -148,22 +134,30 @@ function GeneratePayroll() {
 
   const fetchAdvancesForEmployees = async (employeeIds) => {
     try {
-      const advancePromises = employeeIds.map(id => generatePayrollService.getAdvancesByEmployeeId(id));
+      const advancePromises = employeeIds.map((id) =>
+        generatePayrollService.getAdvancesByEmployeeId(id)
+      );
       const advancesResults = await Promise.all(advancePromises);
 
       const advancesMap = {};
-      const selectedMonth = formData.month - 1; // JS months are 0-11
+      const selectedMonth = formData.month - 1;
       const selectedYear = formData.year;
 
       employeeIds.forEach((id, index) => {
-        const advancesForEmployee = advancesResults[index] || []; // Corrected: access directly, not .data
-        const totalAdvanceForMonth = advancesForEmployee.reduce((sum, advance) => {
-          const advanceDate = new Date(advance.createdAt); // Corrected: use advance.createdAt
-          if (advanceDate.getMonth() === selectedMonth && advanceDate.getFullYear() === selectedYear) {
-            return sum + (advance.amount || 0);
-          }
-          return sum;
-        }, 0);
+        const advancesForEmployee = advancesResults[index] || [];
+        const totalAdvanceForMonth = advancesForEmployee.reduce(
+          (sum, advance) => {
+            const advanceDate = new Date(advance.createdAt);
+            if (
+              advanceDate.getMonth() === selectedMonth &&
+              advanceDate.getFullYear() === selectedYear
+            ) {
+              return sum + (advance.amount || 0);
+            }
+            return sum;
+          },
+          0
+        );
         advancesMap[id] = totalAdvanceForMonth;
       });
 
@@ -182,14 +176,17 @@ function GeneratePayroll() {
       const attendanceResults = await Promise.all(attendancePromises);
 
       const workedDaysMap = {};
-      const selectedMonth = formData.month - 1; // JS months are 0-11
+      const selectedMonth = formData.month - 1;
       const selectedYear = formData.year;
 
       employeeIds.forEach((id, index) => {
         const attendanceForEmployee = attendanceResults[index] || [];
         const workedDaysInMonth = attendanceForEmployee.filter((att) => {
           const attendanceDate = new Date(att.date);
-          return attendanceDate.getMonth() === selectedMonth && attendanceDate.getFullYear() === selectedYear;
+          return (
+            attendanceDate.getMonth() === selectedMonth &&
+            attendanceDate.getFullYear() === selectedYear
+          );
         }).length;
         workedDaysMap[id] = workedDaysInMonth;
       });
@@ -200,7 +197,6 @@ function GeneratePayroll() {
     }
   };
 
-  // ✅ Handle dropdown changes
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -209,95 +205,227 @@ function GeneratePayroll() {
       fetchEmployeesByDesignation(value);
     }
   };
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-  // ✅ Handle Submit
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    const employeesToProcess = employees.filter(emp => selectedEmployees.has(emp._id));
+  const employeesToProcess = employees.filter((emp) =>
+    selectedEmployees.has(emp._id)
+  );
 
-    if (employeesToProcess.length === 0) {
-      toast.warn("⚠️ Please select at least one employee to generate payroll.");
+  if (employeesToProcess.length === 0) {
+    toast.warn("⚠️ Please select at least one employee to generate payroll.");
+    return;
+  }
+
+  setLoading(true);
+  try {
+    const alreadyGenerated = employeesToProcess.filter(
+      (emp) =>
+        payrollRecords.find((record) => record._id === emp._id)
+          ?.payslipGenerated
+    );
+
+    if (alreadyGenerated.length > 0) {
+      const names = alreadyGenerated.map((e) => e.name).join(", ");
+      toast.warn(
+        `Payroll already generated for: ${names}. These employees will be skipped.`
+      );
+    }
+
+    const finalEmployeesToProcess = employeesToProcess.filter(
+      (emp) =>
+        !payrollRecords.find((record) => record._id === emp._id)
+          ?.payslipGenerated
+    );
+
+    if (finalEmployeesToProcess.length === 0) {
+      toast.info("No new payrolls to generate.");
+      setLoading(false);
       return;
     }
 
-    setLoading(true);
-    try {
-      const alreadyGenerated = employeesToProcess.filter(emp => 
-        payrollRecords.find(record => record._id === emp._id)?.payslipGenerated
-      );
+    const payrollPromises = finalEmployeesToProcess.map((emp) => {
+      const compensation = emp.compensationDetails || {};
 
-      if (alreadyGenerated.length > 0) {
-        const names = alreadyGenerated.map(e => e.name).join(', ');
-        toast.warn(`Payroll already generated for: ${names}. These employees will be skipped.`);
+      // ✅ SAME AS TABLE
+      const totalWorkedDays = workedDays[emp._id] || 0;
+      const grossMonthlySalary = compensation?.monthlySalary || 0;
+      const advanceAmount = advances[emp._id] || 0;
+
+      // --- ESIC LOGIC (same as table) ---
+      let isESICApplicableForMonth = false;
+      const isESICEnabledForEmployee =
+        emp.financeDetails?.isEsiApplicable === true ||
+        emp.financeDetails?.isEsiApplicable === "Yes";
+
+      const esicLimit = config?.esicSalaryLimit
+        ? parseFloat(config.esicSalaryLimit)
+        : 21000;
+      const employeeEsicRate = config?.employeeESICContribution
+        ? parseFloat(config.employeeESICContribution) / 100
+        : 0.0075;
+
+      if (isESICEnabledForEmployee) {
+        const esicChangeDate = compensation?.esicChangeDate;
+
+        if (esicChangeDate) {
+          const changeDateObj = new Date(esicChangeDate);
+          const pYear = parseInt(formData.year);
+          const pMonth = parseInt(formData.month) - 1;
+          const payrollAbsolute = pYear * 12 + pMonth;
+          const cYear = changeDateObj.getFullYear();
+          const cMonth = changeDateObj.getMonth();
+
+          let limitMonth, limitYear;
+          if (cMonth >= 3 && cMonth <= 8) {
+            limitMonth = 8;
+            limitYear = cYear;
+          } else {
+            limitMonth = 2;
+            limitYear = cMonth >= 9 ? cYear + 1 : cYear;
+          }
+          const endAbsolute = limitYear * 12 + limitMonth;
+
+          if (payrollAbsolute <= endAbsolute) {
+            isESICApplicableForMonth = true;
+          } else {
+            isESICApplicableForMonth = false;
+          }
+        } else {
+          if (grossMonthlySalary <= esicLimit) {
+            isESICApplicableForMonth = true;
+          } else {
+            isESICApplicableForMonth = false;
+          }
+        }
       }
 
-      const finalEmployeesToProcess = employeesToProcess.filter(emp => 
-        !payrollRecords.find(record => record._id === emp._id)?.payslipGenerated
+      const employeeESIC = isESICApplicableForMonth
+        ? parseFloat(
+            Math.ceil(grossMonthlySalary * employeeEsicRate).toFixed(2)
+          )
+        : 0;
+
+      // --- Earnings & Deductions (same as table) ---
+      const earningsMap = (compensation?.earnings || []).reduce(
+        (acc, item) => {
+          acc[item.name] = item.monthly || 0;
+          return acc;
+        },
+        {}
       );
 
-      if (finalEmployeesToProcess.length === 0) {
-        toast.info("No new payrolls to generate.");
-        setLoading(false);
-        return;
-      }
+      let deductionsMap = (compensation?.deductions || []).reduce(
+        (acc, item) => {
+          if (item.name.toLowerCase() !== "mlwf") {
+            acc[item.name.toUpperCase()] = item.monthly || 0;
+          }
+          return acc;
+        },
+        {}
+      );
 
-
-      const payrollPromises = finalEmployeesToProcess.map(emp => {
-        const compensation = emp.compensationDetails;
-        const workingDays = config?.workingDays || 30;
-        const totalWorkedDays = workedDays[emp._id] || 0;
-        const perDaySalary = workingDays > 0 ? (compensation?.monthlySalary || 0) / workingDays : 0;
-        const deductionForDaysNotWorked = totalWorkedDays < workingDays ? (workingDays - totalWorkedDays) * perDaySalary : 0;
-
-        const payload = {
-          employeeId: emp._id,
-          companyId: emp.company,
-          month: formData.month,
-          year: formData.year,
-          monthlySalary: compensation?.monthlySalary || 0,
-          basicValue: compensation?.basicValue || 0,
-          employeePFMonthly: compensation?.employeePFMonthly || 0,
-          employeeESICMonthly: compensation?.employeeESICMonthly || 0,
-          employerPFMonthly: compensation?.employerPFMonthly || 0,
-          employerESICMonthly: compensation?.employerESICMonthly || 0,
-          components: compensation?.components || [],
-          advance: advances[emp._id] || 0,
-          daysPresent: totalWorkedDays,
-          total: (compensation?.monthlySalary || 0) +
-                 (compensation?.employerESICMonthly || 0) +
-                 (compensation?.employerPFMonthly || 0) -
-                 (advances[emp._id] || 0) -
-                 (compensation?.employeePFMonthly || 0) -
-                 (compensation?.employeeESICMonthly || 0) -
-                 deductionForDaysNotWorked,
-        };
-        return payrollService.addPayroll(payload);
+      // Ensure all headers exist
+      deductionHeaders.forEach((header) => {
+        if (!deductionsMap.hasOwnProperty(header.toUpperCase())) {
+          deductionsMap[header.toUpperCase()] = 0;
+        }
       });
 
-      const results = await Promise.allSettled(payrollPromises);
-
-      const successCount = results.filter(r => r.status === 'fulfilled').length;
-      const failureCount = results.length - successCount;
-
-      if (successCount > 0) {
-        toast.success(`Successfully generated payroll for ${successCount} employee(s).`);
-      }
-      if (failureCount > 0) {
-        toast.error(`Failed to generate payroll for ${failureCount} employee(s).`);
+      // Override ESIC with recalculated one
+      if (deductionsMap.hasOwnProperty("ESIC")) {
+        deductionsMap["ESIC"] = employeeESIC;
       }
 
-    } catch (error) {
-      console.error("❌ Error generating payroll:", error);
-      toast.error("Something went wrong. Check console.");
-    } finally {
-      setLoading(false);
+      const totalDeductions = Object.values(deductionsMap).reduce(
+        (sum, val) => sum + val,
+        0
+      );
+
+      // ✅ Working Days config (same as table)
+      const configWorkingDays = config?.workingDays
+        ? parseFloat(config.workingDays)
+        : 30;
+
+      // 1. Base Net = Gross - Deductions
+      const baseNetSalary = grossMonthlySalary - totalDeductions;
+
+      // 2. Pro-Rata Net
+      const proRataNetSalary =
+        configWorkingDays > 0
+          ? (baseNetSalary / configWorkingDays) * totalWorkedDays
+          : baseNetSalary;
+
+      // 3. Final Net = Pro-Rata Net - Advance
+      const finalNetSalary = proRataNetSalary - advanceAmount;
+
+      // ✅ PICK DEDUCTION DETAILS FOR PAYLOAD
+      const employeePFMonthly = deductionsMap["PF"] || 0;
+      const professionalTax = deductionsMap["PT"] || 0;
+      const tds = deductionsMap["TDS"] || 0;
+
+      const payload = {
+        employeeId: emp._id,
+        companyId: emp.company,
+        month: formData.month,
+        year: formData.year,
+
+        monthlySalary: grossMonthlySalary,
+        basicValue: earningsMap["Basic"] || 0,
+
+        daysPresent: totalWorkedDays,
+        advance: advanceAmount,
+
+        employeePFMonthly,
+        employeeESICMonthly: employeeESIC,
+        professionalTax,
+        tds,
+
+        components: (compensation?.earnings || []).map((c) => ({
+          name: c?.name || "Other",
+          value: c?.monthly || 0,
+        })),
+
+        netSalary: Number(finalNetSalary.toFixed(2)),
+      };
+
+    
+
+      return payrollService.addPayroll(payload);
+    });
+
+    const results = await Promise.allSettled(payrollPromises);
+
+    const successCount = results.filter(
+      (r) => r.status === "fulfilled"
+    ).length;
+    const failureCount = results.length - successCount;
+
+    if (successCount > 0) {
+      toast.success(
+        `Successfully generated payroll for ${successCount} employee(s).`
+      );
     }
-  };
+    if (failureCount > 0) {
+      toast.error(
+        `Failed to generate payroll for ${failureCount} employee(s).`
+      );
+    }
+  } catch (error) {
+    console.error("❌ Error generating payroll:", error);
+    toast.error("Something went wrong. Check console.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+
+
 
   const handleSelectAll = (event) => {
     if (event.target.checked) {
-      const newSelecteds = new Set(employees.map(e => e._id));
+      const newSelecteds = new Set(employees.map((e) => e._id));
       setSelectedEmployees(newSelecteds);
     } else {
       setSelectedEmployees(new Set());
@@ -314,28 +442,36 @@ function GeneratePayroll() {
     setSelectedEmployees(newSelecteds);
   };
 
-  // Get all unique component names to create dynamic table headers
-  const componentHeaders = React.useMemo(() => {
-    const allComponentNames = new Set();
-    employees.forEach(emp => {
-      emp.compensationDetails?.components?.forEach(comp => {
-        allComponentNames.add(comp.name);
+  const { earningHeaders, deductionHeaders } = React.useMemo(() => {
+    const earningNames = new Set();
+    const deductionNames = new Set();
+    employees.forEach((emp) => {
+      emp.compensationDetails?.earnings?.forEach((comp) => {
+        earningNames.add(comp.name);
+      });
+      emp.compensationDetails?.deductions?.forEach((comp) => {
+        if (comp.name.toLowerCase() !== "mlwf") {
+          deductionNames.add(comp.name);
+        }
       });
     });
-    return Array.from(allComponentNames);
+    return {
+      earningHeaders: Array.from(earningNames),
+      deductionHeaders: Array.from(deductionNames),
+    };
   }, [employees]);
 
-  // ✅ UI
   return (
-    <Box sx={{ p: 3, maxWidth: 1250, mx: "auto" ,mt: -3, mr: -4, ml: -4  }}>
+    <Box
+      sx={{ p: 3, maxWidth: 1250, mx: "auto", mt: -3, mr: -4, ml: -4 }}
+    >
       <Typography variant="h4" fontWeight="bold" mb={3}>
         Generate Payroll
       </Typography>
 
-      <Paper elevation={3} sx={{ p: 3, }}>
+      <Paper elevation={3} sx={{ p: 3 }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} alignItems="flex-end">
-            {/* Designation Dropdown */}
             <Grid item xs={12} sm={6}>
               <label
                 htmlFor="designation"
@@ -364,7 +500,6 @@ function GeneratePayroll() {
               </TextField>
             </Grid>
 
-            {/* Month Dropdown */}
             <Grid item xs={12} sm={3}>
               <label
                 htmlFor="month"
@@ -383,13 +518,14 @@ function GeneratePayroll() {
               >
                 {Array.from({ length: 12 }, (_, i) => (
                   <MenuItem key={i + 1} value={i + 1}>
-                    {new Date(0, i).toLocaleString('default', { month: 'long' })}
+                    {new Date(0, i).toLocaleString("default", {
+                      month: "long",
+                    })}
                   </MenuItem>
                 ))}
               </TextField>
             </Grid>
 
-            {/* Year Dropdown */}
             <Grid item xs={12} sm={3}>
               <label
                 htmlFor="year"
@@ -406,7 +542,10 @@ function GeneratePayroll() {
                 required
                 sx={{ "& .MuiInputBase-root": { height: "40px" } }}
               >
-                {Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - 5 + i).map(year => (
+                {Array.from(
+                  { length: 10 },
+                  (_, i) => new Date().getFullYear() - 5 + i
+                ).map((year) => (
                   <MenuItem key={year} value={year}>
                     {year}
                   </MenuItem>
@@ -414,7 +553,6 @@ function GeneratePayroll() {
               </TextField>
             </Grid>
 
-            {/* Submit Button */}
             <Grid item xs={12} textAlign="right">
               <Button
                 type="submit"
@@ -437,87 +575,227 @@ function GeneratePayroll() {
         </form>
 
         {employees.length > 0 && (
-          <TableContainer component={Paper} sx={{ mt: 4, borderRadius: 2 }}>
+          <TableContainer
+            component={Paper}
+            sx={{ mt: 4, borderRadius: 2 }}
+          >
             <Table>
               <TableHead>
-                <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
+                <TableRow sx={{ backgroundColor: "#f5f5f5" }}>
                   <TableCell padding="checkbox">
                     <Checkbox
-                      indeterminate={selectedEmployees.size > 0 && selectedEmployees.size < employees.length}
-                      checked={employees.length > 0 && selectedEmployees.size === employees.length}
+                      indeterminate={
+                        selectedEmployees.size > 0 &&
+                        selectedEmployees.size < employees.length
+                      }
+                      checked={
+                        employees.length > 0 &&
+                        selectedEmployees.size === employees.length
+                      }
                       onChange={handleSelectAll}
                     />
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 'bold' }}>Employee</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold' }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold' }}>Monthly Salary</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold' }}>Basic</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold' }}>Total Worked Days</TableCell>
-                  {componentHeaders.map(name => (
-                    <TableCell key={name} sx={{ fontWeight: 'bold' }}>{name}</TableCell>
+                  <TableCell sx={{ fontWeight: "bold" }}>Employee</TableCell>
+                  <TableCell sx={{ fontWeight: "bold" }}>Status</TableCell>
+                  <TableCell sx={{ fontWeight: "bold" }}>
+                    Total Worked Days
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: "bold" }}>
+                    Monthly Salary
+                  </TableCell>
+                  {earningHeaders.map((name) => (
+                    <TableCell key={name} sx={{ fontWeight: "bold" }}>
+                      {name}
+                    </TableCell>
                   ))}
-                  <TableCell sx={{ fontWeight: 'bold' }}>Advance</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold' }}>Employee PF</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold' }}>Employer PF</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold' }}>Employee ESIC</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold' }}>Employer ESIC</TableCell>
-                  <TableCell sx={{ fontWeight: 'bold' }}>Net Salary</TableCell>
+                  {deductionHeaders.map((name) => (
+                    <TableCell key={name} sx={{ fontWeight: "bold" }}>
+                      {name}
+                    </TableCell>
+                  ))}
+                  <TableCell sx={{ fontWeight: "bold" }}>Advance</TableCell>
+                  <TableCell sx={{ fontWeight: "bold" }}>
+                    Net Salary
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {employees.map((emp) => {
                   const isSelected = selectedEmployees.has(emp._id);
-                  const isGenerated = payrollRecords.find(record => record._id === emp._id)?.payslipGenerated || false;
+                  const isGenerated =
+                    payrollRecords.find((record) => record._id === emp._id)
+                      ?.payslipGenerated || false;
                   const compensation = emp.compensationDetails;
-                  const monthlySalary = compensation?.monthlySalary || 0;
-                  const basicValue = compensation?.basicValue || 0;
-                  const employeeComponents = (compensation?.components || []).reduce((acc, comp) => {
-                    acc[comp.name] = comp.value || 0;
+
+                  const totalWorkedDays = workedDays[emp._id] || 0;
+                  const grossMonthlySalary =
+                    compensation?.monthlySalary || 0;
+                  const advanceAmount = advances[emp._id] || 0;
+
+                  // --- ESIC LOGIC ---
+                  let isESICApplicableForMonth = false;
+                  const isESICEnabledForEmployee =
+                    emp.financeDetails?.isEsiApplicable === true ||
+                    emp.financeDetails?.isEsiApplicable === "Yes";
+                  const esicLimit = config?.esicSalaryLimit
+                    ? parseFloat(config.esicSalaryLimit)
+                    : 21000;
+                  const employeeEsicRate = config?.employeeESICContribution
+                    ? parseFloat(config.employeeESICContribution) / 100
+                    : 0.0075;
+
+                  if (isESICEnabledForEmployee) {
+                    const esicChangeDate =
+                      emp.compensationDetails?.esicChangeDate;
+
+                    if (esicChangeDate) {
+                      const changeDateObj = new Date(esicChangeDate);
+                      const pYear = parseInt(formData.year);
+                      const pMonth = parseInt(formData.month) - 1;
+                      const payrollAbsolute = pYear * 12 + pMonth;
+                      const cYear = changeDateObj.getFullYear();
+                      const cMonth = changeDateObj.getMonth();
+
+                      let limitMonth, limitYear;
+                      if (cMonth >= 3 && cMonth <= 8) {
+                        limitMonth = 8;
+                        limitYear = cYear;
+                      } else {
+                        limitMonth = 2;
+                        limitYear = cMonth >= 9 ? cYear + 1 : cYear;
+                      }
+                      const endAbsolute = limitYear * 12 + limitMonth;
+
+                      if (payrollAbsolute <= endAbsolute) {
+                        isESICApplicableForMonth = true;
+                      } else {
+                        isESICApplicableForMonth = false;
+                      }
+                    } else {
+                      if (grossMonthlySalary <= esicLimit) {
+                        isESICApplicableForMonth = true;
+                      } else {
+                        isESICApplicableForMonth = false;
+                      }
+                    }
+                  }
+
+                  const employeeESIC = isESICApplicableForMonth
+                    ? parseFloat(
+                        Math.ceil(
+                          grossMonthlySalary * employeeEsicRate
+                        ).toFixed(2)
+                      )
+                    : 0;
+
+                  const earningsMap = (
+                    compensation?.earnings || []
+                  ).reduce((acc, item) => {
+                    acc[item.name] = item.monthly || 0;
                     return acc;
                   }, {});
-                  const totalWorkedDays = workedDays[emp._id] || 0;
-                  const advance = advances[emp._id] || 0;
-                  const employeePF = compensation?.employeePFMonthly || 0;
-                  const employerPF = compensation?.employerPFMonthly || 0;
-                  const employeeESIC = compensation?.employeeESICMonthly || 0;
-                  const employerESIC = compensation?.employerESICMonthly || 0;
 
-                  const workingDays = config?.workingDays || 30; // Default to 30 if not configured
-                  const perDaySalary = workingDays > 0 ? monthlySalary / workingDays : 0;
-                  const deductionForDaysNotWorked =
-                    totalWorkedDays < workingDays
-                      ? (workingDays - totalWorkedDays) * perDaySalary
-                      : 0;
-                  const netSalary = monthlySalary + employerESIC + employerPF - advance - employeePF - employeeESIC - deductionForDaysNotWorked;
+                  let deductionsMap = (
+                    compensation?.deductions || []
+                  ).reduce((acc, item) => {
+                    if (item.name.toLowerCase() !== "mlwf") {
+                      acc[item.name.toUpperCase()] = item.monthly || 0;
+                    }
+                    return acc;
+                  }, {});
+
+                  deductionHeaders.forEach((header) => {
+                    if (
+                      !deductionsMap.hasOwnProperty(header.toUpperCase())
+                    ) {
+                      deductionsMap[header.toUpperCase()] = 0;
+                    }
+                  });
+
+                  if (deductionsMap.hasOwnProperty("ESIC")) {
+                    deductionsMap["ESIC"] = employeeESIC;
+                  }
+
+                  const totalDeductions = Object.values(
+                    deductionsMap
+                  ).reduce((sum, val) => sum + val, 0);
+
+                  // ✅ NEW NET SALARY CALCULATION based on Config Working Days
+                  const configWorkingDays = config?.workingDays ? parseFloat(config.workingDays) : 30;
+                  
+                  // 1. Base Net = Gross - Deductions
+                  const baseNetSalary = grossMonthlySalary - totalDeductions;
+
+                  // 2. Pro-Rata Calculation: (Base Net / Config Days) * Worked Days
+                  // Safety check to avoid division by zero
+                  const proRataNetSalary = configWorkingDays > 0 
+                    ? (baseNetSalary / configWorkingDays) * totalWorkedDays 
+                    : baseNetSalary; // Fallback if config is 0
+
+                  // 3. Final Net = Pro-Rata Net - Advance
+                  const netSalary = proRataNetSalary - advanceAmount;
 
                   return (
                     <TableRow key={emp._id} hover selected={isSelected}>
-                       <TableCell padding="checkbox">
+                      <TableCell padding="checkbox">
                         <Checkbox
                           checked={isSelected}
                           onChange={() => handleSelectOne(emp._id)}
                         />
                       </TableCell>
-                      <TableCell>{emp.name || '-'}</TableCell>
-                      <TableCell>{isGenerated ? <Chip label="Generated" color="success" size="small" /> : <Chip label="Pending" color="warning" size="small" />}</TableCell>
-                      <TableCell>{monthlySalary}</TableCell>
-                      <TableCell>{basicValue}</TableCell>
+                      <TableCell>{emp.name || "-"}</TableCell>
+                      <TableCell>
+                        {isGenerated ? (
+                          <Chip
+                            label="Generated"
+                            color="success"
+                            size="small"
+                          />
+                        ) : (
+                          <Chip
+                            label="Pending"
+                            color="warning"
+                            size="small"
+                          />
+                        )}
+                      </TableCell>
                       <TableCell>{totalWorkedDays}</TableCell>
-                      {componentHeaders.map(name => (
+                      <TableCell>{grossMonthlySalary}</TableCell>
+                      {earningHeaders.map((name) => (
                         <TableCell
-                          key={name}
+                          key={`earn-${name}`}
                           sx={{
-                            backgroundColor: employeeComponents.hasOwnProperty(name) ? 'inherit' : '#fafafa',
-                            color: employeeComponents.hasOwnProperty(name) ? 'inherit' : '#9e9e9e',
-                          }}>
-                          {employeeComponents[name] ?? 0}
+                            backgroundColor: earningsMap.hasOwnProperty(name)
+                              ? "inherit"
+                              : "#fafafa",
+                            color: earningsMap.hasOwnProperty(name)
+                              ? "inherit"
+                              : "#9e9e9e",
+                          }}
+                        >
+                          {earningsMap[name] ?? 0}
                         </TableCell>
                       ))}
-                      <TableCell>{advance}</TableCell>
-                      <TableCell>{employeePF}</TableCell>
-                      <TableCell>{employerPF}</TableCell>
-                      <TableCell>{employeeESIC}</TableCell>
-                      <TableCell>{employerESIC}</TableCell>
+                      {deductionHeaders.map((name) => (
+                        <TableCell
+                          key={`deduct-${name.toUpperCase()}`}
+                          sx={{
+                            backgroundColor: deductionsMap.hasOwnProperty(
+                              name.toUpperCase()
+                            )
+                              ? "inherit"
+                              : "#fafafa",
+                            color: deductionsMap.hasOwnProperty(
+                              name.toUpperCase()
+                            )
+                              ? "inherit"
+                              : "#9e9e9e",
+                          }}
+                        >
+                          {deductionsMap[name.toUpperCase()] ?? 0}
+                        </TableCell>
+                      ))}
+                      <TableCell>{advanceAmount}</TableCell>
                       <TableCell>{netSalary.toFixed(2)}</TableCell>
                     </TableRow>
                   );
@@ -534,4 +812,3 @@ function GeneratePayroll() {
 }
 
 export default GeneratePayroll;
-
