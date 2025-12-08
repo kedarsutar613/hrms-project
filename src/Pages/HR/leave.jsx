@@ -16,7 +16,7 @@ import {
   TableRow,
   Dialog,
   DialogTitle,
-  DialogContent,IconButton
+  DialogContent, IconButton
 } from "@mui/material";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -39,7 +39,7 @@ const Leave = () => {
   const [openListModal, setOpenListModal] = useState(false);
   const [leaves, setLeaves] = useState([]);
   const [loading, setLoading] = useState(false);
-const [editingId, setEditingId] = useState(null);
+  const [editingId, setEditingId] = useState(null);
 
   // ✅ Handle text input changes
   const handleChange = (e) => {
@@ -53,165 +53,165 @@ const [editingId, setEditingId] = useState(null);
     setLeaveData((prev) => ({ ...prev, isCarryForwardAllowed: checked }));
   };
 
- const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  if (!leaveData.title || !leaveData.annualQuota || !leaveData.noticePeriodInDays) {
-    toast.error("Please fill all required fields");
-    return;
-  }
+    if (!leaveData.title || !leaveData.annualQuota || !leaveData.noticePeriodInDays) {
+      toast.error("Please fill all required fields");
+      return;
+    }
 
-  const payload = {
-    title: leaveData.title,
-    annualQuota: Number(leaveData.annualQuota),
-    noticePeriodInDays: Number(leaveData.noticePeriodInDays),
-    isCarryForwardAllowed: leaveData.isCarryForwardAllowed,
+    const payload = {
+      title: leaveData.title,
+      annualQuota: Number(leaveData.annualQuota),
+      noticePeriodInDays: Number(leaveData.noticePeriodInDays),
+      isCarryForwardAllowed: leaveData.isCarryForwardAllowed,
+    };
+
+    try {
+      if (editingId) {
+        await leaveService.updateLeave(editingId, payload);
+        toast.success("Leave updated successfully!");
+      } else {
+        await leaveService.addLeave(payload);
+        toast.success("Leave added successfully!");
+      }
+      setLeaveData(initialLeaveData);
+      setEditingId(null);
+      fetchLeaves();
+    } catch (err) {
+      console.error("❌ Error saving leave:", err);
+      toast.error("Failed to save leave");
+    }
   };
 
-  try {
-    if (editingId) {
-      await leaveService.updateLeave(editingId, payload);
-      toast.success("Leave updated successfully!");
-    } else {
-      await leaveService.addLeave(payload);
-      toast.success("Leave added successfully!");
-    }
-    setLeaveData(initialLeaveData);
-    setEditingId(null);
-    fetchLeaves();
-  } catch (err) {
-    console.error("❌ Error saving leave:", err);
-    toast.error("Failed to save leave");
-  }
-};
 
-
- const fetchLeaves = async () => {
-  try {
-    setLoading(true);
-    const response = await leaveService.getLeaves();
-    console.log("✅ Full API Response:", response);
-
-    
- const data =
-  Array.isArray(response?.data?.data)
-    ? response.data.data
-    : Array.isArray(response?.data)
-    ? response.data
-    : Array.isArray(response)
-    ? response
-    : [];
-
-
-    console.log("✅ Final Parsed Leaves:", data);
-    setLeaves(data);
-  } catch (err) {
-    console.error("❌ Error fetching leaves:", err);
-  } finally {
-    setLoading(false);
-  }
-};
-
-const leaveColumns = [
-  {
-    field: "title",
-    headerName: "Title",
-    flex: 1,
-    headerClassName: "header-style",
-  },
-  {
-    field: "annualQuota",
-    headerName: "Annual Quota",
-    flex: 1,
-    headerClassName: "header-style",
-  },
-  {
-    field: "noticePeriodInDays",
-    headerName: "Approve Period (Days)",
-    flex: 1,
-    headerClassName: "header-style",
-  },
-  {
-    field: "isCarryForwardAllowed",
-    headerName: "Carry Forward",
-    flex: 1,
-    valueGetter: (params) =>
-      params.row?.isCarryForwardAllowed ? "Yes" : "No",
-    headerClassName: "header-style",
-  },
-  {
-    field: "action",
-    headerName: "Action",
-    flex: 1,
-    sortable: false,
-    renderCell: (params) => (
-      <>
-        <IconButton
-          color="primary"
-          onClick={() => handleEdit(params.row)}
-           sx={{
-                            border: "1px solid ",
-                            padding: "4px",
-                            borderRadius: "8px"
-                          }}
-        >
-          <EditIcon />
-        </IconButton>
-
-        <IconButton
-          color="error"
-          onClick={() => handleDelete(params.row._id)}
-           sx={{
-                            border: "1px solid ",
-                            padding: "4px",
-                            borderRadius: "8px"
-                          }}
-        >
-          <DeleteIcon />
-        </IconButton>
-      </>
-    ),
-    headerClassName: "header-style",
-  },
-];
-
-
-const handleEdit = (leave) => {
-  setLeaveData({
-    title: leave.title,
-    annualQuota: leave.annualQuota,
-    noticePeriodInDays: leave.noticePeriodInDays,
-    isCarryForwardAllowed: leave.isCarryForwardAllowed,
-  });
-  setEditingId(leave._id); // store id to know we’re editing
-  setOpenListModal(false);
-};
-
-const handleDelete = async (id) => {
-  if (window.confirm("Are you sure you want to delete this leave?")) {
+  const fetchLeaves = async () => {
     try {
-      await leaveService.deleteLeave(id);
-      toast.success("Leave deleted successfully!");
-      fetchLeaves(); // refresh list
+      setLoading(true);
+      const response = await leaveService.getLeaves();
+      console.log("✅ Full API Response:", response);
+
+
+      const data =
+        Array.isArray(response?.data?.data)
+          ? response.data.data
+          : Array.isArray(response?.data)
+            ? response.data
+            : Array.isArray(response)
+              ? response
+              : [];
+
+
+      console.log("✅ Final Parsed Leaves:", data);
+      setLeaves(data);
     } catch (err) {
-      console.error("❌ Error deleting leave:", err);
-      toast.error("Failed to delete leave");
+      console.error("❌ Error fetching leaves:", err);
+    } finally {
+      setLoading(false);
     }
-  }
-};
+  };
+
+  const leaveColumns = [
+    {
+      field: "title",
+      headerName: "Title",
+      flex: 1,
+      headerClassName: "header-style",
+    },
+    {
+      field: "annualQuota",
+      headerName: "Annual Quota",
+      flex: 1,
+      headerClassName: "header-style",
+    },
+    {
+      field: "noticePeriodInDays",
+      headerName: "Approve Period (Days)",
+      flex: 1,
+      headerClassName: "header-style",
+    },
+    {
+      field: "isCarryForwardAllowed",
+      headerName: "Carry Forward",
+      flex: 1,
+      valueGetter: (params) =>
+        params.row?.isCarryForwardAllowed ? "Yes" : "No",
+      headerClassName: "header-style",
+    },
+    {
+      field: "action",
+      headerName: "Action",
+      flex: 1,
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <IconButton
+            color="primary"
+            onClick={() => handleEdit(params.row)}
+            sx={{
+              border: "1px solid ",
+              padding: "4px",
+              borderRadius: "8px"
+            }}
+          >
+            <EditIcon />
+          </IconButton>
+
+          <IconButton
+            color="error"
+            onClick={() => handleDelete(params.row._id)}
+            sx={{
+              border: "1px solid ",
+              padding: "4px",
+              borderRadius: "8px"
+            }}
+          >
+            <DeleteIcon />
+          </IconButton>
+        </>
+      ),
+      headerClassName: "header-style",
+    },
+  ];
+
+
+  const handleEdit = (leave) => {
+    setLeaveData({
+      title: leave.title,
+      annualQuota: leave.annualQuota,
+      noticePeriodInDays: leave.noticePeriodInDays,
+      isCarryForwardAllowed: leave.isCarryForwardAllowed,
+    });
+    setEditingId(leave._id); // store id to know we’re editing
+    setOpenListModal(false);
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm("Are you sure you want to delete this leave?")) {
+      try {
+        await leaveService.deleteLeave(id);
+        toast.success("Leave deleted successfully!");
+        fetchLeaves(); // refresh list
+      } catch (err) {
+        console.error("❌ Error deleting leave:", err);
+        toast.error("Failed to delete leave");
+      }
+    }
+  };
   // ✅ Auto-fetch leaves on mount
   useEffect(() => {
     fetchLeaves();
   }, []);
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto",mt:-3 ,mt: -3, mr: -4, ml: -4 }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -3, mt: -3, mr: -4, ml: -4 }}>
       {/* Header + Button */}
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h4" fontWeight="bold">
           Add Leave
         </Typography>
-      {/* <Button
+        {/* <Button
   variant="outlined"
   onClick={async () => {
     await fetchLeaves(); // ✅ Wait for data
@@ -304,80 +304,80 @@ const handleDelete = async (id) => {
           </Grid>
 
           <Box display="flex" justifyContent="flex-end" mt={3}>
-           <Button
-  type="submit"
-  variant="contained"
-  color="primary"
-  sx={{ px: 6, py: 1.2 }}
->
-  {editingId ? "Update" : "Save"}
-</Button>
+            <Button
+              type="submit"
+              variant="contained"
+              color="primary"
+              sx={{ px: 6, py: 1.2 }}
+            >
+              {editingId ? "Update" : "Save"}
+            </Button>
 
           </Box>
         </form>
         <DialogTitle>All Leave Records</DialogTitle>
 
-  <DialogContent dividers>
+        <DialogContent dividers>
 
-    {/* ⭐ REPLACED TABLE WITH DATAGRID HERE ⭐ */}
-    <div style={{ height: 350, width: "100%" }}>
-      <DataGrid
-        rows={leaves || []}                 // <-- show data
-        columns={leaveColumns}              // <-- show columns
-        getRowId={(row) => row._id}         // <-- required for MUI
-        pageSizeOptions={[5, 10, 20]}
-        disableRowSelectionOnClick
-        sx={{
-          "& .header-style": {
-            fontWeight: "bold",
-            fontSize: "16px",
-          },
-        }}
-      />
-    </div>
+          {/* ⭐ REPLACED TABLE WITH DATAGRID HERE ⭐ */}
+          <div style={{ height: 350, width: "100%" }}>
+            <DataGrid
+              rows={leaves || []}                 // <-- show data
+              columns={leaveColumns}              // <-- show columns
+              getRowId={(row) => row._id}         // <-- required for MUI
+              pageSizeOptions={[5, 10, 20]}
+              disableRowSelectionOnClick
+              sx={{
+                "& .header-style": {
+                  fontWeight: "bold",
+                  fontSize: "16px",
+                },
+              }}
+            />
+          </div>
 
-  </DialogContent>
+        </DialogContent>
       </Paper>
 
-<Dialog
-  open={openListModal}
-  onClose={() => setOpenListModal(false)}
-  maxWidth="md"
-  fullWidth
->
-  <DialogTitle>All Leave Records</DialogTitle>
+      <Dialog
+        open={openListModal}
+        onClose={() => setOpenListModal(false)}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle>All Leave Records</DialogTitle>
 
-  <DialogContent dividers>
+        <DialogContent dividers>
 
-    {/* ⭐ REPLACED TABLE WITH DATAGRID HERE ⭐ */}
-    <div style={{ height: 350, width: "100%" }}>
-      <DataGrid
-        rows={leaves || []}                 // <-- show data
-        columns={leaveColumns}              // <-- show columns
-        getRowId={(row) => row._id}         // <-- required for MUI
-        pageSizeOptions={[5, 10, 20]}
-        disableRowSelectionOnClick
-        sx={{
-          "& .header-style": {
-            fontWeight: "bold",
-            fontSize: "16px",
-          },
-        }}
-      />
-    </div>
+          {/* ⭐ REPLACED TABLE WITH DATAGRID HERE ⭐ */}
+          <div style={{ height: 350, width: "100%" }}>
+            <DataGrid
+              rows={leaves || []}                 // <-- show data
+              columns={leaveColumns}              // <-- show columns
+              getRowId={(row) => row._id}         // <-- required for MUI
+              pageSizeOptions={[5, 10, 20]}
+              disableRowSelectionOnClick
+              sx={{
+                "& .header-style": {
+                  fontWeight: "bold",
+                  fontSize: "16px",
+                },
+              }}
+            />
+          </div>
 
-  </DialogContent>
+        </DialogContent>
 
-  <Box display="flex" justifyContent="flex-end" p={2}>
-    <Button
-      onClick={() => setOpenListModal(false)}
-      variant="contained"
-      color="primary"
-    >
-      Close
-    </Button>
-  </Box>
-</Dialog>
+        <Box display="flex" justifyContent="flex-end" p={2}>
+          <Button
+            onClick={() => setOpenListModal(false)}
+            variant="contained"
+            color="primary"
+          >
+            Close
+          </Button>
+        </Box>
+      </Dialog>
 
 
 

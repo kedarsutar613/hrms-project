@@ -46,6 +46,14 @@ import HrAdvancerequest from "../Pages/HR/HrAdvancerequest";
 import Report from "../Pages/SuperAdmin/Report";
 import DocumentMaster from "../Pages/HR/DocumentMaster";
 import AssetCategories from "../Pages/HR/Asset-Categories";
+import EmployeeReport from "../Pages/HR/Employee Report";
+import Leavereport from "../Pages/HR/Leavereport";
+import Saralyreport from "../Pages/HR/Saralyreport";
+import Attendanceall from "../Pages/HR/Attendanceall";
+import Expenseallreport from "../Pages/HR/Expenseallreport";
+import Timesheetreort from "../Pages/HR/Timesheetreort";
+import Repairasset from "../Pages/HR/Repairasset";
+import Assetreport from "../Pages/HR/Assetreport";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -97,6 +105,14 @@ export default function AppRouter() {
             <Route path="/hr-advancerequest" element={<HrAdvancerequest />} />
             <Route path="/document-master" element={<DocumentMaster />} />
              <Route path="/asset-categories" element={<AssetCategories />} />
+             <Route path="/employee-report" element={<EmployeeReport />} />
+              <Route path="/leave-report" element={<Leavereport />} />
+              <Route path="/salary-report" element={<Saralyreport />} />
+               <Route path="/attendance-report" element={<Attendanceall />} />
+               <Route path="/expensereport-report" element={<Expenseallreport />} />
+                <Route path="/timesheet-report" element={<Timesheetreort/>} />
+                 <Route path="/repair-asset" element={<Repairasset/>} />
+                 <Route path="/asset-report" element={<Assetreport/>} />
           </Route>
         </Route>
 

@@ -693,7 +693,7 @@ function SalaryTemplate() {
                 </Grid>
               </Grid>
             </Grid>
-            <Grid item xs={12} md={4} mt={-63} ml={95}>
+            <Grid item xs={12} md={4} mt={-75} ml={95}>
               <Card variant="outlined" sx={{ backgroundColor: '#f5f5f5' }}>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>Calculation Example</Typography>

@@ -23,6 +23,10 @@ export class AttendenceService extends BaseService {
     return this.callApi(`${this.resourceUrl}/attendance`, "GET", this.headers);
   };
 
+   getAttendanceall = async () => {
+    return this.callApi(`${this.resourceUrl}/attendance/all`, "GET", this.headers);
+  };
+
   // ✅ Add a new attendance record
   addAttendance = async (requestData) => {
     return this.callApi(

@@ -29,7 +29,7 @@ export class LeaveService extends BaseService {
     );
   };
 
-  // ✅ Get All Leaves
+  // ✅ Get All Leaves.     
   getLeaves = async () => {
     return this.callApi(
       `${this.resourceUrl}/leave-master`,
@@ -38,7 +38,14 @@ export class LeaveService extends BaseService {
     );
   };
 
-  // ✅ Get Leave by ID
+
+   getLeavesall = async () => {
+    return this.callApi(
+      `${this.resourceUrl}/leave-request/all`,
+      "GET",
+      this.headers
+    );
+  };
   getLeaveById = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/leave-master/${id}`,

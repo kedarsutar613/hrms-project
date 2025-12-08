@@ -33,6 +33,15 @@ export class GeneratePayrollService extends BaseService {
     }
   };
 
+  // Get payroll status for a given month and year
+  getPayrollStatus = async (month, year) => {
+    return this.callApi(
+      `${this.resourceUrl}/generate-payroll/status?month=${month}&year=${year}`,
+      "GET",
+      this.headers
+    );
+  };
+
   // Generate and save payroll
   generateAndSavePayroll = async (payrollData) => {
     try {
@@ -85,6 +94,15 @@ export class GeneratePayrollService extends BaseService {
       this.headers
     );
   };
+
+    getallsalaryslip = async (employeeId) => {
+    return this.callApi(
+      `${this.resourceUrl}/generate-payroll/all`,
+      "GET",
+      this.headers
+    );
+  };
+
 
   // Get attendance by employee id
   getAttendanceByEmployeeId = async (employeeId) => {

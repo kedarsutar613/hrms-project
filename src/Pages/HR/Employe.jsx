@@ -319,7 +319,7 @@ const Employee = () => {
         const updated = { ...prev, [name]: isCheckbox ? e.target.checked : value };
 
         // 1. CAPTURE MASTER SETTINGS
-        const isPFEnabled = updated.pfApplicable === "Enabled" || updated.pfApplicable === "International Worker";
+        const isPFEnabled = updated.pfApplicable === "Yes" || updated.pfApplicable === true;
         const isESICEnabled = updated.esiApplicable === "Yes" || updated.esiApplicable === true;
 
         let monthlySalary = parseFloat(prev.monthlySalary) || 0;
@@ -1079,8 +1079,14 @@ const Employee = () => {
         religion: full.religion || "",
 
         joiningDate: formatDate(full.joiningDate),
-        department: full.department?._id || full.department || "",
-        designation: full.designation?._id || full.designation || "",
+
+        company: full.company?._id ?? "",
+
+        department: full.department?._id ?? "",
+
+        designation: full.designation?._id ?? "",
+
+        manager: full.manager?._id ?? "",
 
         manager: full.manager?._id || full.manager || "",
         isActive: full.isActive === true,
@@ -1156,6 +1162,50 @@ const Employee = () => {
         bankMandate: full.otherDetails?.bankMandate || "",
         employmentStatus: full.otherDetails?.employmentStatus || "",
         transportRoute: full.otherDetails?.transportRoute || "",
+
+
+        // ✅ FULL Compensation Mapping (THIS FIXES YOUR ISSUE)
+
+        salaryTemplate: full.compensationDetails?.salaryTemplate || "",
+
+        monthlySalary: full.compensationDetails?.monthlySalary || 0,
+        yearlySalary: full.compensationDetails?.yearlySalary || 0,
+
+        ctc: full.compensationDetails?.ctc || 0,
+        ctcMonthly: full.compensationDetails?.ctcMonthly || 0,
+        ctcYearly: full.compensationDetails?.ctcYearly || 0,
+
+        pt:
+          full.compensationDetails?.deductions?.find(d => d.name === "PT")?.monthly || 0,
+
+        tds:
+          full.compensationDetails?.deductions?.find(d => d.name === "TDS")?.monthly || 0,
+
+        // ✅ Employee PF
+        employeePFMonthly: full.compensationDetails?.employeePFMonthly || 0,
+        employeePFAnnually: full.compensationDetails?.employeePFAnnually || 0,
+
+        // ✅ Employer PF
+        employerPFMonthly: full.compensationDetails?.employerPFMonthly || 0,
+        employerPFAnnually: full.compensationDetails?.employerPFAnnually || 0,
+
+        // ✅ Employee ESIC
+        employeeESICMonthly: full.compensationDetails?.employeeESICMonthly || 0,
+        employeeESICAnnually: full.compensationDetails?.employeeESICAnnually || 0,
+
+        // ✅ Employer ESIC
+        employerESICMonthly: full.compensationDetails?.employerESICMonthly || 0,
+        employerESICAnnually: full.compensationDetails?.employerESICAnnually || 0,
+
+        // ✅ MLWF
+        employeeMlwf: full.compensationDetails?.employeeMlwf || 0,
+        employerMlwf: full.compensationDetails?.employerMlwf || 0,
+
+        // ✅ Flags
+        isPFApplicable: full.compensationDetails?.isEmployerPF || false,
+        isESICApplicable: full.compensationDetails?.isESICApplicable || false,
+        addBasicToPf: full.compensationDetails?.addBasicToPf || false,
+
       };
 
       // ✅ Update employee data in form
@@ -4207,7 +4257,7 @@ const Employee = () => {
                     </TableRow>
 
 
-                   
+
                     <TableRow>
                       <TableCell colSpan={2} sx={{ fontWeight: 700 }}>
                         Compensation Details
@@ -4229,7 +4279,7 @@ const Employee = () => {
                       </TableCell>
                     </TableRow>
 
-                    
+
                     <TableRow>
                       <TableCell colSpan={2} sx={{ fontWeight: 700 }}>
                         Earnings
@@ -4263,7 +4313,7 @@ const Employee = () => {
                       </TableCell>
                     </TableRow>
 
-                  
+
                     <TableRow>
                       <TableCell colSpan={2} sx={{ fontWeight: 700 }}>
                         Deductions

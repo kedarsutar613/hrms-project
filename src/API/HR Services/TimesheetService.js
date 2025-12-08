@@ -31,6 +31,13 @@ export class TimesheetService extends BaseService {
       this.headers
     );
   }
+   async gettimesheetall() {
+    return this.callApi(
+      `${this.resourceUrl}/timesheet/all-submitted`,
+      "GET",
+      this.headers
+    );
+  }
 
   async updateDraft(id, data) {
     return this.callApi(

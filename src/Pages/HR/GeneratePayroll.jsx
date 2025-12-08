@@ -62,7 +62,7 @@ function GeneratePayroll() {
 
   const fetchPayrollStatuses = async (month, year) => {
     try {
-      const records = await payrollService.getPayrollStatus(month, year);
+      const records = await generatePayrollService.getPayrollStatus(month, year);
       setPayrollRecords(records || []);
     } catch (error) {
       console.error("❌ Error fetching payroll statuses:", error);
@@ -221,7 +221,7 @@ const handleSubmit = async (e) => {
   try {
     const alreadyGenerated = employeesToProcess.filter(
       (emp) =>
-        payrollRecords.find((record) => record._id === emp._id)
+        payrollRecords.find((record) => record.employee === emp._id)
           ?.payslipGenerated
     );
 
@@ -234,7 +234,7 @@ const handleSubmit = async (e) => {
 
     const finalEmployeesToProcess = employeesToProcess.filter(
       (emp) =>
-        !payrollRecords.find((record) => record._id === emp._id)
+        !payrollRecords.find((record) => record.employee === emp._id)
           ?.payslipGenerated
     );
 
@@ -623,7 +623,7 @@ const handleSubmit = async (e) => {
                 {employees.map((emp) => {
                   const isSelected = selectedEmployees.has(emp._id);
                   const isGenerated =
-                    payrollRecords.find((record) => record._id === emp._id)
+                    payrollRecords.find((record) => record.employee === emp._id)
                       ?.payslipGenerated || false;
                   const compensation = emp.compensationDetails;
 

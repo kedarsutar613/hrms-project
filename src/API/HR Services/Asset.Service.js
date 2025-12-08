@@ -65,6 +65,26 @@ getAssetsCategories = async () => {
   );
 };
 
+repairAsset = async (assetId, payload) => {
+  return this.callApi(
+    `${this.resourceUrl}/assets/repair/${assetId}`,
+    "PATCH",
+    this.headers,
+    payload
+  );
+};
+
+completeAsset = async (assetId, payload) => {
+  return this.callApi(
+    `${this.resourceUrl}/assets/repair/complete/${assetId}`,
+    "PATCH",
+    this.headers,
+    payload
+  );
+};
+
+
+
 deleteAssetsCategory = async (id) => {
   return this.callApi(
     `${this.resourceUrl}/asset-categories/${id}`,

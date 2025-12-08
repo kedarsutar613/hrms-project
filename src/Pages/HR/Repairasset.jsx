@@ -1,0 +1,325 @@
+import React, { useEffect, useState } from "react";
+import {
+  Box,
+  Typography,
+  Button,
+  Paper,
+  Grid,
+  TextField,
+  MenuItem,
+} from "@mui/material";
+import { AssetService } from "../../API/HR Services/Asset.Service";
+import { toast, ToastContainer } from "react-toastify";
+import { DataGrid } from "@mui/x-data-grid";
+
+const assetService = new AssetService();
+
+function Repairasset() {
+  const [assets, setAssets] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const [selectedEmployee, setSelectedEmployee] = useState("");
+  const [selectedAsset, setSelectedAsset] = useState(null);
+
+  // ✅ REPAIR FIELDS
+  const [issueDescription, setIssueDescription] = useState("");
+  const [repairVendor, setRepairVendor] = useState("");
+
+  // ✅ COMPLETE FIELDS
+  const [repairCost, setRepairCost] = useState("");
+  const [remarks, setRemarks] = useState("");
+
+
+  const fetchAssets = async () => {
+    try {
+      setLoading(true);
+      const response = await assetService.getAssets();
+      console.log("✅ RAW Assets API Response:", response);
+      const data = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.data)
+          ? response.data
+          : [];
+
+      setAssets(data);
+    } catch (err) {
+      toast.error("Failed to fetch assets");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAssets();
+  }, []);
+
+const handleAssetSelect = (e) => {
+  const selectedValue = e.target.value;
+  setSelectedEmployee(selectedValue);
+
+  const foundAsset = assets.find(
+    (asset) =>
+      `${asset?.allocatedTo?.name} | ${asset?.category?.category} | ${asset?.modelName}` ===
+      selectedValue
+  );
+
+  setSelectedAsset(foundAsset || null);
+};
+
+
+  // ✅ SEND FOR REPAIR API
+  const handleRepairSubmit = async () => {
+    if (!issueDescription || !repairVendor || !selectedAsset) {
+      toast.error("Please fill Description & Vendor");
+      return;
+    }
+
+    try {
+      const payload = {
+        issueDescription,
+        repairVendor,
+      };
+
+      await assetService.repairAsset(selectedAsset._id, payload);
+
+      toast.success("Asset sent for repair successfully!");
+      resetForm();
+      fetchAssets();
+    } catch (err) {
+      toast.error("Failed to send asset for repair");
+    }
+  };
+
+  // ✅ COMPLETE REPAIR API
+  const handleCompleteSubmit = async () => {
+    if (!repairCost || !remarks || !selectedAsset) {
+      toast.error("Please fill Repair Cost & Remarks");
+      return;
+    }
+
+    try {
+      const payload = {
+        repairCost,
+        remarks,
+      };
+
+      await assetService.completeAsset(selectedAsset._id, payload);
+
+      toast.success("Repair completed successfully!");
+      resetForm();
+      fetchAssets();
+    } catch (err) {
+      toast.error("Failed to complete repair");
+    }
+  };
+
+  
+
+  // ✅ RESET FORM
+  const resetForm = () => {
+    setSelectedEmployee("");
+    setSelectedAsset(null);
+    setIssueDescription("");
+    setRepairVendor("");
+    setRepairCost("");
+    setRemarks("");
+  };
+
+  const historyColumns = [
+  {
+    field: "issueDate",
+    headerName: "Issue Date",
+    flex: 1,
+    valueFormatter: (params) =>
+      new Date(params.value).toLocaleDateString(),
+  },
+  {
+    field: "issueDescription",
+    headerName: "Issue Description",
+    flex: 1.5,
+  },
+  {
+    field: "repairVendor",
+    headerName: "Repair Vendor",
+    flex: 1,
+  },
+  {
+    field: "repairCost",
+    headerName: "Repair Cost",
+    flex: 1,
+  },
+];
+
+
+  return (
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto",  mt: -1, mr: -4, ml: -4 }}>
+      <Typography variant="h4" sx={{ mb: 2, fontWeight: 600 ,mt: -3}}>
+        Repair Asset
+      </Typography>
+
+      <Paper elevation={3} sx={{ p: 3 }}>
+        <Grid container spacing={3}>
+          {/* ✅ ALLOCATED TO DROPDOWN */}
+          <Grid item xs={12} sm={3}>
+            <label>Allocated To</label>
+            <TextField
+              select
+              fullWidth
+              value={selectedEmployee}
+              onChange={handleAssetSelect}
+              required
+              sx={{
+                width: "200px",
+                "& .MuiInputBase-root": { height: "40px" },
+                mt: 4, ml: -12
+              }}
+            >
+              {assets.map((asset, index) => (
+                <MenuItem
+                  key={asset?._id || index}
+                  value={`${asset?.allocatedTo?.name} | ${asset?.category?.category} | ${asset?.modelName}`}
+                >
+                  {asset?.allocatedTo?.name} —{" "}
+                  {asset?.category?.category} — {asset?.modelName}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Grid>
+
+      {selectedAsset?.status === "Allocated" && (
+  <>
+    {/* ✅ DESCRIPTION */}
+    <Grid item xs={12} sm={3}>
+      <label>Description</label>
+      <TextField
+        fullWidth
+        value={issueDescription}
+        onChange={(e) => setIssueDescription(e.target.value)}
+        required
+        sx={{
+          width: "250px",
+          "& .MuiInputBase-root": { height: "40px" },
+          mt: 4,
+          ml: -12,
+        }}
+      />
+    </Grid>
+
+    {/* ✅ REPAIR VENDOR */}
+    <Grid item xs={12} sm={3}>
+      <label>Repair Vendor</label>
+      <TextField
+        fullWidth
+        value={repairVendor}
+        onChange={(e) => setRepairVendor(e.target.value)}
+        required
+        sx={{
+          width: "250px",
+          "& .MuiInputBase-root": { height: "40px" },
+          mt: 4,
+          ml: -14,
+        }}
+      />
+    </Grid>
+  </>
+)}
+
+{selectedAsset?.status === "Under Repair" && (
+  <>
+    {/* ✅ REPAIR COST */}
+    <Grid item xs={12} sm={3}>
+      <label>Repair Cost</label>
+      <TextField
+        fullWidth
+        type="number"
+        value={repairCost}
+        onChange={(e) => setRepairCost(e.target.value)}
+        required
+        sx={{
+          width: "250px",
+          "& .MuiInputBase-root": { height: "40px" },
+          mt: 4,
+          ml: -12,
+        }}
+      />
+    </Grid>
+
+    {/* ✅ REMARKS */}
+    <Grid item xs={12} sm={6}>
+      <label>Remarks</label>
+      <TextField
+        fullWidth
+        value={remarks}
+        onChange={(e) => setRemarks(e.target.value)}
+        required
+        sx={{
+          width: "250px",
+          "& .MuiInputBase-root": { height: "40px" },
+          mt: 4,
+          ml: -9,
+        }}
+      />
+    </Grid>
+  </>
+)}
+
+
+       {/* ✅ BUTTONS */}
+<Grid item xs={12} sm={6} display="flex" gap={2} alignItems="flex-end">
+  
+  {/* ✅ SHOW ONLY WHEN STATUS = "Allocated" */}
+  {selectedAsset?.status === "Allocated" && (
+    <Button
+      variant="contained"
+      color="warning"
+      onClick={handleRepairSubmit}
+    >
+      Send for Repair
+    </Button>
+  )}
+
+  {/* ✅ SHOW ONLY WHEN STATUS = "Under Repair" */}
+  {selectedAsset?.status === "Under Repair" && (
+    <Button
+      variant="contained"
+      color="success"
+      onClick={handleCompleteSubmit}
+    >
+      Complete Repair
+    </Button>
+  )}
+
+</Grid>
+
+        </Grid>
+      </Paper>
+
+      {/* ✅ REPAIR HISTORY GRID */}
+{selectedAsset && Array.isArray(selectedAsset.repairHistory) && selectedAsset.repairHistory.length > 0 && (
+  <Paper elevation={3} sx={{ mt: 4, p: 2 }}>
+    <Typography variant="h6" sx={{ mb: 2 }}>
+      Repair History
+    </Typography>
+
+    <Box sx={{ height: 300 }}>
+      <DataGrid
+        rows={selectedAsset.repairHistory.map((item, index) => ({
+          id: item?._id || index,
+          issueDate: item?.issueDate,
+          issueDescription: item?.issueDescription,
+          repairVendor: item?.repairVendor,
+          repairCost: item?.repairCost,
+        }))}
+        columns={historyColumns}
+        pageSize={5}
+        rowsPerPageOptions={[5, 10]}
+      />
+    </Box>
+  </Paper>
+)}
+  <ToastContainer position="top-right" autoClose={3000} />
+    </Box>
+  );
+}
+
+export default Repairasset;

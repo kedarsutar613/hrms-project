@@ -34,10 +34,17 @@ import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
-
+import AssessmentIcon from "@mui/icons-material/Assessment";
 import AppHeader from "./HRAppHeader";
-
-// Drawer Width
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";   // Leave            // Salary
+import FingerprintIcon from "@mui/icons-material/Fingerprint";         // Attendance
+import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
+import GroupsIcon from "@mui/icons-material/Groups";
+import PostAddIcon from "@mui/icons-material/PostAdd";
+import AccessTimeFilledIcon from "@mui/icons-material/AccessTimeFilled";
+import DashboardCustomizeIcon from "@mui/icons-material/DashboardCustomize";
+import BuildIcon from "@mui/icons-material/Build";
+import InsightsIcon from "@mui/icons-material/Insights";
 const drawerWidth = 240;
 
 export default function HRSidebarLayout() {
@@ -134,6 +141,7 @@ const toggleSubMenu = (sub) => {
                 {[
                   { name: "Employee", path: "/employe", icon: <GroupIcon /> },
                   { name: "Assets Allocation", path: "/assets", icon: <DevicesIcon /> },
+                 { name: "Repair Assets", path: "/repair-asset", icon: <BuildIcon /> },
                   { name: "Designations", path: "/designations", icon: <WorkIcon /> },
                   { name: "Department", path: "/department", icon: <AccountTreeIcon /> },
                   { name: "Configurations", path: "/configuration", icon: <TuneIcon /> },
@@ -344,6 +352,94 @@ const toggleSubMenu = (sub) => {
               </List>
             </Collapse>
           </List>
+
+
+   <List>
+  <ListItemButton
+    onClick={() => toggleMenu("report")}   // ✅ SAME KEY USED EVERYWHERE
+    sx={{ borderRadius: 1.5 }}
+  >
+  <ListItemIcon sx={{ minWidth: 35, color: "#666" }}>
+  <DashboardCustomizeIcon />
+</ListItemIcon>
+
+    <ListItemText primary="Reports" />
+
+    {openMenu === "report" ? <ExpandLess /> : <ExpandMore />}
+  </ListItemButton>
+
+  <Collapse in={openMenu === "report"} timeout="auto" unmountOnExit>
+    <List component="div" disablePadding>
+      {[
+        {
+  name: "Employee",
+  path: "/employee-report",
+  icon: <GroupsIcon />
+},
+
+       {
+  name: "Leave",
+  path: "/leave-report",
+  icon: <EventAvailableIcon />
+},
+{
+  name: "Salary",
+  path: "/salary-report",
+ icon: <CurrencyRupeeIcon />
+},
+{
+  name: "Attendance",
+  path: "/attendance-report",
+  icon: <FingerprintIcon />
+},
+{
+  name: "Expense",
+  path: "/expensereport-report",
+  icon: <PostAddIcon />
+},
+{
+  name: "Timesheet",
+  path: "/timesheet-report",
+  icon: <AccessTimeFilledIcon />
+},
+{
+  name: "Asset",
+  path: "/asset-report",
+  icon: <InsightsIcon />
+}
+
+
+      ].map((item) => (
+        <ListItemButton
+          key={item.path}
+          sx={{
+            pl: 4,
+            borderRadius: 1,
+            ...(location.pathname === item.path
+              ? {
+                  backgroundColor: "#a8e06330",
+                  "& .MuiListItemText-primary": {
+                    color: "primary.main",
+                    fontWeight: 600,
+                  },
+                }
+              : {
+                  "&:hover": { backgroundColor: "#f5f5f5" },
+                }),
+          }}
+          onClick={() => navigate(item.path)}   // ✅ OPENS REPORT PAGE
+        >
+          <ListItemIcon sx={{ minWidth: 35, color: "#666" }}>
+            {item.icon}
+          </ListItemIcon>
+          <ListItemText primary={item.name} />
+        </ListItemButton>
+      ))}
+    </List>
+  </Collapse>
+</List>
+
+
         </Box>
       </Drawer>
 
