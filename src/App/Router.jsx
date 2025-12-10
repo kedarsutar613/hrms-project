@@ -54,6 +54,12 @@ import Expenseallreport from "../Pages/HR/Expenseallreport";
 import Timesheetreort from "../Pages/HR/Timesheetreort";
 import Repairasset from "../Pages/HR/Repairasset";
 import Assetreport from "../Pages/HR/Assetreport";
+import Recruitment from "../Pages/HR/Recruitment";
+import Application from "../Pages/HR/Application";
+import Candidatelist from "../Pages/HR/Candidatelist";
+import Joblist from "../Pages/HR/Joblist";
+import Selectedcandidate from "../Pages/HR/Selectedcandidate";
+import Interview from "../Pages/Employee/Interview";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -104,15 +110,20 @@ export default function AppRouter() {
             <Route path="/hrleave-request" element={<HRLeaverequests />} />
             <Route path="/hr-advancerequest" element={<HrAdvancerequest />} />
             <Route path="/document-master" element={<DocumentMaster />} />
-             <Route path="/asset-categories" element={<AssetCategories />} />
-             <Route path="/employee-report" element={<EmployeeReport />} />
-              <Route path="/leave-report" element={<Leavereport />} />
-              <Route path="/salary-report" element={<Saralyreport />} />
-               <Route path="/attendance-report" element={<Attendanceall />} />
-               <Route path="/expensereport-report" element={<Expenseallreport />} />
-                <Route path="/timesheet-report" element={<Timesheetreort/>} />
-                 <Route path="/repair-asset" element={<Repairasset/>} />
-                 <Route path="/asset-report" element={<Assetreport/>} />
+            <Route path="/asset-categories" element={<AssetCategories />} />
+            <Route path="/employee-report" element={<EmployeeReport />} />
+            <Route path="/leave-report" element={<Leavereport />} />
+            <Route path="/salary-report" element={<Saralyreport />} />
+            <Route path="/attendance-report" element={<Attendanceall />} />
+            <Route path="/expensereport-report" element={<Expenseallreport />} />
+            <Route path="/timesheet-report" element={<Timesheetreort />} />
+            <Route path="/repair-asset" element={<Repairasset />} />
+            <Route path="/asset-report" element={<Assetreport />} />
+            <Route path="/recruitment" element={<Recruitment />} />
+            <Route path="/application" element={<Application />} />
+            <Route path="/joblist" element={<Joblist />} />
+            <Route path="/candidatelist" element={<Candidatelist />} />
+             <Route path="/selectedcandidate" element={<Selectedcandidate />} />
           </Route>
         </Route>
 
@@ -133,6 +144,7 @@ export default function AppRouter() {
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/payrolladvance" element={<Payrolladvance />} />
             <Route path="/advancerequest" element={<Advancerequest />} />
+            <Route path="/interview" element={<Interview />} />
 
           </Route>
         </Route>

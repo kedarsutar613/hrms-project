@@ -204,6 +204,17 @@ export default function EmployeeSidebar() {
             </ListItemIcon>
             <ListItemText primary="Advance Request" />
           </ListItemButton>
+
+           <ListItemButton
+            sx={{ pl: 2 }}
+            onClick={() => navigate("/interview")}
+            selected={location.pathname === "/interview"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="Interview Request" />
+          </ListItemButton>
         </Box>
       </Drawer>
 

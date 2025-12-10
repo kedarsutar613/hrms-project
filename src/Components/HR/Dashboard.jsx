@@ -1,29 +1,75 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Paper,
   Typography,
-  Grid,
   Avatar,
   Divider,
-  Chip,
-  IconButton,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
 } from "@mui/material";
-import PhoneIcon from "@mui/icons-material/Phone";
-import EmailIcon from "@mui/icons-material/Email";
-import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import { AttendenceService } from "../../API/Employee/Attendance.service";
+import { toast } from "react-toastify";
 
-const processColumns = [
-  { title: "Delivered", candidates: ["Paula Pieters", "Bruno Braun", "Samuel Sandermann", "Art Feynmann"] },
-  { title: "Contacted", candidates: ["Kasimir Krause"] },
-  { title: "Interviews", candidates: ["Leslie Laurens"] },
-  { title: "Negotiations", candidates: [] },
-  { title: "Signed", candidates: [] },
-  { title: "Started", candidates: ["Kasimir Malevich"] },
- 
-];
+const attendanceService = new AttendenceService();
 
 export default function VacancyProcess() {
+  const [isPunchedIn, setIsPunchedIn] = useState(false);
+  const [attendanceId, setAttendanceId] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [actionType, setActionType] = useState("");
+
+  const processColumns = [
+    { title: "Delivered", candidates: ["Paula Pieters", "Bruno Braun", "Samuel Sandermann", "Art Feynmann"] },
+    { title: "Contacted", candidates: ["Kasimir Krause"] },
+    { title: "Interviews", candidates: ["Leslie Laurens"] },
+    { title: "Negotiations", candidates: [] },
+    { title: "Signed", candidates: [] },
+    { title: "Started", candidates: ["Kasimir Malevich"] },
+  ];
+
+  // -------------------- PUNCH IN --------------------
+  const handlePunchIn = async () => {
+    try {
+      const payload = {
+        date: new Date().toISOString().split("T")[0],
+        punchIn: new Date().toISOString(),
+      };
+
+      const res = await attendanceService.addAttendance(payload);
+
+      if (res?.data?._id) {
+        setAttendanceId(res.data._id);
+        setIsPunchedIn(true);
+        toast.success("Punched in successfully!");
+      }
+    } catch (err) {
+      toast.error("Failed to punch in");
+    }
+  };
+
+  // -------------------- PUNCH OUT --------------------
+  const handlePunchOut = async () => {
+    try {
+      if (!attendanceId) {
+        toast.error("No attendance record found for punch-out!");
+        return;
+      }
+
+      const payload = { punchOut: new Date().toISOString() };
+      await attendanceService.updateAttendance(attendanceId, payload);
+
+      setIsPunchedIn(false);
+      setAttendanceId(null);
+      toast.success("Punched out successfully!");
+    } catch (err) {
+      toast.error("Failed to punch out");
+    }
+  };
+
   return (
     <Box
       sx={{
@@ -35,12 +81,11 @@ export default function VacancyProcess() {
         ml: -5
       }}
     >
-    
       <Box flex={3}>
-    
+        
 
-        {/* Stats Row */}
-        <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
+        {/* -------------------- STATS + PUNCH BLOCK -------------------- */}
+      <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
           {[
             { label: "Views", value: 120, color: "#d7b5b5ff" },
             { label: "Active", value: 67, color: "#a8e063" },
@@ -53,9 +98,8 @@ export default function VacancyProcess() {
                 p: 2,
                 flex: 1,
                 textAlign: "center",
-                backgroundColor: stat.color === "#111" ? "#111" : "#fff",
-                color: stat.color === "#111" ? "#fff" : "#111",
-                border: stat.color === "#a8e063" ? "2px solid #a8e063" : "1px solid #e0e0e0",
+                backgroundColor: "#fff",
+                border: "1px solid #e0e0e0",
                 borderRadius: 2,
               }}
             >
@@ -65,9 +109,36 @@ export default function VacancyProcess() {
               <Typography variant="body2">{stat.label}</Typography>
             </Paper>
           ))}
-        </Box>
 
-        {/* Column Layout */}
+          {/* ⭐ PUNCH IN / OUT CARD */}
+          <Paper
+            sx={{
+              p: 2,
+              flex: 1,
+              textAlign: "center",
+              borderRadius: 2,
+              border: "2px solid #1976d2",
+              backgroundColor: "#fff",
+            }}
+          >
+            {/* <Typography variant="h6" fontWeight="bold" color="#1976d2">
+              {isPunchedIn ? "Punched In" : "Not Punched In"}
+            </Typography> */}
+
+            <Button
+              variant="contained"
+              sx={{ mt: 1, bgcolor: isPunchedIn ? "error.main" : "success.main" }}
+              onClick={() => {
+                setActionType(isPunchedIn ? "out" : "in");
+                setConfirmOpen(true);
+              }}
+            >
+              {isPunchedIn ? "Punch Out" : "Punch In"}
+            </Button>
+          </Paper>
+        </Box>  
+
+        {/* -------------------- COLUMN LAYOUT -------------------- */}
         <Box
           sx={{
             display: "flex",
@@ -96,6 +167,7 @@ export default function VacancyProcess() {
                 {column.title}
               </Typography>
               <Divider />
+
               <Box sx={{ mt: 1, display: "flex", flexDirection: "column", gap: 1 }}>
                 {column.candidates.length > 0 ? (
                   column.candidates.map((name, i) => (
@@ -135,7 +207,33 @@ export default function VacancyProcess() {
         </Box>
       </Box>
 
-  
+      {/* -------------------- CONFIRMATION DIALOG -------------------- */}
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <DialogTitle>
+          {actionType === "in" ? "Confirm Punch In" : "Confirm Punch Out"}
+        </DialogTitle>
+
+        <DialogContent>
+          <Typography>
+            Are you sure you want to{" "}
+            {actionType === "in" ? "Punch In" : "Punch Out"}?
+          </Typography>
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
+          <Button
+            variant="contained"
+            onClick={async () => {
+              setConfirmOpen(false);
+              if (actionType === "in") await handlePunchIn();
+              else await handlePunchOut();
+            }}
+          >
+            Confirm
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

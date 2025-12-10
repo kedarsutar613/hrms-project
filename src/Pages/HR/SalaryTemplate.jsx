@@ -265,25 +265,25 @@ function SalaryTemplate() {
         status: formData.status,
         components: items
           .filter(
-           (item) => {
-  const hasPercentage =
-    item.percentage !== undefined &&
-    item.percentage !== null &&
-    item.percentage !== "";
+            (item) => {
+              const hasPercentage =
+                item.percentage !== undefined &&
+                item.percentage !== null &&
+                item.percentage !== "";
 
-  const hasFixed =
-    item.fixedAmount !== undefined &&
-    item.fixedAmount !== null &&
-    item.fixedAmount !== "";
+              const hasFixed =
+                item.fixedAmount !== undefined &&
+                item.fixedAmount !== null &&
+                item.fixedAmount !== "";
 
-  const isPartOfTemplate = hasPercentage || hasFixed;   // ⭐ NEW FIX
+              const isPartOfTemplate = hasPercentage || hasFixed;   // ⭐ NEW FIX
 
-  return (
-    isPartOfTemplate &&
-    item.componentId &&
-    item.componentName?.toLowerCase() !== "basic"
-  );
-}
+              return (
+                isPartOfTemplate &&
+                item.componentId &&
+                item.componentName?.toLowerCase() !== "basic"
+              );
+            }
           )
           .map((item) => ({
             component: item.componentId,
@@ -293,13 +293,13 @@ function SalaryTemplate() {
               item.basicPercentage ||
               0
             ),
-             fixedAmount: Number(item.fixedAmount || 0),
+            fixedAmount: Number(item.fixedAmount || 0),
             basedOn:
               item.basedOn?.toLowerCase() === "gross"
                 ? "Gross"
                 : item.basedOn?.toLowerCase() === "basic"
                   ? "Basic"
-                  : "Gross", 
+                  : "Gross",
           })),
 
       };
@@ -580,7 +580,7 @@ function SalaryTemplate() {
 
                 <Grid item xs={12}> <TableContainer> <Table>
                   <TableHead> <TableRow> <TableCell>Component</TableCell> <TableCell>Based On</TableCell>  <TableCell>Selct Value</TableCell> <TableCell>Percentage</TableCell>
-                   
+
                     {/* <TableCell>Fixed Amount</TableCell>  */}
                   </TableRow> </TableHead>
                   <TableBody>
@@ -622,49 +622,49 @@ function SalaryTemplate() {
                             </TextField>
                           </TableCell>
 
-                       <TableCell>
-  <TextField
-    select
-    value={item.based || ""}
-    onChange={(e) => handleItemChange(index, "based", e.target.value)}
-    variant="outlined"
-    size="small"
-    sx={{ minWidth: 130 }}
-  >
-    <MenuItem value="">Select</MenuItem>
-    <MenuItem value="fixedValue">Fixed Value</MenuItem>
-    <MenuItem value="percentage">Percentage</MenuItem>
-  </TextField>
-</TableCell>
-<TableCell>
-  <Box sx={{ width: 130 }}>
-    {item.based === "fixedValue" ? (
-      <TextField
-        type="number"
-        fullWidth
-        size="small"
-        value={item.fixedAmount ?? ""}
-        onChange={(e) => handleItemChange(index, "fixedAmount", e.target.value)}
-        placeholder="Fixed Amount"
-      />
-    ) : (
-      <TextField
-        type="number"
-        fullWidth
-        size="small"
-        value={item.percentage ?? ""}
-        onChange={(e) => handleItemChange(index, "percentage", e.target.value)}
-        placeholder="Percentage"
-        InputProps={{
-          endAdornment: <InputAdornment position="end">%</InputAdornment>,
-        }}
-      />
-    )}
-  </Box>
-</TableCell>
+                          <TableCell>
+                            <TextField
+                              select
+                              value={item.based || ""}
+                              onChange={(e) => handleItemChange(index, "based", e.target.value)}
+                              variant="outlined"
+                              size="small"
+                              sx={{ minWidth: 130 }}
+                            >
+                              <MenuItem value="">Select</MenuItem>
+                              <MenuItem value="fixedValue">Fixed Value</MenuItem>
+                              <MenuItem value="percentage">Percentage</MenuItem>
+                            </TextField>
+                          </TableCell>
+                          <TableCell>
+                            <Box sx={{ width: 130 }}>
+                              {item.based === "fixedValue" ? (
+                                <TextField
+                                  type="number"
+                                  fullWidth
+                                  size="small"
+                                  value={item.fixedAmount ?? ""}
+                                  onChange={(e) => handleItemChange(index, "fixedAmount", e.target.value)}
+                                  placeholder="Fixed Amount"
+                                />
+                              ) : (
+                                <TextField
+                                  type="number"
+                                  fullWidth
+                                  size="small"
+                                  value={item.percentage ?? ""}
+                                  onChange={(e) => handleItemChange(index, "percentage", e.target.value)}
+                                  placeholder="Percentage"
+                                  InputProps={{
+                                    endAdornment: <InputAdornment position="end">%</InputAdornment>,
+                                  }}
+                                />
+                              )}
+                            </Box>
+                          </TableCell>
 
 
-                          
+
 
                         </TableRow>
                       ) : null
@@ -675,7 +675,7 @@ function SalaryTemplate() {
                 {/* Effective Date */}
                 <Grid container spacing={3}>
 
-            
+
 
                   {/* Submit Button */}
                   <Grid mt={2} ml={120}>

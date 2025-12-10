@@ -85,7 +85,7 @@ export default function VacancyProcess() {
         
 
         {/* -------------------- STATS + PUNCH BLOCK -------------------- */}
-        <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
+      <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
           {[
             { label: "Views", value: 120, color: "#d7b5b5ff" },
             { label: "Active", value: 67, color: "#a8e063" },
@@ -136,7 +136,7 @@ export default function VacancyProcess() {
               {isPunchedIn ? "Punch Out" : "Punch In"}
             </Button>
           </Paper>
-        </Box>
+        </Box>  
 
         {/* -------------------- COLUMN LAYOUT -------------------- */}
         <Box

@@ -1,0 +1,161 @@
+import React, { useState } from "react";
+import {
+  Box,
+  Typography,
+  Button,
+  Paper,
+  Grid,
+  TextField,
+} from "@mui/material";
+import { toast } from "react-toastify";
+import { RecruitmentService } from "../../API/HR Services/Interview.service";
+
+const recruitmentService = new RecruitmentService();
+
+function Application() {
+  // ✅ FORM STATES
+  const [jobId, setJobId] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [resumeLink, setResumeLink] = useState("");
+
+  // ✅ SUBMIT APPLICATION
+  const handleSubmit = async () => {
+    if (!jobId || !name || !email || !phone || !resumeLink) {
+      toast.error("Please fill all fields");
+      return;
+    }
+
+    const payload = {
+      jobId,
+      name,
+      email,
+      phone,
+      resumeLink,
+    };
+
+    try {
+      await recruitmentService.applyJob(payload);
+      toast.success("Application submitted successfully!");
+
+      // ✅ RESET FORM
+      setJobId("");
+      setName("");
+      setEmail("");
+      setPhone("");
+      setResumeLink("");
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to submit application");
+    }
+  };
+
+  return (
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto",  mt: -4, mr: -4, ml: -4 }}>
+      <Typography variant="h4" sx={{ mb: 2,fontWeight:"bold" }}>
+        Job Application
+      </Typography>
+
+      <Paper elevation={3} sx={{ p: 3 }}>
+        <Grid container spacing={3}>
+          {/* ✅ JOB ID */}
+          <Grid item xs={12} sm={6}>
+            <label>Job ID</label>
+            <TextField
+              fullWidth
+              value={jobId}
+              onChange={(e) => setJobId(e.target.value)}
+              sx={{
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                  mt: 4,ml: -6
+                }}
+            />
+          </Grid>
+
+          {/* ✅ NAME */}
+          <Grid item xs={12} sm={6}>
+            <label>Candidate Name</label>
+            <TextField
+              fullWidth
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+             sx={{
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                  mt: 4,ml:-17
+                }}
+            />
+          </Grid>
+
+          {/* ✅ EMAIL */}
+          <Grid item xs={12} sm={6}>
+            <label>Email</label>
+            <TextField
+              fullWidth
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+           sx={{
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                  mt: 4,ml:-6
+                }}
+            />
+          </Grid>
+
+          {/* ✅ PHONE */}
+          <Grid item xs={12} sm={6}>
+            <label>Phone</label>
+            <TextField
+              fullWidth
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+             sx={{
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                  mt: 4,ml:-6
+                }}
+              inputProps={{ maxLength: 10 }}
+            />
+          </Grid>
+
+          {/* ✅ RESUME LINK */}
+          <Grid item xs={12}>
+            <label>Resume / LinkedIn URL</label>
+            <TextField
+              fullWidth
+              value={resumeLink}
+              onChange={(e) => setResumeLink(e.target.value)}
+                sx={{
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                  mt: 4,ml:-23
+                }}
+            />
+          </Grid>
+
+          {/* ✅ SUBMIT BUTTON */}
+          <Grid item xs={12}>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleSubmit}
+              sx={{ ml: 80,mt: 4 }}
+            >
+              Submit Application
+            </Button>
+          </Grid>
+        </Grid>
+      </Paper>
+    </Box>
+  );
+}
+
+export default Application;

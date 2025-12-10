@@ -95,7 +95,8 @@ function EmployeeReport() {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+   <Box sx={{ px: 0, py: 3, width: "100%" }}>
+
       <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Employee 
       </Typography>

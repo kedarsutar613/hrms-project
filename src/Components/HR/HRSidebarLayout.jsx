@@ -45,6 +45,12 @@ import AccessTimeFilledIcon from "@mui/icons-material/AccessTimeFilled";
 import DashboardCustomizeIcon from "@mui/icons-material/DashboardCustomize";
 import BuildIcon from "@mui/icons-material/Build";
 import InsightsIcon from "@mui/icons-material/Insights";
+import PersonSearchIcon from "@mui/icons-material/PersonSearch";
+import RecordVoiceOverIcon from "@mui/icons-material/RecordVoiceOver";
+import AddBoxIcon from "@mui/icons-material/AddBox";
+import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
+import HowToRegIcon from "@mui/icons-material/HowToReg";
+import ChecklistRtlIcon from "@mui/icons-material/ChecklistRtl";
 const drawerWidth = 240;
 
 export default function HRSidebarLayout() {
@@ -428,6 +434,79 @@ const toggleSubMenu = (sub) => {
                 }),
           }}
           onClick={() => navigate(item.path)}   // ✅ OPENS REPORT PAGE
+        >
+          <ListItemIcon sx={{ minWidth: 35, color: "#666" }}>
+            {item.icon}
+          </ListItemIcon>
+          <ListItemText primary={item.name} />
+        </ListItemButton>
+      ))}
+    </List>
+  </Collapse>
+</List>
+
+<List>
+  <ListItemButton
+    onClick={() => toggleMenu("recruitment")}   // ✅ UNIQUE KEY
+    sx={{ borderRadius: 1.5 }}
+  >
+    <ListItemIcon sx={{ minWidth: 35, color: "#666" }}>
+      <PersonSearchIcon />
+    </ListItemIcon>
+
+    <ListItemText primary="Recruitment" />
+
+    {openMenu === "recruitment" ? <ExpandLess /> : <ExpandMore />}
+  </ListItemButton>
+
+  <Collapse in={openMenu === "recruitment"} timeout="auto" unmountOnExit>
+    <List component="div" disablePadding>
+      {[
+        {
+          name: "Interview",
+          path: "/recruitment",
+          icon: <RecordVoiceOverIcon />
+        },
+        {
+          name: "Application",
+          path: "/application",
+          icon: <AddBoxIcon />
+        },
+        {
+  name: "Job List",
+  path: "/joblist",
+  icon: <PeopleAltIcon />
+},
+ {
+  name: "Candidate List",
+  path: "/candidatelist",
+  icon: <HowToRegIcon />
+},
+{
+  name: "Candidate Selection",
+  path: "/selectedcandidate",
+icon: <ChecklistRtlIcon />
+}
+        
+      ].map((item) => (
+        <ListItemButton
+          key={item.path}
+          sx={{
+            pl: 4,
+            borderRadius: 1,
+            ...(location.pathname === item.path
+              ? {
+                  backgroundColor: "#a8e06330",
+                  "& .MuiListItemText-primary": {
+                    color: "primary.main",
+                    fontWeight: 600,
+                  },
+                }
+              : {
+                  "&:hover": { backgroundColor: "#f5f5f5" },
+                }),
+          }}
+          onClick={() => navigate(item.path)}   // ✅ OPENS PAGE
         >
           <ListItemIcon sx={{ minWidth: 35, color: "#666" }}>
             {item.icon}

@@ -993,7 +993,7 @@ const Employee = () => {
           formData.append(`otherDetails.${k}`, v);
       });
     } else {
-      // 🟡 Create mode → send JSON objects
+   
       formData.append("financeDetails", JSON.stringify(financeDetails));
       formData.append("compensationDetails", JSON.stringify(compensationDetails));
       formData.append("otherDetails", JSON.stringify(otherDetails));
@@ -1001,7 +1001,7 @@ const Employee = () => {
       formData.append("nomineeDetails", JSON.stringify(nomineeDetails));
     }
 
-    // 🧪 Debug
+   
     try {
       const dbg = {};
       formData.forEach((v, k) => {
@@ -1010,7 +1010,7 @@ const Employee = () => {
       console.log("🧾 Final Employee FormData", dbg);
     } catch { }
 
-    // 🚀 API Call
+   
     try {
       if (!editId && !financeDetails.salaryTemplate) {
         toast.error("Please select a Salary Template in Finance section");
@@ -1028,9 +1028,23 @@ const Employee = () => {
       await fetchCompanies();
       setView("list");
     } catch (err) {
-      console.error("Full error object:", err);
-      toast.error(err.response?.data?.message || "Failed to save employee");
-    }
+  console.error("Error:", err);   
+
+ 
+  if (!err.response) {
+    toast.error("Network Error! Please check your internet or server.");
+    return;
+  }
+
+  
+  const message =
+    err.response?.data?.error ||
+    err.response?.data?.message ||
+    "Something went wrong!";
+
+  toast.error(message); 
+}
+
   };
 
 
@@ -4002,11 +4016,11 @@ const Employee = () => {
                     </TableRow>
                     <TableRow>
                       <TableCell sx={{ fontWeight: 600 }}>Permanent Address</TableCell>
-                      <TableCell>{selectedCompany.permanentAddress ? `${selectedCompany.permanentAddress.flat || ''} ${selectedCompany.permanentAddress.building || ''}, ${selectedCompany.permanentAddress.road || ''}, ${selectedCompany.permanentAddress.area || ''}, ${selectedCompany.permanentAddress.city || ''}, ${selectedCompany.permanentAddress.state || ''} - ${selectedCompany.permanentAddress.pin || ''}` : '-'}</TableCell>
+                      <TableCell>{selectedCompany.permanentAddress ? `${selectedCompany.permanentAddress.flat || ''} ${selectedCompany.permanentAddress.building || ''}, ${selectedCompany.permanentAddress.road || ''}, ${selectedCompany.permanentAddress.area || ''}, ${selectedCompany.permanentAddress.city || ''},${selectedCompany.permanentAddress.district || ''}, ${selectedCompany.permanentAddress.state || ''} - ${selectedCompany.permanentAddress.pin || ''}` : '-'}</TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell sx={{ fontWeight: 600 }}>Residential Address</TableCell>
-                      <TableCell>{selectedCompany.residentialAddress ? `${selectedCompany.residentialAddress.flat || ''} ${selectedCompany.residentialAddress.building || ''}, ${selectedCompany.residentialAddress.road || ''}, ${selectedCompany.residentialAddress.area || ''}, ${selectedCompany.residentialAddress.city || ''}, ${selectedCompany.residentialAddress.state || ''} - ${selectedCompany.residentialAddress.pin || ''}` : '-'}</TableCell>
+                      <TableCell>{selectedCompany.residentialAddress ? `${selectedCompany.residentialAddress.flat || ''} ${selectedCompany.residentialAddress.building || ''}, ${selectedCompany.residentialAddress.road || ''}, ${selectedCompany.residentialAddress.area || ''}, ${selectedCompany.residentialAddress.city || ''},${selectedCompany.residentialAddress.district || ''}, ${selectedCompany.residentialAddress.state || ''} - ${selectedCompany.residentialAddress.pin || ''}` : '-'}</TableCell>
                     </TableRow>
                     {selectedCompany.photo && (
                       <TableRow>
@@ -4035,12 +4049,20 @@ const Employee = () => {
                       <TableCell colSpan={2} sx={{ fontWeight: 700 }}>Finance</TableCell>
                     </TableRow>
                     <TableRow>
+                      <TableCell>Name As Peraccount</TableCell>
+                      <TableCell>{selectedCompany.financeDetails?.nameAsPerAccount || "-"} </TableCell>
+                    </TableRow>
+                    <TableRow>
                       <TableCell>Bank</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.bankName || "-"} {selectedCompany.financeDetails?.bankBranch ? `(${selectedCompany.financeDetails.bankBranch})` : ""}</TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell>Account No</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.salaryAccountNumber || "-"}</TableCell>
+                    </TableRow>
+                     <TableRow>
+                      <TableCell>IFSC Code</TableCell>
+                      <TableCell>{selectedCompany.financeDetails?.bankIFSC || "-"}</TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell>Payment Mode</TableCell>
@@ -4142,18 +4164,18 @@ const Employee = () => {
                       <TableCell>ESI Applicable</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.isEsiApplicable ? 'Yes' : 'No'}</TableCell>
                     </TableRow>
-                    <TableRow>
+                    {/* <TableRow>
                       <TableCell>Educational Qualification</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.educationalQualification || '-'}</TableCell>
-                    </TableRow>
+                    </TableRow> */}
                     <TableRow>
                       <TableCell>Physically Handicapped</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.isPhysicallyHandicapped ? 'Yes' : 'No'}</TableCell>
                     </TableRow>
-                    <TableRow>
+                    {/* <TableRow>
                       <TableCell>Category</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.category || '-'}</TableCell>
-                    </TableRow>
+                    </TableRow> */}
                     <TableRow>
                       <TableCell>No Limit</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.noLimit ? 'Yes' : 'No'}</TableCell>

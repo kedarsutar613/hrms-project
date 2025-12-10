@@ -13,15 +13,13 @@ function Leavereport() {
   const [searchName, setSearchName] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("");
 
-  // ✅ FETCH ALL LEAVES
   const fetchLeaves = async () => {
     try {
       setLoading(true);
       const response = await leaveService.getLeavesall();
-      console.log("✅ API Leaves Response:", response);
       setLeaves(response || []);
     } catch (err) {
-      console.error("❌ Error fetching leaves:", err.message);
+      console.error("Error fetching leaves:", err.message);
     } finally {
       setLoading(false);
     }
@@ -31,10 +29,8 @@ function Leavereport() {
     fetchLeaves();
   }, []);
 
-  // ✅ FORMAT DATE
   const formatDate = (d) => (d ? new Date(d).toLocaleDateString("en-GB") : "-");
 
-  // ✅ MONTH OPTIONS
   const months = [
     { value: "0", label: "January" },
     { value: "1", label: "February" },
@@ -50,7 +46,6 @@ function Leavereport() {
     { value: "11", label: "December" },
   ];
 
-  // ✅ FILTERED DATA (NAME + MONTH)
   const filteredLeaves = useMemo(() => {
     return leaves.filter((leave) => {
       const matchesName = leave.employeeId?.name
@@ -65,7 +60,6 @@ function Leavereport() {
     });
   }, [leaves, searchName, selectedMonth]);
 
-  // ✅ DATAGRID COLUMNS (MATCHING YOUR API)
   const columns = [
     { field: "employeeName", headerName: "Employee Name", flex: 1.2 },
     { field: "employeeEmail", headerName: "Email", flex: 1.4 },
@@ -78,7 +72,6 @@ function Leavereport() {
     { field: "appliedOn", headerName: "Applied On", flex: 1 },
   ];
 
-  // ✅ DATAGRID ROWS
   const rows = filteredLeaves.map((leave, index) => ({
     id: leave._id || index,
     employeeName: leave.employeeId?.name || "-",
@@ -92,7 +85,6 @@ function Leavereport() {
     appliedOn: formatDate(leave.createdAt),
   }));
 
-  // ✅ EXPORT TO EXCEL
   const handleExportExcel = () => {
     const excelData = filteredLeaves.map((leave) => ({
       "Employee Name": leave.employeeId?.name || "-",
@@ -113,14 +105,12 @@ function Leavereport() {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ px: 0, py: 3, width: "100%" }}>
       <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
-        Leave 
+        Leave
       </Typography>
 
-      {/* ✅ FILTER + EXPORT SECTION */}
       <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
-        {/* ✅ SEARCH BY NAME */}
         <TextField
           size="small"
           placeholder="Search by Employee Name"
@@ -129,7 +119,6 @@ function Leavereport() {
           sx={{ width: 250 }}
         />
 
-        {/* ✅ FILTER BY MONTH */}
         <TextField
           size="small"
           select
@@ -146,7 +135,6 @@ function Leavereport() {
           ))}
         </TextField>
 
-        {/* ✅ EXPORT BUTTON */}
         <Button
           variant="contained"
           color="success"
@@ -157,7 +145,6 @@ function Leavereport() {
         </Button>
       </Stack>
 
-      {/* ✅ DATAGRID */}
       <Box
         sx={{
           height: 520,
@@ -171,8 +158,7 @@ function Leavereport() {
           rows={rows}
           columns={columns}
           loading={loading}
-          pageSize={10}
-          rowsPerPageOptions={[10, 25, 50]}
+          pageSizeOptions={[10, 25, 50]}
           disableRowSelectionOnClick
           sx={{
             border: "none",
