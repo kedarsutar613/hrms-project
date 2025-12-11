@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   AppBar,
   Toolbar,
-  Typography,
   Box,
   IconButton,
   Avatar,
@@ -12,10 +11,11 @@ import {
   MenuItem,
   Divider,
 } from "@mui/material";
+
 import SearchIcon from "@mui/icons-material/Search";
 import NotificationsIcon from "@mui/icons-material/Notifications";
-import MailIcon from "@mui/icons-material/Mail";
-import LanguageIcon from "@mui/icons-material/Language";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+
 import { AuthService } from "../../API/Auth.service";
 import { useNavigate } from "react-router-dom";
 import RevoLogo from "../../assets/revo-logo.png";
@@ -76,14 +76,15 @@ export default function AppHeader() {
             src={RevoLogo}
             alt="Revo Logo"
             sx={{
-              height: 45,   
-              ml:3,
+              height: 45,
+              ml: 3,
               width: "auto",
               objectFit: "contain",
             }}
           />
         </Box>
 
+        {/* CENTER — SEARCH BAR */}
         <Box
           sx={{
             display: "flex",
@@ -105,17 +106,22 @@ export default function AppHeader() {
           />
         </Box>
 
-        {/* RIGHT — ICONS + PROFILE MENU */}
+        {/* RIGHT — ICONS */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-         
 
+          
+
+          {/* HELP ICON → opens Help List page */}
+          <IconButton color="default" onClick={() => navigate("/helplist")}>
+            <HelpOutlineIcon sx={{ color: "#555" }} />
+          </IconButton>
+
+          {/* NOTIFICATIONS ICON */}
           <IconButton color="default" onClick={() => navigate("/notifications")}>
             <Badge variant="dot" color="error">
               <NotificationsIcon sx={{ color: "#555" }} />
             </Badge>
           </IconButton>
-
-        
 
           {/* PROFILE AVATAR */}
           <IconButton onClick={handleMenuOpen}>
@@ -134,6 +140,7 @@ export default function AppHeader() {
             </Avatar>
           </IconButton>
 
+          {/* PROFILE MENU */}
           <Menu
             anchorEl={anchorEl}
             open={Boolean(anchorEl)}

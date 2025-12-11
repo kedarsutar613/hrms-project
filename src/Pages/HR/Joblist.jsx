@@ -15,7 +15,7 @@ function Joblist() {
     try {
       setLoading(true);
 
-      const response = await recruitmentService.getJobs();
+      const response = await recruitmentService.getcndidate();
       console.log("📌 Jobs API Response:", response);
 
       setJobs(response?.data || []);
@@ -35,51 +35,49 @@ function Joblist() {
     job.roleName?.toLowerCase().includes(searchText.toLowerCase())
   );
 
-  // TABLE ROWS
+  // GRID ROWS
   const rows = filteredJobs.map((job, index) => ({
     id: job._id || index,
     roleName: job.roleName || "—",
     salaryRange: job.salaryRange || "—",
-    openDate: job.openDate || null,
-    closeDate: job.closeDate || null,
+   openDate: job.openDate || null, 
+    closeDate: job.closeDate,
     rounds: job.rounds || [],
+    totalRounds: job.rounds?.length || 0,
+    finalRound:
+      job.rounds?.find((r) => r.isFinal)?.roundName || "No Final Round",
     isActive: job.isActive,
   }));
 
-  // TABLE COLUMNS
+  // GRID COLUMNS
   const columns = [
     { field: "roleName", headerName: "Role Name", flex: 1.5 },
     { field: "salaryRange", headerName: "Salary Range", flex: 1 },
 
-    {
-      field: "openDate",
-      headerName: "Open Date",
-      flex: 1,
-      valueFormatter: (params) =>
-        params.value ? new Date(params.value).toLocaleDateString() : "—",
-    },
+   {
+  field: "openDate",
+  headerName: "Open Date",
+  flex: 1,
+ 
+},
 
     {
       field: "closeDate",
       headerName: "Close Date",
       flex: 1,
-      valueFormatter: (params) =>
-        params.value ? new Date(params.value).toLocaleDateString() : "—",
+     
     },
 
     {
-      field: "rounds",
+      field: "totalRounds",
       headerName: "Total Rounds",
       flex: 1,
-      valueGetter: (params) => params.row.rounds?.length || 0,
     },
 
     {
       field: "finalRound",
       headerName: "Final Round",
       flex: 1.2,
-      valueGetter: (params) =>
-        params.row.rounds?.find((r) => r.isFinal)?.roundName || "—",
     },
 
     {
@@ -91,7 +89,7 @@ function Joblist() {
   ];
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto",  mt: -4, mr: -4, ml: -4 }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -4, mr: -4, ml: -4 }}>
       <Typography variant="h4" sx={{ mb: 2, fontWeight: "bold" }}>
         Job List
       </Typography>
@@ -102,10 +100,9 @@ function Joblist() {
           fullWidth
           size="small"
           label="Search by Role Name"
-          
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
-          sx={{ maxWidth: 200 }}
+          sx={{ maxWidth: 250 }}
         />
       </Paper>
 

@@ -60,6 +60,13 @@ import Candidatelist from "../Pages/HR/Candidatelist";
 import Joblist from "../Pages/HR/Joblist";
 import Selectedcandidate from "../Pages/HR/Selectedcandidate";
 import Interview from "../Pages/Employee/Interview";
+import Help from "../Pages/HR/Help";
+import HelpList from "../Pages/HR/HelpList";
+import HelpDetails from "../Pages/HR/HelpDetails";
+import EmpHelpList from "../Pages/Employee/EmpHelpList";
+import EmpHelpDetails from "../Pages/Employee/EmpHelpDetails";
+import AdminHelpList from "../Pages/SuperAdmin/AdminHelpList";
+import AdminHelpDetails from "../Pages/SuperAdmin/AdminHelpDetails";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -85,6 +92,9 @@ export default function AppRouter() {
             <Route path="/role" element={<Role />} />
             <Route path="/payment" element={<Payment />} />
             <Route path="/report" element={<Report />} />
+             <Route path="/adminhelplist" element={<AdminHelpList />} />
+ 
+  <Route path="/adminhelp/:id" element={<AdminHelpDetails />} />
           </Route>
         </Route>
 
@@ -124,6 +134,11 @@ export default function AppRouter() {
             <Route path="/joblist" element={<Joblist />} />
             <Route path="/candidatelist" element={<Candidatelist />} />
              <Route path="/selectedcandidate" element={<Selectedcandidate />} />
+               <Route path="/help" element={<Help />} />
+                <Route path="/helplist" element={<HelpList />} />
+ 
+  <Route path="/help/:id" element={<HelpDetails />} />
+
           </Route>
         </Route>
 
@@ -145,7 +160,9 @@ export default function AppRouter() {
             <Route path="/payrolladvance" element={<Payrolladvance />} />
             <Route path="/advancerequest" element={<Advancerequest />} />
             <Route path="/interview" element={<Interview />} />
-
+              <Route path="/emphelplist" element={<EmpHelpList />} />
+ 
+  <Route path="/emphelp/:id" element={<EmpHelpDetails />} />
           </Route>
         </Route>
 

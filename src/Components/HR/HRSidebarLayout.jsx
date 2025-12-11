@@ -472,11 +472,11 @@ const toggleSubMenu = (sub) => {
           path: "/application",
           icon: <AddBoxIcon />
         },
-        {
-  name: "Job List",
-  path: "/joblist",
-  icon: <PeopleAltIcon />
-},
+//         {
+//   name: "Job List",
+//   path: "/joblist",
+//   icon: <PeopleAltIcon />
+// },
  {
   name: "Candidate List",
   path: "/candidatelist",

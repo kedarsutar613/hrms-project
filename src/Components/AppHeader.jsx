@@ -17,11 +17,12 @@ import MailIcon from "@mui/icons-material/Mail";
 import LanguageIcon from "@mui/icons-material/Language";
 import { AuthService } from "../API/Auth.service"; 
 import RevoLogo from "../assets/revo-logo.png";
-
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import { useNavigate } from "react-router-dom";
 export default function AppHeader() {
   const [anchorEl, setAnchorEl] = useState(null);
   const authService = new AuthService();
-
+ const navigate = useNavigate();
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
 
@@ -106,6 +107,9 @@ export default function AppHeader() {
         {/* Right Section */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
        
+                 <IconButton color="default" onClick={() => navigate("/adminhelplist")}>
+            <HelpOutlineIcon sx={{ color: "#555" }} />
+          </IconButton>
           <IconButton color="inherit">
             <Badge variant="dot" color="error">
               <NotificationsIcon />

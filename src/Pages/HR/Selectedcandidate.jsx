@@ -143,7 +143,7 @@ function Selectedcandidate() {
         <TableCell><strong>Name</strong></TableCell>
         <TableCell><strong>Email</strong></TableCell>
         <TableCell><strong>Phone</strong></TableCell>
-        <TableCell><strong>Status</strong></TableCell>
+       
         <TableCell><strong>Resume</strong></TableCell>
         <TableCell><strong>Assign Interviewer</strong></TableCell>
 
@@ -162,7 +162,7 @@ function Selectedcandidate() {
           <TableCell>{row.name}</TableCell>
           <TableCell>{row.email}</TableCell>
           <TableCell>{row.phone}</TableCell>
-          <TableCell>{row.status}</TableCell>
+          
 
           <TableCell>
             <a href={row.resumeLink} target="_blank">View</a>

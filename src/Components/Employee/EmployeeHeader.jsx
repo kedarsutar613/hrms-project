@@ -18,7 +18,7 @@ import LanguageIcon from "@mui/icons-material/Language";
 import { AuthService } from "../../API/Auth.service";
 import { useNavigate } from "react-router-dom";
 import RevoLogo from "../../assets/revo-logo.png";
-
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 export default function AppHeader() {
   const [anchorEl, setAnchorEl] = useState(null);
   const [userName, setUserName] = useState(""); 
@@ -136,7 +136,9 @@ export default function AppHeader() {
 
         {/* Right Section */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 ,color:"#555"}}>
-          
+           <IconButton color="default" onClick={() => navigate("/emphelplist")}>
+            <HelpOutlineIcon sx={{ color: "#555" }} />
+          </IconButton>
 
           <IconButton color="inherit" onClick={() => navigate("/notificationsemp")}>
             <Badge variant="dot" color="error">
