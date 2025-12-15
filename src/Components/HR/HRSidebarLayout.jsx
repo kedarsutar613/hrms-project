@@ -51,6 +51,7 @@ import AddBoxIcon from "@mui/icons-material/AddBox";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import HowToRegIcon from "@mui/icons-material/HowToReg";
 import ChecklistRtlIcon from "@mui/icons-material/ChecklistRtl";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
 const drawerWidth = 240;
 
 export default function HRSidebarLayout() {
@@ -146,6 +147,7 @@ const toggleSubMenu = (sub) => {
               <List component="div" disablePadding>
                 {[
                   { name: "Employee", path: "/employe", icon: <GroupIcon /> },
+                  { name: "Timesheet", path: "/hrtimesheet", icon: <AccessTimeIcon /> },
                   { name: "Assets Allocation", path: "/assets", icon: <DevicesIcon /> },
                  { name: "Repair Assets", path: "/repair-asset", icon: <BuildIcon /> },
                   { name: "Designations", path: "/designations", icon: <WorkIcon /> },

@@ -26,7 +26,7 @@ import DocumentVerifiction from "../Pages/HR/DocumentVerifiction";
 import NotificationsPage from "../Pages/HR/NotificationsPage";
 import ClaimRequest from "../Pages/HR/ClaimRequest";
 import Configuration from "../Pages/HR/Configuration";
-import Timesheet from "../Pages/HR/Timesheet";
+import Timesheet from "../Pages/HR/HRTimesheet";
 import EmployeeSidebar from "../Components/Employee/EmployeeSidebar"
 import EmployeeDashboard from "../Components/Employee/Dashbord";
 import TimesheetEmp from "../Pages/Employee/Timesheet";
@@ -67,6 +67,8 @@ import EmpHelpList from "../Pages/Employee/EmpHelpList";
 import EmpHelpDetails from "../Pages/Employee/EmpHelpDetails";
 import AdminHelpList from "../Pages/SuperAdmin/AdminHelpList";
 import AdminHelpDetails from "../Pages/SuperAdmin/AdminHelpDetails";
+import HRTimesheet from "../Pages/HR/HRTimesheet";
+import MyAttendance from "../Pages/Employee/MyAttendance";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -92,9 +94,9 @@ export default function AppRouter() {
             <Route path="/role" element={<Role />} />
             <Route path="/payment" element={<Payment />} />
             <Route path="/report" element={<Report />} />
-             <Route path="/adminhelplist" element={<AdminHelpList />} />
- 
-  <Route path="/adminhelp/:id" element={<AdminHelpDetails />} />
+            <Route path="/adminhelplist" element={<AdminHelpList />} />
+
+            <Route path="/adminhelp/:id" element={<AdminHelpDetails />} />
           </Route>
         </Route>
 
@@ -133,12 +135,12 @@ export default function AppRouter() {
             <Route path="/application" element={<Application />} />
             <Route path="/joblist" element={<Joblist />} />
             <Route path="/candidatelist" element={<Candidatelist />} />
-             <Route path="/selectedcandidate" element={<Selectedcandidate />} />
-               <Route path="/help" element={<Help />} />
-                <Route path="/helplist" element={<HelpList />} />
- 
-  <Route path="/help/:id" element={<HelpDetails />} />
+            <Route path="/selectedcandidate" element={<Selectedcandidate />} />
+            <Route path="/help" element={<Help />} />
+            <Route path="/helplist" element={<HelpList />} />
 
+            <Route path="/help/:id" element={<HelpDetails />} />
+             <Route path="/hrtimesheet" element={<HRTimesheet />} />
           </Route>
         </Route>
 
@@ -160,9 +162,9 @@ export default function AppRouter() {
             <Route path="/payrolladvance" element={<Payrolladvance />} />
             <Route path="/advancerequest" element={<Advancerequest />} />
             <Route path="/interview" element={<Interview />} />
-              <Route path="/emphelplist" element={<EmpHelpList />} />
- 
-  <Route path="/emphelp/:id" element={<EmpHelpDetails />} />
+            <Route path="/emphelplist" element={<EmpHelpList />} />
+            <Route path="/attendence-my" element={<MyAttendance />} />
+            <Route path="/emphelp/:id" element={<EmpHelpDetails />} />
           </Route>
         </Route>
 

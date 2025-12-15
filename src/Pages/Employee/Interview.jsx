@@ -75,7 +75,7 @@ function Interview() {
 
   return (
     <Box p={3}>
-      <Typography variant="h5" mb={2}>
+      <Typography variant="h4" mb={2} fontWeight="bold" mt={-4}>
         My Assigned Interviews
       </Typography>
 

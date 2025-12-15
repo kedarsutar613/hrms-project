@@ -121,7 +121,7 @@ function ClaimRequestEmp() {
 
   return (
     <Paper sx={{ padding: 3, marginTop: 3 }}>
-      <Typography variant="h5" fontWeight="bold" gutterBottom>
+      <Typography variant="h5" fontWeight="bold" gutterBottom >
         Finance Claim Requests
       </Typography>
 

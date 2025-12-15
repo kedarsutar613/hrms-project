@@ -38,7 +38,7 @@ const initialFormState = {
 
 const timesheetService = new TimesheetService();
 
-const Timesheet = () => {
+const HRTimesheet = () => {
   const [formData, setFormData] = useState(initialFormState);
   const [savedTasks, setSavedTasks] = useState([]);
   const [submittedTasks, setSubmittedTasks] = useState([]);
@@ -454,4 +454,4 @@ const Timesheet = () => {
   );
 };
 
-export default Timesheet;
+export default HRTimesheet;

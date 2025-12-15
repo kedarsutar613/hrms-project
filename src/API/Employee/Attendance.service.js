@@ -47,6 +47,15 @@ export class AttendenceService extends BaseService {
     );
   };
 
+    getAttendance = async (id) => {
+    return this.callApi(
+      `${this.resourceUrl}/attendance`,
+      "GET",
+      this.headers
+    );
+  };
+
+
   // ✅ Optional: Get a single attendance record by ID
   getAttendanceById = async (id) => {
     return this.callApi(

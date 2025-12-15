@@ -190,7 +190,7 @@ export default function EmployeeSidebar() {
             <ListItemIcon sx={{ minWidth: 35 }}>
               <AssessmentIcon />
             </ListItemIcon>
-            <ListItemText primary="Payroll" />
+            <ListItemText primary="Advance Request" />
           </ListItemButton>
 
           {/* Advance Request */}
@@ -202,7 +202,7 @@ export default function EmployeeSidebar() {
             <ListItemIcon sx={{ minWidth: 35 }}>
               <AssessmentIcon />
             </ListItemIcon>
-            <ListItemText primary="Advance Request" />
+            <ListItemText primary="Advance Appore" />
           </ListItemButton>
 
            <ListItemButton
@@ -214,6 +214,17 @@ export default function EmployeeSidebar() {
               <AssessmentIcon />
             </ListItemIcon>
             <ListItemText primary="Interview Request" />
+          </ListItemButton>
+
+           <ListItemButton
+            sx={{ pl: 2 }}
+            onClick={() => navigate("/attendence-my")}
+            selected={location.pathname === "/attendence-my"}
+          >
+            <ListItemIcon sx={{ minWidth: 35 }}>
+              <AssessmentIcon />
+            </ListItemIcon>
+            <ListItemText primary="My Attendance" />
           </ListItemButton>
         </Box>
       </Drawer>

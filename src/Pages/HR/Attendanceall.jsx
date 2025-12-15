@@ -17,25 +17,24 @@ const attendanceService = new AttendenceService();
 function Attendanceall() {
   const [attendanceData, setAttendanceData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [searchName, setSearchName] = useState("");
+  const [searchText, setSearchText] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("");
 
-  // ✅ FETCH ALL ATTENDANCE (SAFE ARRAY)
+  // ▶ Fetch Attendance
   const fetchAttendance = async () => {
     try {
       setLoading(true);
-      const response = await attendanceService.getAttendanceall();
-      console.log("✅ RAW Attendance API:", response);
-
-      const attendanceArray = Array.isArray(response)
-        ? response
-        : Array.isArray(response?.data)
-        ? response.data
+      const res = await attendanceService.getAttendanceall();
+  console.log("Attendance all response:", res);
+      const data = Array.isArray(res)
+        ? res
+        : Array.isArray(res?.data)
+        ? res.data
         : [];
 
-      setAttendanceData(attendanceArray);
-    } catch (err) {
-      console.error("❌ Error fetching attendance:", err);
+      setAttendanceData(data);
+    } catch (error) {
+      console.error("Attendance fetch error:", error);
       setAttendanceData([]);
     } finally {
       setLoading(false);
@@ -46,14 +45,15 @@ function Attendanceall() {
     fetchAttendance();
   }, []);
 
-  // ✅ FORMAT DATE
-  const formatDate = (d) => (d ? new Date(d).toLocaleDateString("en-GB") : "-");
+  // ▶ Format date
+  const formatDate = (d) =>
+    d ? new Date(d).toLocaleDateString("en-GB") : "-";
 
-  // ✅ FORMAT TIME
+  // ▶ Format time
   const formatTime = (t) =>
     t ? new Date(t).toLocaleTimeString("en-GB") : "-";
 
-  // ✅ CALCULATE WORKING HOURS
+  // ▶ Calculate working hours
   const calculateHours = (inTime, outTime) => {
     if (!inTime || !outTime) return "-";
     const diff = new Date(outTime) - new Date(inTime);
@@ -62,7 +62,6 @@ function Attendanceall() {
     return `${hours}h ${minutes}m`;
   };
 
-  // ✅ MONTH OPTIONS
   const months = [
     { value: "", label: "All Months" },
     { value: 1, label: "January" },
@@ -79,75 +78,69 @@ function Attendanceall() {
     { value: 12, label: "December" },
   ];
 
-  // ✅ FILTERED DATA (NAME + MONTH)
-  const filteredAttendance = useMemo(() => {
-    if (!Array.isArray(attendanceData)) return [];
-
+  // ▶ Filter Logic
+  const filteredData = useMemo(() => {
     return attendanceData.filter((att) => {
-      const matchesName = att.employeeId?.name
+      const matchesID = att.employeeId
+        ?.toString()
         ?.toLowerCase()
-        .includes(searchName.toLowerCase());
+        ?.includes(searchText.toLowerCase());
 
       const matchesMonth = selectedMonth
         ? new Date(att.date).getMonth() + 1 === Number(selectedMonth)
         : true;
 
-      return matchesName && matchesMonth;
+      return matchesID && matchesMonth;
     });
-  }, [attendanceData, searchName, selectedMonth]);
+  }, [attendanceData, searchText, selectedMonth]);
 
-  // ✅ DATAGRID COLUMNS (MATCH YOUR REAL API)
+  // ▶ DataGrid Columns
   const columns = [
-    { field: "employeeName", headerName: "Employee Name", flex: 1.3 },
-    { field: "employeeEmail", headerName: "Email", flex: 1.6 },
+    { field: "employeeId", headerName: "Employee Name", flex: 1.5 },
     { field: "date", headerName: "Date", flex: 1 },
-    { field: "checkIn", headerName: "Punch In", flex: 1 },
-    { field: "checkOut", headerName: "Punch Out", flex: 1 },
+    { field: "punchIn", headerName: "Punch In", flex: 1 },
+    { field: "punchOut", headerName: "Punch Out", flex: 1 },
     { field: "workingHours", headerName: "Working Hours", flex: 1 },
   ];
 
-  // ✅ DATAGRID ROWS (CORRECT FIELDS)
-  const rows = filteredAttendance.map((att, index) => ({
+  // ▶ DataGrid Rows
+  const rows = filteredData.map((att, index) => ({
     id: att._id || index,
-    employeeName: att.employeeId?.name || "—",
-    employeeEmail: att.employeeId?.email || "—",
+    employeeId: att.employeeId.name || "-",
     date: formatDate(att.date),
-    checkIn: formatTime(att.punchIn),
-    checkOut: formatTime(att.punchOut),
+    punchIn: formatTime(att.punchIn),
+    punchOut: formatTime(att.punchOut),
     workingHours: calculateHours(att.punchIn, att.punchOut),
   }));
 
-  // ✅ EXPORT TO EXCEL
+  // ▶ Excel Export
   const handleExportExcel = () => {
-    const excelData = filteredAttendance.map((att) => ({
-      "Employee Name": att.employeeId?.name || "—",
-      Email: att.employeeId?.email || "—",
-      Date: formatDate(att.date),
-      "Punch In": formatTime(att.punchIn),
-      "Punch Out": formatTime(att.punchOut),
-      "Working Hours": calculateHours(att.punchIn, att.punchOut),
+    const excelData = rows.map((row) => ({
+      "Employee ID": row.employeeId,
+      Date: row.date,
+      "Punch In": row.punchIn,
+      "Punch Out": row.punchOut,
+      "Working Hours": row.workingHours,
     }));
 
-    const worksheet = XLSX.utils.json_to_sheet(excelData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Attendance Report");
-    XLSX.writeFile(workbook, "Attendance_Report.xlsx");
+    const ws = XLSX.utils.json_to_sheet(excelData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Attendance Report");
+    XLSX.writeFile(wb, "Attendance_Report.xlsx");
   };
 
   return (
-    <Box sx={{ px: 0, py: 3, width: "100%" }}>
-
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
-        Attendance 
+    <Box sx={{ px: 1, py: 3, width: "100%" ,mt:-3}}>
+      <Typography variant="h4" sx={{ mb: 2, fontWeight: 600 }}>
+        Attendance
       </Typography>
 
-      {/* ✅ FILTER + EXPORT */}
       <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
         <TextField
           size="small"
-          placeholder="Search by Employee Name"
-          value={searchName}
-          onChange={(e) => setSearchName(e.target.value)}
+          placeholder="Search Employee ID"
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
           sx={{ width: 250 }}
         />
 
@@ -176,7 +169,6 @@ function Attendanceall() {
         </Button>
       </Stack>
 
-      {/* ✅ DATAGRID */}
       <Box
         sx={{
           height: 520,
@@ -193,16 +185,6 @@ function Attendanceall() {
           pageSize={10}
           rowsPerPageOptions={[10, 25, 50]}
           disableRowSelectionOnClick
-          sx={{
-            border: "none",
-            "& .MuiDataGrid-columnHeaders": {
-              backgroundColor: "#f5f7fa",
-              fontWeight: "bold",
-            },
-            "& .MuiDataGrid-row:hover": {
-              backgroundColor: "#f6faff",
-            },
-          }}
         />
       </Box>
     </Box>

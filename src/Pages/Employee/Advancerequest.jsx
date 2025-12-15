@@ -72,7 +72,7 @@ function Advancerequest() {
   return (
     <Box sx={{ p: 3 }}>
       <ToastContainer position="top-right" autoClose={3000} />
-      <Typography variant="h5" gutterBottom>
+      <Typography variant="h4" gutterBottom mt={-5} fontWeight="bold">
         Team Advance Requests
       </Typography>
 

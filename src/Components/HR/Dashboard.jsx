@@ -13,7 +13,9 @@ import {
 } from "@mui/material";
 import { AttendenceService } from "../../API/Employee/Attendance.service";
 import { toast } from "react-toastify";
+import { DashboardService } from "../../API/HR Services/Dashboard.service";
 
+const dashboardService = new DashboardService();
 const attendanceService = new AttendenceService();
 
 export default function VacancyProcess() {
@@ -21,17 +23,11 @@ export default function VacancyProcess() {
   const [attendanceId, setAttendanceId] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [actionType, setActionType] = useState("");
-
-  const processColumns = [
-    { title: "Delivered", candidates: ["Paula Pieters", "Bruno Braun", "Samuel Sandermann", "Art Feynmann"] },
-    { title: "Contacted", candidates: ["Kasimir Krause"] },
-    { title: "Interviews", candidates: ["Leslie Laurens"] },
-    { title: "Negotiations", candidates: [] },
-    { title: "Signed", candidates: [] },
-    { title: "Started", candidates: ["Kasimir Malevich"] },
-  ];
-
-  // -------------------- PUNCH IN --------------------
+  const [dashboardData, setDashboardData] = useState(null);
+  const [attendanceData, setattendanceData] = useState(null);
+  const [leaveData, setleaveData] = useState(null);
+  const [departmentData, setdepartmentData] = useState(null);
+  const [payrollData, setPayrollData] = useState(null);
   const handlePunchIn = async () => {
     try {
       const payload = {
@@ -70,6 +66,174 @@ export default function VacancyProcess() {
     }
   };
 
+  const fetchempdashabord = async () => {
+    try {
+      const response = await dashboardService.getemp();
+      if (response) {
+        setDashboardData(response);
+        console.log("Dashboard Data Set:", response);
+      } else {
+        console.log("❌ response is missing");
+      }
+
+    } catch (err) {
+      console.error("Dashboard error:", err);
+    }
+  };
+
+
+  const fetchattendancedashabord = async () => {
+    try {
+      const response = await dashboardService.geattendance();
+
+     
+      if (response) {
+        setattendanceData(response);
+        console.log("Dashboard Data attSet dwdd:", response);
+      } else {
+        console.log("❌ response is missing");
+      }
+
+    } catch (err) {
+      console.error("Dashboard error:", err);
+    }
+  };
+
+
+  const fetchaleavedashabord = async () => {
+    try {
+      const response = await dashboardService.gealeave ();
+
+     
+
+      if (response) {
+        setleaveData(response);
+        console.log("Dashboard Data leave dwdd:", response);
+      } else {
+        console.log("❌ response is missing");
+      }
+
+    } catch (err) {
+      console.error("Dashboard error:", err);
+    }
+  };
+
+  const fetchdepartmentedashabord = async () => {
+    try {
+      const response = await dashboardService.getdepartment();
+
+     
+      if (response) {
+        setdepartmentData(response);
+        console.log("Dashboard depat dwdd:", response);
+      } else {
+        console.log("❌ response is missing");
+      }
+
+    } catch (err) {
+      console.error("Dashboard error:", err);
+    }
+  };
+
+const fetchpayrolldashabord = async () => {
+  try {
+    const response = await dashboardService.getGeneratePayroll();
+
+    console.log("Full API Response:", response);
+    console.log("Response.data:", response?.data); // <-- will be undefined (correct)
+
+    if (response) {
+      setPayrollData(response);   // <-- USE response directly
+      console.log("Dashboard Payroll:", response);
+    } else {
+      console.log("❌ response is missing");
+    }
+
+  } catch (err) {
+    console.error("Payroll Dashboard Error:", err);
+  }
+};
+
+
+  useEffect(() => {
+    fetchempdashabord();
+    fetchattendancedashabord();
+    fetchaleavedashabord();
+    fetchdepartmentedashabord(); 
+    fetchpayrolldashabord();
+  }, []);
+
+const processColumns = [
+  {
+    title: "Employee Analytics",
+    candidates: dashboardData ? [
+      `Total Employees = ${dashboardData.totalEmployees}`,
+      `Active Employees = ${dashboardData.statusBreakdown?.[0]?.count ?? 0}`,
+      `New Joiners = ${dashboardData.newJoiners}`,
+      `Exits = ${dashboardData.exits}`,
+      ...dashboardData.departmentHeadcount.map(
+        (d) => `${d.department} = ${d.count}`
+      )
+    ] : []
+  },
+
+  attendanceData && {
+    title: "Attendance Overview",
+    candidates: [
+      `Today Total = ${attendanceData.todayStats?.total ?? 0}`,
+      `Today Present = ${attendanceData.todayStats?.present ?? 0}`,
+      `Today Absent = ${attendanceData.todayStats?.absent ?? 0}`,
+      `Month Present % = ${attendanceData.monthStats?.presentPercentage ?? 0}`,
+      `Month Absent % = ${attendanceData.monthStats?.absentPercentage ?? 0}`
+    ]
+  },
+
+  leaveData && {
+    title: "Leave Overview",
+    candidates: [
+      ...leaveData.statusBreakdown.map(
+        (s) => `${s.status} = ${s.count}`
+      ),
+      ...leaveData.typeBreakdown.map(
+        (t) => `${t.type} Leave Days = ${t.days}`
+      ),
+      `On Leave Today = ${leaveData.onLeaveToday?.length ?? 0}`,
+      `Upcoming Leaves = ${leaveData.upcomingLeaves?.length ?? 0}`
+    ]
+  },
+
+  departmentData && {
+    title: "Department Overview",
+    candidates: [
+      `Total Departments = ${departmentData.totalDepartments}`,
+      ...departmentData.departmentStats.map(
+        (d) =>
+          `${d.name}: Employees = ${d.employeeCount}, Designations = ${d.designationCount}`
+      )
+    ]
+  },
+
+  payrollData && {
+    title: "Payroll Overview",
+    candidates: [
+      `Month = ${payrollData.period?.month ?? "-"}`,
+      `Year = ${payrollData.period?.year ?? "-"}`,
+      `Payroll Count = ${payrollData.summary?.count ?? 0}`,
+      `Total Gross Salary = ${payrollData.summary?.totalGrossSalary ?? 0}`,
+      `Total Net Salary = ${payrollData.summary?.totalNetSalary ?? 0}`,
+      `Total TDS = ${payrollData.summary?.totalTDS ?? 0}`,
+      `Total PF = ${payrollData.summary?.totalPF ?? 0}`,
+      `Total ESIC = ${payrollData.summary?.totalESIC ?? 0}`,
+      ...payrollData.departmentBreakdown.map(
+        (d) =>
+          `${d.department}: Employees = ${d.totalEmployees}, Salary = ${d.totalSalary}`
+      )
+    ]
+  },
+
+  { title: "Started", candidates: ["Kasimir Malevich"] }
+].filter(Boolean);
+
   return (
     <Box
       sx={{
@@ -82,10 +246,10 @@ export default function VacancyProcess() {
       }}
     >
       <Box flex={3}>
-        
 
-        {/* -------------------- STATS + PUNCH BLOCK -------------------- */}
-      <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
+
+       
+        <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
           {[
             { label: "Views", value: 120, color: "#d7b5b5ff" },
             { label: "Active", value: 67, color: "#a8e063" },
@@ -136,7 +300,7 @@ export default function VacancyProcess() {
               {isPunchedIn ? "Punch Out" : "Punch In"}
             </Button>
           </Paper>
-        </Box>  
+        </Box>
 
         {/* -------------------- COLUMN LAYOUT -------------------- */}
         <Box
@@ -147,63 +311,84 @@ export default function VacancyProcess() {
             pb: 1,
           }}
         >
-          {processColumns.map((column, index) => (
-            <Paper
-              key={index}
+       {processColumns.map((column, index) => (
+  <Paper
+    key={index}
+    sx={{
+      minWidth: 240,
+      background: "linear-gradient(135deg, #ffffff 0%, #f5f7fa 100%)",
+      borderRadius: 3,
+      p: 2,
+      boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+      border: "1px solid #e0e6ed",
+      transition: "0.3s",
+      "&:hover": {
+        transform: "translateY(-4px)",
+        boxShadow: "0 6px 18px rgba(0,0,0,0.12)",
+      }
+    }}
+  >
+    <Typography
+      variant="subtitle1"
+      fontWeight={700}
+      mb={1}
+      sx={{ color: "#1a1a1a", letterSpacing: 0.5 }}
+    >
+      {column.title}
+    </Typography>
+
+    <Divider sx={{ mb: 1 }} />
+
+    <Box sx={{ mt: 1, display: "flex", flexDirection: "column", gap: 1.2 }}>
+      {column.candidates.length > 0 ? (
+        column.candidates.map((name, i) => (
+          <Paper
+            key={i}
+            sx={{
+              p: 1.5,
+              borderRadius: 2,
+              display: "flex",
+              alignItems: "center",
+              gap: 1.5,
+              background: "#ffffff",
+              border: "1px solid #e3e8ef",
+              transition: "0.3s",
+              "&:hover": {
+                backgroundColor: "#eef2f7",
+                transform: "translateX(4px)",
+              }
+            }}
+          >
+            <Avatar
               sx={{
-                minWidth: 180,
-                background: "#fff",
-                borderRadius: 2,
-                p: 2,
-                border: "1px solid #eee",
+                bgcolor: "#1976d2",
+                width: 34,
+                height: 34,
+                fontSize: "1rem",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.15)"
               }}
             >
-              <Typography
-                variant="subtitle2"
-                fontWeight={600}
-                mb={1}
-                sx={{ color: "#333" }}
-              >
-                {column.title}
-              </Typography>
-              <Divider />
+              {name.charAt(0)}
+            </Avatar>
 
-              <Box sx={{ mt: 1, display: "flex", flexDirection: "column", gap: 1 }}>
-                {column.candidates.length > 0 ? (
-                  column.candidates.map((name, i) => (
-                    <Paper
-                      key={i}
-                      sx={{
-                        p: 1.5,
-                        border: "1px solid #e0e0e0",
-                        borderRadius: 1.5,
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1.5,
-                        cursor: "pointer",
-                        "&:hover": { backgroundColor: "#f1f5f9" },
-                      }}
-                    >
-                      <Avatar sx={{ bgcolor: "#04befe", width: 30, height: 30 }}>
-                        {name.charAt(0)}
-                      </Avatar>
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                        {name}
-                      </Typography>
-                    </Paper>
-                  ))
-                ) : (
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ fontStyle: "italic", textAlign: "center", mt: 1 }}
-                  >
-                    No data
-                  </Typography>
-                )}
-              </Box>
-            </Paper>
-          ))}
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {name}
+            </Typography>
+          </Paper>
+        ))
+      ) : (
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ fontStyle: "italic", textAlign: "center", mt: 1 }}
+        >
+          No data
+        </Typography>
+      )}
+    </Box>
+  </Paper>
+))}
+
         </Box>
       </Box>
 

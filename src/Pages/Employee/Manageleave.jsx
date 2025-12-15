@@ -195,7 +195,7 @@ renderCell: (params) => {
 
   return (
   <Box sx={{ p: 3 }}>
-  <Typography variant="h5" sx={{ mb: 2 }}>
+  <Typography variant="h4" sx={{ mb: 2, fontWeight: "bold" ,mt:-4}}>
     Team Leave Requests
   </Typography>
 

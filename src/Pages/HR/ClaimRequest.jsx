@@ -121,8 +121,8 @@ function ClaimRequest() {
   const uniqueCategories = [...new Set(claims.map((c) => c.category).filter(Boolean))];
 
   return (
-    <Paper sx={{ padding: 3, marginTop: 3 }}>
-      <Typography variant="h5" fontWeight="bold" gutterBottom>
+    <Paper sx={{ padding: 3, marginTop: -1 }}>
+      <Typography variant="h5" fontWeight="bold" gutterBottom mt={-2}>
         Finance Claim Requests
       </Typography>
 
