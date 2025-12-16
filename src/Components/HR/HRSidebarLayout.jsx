@@ -52,6 +52,7 @@ import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import HowToRegIcon from "@mui/icons-material/HowToReg";
 import ChecklistRtlIcon from "@mui/icons-material/ChecklistRtl";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
+
 const drawerWidth = 240;
 
 export default function HRSidebarLayout() {
@@ -241,6 +242,35 @@ const toggleSubMenu = (sub) => {
       {/* NON-MASTER PAYROLL ITEMS */}
       {[
         { name: "Generate Payroll", path: "/genrate-payroll", icon: <ReceiptLongIcon /> },
+      ].map((item) => (
+        <ListItemButton
+          key={item.path}
+          sx={{
+            pl: 4,
+            borderRadius: 1,
+            ...(location.pathname === item.path
+              ? {
+                  backgroundColor: "#a8e06330",
+                  "& .MuiListItemText-primary": {
+                    color: "primary.main",
+                    fontWeight: 600,
+                  },
+                }
+              : { "&:hover": { backgroundColor: "#f5f5f5" } }),
+          }}
+          onClick={() => navigate(item.path)}
+        >
+          <ListItemIcon sx={{ minWidth: 35, color: "#666" }}>
+            {item.icon}
+          </ListItemIcon>
+          <ListItemText primary={item.name} />
+        </ListItemButton>
+      ))}
+
+
+        {[
+     { name: "Report Payroll", path: "/payrollreport", icon: <AssessmentIcon /> },
+
       ].map((item) => (
         <ListItemButton
           key={item.path}

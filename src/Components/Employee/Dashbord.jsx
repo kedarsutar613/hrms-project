@@ -13,19 +13,32 @@ import {
 } from "@mui/material";
 import { AttendenceService } from "../../API/Employee/Attendance.service";
 import { toast } from "react-toastify";
+import { DashbordEmpService } from "../../API/Employee/DashbordEmp.service";
 
 const attendanceService = new AttendenceService();
-
+const dashbordEmpService = new DashbordEmpService();
 export default function VacancyProcess() {
   const [isPunchedIn, setIsPunchedIn] = useState(false);
   const [attendanceId, setAttendanceId] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [actionType, setActionType] = useState("");
+  const [attendanceData, setAttendanceData] = useState(null);
+  const [leaveData, setLeaveData] = useState(null);
+  const [timesheetData, setTimesheetData] = useState(null);
 
-  const processColumns = [
-    { title: "Delivered", candidates: ["Paula Pieters", "Bruno Braun", "Samuel Sandermann", "Art Feynmann"] },
-    { title: "Contacted", candidates: ["Kasimir Krause"] },
-    { title: "Interviews", candidates: ["Leslie Laurens"] },
+   const processColumns = [
+    {
+      title: "Attendance Alerts",
+      candidates: attendanceData?.alerts || [],
+    },
+    {
+    title: "Leave Summary",
+    candidates: leaveData ? [leaveData] : [], // ✅ pass object
+  },
+     {
+    title: "Timesheet Summary",
+    candidates: timesheetData ? [timesheetData] : [], // ✅ NEW
+  },
     { title: "Negotiations", candidates: [] },
     { title: "Signed", candidates: [] },
     { title: "Started", candidates: ["Kasimir Malevich"] },
@@ -68,6 +81,40 @@ export default function VacancyProcess() {
     } catch (err) {
       toast.error("Failed to punch out");
     }
+  };
+
+
+  useEffect(() => {
+  fetchDashboard();
+}, []);
+
+const fetchDashboard = async () => {
+  try {
+    const attendance = await dashbordEmpService.getAttendance();
+     setAttendanceData(attendance);
+    const leave = await dashbordEmpService.getLeave();
+     setLeaveData(leave);
+    const timesheet = await dashbordEmpService.getTimesheet();
+      setTimesheetData(timesheet);
+    console.log("Attendance:", attendance);
+    console.log("Leave:", leave);
+    console.log("Timesheet:", timesheet);
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+const getAvatarText = (item) => {
+    if (typeof item === "string") return item.charAt(0).toUpperCase();
+    if (typeof item === "object" && item.type)
+      return item.type.charAt(0).toUpperCase();
+    return "?";
+  };
+
+  const getDisplayText = (item) => {
+    if (typeof item === "string") return item;
+    if (typeof item === "object") return item.message;
+    return "";
   };
 
   return (
@@ -138,73 +185,197 @@ export default function VacancyProcess() {
           </Paper>
         </Box>  
 
-        {/* -------------------- COLUMN LAYOUT -------------------- */}
-        <Box
-          sx={{
-            display: "flex",
-            overflowX: "auto",
-            gap: 2,
-            pb: 1,
-          }}
-        >
-          {processColumns.map((column, index) => (
-            <Paper
-              key={index}
-              sx={{
-                minWidth: 180,
-                background: "#fff",
-                borderRadius: 2,
-                p: 2,
-                border: "1px solid #eee",
-              }}
-            >
-              <Typography
-                variant="subtitle2"
-                fontWeight={600}
-                mb={1}
-                sx={{ color: "#333" }}
-              >
-                {column.title}
-              </Typography>
-              <Divider />
+        <Box sx={{ display: "flex", gap: 2, overflowX: "auto" }}>
 
-              <Box sx={{ mt: 1, display: "flex", flexDirection: "column", gap: 1 }}>
-                {column.candidates.length > 0 ? (
-                  column.candidates.map((name, i) => (
-                    <Paper
-                      key={i}
-                      sx={{
-                        p: 1.5,
-                        border: "1px solid #e0e0e0",
-                        borderRadius: 1.5,
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1.5,
-                        cursor: "pointer",
-                        "&:hover": { backgroundColor: "#f1f5f9" },
-                      }}
-                    >
-                      <Avatar sx={{ bgcolor: "#04befe", width: 30, height: 30 }}>
-                        {name.charAt(0)}
-                      </Avatar>
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                        {name}
-                      </Typography>
-                    </Paper>
-                  ))
-                ) : (
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ fontStyle: "italic", textAlign: "center", mt: 1 }}
-                  >
-                    No data
-                  </Typography>
-                )}
-              </Box>
-            </Paper>
+
+          {/* -------------------- TODAY STATUS -------------------- */}
+{attendanceData?.today && (
+  <Paper sx={{ p: 2, mb: 2, borderRadius: 2 }}>
+    <Typography variant="h6" fontWeight={600}>
+      Today Status
+    </Typography>
+
+    <Divider sx={{ my: 1 }} />
+
+    <Typography fontSize={14}>
+      📅 Date:{" "}
+      {new Date(attendanceData.today.date).toDateString()}
+    </Typography>
+
+    <Typography fontSize={14}>
+      🟢 Status:{" "}
+      <strong>{attendanceData.today.status}</strong>
+    </Typography>
+
+    <Typography fontSize={14}>
+      ⏰ Punch In:{" "}
+      {attendanceData.today.punchIn
+        ? new Date(attendanceData.today.punchIn).toLocaleTimeString()
+        : "-"}
+    </Typography>
+
+    <Typography fontSize={14}>
+      🕒 Working Hours:{" "}
+      {attendanceData.today.workingHours?.toFixed(2)} hrs
+    </Typography>
+  </Paper>
+)}
+{/* -------------------- MONTH SUMMARY -------------------- */}
+{attendanceData?.monthSummary && (
+  <Box
+    sx={{
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+      gap: 2,
+      mb: 2,
+    }}
+  >
+    {[
+      { label: "Present", value: attendanceData.monthSummary.present },
+      { label: "Absent", value: attendanceData.monthSummary.absent },
+      { label: "Leave", value: attendanceData.monthSummary.leave },
+      { label: "Late", value: attendanceData.monthSummary.late },
+      { label: "Early Exit", value: attendanceData.monthSummary.earlyExit },
+    ].map((item, i) => (
+      <Paper
+        key={i}
+        sx={{
+          p: 2,
+          textAlign: "center",
+          borderRadius: 2,
+          backgroundColor: "#fff",
+          border: "1px solid #e0e0e0",
+        }}
+      >
+        <Typography variant="h6" fontWeight="bold">
+          {item.value}
+        </Typography>
+        <Typography variant="body2">{item.label}</Typography>
+      </Paper>
+    ))}
+  </Box>
+)}
+
+        {processColumns.map((column, index) => (
+          <Paper key={index} sx={{ minWidth: 220, p: 2 }}>
+            <Typography fontWeight={600}>{column.title}</Typography>
+            <Divider sx={{ my: 1 }} />
+
+            {column.candidates.length === 0 ? (
+              <Typography fontStyle="italic" color="text.secondary">
+                No data
+              </Typography>
+            ) : (
+              column.candidates.map((item, i) => (
+                <Paper
+                  key={i}
+                  sx={{
+                    p: 1.5,
+                    mt: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.5,
+                  }}
+                >
+                  <Avatar sx={{ bgcolor: "#04befe", width: 30, height: 30 }}>
+                    {getAvatarText(item)}
+                  </Avatar>
+<Box>
+  {/* 🕒 TIMESHEET SUMMARY */}
+  {item?.month && item?.today ? (
+    <>
+      <Typography fontSize={13} fontWeight={600}>
+        📅 Today
+      </Typography>
+      <Typography fontSize={12}>
+        Entries: {item.today.entriesCount}
+      </Typography>
+      <Typography fontSize={12}>
+        Hours: {item.today.totalHours}
+      </Typography>
+
+      <Divider sx={{ my: 1 }} />
+
+      <Typography fontSize={13} fontWeight={600}>
+        📊 This Month
+      </Typography>
+      <Typography fontSize={12}>
+        Total Hours: {item.month.totalHours}
+      </Typography>
+      <Typography fontSize={12}>
+        Submitted: {item.month.submittedEntries}
+      </Typography>
+      <Typography fontSize={12}>
+        Draft: {item.month.draftEntries}
+      </Typography>
+
+      {item.alerts?.length > 0 && (
+        <>
+          <Divider sx={{ my: 1 }} />
+          <Typography fontSize={12} fontWeight={600}>
+            ⚠ Missing Timesheets
+          </Typography>
+          {item.alerts.map((a, idx) => (
+            <Typography key={idx} fontSize={11} color="error">
+              • {new Date(a.date).toDateString()}
+            </Typography>
           ))}
+        </>
+      )}
+    </>
+  ) : item?.balances ? (
+    /* 🟩 LEAVE SUMMARY */
+    <>
+      {item.balances.map((b, idx) => (
+        <Box key={idx}>
+          <Typography fontSize={13} fontWeight={600}>
+            {b.leaveType} Leave
+          </Typography>
+          <Typography fontSize={12}>
+            Used: {b.used} | Remaining: {b.remaining}
+          </Typography>
+          <Typography fontSize={12} color="text.secondary">
+            Pending: {b.pending}
+          </Typography>
         </Box>
+      ))}
+
+      <Divider sx={{ my: 1 }} />
+
+      <Typography fontSize={12}>
+        ✅ Approved: {item.requestStats?.Approved}
+      </Typography>
+      <Typography fontSize={12}>
+        ⏳ Pending: {item.requestStats?.Pending}
+      </Typography>
+      <Typography fontSize={12}>
+        ❌ Rejected: {item.requestStats?.Rejected}
+      </Typography>
+    </>
+  ) : (
+    /* 🔵 ATTENDANCE ALERT / STRING */
+    <>
+      <Typography fontSize={13} fontWeight={500}>
+        {getDisplayText(item)}
+      </Typography>
+
+      {item?.date && (
+        <Typography fontSize={11} color="text.secondary">
+          {new Date(item.date).toDateString()}
+        </Typography>
+      )}
+    </>
+  )}
+</Box>
+
+                </Paper>
+              ))
+            )}
+          </Paper>
+        ))}
+      </Box>
+
+      
       </Box>
 
       {/* -------------------- CONFIRMATION DIALOG -------------------- */}

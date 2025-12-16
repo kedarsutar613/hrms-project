@@ -1,13 +1,13 @@
-import React, { useState ,useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Typography,
   Button,
   Paper,
   Grid,
-  TextField,MenuItem,
+  TextField, MenuItem,
 } from "@mui/material";
-import { toast,ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 import { RecruitmentService } from "../../API/HR Services/Interview.service";
 
 const recruitmentService = new RecruitmentService();
@@ -19,9 +19,9 @@ function Application() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [resumeLink, setResumeLink] = useState("");
-const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-const [jobs, setJobs] = useState([]);
+  const [jobs, setJobs] = useState([]);
 
   // ✅ SUBMIT APPLICATION
   const handleSubmit = async () => {
@@ -55,20 +55,20 @@ const [jobs, setJobs] = useState([]);
   };
 
 
- const fetchJobs = async () => {
-  try {
-    setLoading(true);
+  const fetchJobs = async () => {
+    try {
+      setLoading(true);
 
-    const response = await recruitmentService.getcndidate();
-    console.log("📌 Jobs API Response:", response);
+      const response = await recruitmentService.getcndidate();
+      console.log("📌 Jobs API Response:", response);
 
-    setJobs(response?.data || []); // contains roleName, jobId, etc.
-  } catch (error) {
-    console.error("❌ Failed to load jobs:", error);
-  } finally {
-    setLoading(false);
-  }
-};
+      setJobs(response?.data || []); // contains roleName, jobId, etc.
+    } catch (error) {
+      console.error("❌ Failed to load jobs:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchJobs();
@@ -76,38 +76,38 @@ const [jobs, setJobs] = useState([]);
 
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto",  mt: -4, mr: -4, ml: -4 }}>
-      <Typography variant="h4" sx={{ mb: 2,fontWeight:"bold" }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -4, mr: -4, ml: -4 }}>
+      <Typography variant="h4" sx={{ mb: 2, fontWeight: "bold" }}>
         Job Application
       </Typography>
 
       <Paper elevation={3} sx={{ p: 3 }}>
         <Grid container spacing={3}>
           {/* ✅ JOB ID */}
-         <Grid item xs={12} sm={6}>
-  <label>Job Role</label>
-  <TextField
-    select
-    fullWidth
-    value={jobId}
-    onChange={(e) => setJobId(e.target.value)}
-    sx={{
-      width: "230px",
-      "& .MuiInputBase-root": { height: "40px" },
-      "& .MuiOutlinedInput-input": { padding: "8px" },
-      mt: 4,
-      ml: -8,
-    }}
-  >
-    <MenuItem value="">Select Role</MenuItem>
+          <Grid item xs={12} sm={6}>
+            <label>Job Role</label>
+            <TextField
+              select
+              fullWidth
+              value={jobId}
+              onChange={(e) => setJobId(e.target.value)}
+              sx={{
+                width: "230px",
+                "& .MuiInputBase-root": { height: "40px" },
+                "& .MuiOutlinedInput-input": { padding: "8px" },
+                mt: 4,
+                ml: -8,
+              }}
+            >
+              <MenuItem value="">Select Role</MenuItem>
 
-    {jobs.map((job) => (
-      <MenuItem key={job._id} value={job._id}>
-        {job.roleName}
-      </MenuItem>
-    ))}
-  </TextField>
-</Grid>
+              {jobs.map((job) => (
+                <MenuItem key={job._id} value={job._id}>
+                  {job.roleName}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Grid>
 
           {/* ✅ NAME */}
           <Grid item xs={12} sm={6}>
@@ -116,12 +116,12 @@ const [jobs, setJobs] = useState([]);
               fullWidth
               value={name}
               onChange={(e) => setName(e.target.value)}
-             sx={{
-                  width: '230px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                  mt: 4,ml:-17
-                }}
+              sx={{
+                width: '230px',
+                '& .MuiInputBase-root': { height: '40px' },
+                '& .MuiOutlinedInput-input': { padding: '8px' },
+                mt: 4, ml: -17
+              }}
             />
           </Grid>
 
@@ -133,12 +133,12 @@ const [jobs, setJobs] = useState([]);
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-           sx={{
-                  width: '230px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                  mt: 4,ml:-6
-                }}
+              sx={{
+                width: '230px',
+                '& .MuiInputBase-root': { height: '40px' },
+                '& .MuiOutlinedInput-input': { padding: '8px' },
+                mt: 4, ml: -6
+              }}
             />
           </Grid>
 
@@ -149,31 +149,37 @@ const [jobs, setJobs] = useState([]);
               fullWidth
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-             sx={{
-                  width: '230px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                  mt: 4,ml:-6
-                }}
+              sx={{
+                width: '230px',
+                '& .MuiInputBase-root': { height: '40px' },
+                '& .MuiOutlinedInput-input': { padding: '8px' },
+                mt: 4, ml: -6
+              }}
               inputProps={{ maxLength: 10 }}
             />
           </Grid>
 
           {/* ✅ RESUME LINK */}
-          <Grid item xs={12}>
-            <label>Resume / LinkedIn URL</label>
-            <TextField
-              fullWidth
-              value={resumeLink}
-              onChange={(e) => setResumeLink(e.target.value)}
-                sx={{
-                  width: '230px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                  mt: 4,ml:-23
-                }}
-            />
-          </Grid>
+       <Grid item xs={12}>
+  <label>Resume</label>
+
+  <TextField
+    type="file"
+    fullWidth
+    inputProps={{
+      accept: ".pdf,.doc,.docx",
+    }}
+    onChange={(e) => setResumeFile(e.target.files[0])}
+    sx={{
+      width: "230px",
+      "& .MuiInputBase-root": { height: "40px" },
+      "& .MuiOutlinedInput-input": { padding: "6px" },
+      mt: 4,
+      ml: -8,
+    }}
+  />
+</Grid>
+
 
           {/* ✅ SUBMIT BUTTON */}
           <Grid item xs={12}>
@@ -181,12 +187,12 @@ const [jobs, setJobs] = useState([]);
               variant="contained"
               color="primary"
               onClick={handleSubmit}
-              sx={{ ml: 80,mt: 4 }}
+              sx={{ ml: 80, mt: 4 }}
             >
               Submit Application
             </Button>
 
-             <ToastContainer position="top-right" autoClose={3000} />
+            <ToastContainer position="top-right" autoClose={3000} />
           </Grid>
         </Grid>
       </Paper>

@@ -220,7 +220,12 @@ const QuotationMasterPage = () => {
       renderCell: (params) => params.row?.client?.clientName || "-"
     },
     { field: "status", headerName: "Status", flex: 1, headerClassName: "header-style" },
-    { field: "quotationDate", headerName: "Quotation Date", flex: 1, headerClassName: "header-style" },
+    { field: "quotationDate", headerName: "Quotation Date", flex: 1, headerClassName: "header-style",renderCell: (params) => {
+      const date = params.value;
+      if (!date) return "";
+      const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
+      return formattedDate;
+    }, },
     {
       field: "actions",
       headerName: "Action",
@@ -437,7 +442,7 @@ const QuotationMasterPage = () => {
                   <TableRow><TableCell><b>Client Name</b></TableCell><TableCell>{selectedQuotation.client.clientName || "-"}</TableCell></TableRow>
                   <TableRow><TableCell><b>Contact Number</b></TableCell><TableCell>{selectedQuotation.phone}</TableCell></TableRow>
                   <TableRow><TableCell><b>Status</b></TableCell><TableCell>{selectedQuotation.status}</TableCell></TableRow>
-                  <TableRow><TableCell><b>Quotation Date</b></TableCell><TableCell>{selectedQuotation.quotationDate}</TableCell></TableRow>
+                  <TableRow><TableCell><b>Quotation Date</b></TableCell><TableCell>{selectedQuotation.quotationDate }</TableCell></TableRow>
                   <TableRow><TableCell><b>Expiry Date</b></TableCell><TableCell>{selectedQuotation.expiryDate}</TableCell></TableRow>
                   {selectedQuotation.items?.map((item, idx) => (
                     <React.Fragment key={idx}>

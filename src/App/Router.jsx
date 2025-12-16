@@ -69,6 +69,7 @@ import AdminHelpList from "../Pages/SuperAdmin/AdminHelpList";
 import AdminHelpDetails from "../Pages/SuperAdmin/AdminHelpDetails";
 import HRTimesheet from "../Pages/HR/HRTimesheet";
 import MyAttendance from "../Pages/Employee/MyAttendance";
+import Payrollreport from "../Pages/HR/Payrollreport";
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -139,8 +140,9 @@ export default function AppRouter() {
             <Route path="/help" element={<Help />} />
             <Route path="/helplist" element={<HelpList />} />
 
-            <Route path="/help/:id" element={<HelpDetails />} />
+             <Route path="/help/:id" element={<HelpDetails />} />
              <Route path="/hrtimesheet" element={<HRTimesheet />} />
+               <Route path="/payrollreport" element={<Payrollreport />} />
           </Route>
         </Route>
 

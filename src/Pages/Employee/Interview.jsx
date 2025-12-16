@@ -16,8 +16,11 @@ import {
   DialogContent,
   DialogActions,
   TextField,
-  MenuItem
+  MenuItem,
+
+  
 } from "@mui/material";
+
 
 import { InterviewService } from "../../API/Employee/Interview.service";
 
@@ -94,7 +97,7 @@ function Interview() {
                 <TableCell><strong>Job Role</strong></TableCell>
                 <TableCell><strong>Round</strong></TableCell>
                 <TableCell><strong>Status</strong></TableCell>
-                <TableCell><strong>Last Updated</strong></TableCell>
+                <TableCell><strong>Resume</strong></TableCell>
                 <TableCell><strong>Action</strong></TableCell>
               </TableRow>
             </TableHead>
@@ -109,11 +112,27 @@ function Interview() {
                   <TableCell>Round {item.currentRoundOrder}</TableCell>
                   <TableCell>{item.status}</TableCell>
 
-                  <TableCell>
-                    {item.updatedAt
-                      ? new Date(item.updatedAt).toLocaleString()
-                      : "—"}
-                  </TableCell>
+               <TableCell>
+  {item?.resumeLink ? (
+    <Typography
+      component="a"
+      href={item.resumeLink}
+      target="_blank"
+      rel="noopener noreferrer"
+      sx={{
+        color: "primary.main",
+        cursor: "pointer",
+        fontWeight: 500,
+        textDecoration: "underline",
+      }}
+    >
+      {item.name}
+    </Typography>
+  ) : (
+    item.name || "—"
+  )}
+</TableCell>
+
 
                   <TableCell>
                     <Button
@@ -148,7 +167,7 @@ function Interview() {
           >
             <MenuItem value="Passed">Passed</MenuItem>
             <MenuItem value="Failed">Failed</MenuItem>
-            <MenuItem value="On Hold">On Hold</MenuItem>
+           
           </TextField>
 
           <TextField
@@ -168,6 +187,8 @@ function Interview() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      
     </Box>
   );
 }

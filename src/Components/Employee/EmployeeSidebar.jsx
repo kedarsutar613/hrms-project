@@ -202,7 +202,7 @@ export default function EmployeeSidebar() {
             <ListItemIcon sx={{ minWidth: 35 }}>
               <AssessmentIcon />
             </ListItemIcon>
-            <ListItemText primary="Advance Appore" />
+            <ListItemText primary="Advance Approve" />
           </ListItemButton>
 
            <ListItemButton

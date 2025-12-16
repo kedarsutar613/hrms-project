@@ -38,6 +38,16 @@ export class PayrollService extends BaseService {
     );
   };
 
+
+getreportPayroll = async (month, year) => {
+  return this.callApi(
+    `${this.resourceUrl}/generate-payroll/pf-text-file?month=${month}&year=${year}`,
+    "GET",
+    this.headers
+  );
+};
+
+
   // Update a plan by id
   updatePayroll = async (id, planData) => {
     return this.callApi(

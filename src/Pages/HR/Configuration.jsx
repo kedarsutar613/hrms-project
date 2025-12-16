@@ -474,39 +474,41 @@ function Configuration() {
                 ))}
               </TextField>
 
-              <Box
-                sx={{
-                  width: 300,
-                  border: "1px solid #ccc",
-                  borderRadius: 2,
-                  p: 2,
-                  maxHeight: 200,
-                  overflowY: "auto",
-                }}
-              >
-                <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
-                {employees.map((emp) => (
-                  <FormControlLabel
-                    key={emp._id}
-                    control={
-                      // USE THIS ▼
-                      <Checkbox
-                        checked={selectedEmployee.includes(emp._id)}
-                        onChange={() => {
-                          if (selectedEmployee.includes(emp._id)) {
-                            setSelectedEmployee(selectedEmployee.filter(id => id !== emp._id));
-                          } else {
-                            setSelectedEmployee([...selectedEmployee, emp._id]);
-                          }
-                        }}
-                      />
-                    }
-                    label={emp.name}
-                    sx={{ display: "block" }}
-                  />
-                ))}
+         <Box
+  sx={{
+    width: 300,
+    border: "1px solid #ccc",
+    borderRadius: 2,
+    p: 2,
+    maxHeight: 200,
+    overflowY: "auto",
+  }}
+>
+  <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
 
-              </Box>
+  {employees.map((emp) => (
+    <FormControlLabel
+      key={emp._id}
+      control={
+        <Checkbox
+          checked={selectedEmployee.includes(emp._id)}   // ✅ FIX
+          onChange={() => {
+            if (selectedEmployee.includes(emp._id)) {
+              setSelectedEmployee(
+                selectedEmployee.filter(id => id !== emp._id)
+              );
+            } else {
+              setSelectedEmployee([...selectedEmployee, emp._id]);
+            }
+          }}
+        />
+      }
+      label={emp.name}
+      sx={{ display: "block" }}
+    />
+  ))}
+</Box>
+
 
               <FormControlLabel
                 control={
@@ -818,40 +820,41 @@ function Configuration() {
                   </MenuItem>
                 ))}
               </TextField>
-              <Box
-                sx={{
-                  width: 300,
-                  border: "1px solid #ccc",
-                  borderRadius: 2,
-                  p: 2,
-                  maxHeight: 200,
-                  overflowY: "auto",
-                }}
-              >
-                <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
+           <Box
+  sx={{
+    width: 300,
+    border: "1px solid #ccc",
+    borderRadius: 2,
+    p: 2,
+    maxHeight: 200,
+    overflowY: "auto",
+  }}
+>
+  <Typography sx={{ fontWeight: 500, mb: 1 }}>Select Employee</Typography>
 
-                {employees.map((emp) => (
-                  <FormControlLabel
-                    key={emp._id}
-                    control={
-                      <Checkbox
-                        checked={selectedEmployee.includes(emp._id)}
-                        onChange={() => {
-                          if (selectedEmployee.includes(emp._id)) {
-                            setSelectedEmployee(
-                              selectedEmployee.filter((id) => id !== emp._id)
-                            );
-                          } else {
-                            setSelectedEmployee([...selectedEmployee, emp._id]);
-                          }
-                        }}
-                      />
-                    }
-                    label={emp.name}
-                    sx={{ display: "block" }}
-                  />
-                ))}
-              </Box>
+  {employees.map((emp) => (
+    <FormControlLabel
+      key={emp._id}
+      control={
+        <Checkbox
+          checked={advanceEmployee.includes(emp._id)}   // ✅ FIX
+          onChange={() => {
+            if (advanceEmployee.includes(emp._id)) {
+              setAdvanceEmployee(
+                advanceEmployee.filter(id => id !== emp._id)
+              );
+            } else {
+              setAdvanceEmployee([...advanceEmployee, emp._id]);
+            }
+          }}
+        />
+      }
+      label={emp.name}
+      sx={{ display: "block" }}
+    />
+  ))}
+</Box>
+
 
               <FormControlLabel
                 control={
@@ -863,7 +866,7 @@ function Configuration() {
                 label="Is Reporting Person"
               />
               <Button sx={{ ml: 110 }} onClick={() => setActiveStep(4)}>Back</Button>
-              <Button variant="contained" onClick={() => setActiveStep()} sx={{ mr: 2 }}>
+              <Button variant="contained" onClick={() => setActiveStep(6)} sx={{ mr: 2 }}>
                 Next
               </Button>
 
