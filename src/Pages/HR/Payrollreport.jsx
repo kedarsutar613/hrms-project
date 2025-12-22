@@ -23,17 +23,12 @@ function Payrollreport() {
     setYear(now.getFullYear());
   }, []);
 
-  // ✅ FIXED DOWNLOAD
-  const handleDownload = (url, fileName) => {
-    if (!url) return;
+  
+  const handleDownload = (fileUrl) => {
+    if (!fileUrl) return;
 
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileName || "PF_Report.txt";
-    link.target = "_blank";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    
+    window.location.href = fileUrl;
   };
 
   const fetchComponents = async () => {
@@ -63,21 +58,27 @@ function Payrollreport() {
   const columns = [
     { field: "success", headerName: "Success", width: 120 },
     { field: "message", headerName: "Message", flex: 1 },
+
+   
     {
       field: "fileName",
       headerName: "File Name",
       flex: 1,
       renderCell: (params) => (
-        <a
-          href={params.row.fileUrl}
-          target="_blank"
-          rel="noreferrer"
-          style={{ color: "#1976d2", fontWeight: 500 }}
+        <span
+          style={{
+            color: "#1976d2",
+            cursor: "pointer",
+            fontWeight: 500,
+          }}
+          onClick={() => handleDownload(params.row.fileUrl)}
         >
           {params.value}
-        </a>
+        </span>
       ),
     },
+
+   
     {
       field: "download",
       headerName: "Download",
@@ -87,9 +88,7 @@ function Payrollreport() {
           size="small"
           variant="contained"
           startIcon={<DownloadIcon />}
-          onClick={() =>
-            handleDownload(params.row.fileUrl, params.row.fileName)
-          }
+          onClick={() => handleDownload(params.row.fileUrl)}
         >
           Download
         </Button>
@@ -99,7 +98,7 @@ function Payrollreport() {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Typography variant="h4" mb={2} fontWeight={"bold"} mt={-4}>
+      <Typography variant="h4" mb={2} fontWeight="bold" mt={-4}>
         Payroll PF Report
       </Typography>
 
@@ -115,7 +114,9 @@ function Payrollreport() {
         >
           {[...Array(12)].map((_, i) => (
             <MenuItem key={i + 1} value={i + 1}>
-              {new Date(0, i).toLocaleString("default", { month: "long" })}
+              {new Date(0, i).toLocaleString("default", {
+                month: "long",
+              })}
             </MenuItem>
           ))}
         </TextField>

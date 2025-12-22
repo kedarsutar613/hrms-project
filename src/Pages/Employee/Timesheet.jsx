@@ -349,17 +349,28 @@ const TimesheetEmp = () => {
                         Submit
                       </Button>
                       <IconButton
-                        color="primary"
-                        onClick={() => handleEdit(task)}
-                      >
-                        <EditIcon />
-                      </IconButton>
-                      <IconButton
-                        color="error"
-                        onClick={() => handleDelete(task.id)}
-                      >
-                        <DeleteIcon />
-                      </IconButton>
+                   onClick={() => handleEdit(task)}
+                  color="primary"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <EditIcon />
+                </IconButton>
+                         <IconButton
+                 onClick={() => handleDelete(task.id)}
+                  color="error"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <DeleteIcon />
+                </IconButton>
+
                     </TableCell>
                   )}
                 </TableRow>
@@ -376,6 +387,10 @@ const TimesheetEmp = () => {
       </TableContainer>
     </Box>
   );
+
+
+
+
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>

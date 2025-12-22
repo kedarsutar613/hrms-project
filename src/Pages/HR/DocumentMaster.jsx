@@ -15,7 +15,8 @@ import { DataGrid } from "@mui/x-data-grid";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { DocumentmasterService } from "../../API/HR Services/Document.service";
-
+import DeleteIcon from "@mui/icons-material/Delete";
+import IconButton from "@mui/material/IconButton";
 const documentService = new DocumentmasterService();
 
 function DocumentMaster() {
@@ -107,14 +108,17 @@ const handleDelete = async (id) => {
       width: 200,
       renderCell: (params) => (
         <Box>
-      
-<Button
-  color="error"
-  variant="contained"
-  onClick={() => handleDelete(params.row._id)}
->
-  Delete
-</Button>
+ <IconButton
+            color="error"
+            onClick={() => handleDelete(params.row._id)}
+            sx={{
+              border: "1px solid ",
+              padding: "4px",
+              borderRadius: "8px"
+            }}
+          >
+            <DeleteIcon />
+          </IconButton>
 
 
         </Box>
@@ -195,3 +199,6 @@ const handleDelete = async (id) => {
 }
 
 export default DocumentMaster;
+
+
+

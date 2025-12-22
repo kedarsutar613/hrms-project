@@ -406,7 +406,7 @@ const Designations = () => {
                 columns={[
                   { field: "name", headerName: "Name", flex: 1 },
                   { field: "department", headerName: "Department", flex: 1 },
-                  { field: "designationId", headerName: "ID", flex: 0.6 },
+                
                   { field: "description", headerName: "Description", flex: 1.2 },
                   { field: "isReportingPerson", headerName: "Is Reporting", flex: 0.7 },
                   {
@@ -418,7 +418,7 @@ const Designations = () => {
                       <>
                         <IconButton
                           onClick={() => handleEdit(params.row)}
-                          color="success"
+                         color="primary"
                           sx={{
                             border: "1px solid green",
                             padding: "4px",

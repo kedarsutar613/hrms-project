@@ -33,6 +33,9 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { Edit, Delete, Visibility } from "@mui/icons-material";
 import { DataGrid } from "@mui/x-data-grid";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 function SalaryTemplate() {
   const salaryService = new SalaryService();
   const salaryTemplateService = new SalaryTemplateService();
@@ -422,30 +425,49 @@ function SalaryTemplate() {
       align: "center",
       renderCell: (params) => (
         <>
-          <IconButton
-            onClick={() => handleEdit(params.row)}
-            color="primary"
-          >
-            <Edit />
-          </IconButton>
+         <IconButton
+                  onClick={() => handleView(params.row)}
+                  color="info"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <VisibilityIcon />
+                </IconButton>
 
-          <IconButton
-            onClick={() => handleDelete(params.row._id)}
-            color="error"
-          >
-            <Delete />
-          </IconButton>
+                <IconButton
+                  onClick={() => handleEdit(params.row)}
+                  color="primary"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <EditIcon />
+                </IconButton>
 
-          <IconButton
-            onClick={() => handleView(params.row)}
-            color="secondary"
-          >
-            <Visibility />
-          </IconButton>
+                <IconButton
+                 onClick={() => handleDelete(params.row._id)}
+                  color="error"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <DeleteIcon />
+                </IconButton>
         </>
       ),
     },
   ];
+
+  
+
+   
 
   // DataGrid requires `id`
   const rows = salaryList.map((item) => ({

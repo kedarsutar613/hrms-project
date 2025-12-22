@@ -275,7 +275,7 @@ const HRTimesheet = () => {
               <TableCell>Date</TableCell>
               <TableCell>Tasks</TableCell>
               <TableCell>Description</TableCell>
-           
+
               <TableCell>Time (mins)</TableCell>
               {!isSubmitted && <TableCell>Actions</TableCell>}
             </TableRow>
@@ -297,7 +297,7 @@ const HRTimesheet = () => {
                   </TableCell>
                   <TableCell>{task.task}</TableCell>
                   <TableCell>{task.description}</TableCell>
-                
+
                   <TableCell>{task.time}</TableCell>
                   {!isSubmitted && (
                     <TableCell>
@@ -310,10 +310,26 @@ const HRTimesheet = () => {
                       >
                         Submit
                       </Button>
-                      <IconButton color="primary" onClick={() => handleEdit(task)}>
+                      <IconButton
+                        onClick={() => handleEdit(task)}
+                        color="primary"
+                        sx={{
+                          border: "1px solid ",
+                          padding: "4px",
+                          borderRadius: "8px"
+                        }}
+                      >
                         <EditIcon />
                       </IconButton>
-                      <IconButton color="error" onClick={() => handleDelete(task.id)}>
+                      <IconButton
+                        onClick={() => handleDelete(task.id)}
+                        color="error"
+                        sx={{
+                          border: "1px solid ",
+                          padding: "4px",
+                          borderRadius: "8px"
+                        }}
+                      >
                         <DeleteIcon />
                       </IconButton>
                     </TableCell>

@@ -142,6 +142,8 @@ const initialCompanyData = {
   isPFApplicable: false,
   isESICApplicable: false,
   addBasicToPf: true,
+  pensionMonthly: 0,
+  pensionAnnually: 0,
 };
 
 // Helper to calculate the full breakdown based on your rules
@@ -321,6 +323,7 @@ const Employee = () => {
         // 1. CAPTURE MASTER SETTINGS
         const isPFEnabled = updated.pfApplicable === "Yes" || updated.pfApplicable === true;
         const isESICEnabled = updated.esiApplicable === "Yes" || updated.esiApplicable === true;
+        const isPensionEnabled = updated.pensionApplicable === "Yes" || updated.pensionApplicable === true;
 
         let monthlySalary = parseFloat(prev.monthlySalary) || 0;
 
@@ -336,7 +339,7 @@ const Employee = () => {
           updated.monthlySalary = monthlySalary;
         }
 
-        // --- 2.5 CALCULATE PT ---
+        // --- PT & MLWF & TDS ---
         let calculatedPT = 0;
         const currentGender = updated.gender;
         if (currentGender === "Male") {
@@ -348,17 +351,11 @@ const Employee = () => {
           else calculatedPT = 0;
         }
         updated.pt = calculatedPT;
-
-        // --- 2.6 SET MLWF VALUES ---
         updated.employeeMlwf = 25;
         updated.employerMlwf = 75;
 
-        // --- 2.7 CALCULATE TDS (NEW TAX REGIME) --- [cite: 111, 133]
-        // We calculate based on Yearly Gross Salary
         const yearlyGross = parseFloat(updated.yearlySalary) || 0;
-        const monthlyTDS = calculateNewRegimeTDS(yearlyGross);
-        updated.tds = monthlyTDS;
-        // ------------------------------------------
+        updated.tds = calculateNewRegimeTDS(yearlyGross);
 
         // 3. CALCULATE COMPONENTS & PF BASE
         const templateId = updated.salaryTemplate;
@@ -371,31 +368,60 @@ const Employee = () => {
           const { basic, components } = calculateSalaryStructure(monthlySalary, selectedTemplateObj);
           monthlyBasic = basic;
           pfBaseAmount = monthlyBasic;
-
           components.forEach((comp) => {
             if (comp.component?.isPFApplicable) {
               pfBaseAmount += comp.value;
             }
           });
         }
-
         updated.basicFixed = parseFloat(monthlyBasic.toFixed(2));
 
-        // 4. CALCULATE PF
+        // ==========================================
+        // 4. CALCULATE PF & PENSION (Your Specific Logic)
+        // ==========================================
         if (isPFEnabled && pfBaseAmount > 0) {
+          // A. Config Defaults
           const pfLimit = config?.pfSalaryLimit ? parseFloat(config.pfSalaryLimit) : 15000;
           const pfRate = config?.pfContributionPercentage ? parseFloat(config.pfContributionPercentage) / 100 : 0.12;
-          const effectiveBase = updated.noLimit ? pfBaseAmount : Math.min(pfBaseAmount, pfLimit);
-          const pfAmount = parseFloat((effectiveBase * pfRate).toFixed(2));
+          const pensionRate = config?.pensionContributionPercentage ? parseFloat(config.pensionContributionPercentage) / 100 : 0.0833;
 
-          updated.employeePFMonthly = pfAmount;
-          updated.employerPFMonthly = pfAmount;
+          // B. Total PF Calculation (12% of Salary)
+          // Note: If "No Limit" is checked, we take the full amount, otherwise capped at limit
+          const effectiveBase = updated.noLimit ? pfBaseAmount : Math.min(pfBaseAmount, pfLimit);
+          const totalPFAmount = parseFloat((effectiveBase * pfRate).toFixed(2)); // e.g. 1800
+
+          updated.employeePFMonthly = totalPFAmount;
+
+          // C. Calculate The "8.33% of Limit" Part
+          // This base is almost always capped at 15000 unless 'Pension on Higher Wages' is on
+          let pensionCalculationBase = Math.min(pfBaseAmount, pfLimit);
+          if (updated.pensionOnHigherWages === "Yes" || updated.pensionOnHigherWages === true) {
+            pensionCalculationBase = pfBaseAmount;
+          }
+
+          const statutory833Amount = Math.round(pensionCalculationBase * pensionRate); // e.g. 1250
+
+          if (isPensionEnabled) {
+            // YOUR LOGIC: Pension = Total PF (1800) - 8.33% Amount (1250) = 550
+            updated.pensionMonthly = Math.max(0, totalPFAmount - statutory833Amount);
+
+            // The remaining part goes to Employer PF
+            updated.employerPFMonthly = statutory833Amount;
+          } else {
+            updated.pensionMonthly = 0;
+            updated.employerPFMonthly = totalPFAmount;
+          }
+
         } else {
           updated.employeePFMonthly = 0;
           updated.employerPFMonthly = 0;
+          updated.pensionMonthly = 0;
         }
+
+        // Annual Calculations
         updated.employeePFAnnually = updated.employeePFMonthly * 12;
         updated.employerPFAnnually = updated.employerPFMonthly * 12;
+        updated.pensionAnnually = updated.pensionMonthly * 12;
 
         // 5. CALCULATE ESIC
         const esicBase = monthlySalary;
@@ -416,18 +442,19 @@ const Employee = () => {
         // Sync legacy fields
         updated.employeePF = updated.employeePFMonthly;
         updated.employerPf = updated.employerPFMonthly;
-        updated.employeeESIC = updated.employeeESICMonthly;
-        updated.employerESIC = updated.employerESICMonthly;
 
         // 6. CALCULATE CTC
         const annualGross = parseFloat(updated.yearlySalary) || 0;
-        const annualEmployerPF = updated.employerPFAnnually || 0;
+
+        // Total Employer PF Liability = Employer PF Field + Pension Field
+        const annualEmployerPFTotal = (updated.employerPFAnnually || 0) + (updated.pensionAnnually || 0);
+
         const annualEmployerESIC = updated.employerESICAnnually || 0;
         const annualEmployerMLWF = (parseFloat(updated.employerMlwf) || 0) * 2;
 
         let ctc = annualGross + annualEmployerMLWF;
 
-        if (updated.includePFInCTC) ctc += annualEmployerPF;
+        if (updated.includePFInCTC) ctc += annualEmployerPFTotal;
         if (updated.includeESICInCTC) ctc += annualEmployerESIC;
 
         updated.ctc = parseFloat(ctc.toFixed(2));
@@ -869,6 +896,9 @@ const Employee = () => {
       employerPFMonthly: Number(employData.employerPFMonthly) || 0,
       employerPFAnnually: Number(employData.employerPFAnnually) || 0,
 
+      pensionMonthly: Number(employData.pensionMonthly) || 0,
+      pensionAnnually: Number(employData.pensionAnnually) || 0,
+
       // MLWF
       employeeMlwf: Number(employData.employeeMlwf) || 0,
       employerMlwf: Number(employData.employerMlwf) || 0,
@@ -993,7 +1023,7 @@ const Employee = () => {
           formData.append(`otherDetails.${k}`, v);
       });
     } else {
-   
+
       formData.append("financeDetails", JSON.stringify(financeDetails));
       formData.append("compensationDetails", JSON.stringify(compensationDetails));
       formData.append("otherDetails", JSON.stringify(otherDetails));
@@ -1001,7 +1031,7 @@ const Employee = () => {
       formData.append("nomineeDetails", JSON.stringify(nomineeDetails));
     }
 
-   
+
     try {
       const dbg = {};
       formData.forEach((v, k) => {
@@ -1010,7 +1040,7 @@ const Employee = () => {
       console.log("🧾 Final Employee FormData", dbg);
     } catch { }
 
-   
+
     try {
       if (!editId && !financeDetails.salaryTemplate) {
         toast.error("Please select a Salary Template in Finance section");
@@ -1028,22 +1058,22 @@ const Employee = () => {
       await fetchCompanies();
       setView("list");
     } catch (err) {
-  console.error("Error:", err);   
+      console.error("Error:", err);
 
- 
-  if (!err.response) {
-    toast.error("Network Error! Please check your internet or server.");
-    return;
-  }
 
-  
-  const message =
-    err.response?.data?.error ||
-    err.response?.data?.message ||
-    "Something went wrong!";
+      if (!err.response) {
+        toast.error("Network Error! Please check your internet or server.");
+        return;
+      }
 
-  toast.error(message); 
-}
+
+      const message =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        "Something went wrong!";
+
+      toast.error(message);
+    }
 
   };
 
@@ -3320,6 +3350,15 @@ const Employee = () => {
               </TableRow>
 
               <TableRow>
+                <TableCell>Employer Pension (EPS)</TableCell>
+                <TableCell>
+                  <Typography variant="caption" color="textSecondary">(Included via PF)</Typography>
+                </TableCell>
+                <TableCell align="right">{formatMoney(employData.pensionMonthly)}</TableCell>
+                <TableCell align="right">{formatMoney(employData.pensionAnnually)}</TableCell>
+              </TableRow>
+
+              <TableRow>
                 <TableCell>Employer ESIC</TableCell>
                 <TableCell>
                   <FormControlLabel
@@ -3804,22 +3843,48 @@ const Employee = () => {
                 headerAlign: "center",
                 renderCell: (params) => (
                   <>
-                    <IconButton onClick={() => handleView(params.row)} color="info">
-                      <VisibilityIcon />
-                    </IconButton>
+                   
 
-                    <IconButton onClick={() => handleEdit(params.row)} color="primary">
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton
-                      color="error"
-                      onClick={() => {
+ <IconButton
+                onClick={() => handleView(params.row)}
+                  color="info"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <VisibilityIcon />
+                </IconButton>
+
+                <IconButton
+                onClick={() => handleEdit(params.row)} 
+                  color="primary"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <EditIcon />
+                </IconButton>
+
+                <IconButton
+                 onClick={() => {
                         setDeleteId(params.row._id);
                         setOpenDelete(true);
                       }}
-                    >
-                      <DeleteIcon />
-                    </IconButton>
+                  color="error"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <DeleteIcon />
+                </IconButton>
+
+
 
 
                   </>
@@ -3843,6 +3908,10 @@ const Employee = () => {
           draggable
           pauseOnHover
         />
+
+
+
+
 
         <Dialog open={openDelete} onClose={() => setOpenDelete(false)}>
           <Box p={3}>
@@ -4060,7 +4129,7 @@ const Employee = () => {
                       <TableCell>Account No</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.salaryAccountNumber || "-"}</TableCell>
                     </TableRow>
-                     <TableRow>
+                    <TableRow>
                       <TableCell>IFSC Code</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.bankIFSC || "-"}</TableCell>
                     </TableRow>

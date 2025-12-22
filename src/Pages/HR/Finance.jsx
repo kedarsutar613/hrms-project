@@ -24,6 +24,8 @@ import { EmployeService } from "../../API/HR Services/Employee.service";
 import { ClaimsService } from "../../API/HR Services/Finance.service";
 import { Edit, Delete, Visibility } from "@mui/icons-material";
 import { DataGrid } from "@mui/x-data-grid";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 const employeService = new EmployeService();
 const claimsService = new ClaimsService();
 
@@ -223,16 +225,36 @@ const claimColumns = [
     flex: 1,
     renderCell: (params) => (
       <>
-        <IconButton onClick={() => handleEdit(params.row)} color="primary">
-          <Edit />
-        </IconButton>
-        <IconButton onClick={() => handleDelete(params.row._id)} color="error">
-          <Delete />
-        </IconButton>
+      
+                <IconButton
+              onClick={() => handleEdit(params.row)} 
+                  color="primary"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <EditIcon />
+                </IconButton>
+
+                <IconButton
+              onClick={() => handleDelete(params.row._id)}
+                  color="error"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <DeleteIcon />
+                </IconButton>
       </>
     ),
   },
 ];
+
+
 
 
 

@@ -56,21 +56,29 @@ export default function AssetCategories() {
         }
     };
 
-    // DataGrid Columns
-    const columns = [
-        { field: "category", headerName: "Category", flex: 1 },
-        {
-            field: "actions",
-            headerName: "Action",
-            width: 100,
-            sortable: false,
-            renderCell: (params) => (
-                <IconButton color="error" onClick={() => handleDelete(params.row._id)}>
-                    <DeleteIcon />
-                </IconButton>
-            ),
-        },
-    ];
+  const columns = [
+  { field: "category", headerName: "Category", flex: 1 },
+
+  {
+    field: "actions",
+    headerName: "Action",
+    width: 100,
+    sortable: false,
+    renderCell: (params) => (
+      <IconButton
+        color="error"
+        onClick={() => handleDelete(params.row._id)}
+        sx={{
+          border: "1px solid",
+          padding: "4px",
+          borderRadius: "8px",
+        }}
+      >
+        <DeleteIcon />
+      </IconButton>
+    ),
+  },
+];
 
     return (
         <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -4, mr: -4, ml: -4 }}>
@@ -117,3 +125,5 @@ export default function AssetCategories() {
         </Box>
     );
 }
+
+

@@ -462,15 +462,37 @@ const filteredClaims = claims.filter((claim) => {
               </TableCell>
               <TableCell>{claim.description}</TableCell>
               <TableCell>
-                <IconButton onClick={() => handleEdit(claim)} color="primary">
-                  <Edit />
+               
+                <IconButton
+               onClick={() => handleEdit(claim)}
+                  color="primary"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <EditIcon />
                 </IconButton>
-                <IconButton onClick={() => handleDelete(claim._id)} color="error">
-                  <Delete />
+
+                <IconButton
+                onClick={() => handleDelete(claim._id)} 
+                  color="error"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <DeleteIcon />
                 </IconButton>
               </TableCell>
             </TableRow>
           ))}
+
+
+
+
 
           {filteredClaims.length === 0 && (
             <TableRow>

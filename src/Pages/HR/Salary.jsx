@@ -26,7 +26,8 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { SalaryService } from "../../API/HR Services/SalaryService";
 import { DataGrid } from "@mui/x-data-grid";
-
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 const salaryService = new SalaryService();
 
 const Salary = () => {
@@ -207,22 +208,35 @@ const Salary = () => {
       renderCell: (params) => (
         <>
           <IconButton
-            color="primary"
-            onClick={() => handleEdit(params.row)}
-          >
-            <Edit />
-          </IconButton>
+                          onClick={() => handleEdit(params.row)}
+                         color="primary"
+                          sx={{
+                            border: "1px solid green",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                        >
+                          <EditIcon fontSize="small" />
+                        </IconButton>
 
-          <IconButton
-            color="error"
-            onClick={() => handleDelete(params.row._id)}
-          >
-            <Delete />
-          </IconButton>
+                        <IconButton
+                          onClick={() => handleDelete(params.row.id)}
+                          color="error"
+                          sx={{
+                            border: "1px solid red",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
         </>
       ),
     },
   ];
+
+
+  
 
   // MUI DataGrid requires "id" field
   const rows = salaryList.map((item) => ({

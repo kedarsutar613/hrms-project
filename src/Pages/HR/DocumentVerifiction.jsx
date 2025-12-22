@@ -218,20 +218,25 @@ const [documentMasters, setDocumentMasters] = useState([]);
     }
   };
 
-  const handleViewRow = async (row) => {
-    try {
-      const doc = await service.getDocumentsByEmployeeId(row.employeeId);
-      if (doc && doc.employeeId) {
-        setSelectedDoc({
-          ...doc,
-          _employeeName: row.name,
-          _employeeCode: row.code,
-        });
-      }
-    } catch {
-      toast.error("Failed to load document details");
+const handleViewRow = async (row) => {
+  try {
+    const payload = await service.getDocumentsByEmployeeId(row.employeeId);
+
+    console.log("View Payload:", payload);
+
+    if (payload && payload.employeeId) {
+      setSelectedDoc({
+        employeeName: row.name,
+        employeeCode: row.code,
+        documents: payload.documents || [], // ✅ array
+      });
     }
-  };
+  } catch (err) {
+    console.error(err);
+    toast.error("Failed to load document details");
+  }
+};
+
 
   useEffect(() => {
    fetchDocumentsmaster();
@@ -259,7 +264,7 @@ const [documentMasters, setDocumentMasters] = useState([]);
             <TableHead>
               <TableRow sx={{ backgroundColor: '#f9f9f9' }}>
                 <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Employee</TableCell>
-                <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Employee ID</TableCell>
+                
 
                 <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Created</TableCell>
                 <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
@@ -270,15 +275,52 @@ const [documentMasters, setDocumentMasters] = useState([]);
               {rows.map((r) => (
                 <TableRow key={r._id}>
                   <TableCell>{r.name} {r.code ? `(${r.code})` : ""}</TableCell>
-                  <TableCell>{r.employeeId}</TableCell>
+                 
 
                   <TableCell>{r.createdAt ? String(r.createdAt).split("T")[0] : "-"}</TableCell>
                   <TableCell>
-                    <IconButton onClick={() => handleViewRow(r)} color="info"><VisibilityIcon /></IconButton>
-                    <IconButton onClick={() => handleEditRow(r)} color="primary"><EditIcon /></IconButton>
-                    <IconButton onClick={() => handleDeleteRow(r)} color="error"><DeleteIcon /></IconButton>
+                   
+
+ <IconButton
+                 onClick={() => handleViewRow(r)}
+                  color="info"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <VisibilityIcon />
+                </IconButton>
+
+                <IconButton
+                 onClick={() => handleEditRow(r)}
+                  color="primary"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <EditIcon />
+                </IconButton>
+
+                <IconButton
+                 onClick={() => handleDeleteRow(r)}
+                  color="error"
+                   sx={{
+                            border: "1px solid ",
+                            padding: "4px",
+                            borderRadius: "8px"
+                          }}
+                >
+                  <DeleteIcon />
+                </IconButton>
+
                   </TableCell>
                 </TableRow>
+
+
               ))}
               {rows.length === 0 && (
                 <TableRow><TableCell colSpan={6} align="center">No documents found</TableCell></TableRow>
@@ -295,30 +337,56 @@ const [documentMasters, setDocumentMasters] = useState([]);
               <IconButton onClick={() => setSelectedDoc(null)} size="small"><CloseIcon /></IconButton>
             </Box>
           </DialogTitle>
-          <DialogContent>
-            {selectedDoc && (
-              <Table size="small">
-                <TableBody>
-                  <TableRow>
-                    <TableCell sx={{ fontWeight: 600 }}>Employee</TableCell>
-                    <TableCell>{selectedDoc._employeeName} ({selectedDoc._employeeCode})</TableCell>
-                  </TableRow>
-                  {Object.keys(initialDocuments).map((k) => (
-                    <TableRow key={k}>
-                      <TableCell sx={{ fontWeight: 600 }}>{k}</TableCell>
-                      <TableCell>
-                        {selectedDoc[k] ? (
-                          <a href={`https://backend.revo.co.in${selectedDoc[k].replace(/^public\//, "/")}`} target="_blank" rel="noreferrer">
-                            View Document
-                          </a>
-                        ) : "-"}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </DialogContent>
+         <DialogContent>
+  {selectedDoc && (
+    <Table size="small">
+      <TableBody>
+
+        {/* Employee Info */}
+        <TableRow>
+          <TableCell sx={{ fontWeight: 600 }}>Employee</TableCell>
+          <TableCell>
+            {selectedDoc.employeeName} ({selectedDoc.employeeCode})
+          </TableCell>
+        </TableRow>
+
+        {/* Documents List */}
+        {selectedDoc.documents.length > 0 ? (
+          selectedDoc.documents.map((doc, index) => (
+            <TableRow key={index}>
+              <TableCell sx={{ fontWeight: 600 }}>
+                {doc.documentTypeId?.title || "Document"}
+              </TableCell>
+              <TableCell>
+                <a
+                  href={`https://backend.revo.co.in/${doc.filePath.replace(
+                    /^public[\\/]+/,
+                    ""
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  View Document
+                </a>
+                <Typography variant="caption" display="block">
+                  {doc.originalName}
+                </Typography>
+              </TableCell>
+            </TableRow>
+          ))
+        ) : (
+          <TableRow>
+            <TableCell colSpan={2} align="center">
+              No documents uploaded
+            </TableCell>
+          </TableRow>
+        )}
+
+      </TableBody>
+    </Table>
+  )}
+</DialogContent>
+
         </Dialog>
 
         <ToastContainer position="top-right" autoClose={3000} />

@@ -10,7 +10,11 @@ import {
   Button,
   CircularProgress,
   Typography,
-  Box,
+  Box,Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
 } from "@mui/material";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -21,8 +25,12 @@ const advancesService = new AdvancesService();
 function HrAdvancerequest() {
   const [advanceList, setAdvanceList] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
+const [selectedId, setSelectedId] = useState(null);
+const [rejectionReason, setRejectionReason] = useState("");
 
-  
+
+  // ✅ Fetch advance requests for team
   const fetchAdvancesTeam = async () => {
     try {
       setLoading(true);
@@ -49,21 +57,32 @@ function HrAdvancerequest() {
     }
   };
 
-  // ✅ Update advance request status (Accept / Reject)
-  const handleStatusUpdate = async (id, status) => {
-    try {
-      const payload = { status }; // backend expects { status: "Approved" } or "Rejected"
-      const response = await advancesService.updateAdvanceStatus(id, payload);
+ const handleRejectConfirm = async () => {
+  try {
+    const payload = {
+      status: "Rejected",
+      rejectionReason,
+    };
 
-      console.log("✅ Status updated:", response);
-      toast.success(`Advance ${status.toLowerCase()} successfully!`);
+    const response = await advancesService.updateAdvanceStatus(
+      selectedId,
+      payload
+    );
 
-      fetchAdvancesTeam(); // refresh table after update
-    } catch (err) {
-      console.error("❌ Error updating status:", err);
-      toast.error("Failed to update advance status");
-    }
-  };
+    console.log("✅ Status updated:", response);
+    toast.success("Advance rejected successfully!");
+
+    setRejectDialogOpen(false);
+    setRejectionReason("");
+    setSelectedId(null);
+
+    fetchAdvancesTeam(); // refresh list
+  } catch (err) {
+    console.error("❌ Error updating status:", err);
+    toast.error("Failed to reject advance");
+  }
+};
+
 
   useEffect(() => {
     fetchAdvancesTeam();
@@ -72,7 +91,7 @@ function HrAdvancerequest() {
   return (
     <Box sx={{ p: 3 }}>
       <ToastContainer position="top-right" autoClose={3000} />
-      <Typography variant="h5" gutterBottom>
+      <Typography variant="h4" gutterBottom mt={-5} fontWeight="bold">
         Team Advance Requests
       </Typography>
 
@@ -110,15 +129,19 @@ function HrAdvancerequest() {
                     >
                       Accept
                     </Button>
-                    <Button
-                      variant="contained"
-                      color="error"
-                      size="small"
-                      disabled={item.status === "Rejected"}
-                      onClick={() => handleStatusUpdate(item._id, "Rejected")}
-                    >
-                      Reject
-                    </Button>
+                   <Button
+  variant="contained"
+  color="error"
+  size="small"
+  disabled={item.status === "Rejected"}
+  onClick={() => {
+    setSelectedId(item._id);
+    setRejectDialogOpen(true);
+  }}
+>
+  Reject
+</Button>
+
                   </TableCell>
                 </TableRow>
               ))}
@@ -128,6 +151,53 @@ function HrAdvancerequest() {
       ) : (
         <Typography sx={{ mt: 2 }}>No advance requests found.</Typography>
       )}
+
+
+
+      <Dialog
+  open={rejectDialogOpen}
+  onClose={() => setRejectDialogOpen(false)}
+  maxWidth="sm"
+  fullWidth
+>
+  <DialogTitle>Reject Advance</DialogTitle>
+
+  <DialogContent>
+    <Typography mb={1}>
+      Please provide a reason for rejection
+    </Typography>
+
+    <TextField
+      fullWidth
+      multiline
+      rows={3}
+      placeholder="Enter rejection reason"
+      value={rejectionReason}
+      onChange={(e) => setRejectionReason(e.target.value)}
+    />
+  </DialogContent>
+
+  <DialogActions>
+    <Button
+      onClick={() => {
+        setRejectDialogOpen(false);
+        setRejectionReason("");
+      }}
+    >
+      Cancel
+    </Button>
+
+    <Button
+      variant="contained"
+      color="error"
+      disabled={!rejectionReason.trim()}
+      onClick={() => handleRejectConfirm()}
+    >
+      Confirm Reject
+    </Button>
+  </DialogActions>
+</Dialog>
+
     </Box>
   );
 }

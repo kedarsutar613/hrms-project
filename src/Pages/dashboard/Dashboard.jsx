@@ -3,18 +3,23 @@ import {
   Box,
   Paper,
   Typography,
-  Divider,
+  Grid,
+  Chip,
 } from "@mui/material";
+import { PieChart, BarChart } from "@mui/x-charts";
 import { AdminDashboardService } from "../../API/SuperAdmin/Admindash.Service";
 
 const admindashboardService = new AdminDashboardService();
 
-export default function VacancyProcess() {
-  const [invoiceAnalytics, setInvoiceAnalytics] = useState(null);
-  const [quotationAnalytics, setQuotationAnalytics] = useState(null);
-  const [firmAnalytics, setFirmAnalytics] = useState(null);
-  const [paymentAnalytics, setPaymentAnalytics] = useState(null);
-  const [payrollAnalytics, setPayrollAnalytics] = useState(null);
+/* ---------- HELPERS ---------- */
+const arr = (v) => (Array.isArray(v) ? v : []);
+
+export default function AdminDashboard() {
+  const [invoice, setInvoice] = useState({});
+  const [quotation, setQuotation] = useState({});
+  const [client, setClient] = useState({});
+  const [payment, setPayment] = useState({});
+  const [payroll, setPayroll] = useState({});
 
   const fetchDashboard = useCallback(async () => {
     try {
@@ -32,13 +37,13 @@ export default function VacancyProcess() {
         admindashboardService.getPayrollAnalytics(),
       ]);
 
-      setInvoiceAnalytics(invoiceData);
-      setQuotationAnalytics(quotationData);
-      setFirmAnalytics(firmData);
-      setPaymentAnalytics(paymentData);
-      setPayrollAnalytics(payrollData);
+      setInvoice(invoiceData || {});
+      setQuotation(quotationData || {});
+      setClient(firmData || {});
+      setPayment(paymentData || {});
+      setPayroll(payrollData || {});
     } catch (err) {
-      console.error("Admin dashboard fetch error:", err);
+      console.error("Admin dashboard error:", err);
     }
   }, []);
 
@@ -46,121 +51,139 @@ export default function VacancyProcess() {
     fetchDashboard();
   }, [fetchDashboard]);
 
-  const processColumns = [
-    { title: "Invoices", candidates: invoiceAnalytics ? [invoiceAnalytics] : [] },
-    { title: "Quotations", candidates: quotationAnalytics ? [quotationAnalytics] : [] },
-    { title: "Clients", candidates: firmAnalytics ? [firmAnalytics] : [] },
-    { title: "Payments", candidates: paymentAnalytics ? [paymentAnalytics] : [] },
-    { title: "Payroll", candidates: payrollAnalytics ? [payrollAnalytics] : [] },
-  ];
+  /* ---------- CHART DATA ---------- */
+  const invoicePie = arr(invoice.statusBreakdown).map((s, i) => ({
+    id: i,
+    value: s.count,
+    label: s._id,
+  }));
+
+  const quotationPie = arr(quotation.statusStats).map((s, i) => ({
+    id: i,
+    value: s.count,
+    label: s._id,
+  }));
+
+  const clientPie = arr(client.statusBreakdown).map((s, i) => ({
+    id: i,
+    value: s.count,
+    label: s._id,
+  }));
+
+  const paymentBarX = arr(payment.modeBreakdown).map((m) => m._id);
+  const paymentBarY = arr(payment.modeBreakdown).map((m) => m.count);
+
+  const payrollPie = arr(payroll.categoryBreakdown).map((c, i) => ({
+    id: i,
+    value: c.count,
+    label: c._id,
+  }));
 
   return (
-    <Box sx={{ p: 3, backgroundColor: "#f8f9fa", minHeight: "100vh" }}>
-      <Box sx={{ display: "flex", gap: 2, overflowX: "auto" }}>
-        {processColumns.map((column, index) => (
-          <Paper
-            key={index}
-            sx={{
-              minWidth: 240,
-              p: 2,
-              borderRadius: 2,
-              border: "1px solid #e0e0e0",
-            }}
-          >
-            <Typography fontWeight={600}>{column.title}</Typography>
-            <Divider sx={{ my: 1 }} />
+    <Box
+      sx={{
+        height: "calc(100vh - 70px)", // ✅ header safe
+        backgroundColor: "#f5f6fa",
+        px: 2,
+        py: 1.5,
+        overflow: "hidden",          // ✅ no scroll
+        display: "flex",
+        flexDirection: "column",
+        gap: 1.5,
+      }}
+    >
+      {/* ================= SUMMARY ================= */}
+      <Grid container spacing={1}>
+        <SummaryCard title="Invoices" value={invoice.summary?.totalInvoices} />
+        <SummaryCard title="Quotations" value={quotation.totalQuotations} />
+        <SummaryCard title="Clients" value={client.totalClients} />
+        <SummaryCard title="Payments" value={payment.summary?.count} />
+        <SummaryCard title="Payroll Entries" value={payroll.summary?.count} />
+      </Grid>
 
-            {column.candidates.length === 0 ? (
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                fontStyle="italic"
-              >
-                No data
-              </Typography>
-            ) : (
-              column.candidates.map((item, i) => (
-                <Box key={i}>
-                  {/* 📄 INVOICE */}
-                  {item?.summary && item?.statusBreakdown && (
-                    <>
-                      <Typography fontSize={13}>
-                        Total Invoices: {item.summary.totalInvoices}
-                      </Typography>
-                      <Divider sx={{ my: 1 }} />
-                      {item.statusBreakdown.map((s, idx) => (
-                        <Typography key={idx} fontSize={12}>
-                          {s._id}: {s.count}
-                        </Typography>
-                      ))}
-                    </>
-                  )}
+      {/* ================= CHARTS ROW 1 ================= */}
+      <Grid container spacing={1} sx={{ flex: 1 }}>
+        <DashboardCard title="Invoice Overview">
+          <PieChart series={[{ data: invoicePie, innerRadius: 60 }]} height={170} />
+        </DashboardCard>
 
-                  {/* 📊 QUOTATIONS */}
-                  {item?.totalQuotations && item?.statusStats && (
-                    <>
-                      <Typography fontSize={13}>
-                        Total Quotations: {item.totalQuotations}
-                      </Typography>
-                      <Divider sx={{ my: 1 }} />
-                      {item.statusStats.map((s, idx) => (
-                        <Typography key={idx} fontSize={12}>
-                          {s._id}: {s.count}
-                        </Typography>
-                      ))}
-                    </>
-                  )}
+        <DashboardCard title="Quotation Overview">
+          <PieChart series={[{ data: quotationPie, innerRadius: 60 }]} height={170} />
+        </DashboardCard>
+      </Grid>
 
-                  {/* 🏢 CLIENTS */}
-                  {item?.totalClients && item?.statusBreakdown && (
-                    <>
-                      <Typography fontSize={13}>
-                        Total Clients: {item.totalClients}
-                      </Typography>
-                      <Divider sx={{ my: 1 }} />
-                      {item.statusBreakdown.map((s, idx) => (
-                        <Typography key={idx} fontSize={12}>
-                          {s._id}: {s.count}
-                        </Typography>
-                      ))}
-                    </>
-                  )}
+      {/* ================= CHARTS ROW 2 ================= */}
+      <Grid container spacing={1} sx={{ flex: 1 }}>
+        <DashboardCard title="Client Overview">
+          <PieChart series={[{ data: clientPie, innerRadius: 60 }]} height={170} />
+        </DashboardCard>
 
-                  {/* 💳 PAYMENTS */}
-                  {item?.modeBreakdown && (
-                    <>
-                      <Typography fontSize={13}>
-                        Payments: {item.summary?.count}
-                      </Typography>
-                      <Divider sx={{ my: 1 }} />
-                      {item.modeBreakdown.map((m, idx) => (
-                        <Typography key={idx} fontSize={12}>
-                          {m._id}: {m.count}
-                        </Typography>
-                      ))}
-                    </>
-                  )}
+        <DashboardCard title="Payment Modes">
+          <BarChart
+            xAxis={[{ scaleType: "band", data: paymentBarX }]}
+            series={[{ data: paymentBarY }]}
+            height={170}
+          />
+        </DashboardCard>
+      </Grid>
 
-                  {/* 💰 PAYROLL */}
-                  {item?.categoryBreakdown && (
-                    <>
-                      <Typography fontSize={13}>
-                        Expenses: {item.summary?.count}
-                      </Typography>
-                      <Divider sx={{ my: 1 }} />
-                      {item.categoryBreakdown.map((c, idx) => (
-                        <Typography key={idx} fontSize={12}>
-                          {c._id}: {c.count}
-                        </Typography>
-                      ))}
-                    </>
-                  )}
-                </Box>
-              ))
-            )}
-          </Paper>
-        ))}
-      </Box>
+      {/* ================= PAYROLL ================= */}
+      <Grid container spacing={1} sx={{ flex: 1 ,marginLeft: '750px',marginTop: '-300px'}}>
+        <DashboardCard title="Payroll Expense Categories">
+          <PieChart series={[{ data: payrollPie, innerRadius: 65 }]} height={170} />
+        </DashboardCard>
+      </Grid>
     </Box>
   );
 }
+
+/* ================= COMPONENTS ================= */
+
+const SummaryCard = ({ title, value }) => (
+  <Grid item xs={6} sm={4} md={2.4}>
+    <Paper
+      sx={{
+        p: 1,
+        borderRadius: 2,
+        backgroundColor: "#fff",
+        boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
+        height: 120,   width: 150,
+           // ✅ compact
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+      }}
+    >
+      <Typography fontSize={25} color="text.secondary" fontWeight={600}>
+        {title}
+      </Typography>
+      <Typography fontSize={25} fontWeight={700}>
+        {value ?? 0}
+      </Typography>
+    </Paper>
+  </Grid>
+);
+
+const DashboardCard = ({ title, children }) => (
+  <Grid item xs={12} md={6}>
+    <Paper sx={card}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
+        <Typography fontSize={14} fontWeight={600}>
+          {title}
+        </Typography>
+        <Chip label="This Month" size="small" />
+      </Box>
+      {children}
+    </Paper>
+  </Grid>
+);
+
+/* ================= STYLES ================= */
+
+const card = {
+  p: 1.5,
+  borderRadius: 2,
+  height: "100%",
+  backgroundColor: "#fff",
+  boxShadow: "0 6px 18px rgba(0,0,0,0.06)",
+};

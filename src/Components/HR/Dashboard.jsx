@@ -1,424 +1,242 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Box,
   Paper,
   Typography,
-  Avatar,
-  Divider,
+  Grid,
   Button,
   Dialog,
-  DialogActions,
-  DialogContent,
   DialogTitle,
+  DialogContent,
+  DialogActions,
+  Chip,
 } from "@mui/material";
-import { AttendenceService } from "../../API/Employee/Attendance.service";
+import { LineChart, PieChart, BarChart } from "@mui/x-charts";
+import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
+import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import { toast } from "react-toastify";
+import { AttendenceService } from "../../API/Employee/Attendance.service";
 import { DashboardService } from "../../API/HR Services/Dashboard.service";
 
 const dashboardService = new DashboardService();
 const attendanceService = new AttendenceService();
+
+const num = (v) => v ?? 0;
+const arr = (a) => (Array.isArray(a) ? a : []);
 
 export default function VacancyProcess() {
   const [isPunchedIn, setIsPunchedIn] = useState(false);
   const [attendanceId, setAttendanceId] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [actionType, setActionType] = useState("");
-  const [dashboardData, setDashboardData] = useState(null);
-  const [attendanceData, setattendanceData] = useState(null);
-  const [leaveData, setleaveData] = useState(null);
-  const [departmentData, setdepartmentData] = useState(null);
-  const [payrollData, setPayrollData] = useState(null);
-  const handlePunchIn = async () => {
-    try {
-      const payload = {
-        date: new Date().toISOString().split("T")[0],
-        punchIn: new Date().toISOString(),
-      };
 
-      const res = await attendanceService.addAttendance(payload);
+  const [emp, setEmp] = useState({});
+  const [attendance, setAttendance] = useState({});
+  const [leave, setLeave] = useState({});
+  const [dept, setDept] = useState({});
+  const [payroll, setPayroll] = useState({});
 
-      if (res?.data?._id) {
-        setAttendanceId(res.data._id);
-        setIsPunchedIn(true);
-        toast.success("Punched in successfully!");
-      }
-    } catch (err) {
-      toast.error("Failed to punch in");
-    }
-  };
-
-  // -------------------- PUNCH OUT --------------------
-  const handlePunchOut = async () => {
-    try {
-      if (!attendanceId) {
-        toast.error("No attendance record found for punch-out!");
-        return;
-      }
-
-      const payload = { punchOut: new Date().toISOString() };
-      await attendanceService.updateAttendance(attendanceId, payload);
-
-      setIsPunchedIn(false);
-      setAttendanceId(null);
-      toast.success("Punched out successfully!");
-    } catch (err) {
-      toast.error("Failed to punch out");
-    }
-  };
-
-  const fetchempdashabord = async () => {
-    try {
-      const response = await dashboardService.getemp();
-      if (response) {
-        setDashboardData(response);
-        console.log("Dashboard Data Set:", response);
-      } else {
-        console.log("❌ response is missing");
-      }
-
-    } catch (err) {
-      console.error("Dashboard error:", err);
-    }
-  };
-
-
-  const fetchattendancedashabord = async () => {
-    try {
-      const response = await dashboardService.geattendance();
-
-     
-      if (response) {
-        setattendanceData(response);
-        console.log("Dashboard Data attSet dwdd:", response);
-      } else {
-        console.log("❌ response is missing");
-      }
-
-    } catch (err) {
-      console.error("Dashboard error:", err);
-    }
-  };
-
-
-  const fetchaleavedashabord = async () => {
-    try {
-      const response = await dashboardService.gealeave ();
-
-     
-
-      if (response) {
-        setleaveData(response);
-        console.log("Dashboard Data leave dwdd:", response);
-      } else {
-        console.log("❌ response is missing");
-      }
-
-    } catch (err) {
-      console.error("Dashboard error:", err);
-    }
-  };
-
-  const fetchdepartmentedashabord = async () => {
-    try {
-      const response = await dashboardService.getdepartment();
-
-     
-      if (response) {
-        setdepartmentData(response);
-        console.log("Dashboard depat dwdd:", response);
-      } else {
-        console.log("❌ response is missing");
-      }
-
-    } catch (err) {
-      console.error("Dashboard error:", err);
-    }
-  };
-
-const fetchpayrolldashabord = async () => {
-  try {
-    const response = await dashboardService.getGeneratePayroll();
-
-    console.log("Full API Response:", response);
-    console.log("Response.data:", response?.data); // <-- will be undefined (correct)
-
-    if (response) {
-      setPayrollData(response);   // <-- USE response directly
-      console.log("Dashboard Payroll:", response);
-    } else {
-      console.log("❌ response is missing");
-    }
-
-  } catch (err) {
-    console.error("Payroll Dashboard Error:", err);
-  }
-};
-
-
+  
   useEffect(() => {
-    fetchempdashabord();
-    fetchattendancedashabord();
-    fetchaleavedashabord();
-    fetchdepartmentedashabord(); 
-    fetchpayrolldashabord();
+    (async () => {
+      try {
+        setEmp(await dashboardService.getemp());
+        setAttendance(await dashboardService.geattendance());
+        setLeave(await dashboardService.gealeave());
+        setDept(await dashboardService.getdepartment());
+        setPayroll(await dashboardService.getGeneratePayroll());
+      } catch {
+        toast.error("Dashboard load failed");
+      }
+    })();
   }, []);
 
-const processColumns = [
-  {
-    title: "Employee Analytics",
-    candidates: dashboardData ? [
-      `Total Employees = ${dashboardData.totalEmployees}`,
-      `Active Employees = ${dashboardData.statusBreakdown?.[0]?.count ?? 0}`,
-      `New Joiners = ${dashboardData.newJoiners}`,
-      `Exits = ${dashboardData.exits}`,
-      ...dashboardData.departmentHeadcount.map(
-        (d) => `${d.department} = ${d.count}`
-      )
-    ] : []
-  },
 
-  attendanceData && {
-    title: "Attendance Overview",
-    candidates: [
-      `Today Total = ${attendanceData.todayStats?.total ?? 0}`,
-      `Today Present = ${attendanceData.todayStats?.present ?? 0}`,
-      `Today Absent = ${attendanceData.todayStats?.absent ?? 0}`,
-      `Month Present % = ${attendanceData.monthStats?.presentPercentage ?? 0}`,
-      `Month Absent % = ${attendanceData.monthStats?.absentPercentage ?? 0}`
-    ]
-  },
+  const handlePunchIn = async () => {
+    const res = await attendanceService.addAttendance({
+      date: new Date().toISOString().split("T")[0],
+      punchIn: new Date().toISOString(),
+    });
+    setAttendanceId(res?.data?._id);
+    setIsPunchedIn(true);
+    toast.success("Punched In");
+  };
 
-  leaveData && {
-    title: "Leave Overview",
-    candidates: [
-      ...leaveData.statusBreakdown.map(
-        (s) => `${s.status} = ${s.count}`
-      ),
-      ...leaveData.typeBreakdown.map(
-        (t) => `${t.type} Leave Days = ${t.days}`
-      ),
-      `On Leave Today = ${leaveData.onLeaveToday?.length ?? 0}`,
-      `Upcoming Leaves = ${leaveData.upcomingLeaves?.length ?? 0}`
-    ]
-  },
-
-  departmentData && {
-    title: "Department Overview",
-    candidates: [
-      `Total Departments = ${departmentData.totalDepartments}`,
-      ...departmentData.departmentStats.map(
-        (d) =>
-          `${d.name}: Employees = ${d.employeeCount}, Designations = ${d.designationCount}`
-      )
-    ]
-  },
-
-  payrollData && {
-    title: "Payroll Overview",
-    candidates: [
-      `Month = ${payrollData.period?.month ?? "-"}`,
-      `Year = ${payrollData.period?.year ?? "-"}`,
-      `Payroll Count = ${payrollData.summary?.count ?? 0}`,
-      `Total Gross Salary = ${payrollData.summary?.totalGrossSalary ?? 0}`,
-      `Total Net Salary = ${payrollData.summary?.totalNetSalary ?? 0}`,
-      `Total TDS = ${payrollData.summary?.totalTDS ?? 0}`,
-      `Total PF = ${payrollData.summary?.totalPF ?? 0}`,
-      `Total ESIC = ${payrollData.summary?.totalESIC ?? 0}`,
-      ...payrollData.departmentBreakdown.map(
-        (d) =>
-          `${d.department}: Employees = ${d.totalEmployees}, Salary = ${d.totalSalary}`
-      )
-    ]
-  },
-
-  { title: "Started", candidates: ["Kasimir Malevich"] }
-].filter(Boolean);
-
-  return (
-    <Box
-      sx={{
-        p: 3,
-        backgroundColor: "#f8f9fa",
-        minHeight: "100vh",
-        display: "flex",
-        gap: 2,
-        ml: -5
-      }}
-    >
-      <Box flex={3}>
+  const handlePunchOut = async () => {
+    await attendanceService.updateAttendance(attendanceId, {
+      punchOut: new Date().toISOString(),
+    });
+    setIsPunchedIn(false);
+    toast.success("Punched Out");
+  };
 
 
-       
-        <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
-          {[
-            { label: "Views", value: 120, color: "#d7b5b5ff" },
-            { label: "Active", value: 67, color: "#a8e063" },
-            { label: "Candidates", value: 10, color: "#ccc" },
-            { label: "Interviewed", value: 10, color: "#ccc" },
-          ].map((stat, i) => (
-            <Paper
-              key={i}
-              sx={{
-                p: 2,
-                flex: 1,
-                textAlign: "center",
-                backgroundColor: "#fff",
-                border: "1px solid #e0e0e0",
-                borderRadius: 2,
-              }}
-            >
-              <Typography variant="h6" fontWeight="bold">
-                {stat.value}
-              </Typography>
-              <Typography variant="body2">{stat.label}</Typography>
-            </Paper>
-          ))}
+  const employeeX = arr(emp.departmentHeadcount).map((d) => d.department);
+  const employeeY = arr(emp.departmentHeadcount).map((d) => d.count);
 
-          {/* ⭐ PUNCH IN / OUT CARD */}
-          <Paper
-            sx={{
-              p: 2,
-              flex: 1,
-              textAlign: "center",
-              borderRadius: 2,
-              border: "2px solid #1976d2",
-              backgroundColor: "#fff",
-            }}
-          >
-            {/* <Typography variant="h6" fontWeight="bold" color="#1976d2">
-              {isPunchedIn ? "Punched In" : "Not Punched In"}
-            </Typography> */}
+  const attendancePie = [
+    { id: 0, value: num(attendance.todayStats?.present), label: "Present" },
+    { id: 1, value: num(attendance.todayStats?.absent), label: "Absent" },
+  ];
 
-            <Button
-              variant="contained"
-              sx={{ mt: 1, bgcolor: isPunchedIn ? "error.main" : "success.main" }}
-              onClick={() => {
-                setActionType(isPunchedIn ? "out" : "in");
-                setConfirmOpen(true);
-              }}
-            >
-              {isPunchedIn ? "Punch Out" : "Punch In"}
-            </Button>
-          </Paper>
-        </Box>
+  const leavePie = arr(leave.statusBreakdown).map((s, i) => ({
+    id: i,
+    value: s.count,
+    label: s.status,
+  }));
 
-        {/* -------------------- COLUMN LAYOUT -------------------- */}
-        <Box
-          sx={{
-            display: "flex",
-            overflowX: "auto",
-            gap: 2,
-            pb: 1,
-          }}
-        >
-       {processColumns.map((column, index) => (
-  <Paper
-    key={index}
+  const deptX = arr(dept.departmentStats).map((d) => d.name);
+  const deptY = arr(dept.departmentStats).map((d) => d.employeeCount);
+
+  const payrollPie = [
+    { id: 0, value: num(payroll.summary?.totalGrossSalary), label: "Gross" },
+    { id: 1, value: num(payroll.summary?.totalNetSalary), label: "Net" },
+    { id: 2, value: num(payroll.summary?.totalTDS), label: "TDS" },
+  ];
+
+ return (
+  <Box
     sx={{
-      minWidth: 240,
-      background: "linear-gradient(135deg, #ffffff 0%, #f5f7fa 100%)",
-      borderRadius: 3,
+      height: "calc(100vh - 70px)",
+      background: "#f5f6fa",
       p: 2,
-      boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-      border: "1px solid #e0e6ed",
-      transition: "0.3s",
-      "&:hover": {
-        transform: "translateY(-4px)",
-        boxShadow: "0 6px 18px rgba(0,0,0,0.12)",
-      }
+      overflowX: "hidden",
+      overflowY: "hidden",
+      display: "flex",
+      flexDirection: "column",
+      gap: 2,
     }}
   >
-    <Typography
-      variant="subtitle1"
-      fontWeight={700}
-      mb={1}
-      sx={{ color: "#1a1a1a", letterSpacing: 0.5 }}
-    >
-      {column.title}
-    </Typography>
+  
+    <Grid container spacing={2}>
+      <TopCard title="Total Employees" value={emp.totalEmployees} />
+      <TopCard title="Active Employees" value={emp.statusBreakdown?.[0]?.count} />
+      <TopCard title="New Joiners" value={emp.newJoiners} />
 
-    <Divider sx={{ mb: 1 }} />
-
-    <Box sx={{ mt: 1, display: "flex", flexDirection: "column", gap: 1.2 }}>
-      {column.candidates.length > 0 ? (
-        column.candidates.map((name, i) => (
-          <Paper
-            key={i}
-            sx={{
-              p: 1.5,
-              borderRadius: 2,
-              display: "flex",
-              alignItems: "center",
-              gap: 1.5,
-              background: "#ffffff",
-              border: "1px solid #e3e8ef",
-              transition: "0.3s",
-              "&:hover": {
-                backgroundColor: "#eef2f7",
-                transform: "translateX(4px)",
-              }
-            }}
-          >
-            <Avatar
-              sx={{
-                bgcolor: "#1976d2",
-                width: 34,
-                height: 34,
-                fontSize: "1rem",
-                boxShadow: "0 2px 6px rgba(0,0,0,0.15)"
-              }}
-            >
-              {name.charAt(0)}
-            </Avatar>
-
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {name}
-            </Typography>
-          </Paper>
-        ))
-      ) : (
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ fontStyle: "italic", textAlign: "center", mt: 1 }}
+      <Grid item xs={3}>
+        <Paper
+          sx={{
+            ...card,
+            height: 100,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
         >
-          No data
-        </Typography>
-      )}
-    </Box>
-  </Paper>
-))}
-
-        </Box>
-      </Box>
-
-      {/* -------------------- CONFIRMATION DIALOG -------------------- */}
-      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-        <DialogTitle>
-          {actionType === "in" ? "Confirm Punch In" : "Confirm Punch Out"}
-        </DialogTitle>
-
-        <DialogContent>
-          <Typography>
-            Are you sure you want to{" "}
-            {actionType === "in" ? "Punch In" : "Punch Out"}?
-          </Typography>
-        </DialogContent>
-
-        <DialogActions>
-          <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
           <Button
-            variant="contained"
-            onClick={async () => {
-              setConfirmOpen(false);
-              if (actionType === "in") await handlePunchIn();
-              else await handlePunchOut();
+            onClick={() => {
+              setActionType(isPunchedIn ? "out" : "in");
+              setConfirmOpen(true);
+            }}
+            sx={{
+              width: 90,
+              height: 90,
+              borderRadius: "50%",
+              background: isPunchedIn ? "#dc2626" : "#16a34a",
+              color: "#fff",
             }}
           >
-            Confirm
+            {isPunchedIn ? <LogoutRoundedIcon /> : <LoginRoundedIcon />}
           </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
-  );
+        </Paper>
+      </Grid>
+    </Grid>
+
+   
+    <Grid container spacing={2} sx={{ flex: 1 }}>
+      <Grid item xs={8}>
+        <Paper sx={card}>
+          <Header title="Employee Analytics" />
+          <LineChart
+            height={220}
+            xAxis={[{ scaleType: "point", data: employeeX }]}
+            series={[{ data: employeeY }]}
+          />
+        </Paper>
+      </Grid>
+
+      <Grid item xs={4}>
+        <Paper sx={card}>
+          <Header title="Attendance Overview" />
+          <PieChart height={220} series={[{ data: attendancePie }]} />
+        </Paper>
+      </Grid>
+    </Grid>
+
+    <Grid container spacing={2} sx={{ flex: 1 }}>
+      <Grid item xs={4}>
+        <Paper sx={card}>
+          <Header title="Leave Overview" />
+          <PieChart height={200} series={[{ data: leavePie }]} />
+        </Paper>
+      </Grid>
+
+      <Grid item xs={4}>
+        <Paper sx={card}>
+          <Header title="Department Overview" />
+          <BarChart
+            height={200}
+            xAxis={[{ scaleType: "band", data: deptX }]}
+            series={[{ data: deptY }]}
+          />
+        </Paper>
+      </Grid>
+
+      <Grid item xs={4} mt={-40} ml={100}>
+        <Paper sx={card}>
+          <Header title="Payroll Overview" />
+          <PieChart height={200} series={[{ data: payrollPie }]} />
+        </Paper>
+      </Grid>
+    </Grid>
+
+   
+    <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+      <DialogTitle>Confirm</DialogTitle>
+      <DialogContent>
+        Are you sure you want to punch {actionType}?
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
+        <Button
+          variant="contained"
+          onClick={() => {
+            setConfirmOpen(false);
+            actionType === "in" ? handlePunchIn() : handlePunchOut();
+          }}
+        >
+          Confirm
+        </Button>
+      </DialogActions>
+    </Dialog>
+  </Box>
+);
+
 }
+
+
+const card = {
+  p: 2,
+  height: "100%",
+  borderRadius: 3,
+  background: "#fff",
+  boxShadow: "0 10px 25px rgba(0,0,0,0.08)",
+};
+
+const Header = ({ title }) => (
+  <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+    <Typography fontWeight={700}>{title}</Typography>
+    <Chip size="small" label="This Month" />
+  </Box>
+);
+
+const TopCard = ({ title, value }) => (
+  <Grid item xs={3}>
+    <Paper sx={{ ...card, height: 100 }}>
+      <Typography color="text.secondary">{title}</Typography>
+      <Typography variant="h6" fontWeight={700}>
+        {value ?? 0}
+      </Typography>
+    </Paper>
+  </Grid>
+);
