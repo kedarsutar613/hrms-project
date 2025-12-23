@@ -180,6 +180,7 @@ const [documentMasters, setDocumentMasters] = useState([]);
                 _id: doc._id,
                 employeeId: doc.employeeId,
                 name: emp.name || emp.fullName || "",
+                
                 code: emp.code || "",
                 aadhaarCard: doc.aadhaarCard,
                 panCard: doc.panCard,
@@ -208,15 +209,26 @@ const [documentMasters, setDocumentMasters] = useState([]);
     }
   };
 
-  const handleDeleteRow = async (row) => {
-    try {
-      await service.deleteDocuments(row.employeeId);
-      toast.success("Deleted successfully");
-      await fetchAllDocuments();
-    } catch {
-      toast.error("Delete failed");
+const handleDeleteRow = async (row) => {
+  try {
+    const employeeId = row.employeeId;
+    const documentTypeId = row.documentTypeId; // ✅ already ID
+console.log("Deleting doc for emp:", employeeId, "doc type:", documentTypeId);
+    if (!employeeId || !documentTypeId) {
+      toast.error("Invalid document data");
+      return;
     }
-  };
+
+    await service.deleteDocuments(employeeId, documentTypeId);
+
+    toast.success("Document deleted successfully");
+    fetchAllDocuments();
+  } catch (error) {
+    console.error("Delete failed:", error);
+    toast.error(error?.response?.data?.message || "Delete failed");
+  }
+};
+
 
 const handleViewRow = async (row) => {
   try {

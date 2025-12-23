@@ -125,9 +125,9 @@ export default function Payment() {
                     {"Payment Entry"}
                 </Typography>
 
-                <Button variant="outlined" onClick={() => setOpenListModal(true)}>
+                {/* <Button variant="outlined" onClick={() => setOpenListModal(true)}>
                     View Payment List
-                </Button>
+                </Button> */}
 
 
             </Box>

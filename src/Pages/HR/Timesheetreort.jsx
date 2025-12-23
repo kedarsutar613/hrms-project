@@ -95,7 +95,7 @@ function Timesheetreort() {
 
 const columns = [
   { field: "employeeName", headerName: "Employee Name", flex: 1.4 },
-  { field: "employeeCode", headerName: "Emp Code", flex: 1 },
+
   { field: "email", headerName: "Email", flex: 1.8 },
   { field: "date", headerName: "Work Date", flex: 1 },
   { field: "task", headerName: "Task", flex: 1.2 },

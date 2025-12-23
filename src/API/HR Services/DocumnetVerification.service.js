@@ -44,14 +44,14 @@ export class DocumentVerificationService extends BaseService {
     });
   };
 
-  // Delete documents for an employee
-  deleteDocuments = async (employeeId) => {
-    return this.callApi(
-      `${this.resourceUrl}/documents/${employeeId}`,
-      "DELETE",
-      this.headers,
-      {}
-    );
-  };
+deleteDocuments = async (employeeId, documentTypeId) => {
+  return this.callApi(
+    `${this.resourceUrl}/documents/${employeeId}/${documentTypeId}`,
+    "DELETE",
+    this.headers
+  );
+};
+
+
 }
 
