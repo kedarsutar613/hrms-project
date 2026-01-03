@@ -584,7 +584,7 @@ const InvoiceMasterPage = () => {
                 fontSize: "14px",
                 color: "#333",
               }}>
-                GST
+                GST Number
               </label>
               <TextField
                 id="gst"

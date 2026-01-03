@@ -18,41 +18,42 @@ function Application() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [resumeLink, setResumeLink] = useState("");
+const [resumeFile, setResumeFile] = useState(null);
+
   const [loading, setLoading] = useState(false);
 
   const [jobs, setJobs] = useState([]);
 
-  // ✅ SUBMIT APPLICATION
-  const handleSubmit = async () => {
-    if (!jobId || !name || !email || !phone || !resumeLink) {
-      toast.error("Please fill all fields");
-      return;
-    }
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    const payload = {
-      jobId,
-      name,
-      email,
-      phone,
-      resumeLink,
-    };
+  if (!jobId || !name || !email || !phone || !resumeFile) {
+    toast.error("Please fill all fields");
+    return;
+  }
 
-    try {
-      await recruitmentService.applyJob(payload);
-      toast.success("Application submitted successfully!");
+  const formData = new FormData();
+  formData.append("jobId", jobId);
+  formData.append("name", name);
+  formData.append("email", email);
+  formData.append("phone", phone);
+  formData.append("resume", resumeFile);
 
-      // ✅ RESET FORM
-      setJobId("");
-      setName("");
-      setEmail("");
-      setPhone("");
-      setResumeLink("");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to submit application");
-    }
-  };
+  try {
+    await recruitmentService.applyJob(formData);
+    toast.success("Application submitted successfully!");
+
+    setJobId("");
+    setName("");
+    setEmail("");
+    setPhone("");
+    setResumeFile(null);
+  } catch (error) {
+    console.error("Submit Error:", error);
+    toast.error("Failed to submit application");
+  }
+};
+
 
 
   const fetchJobs = async () => {
@@ -159,16 +160,13 @@ function Application() {
             />
           </Grid>
 
-          {/* ✅ RESUME LINK */}
        <Grid item xs={12}>
   <label>Resume</label>
 
   <TextField
     type="file"
     fullWidth
-    inputProps={{
-      accept: ".pdf,.doc,.docx",
-    }}
+    inputProps={{ accept: ".pdf,.doc,.docx" }}
     onChange={(e) => setResumeFile(e.target.files[0])}
     sx={{
       width: "230px",
@@ -179,6 +177,7 @@ function Application() {
     }}
   />
 </Grid>
+
 
 
           {/* ✅ SUBMIT BUTTON */}
