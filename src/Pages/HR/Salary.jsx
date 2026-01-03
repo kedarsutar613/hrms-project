@@ -192,7 +192,7 @@ const Salary = () => {
     },
     {
       field: "isESIApplicable",
-      headerName: "Is ESI Applicable",
+      headerName: "Is ESIC Applicable",
       flex: 1,
       renderCell: (params) => (params.row.isESIApplicable ? "Yes" : "No"),
     },

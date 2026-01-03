@@ -420,7 +420,7 @@ const PayrollComponents = () => {
               name="isEsiEligible"
             />
           }
-          label="ESI Eligible"
+          label="ESIC Eligible"
         />
       </Grid>
 
@@ -458,7 +458,7 @@ const PayrollComponents = () => {
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Type</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Value</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>PF</TableCell>
-  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>ESI</TableCell>
+  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>ESIC</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Show on Payslip</TableCell>
   <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>Actions</TableCell>
 </TableRow>

@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+.env
+gen-lang-client-0557341071-747fcab60f40.json
+/uploads/

@@ -794,9 +794,9 @@ const Employee = () => {
           : employData.accountType,
       bankRefNo: employData.bankRefNo,
       wardCircleRange: employData.wardCircleRange,
-      licPolicyNumber: employData.licPolicyNumber,
-      policyTerm: employData.policyTerm,
-      licId: employData.licId,
+      licPolicyNumber: employData.licPolicyNumber || '',
+      policyTerm: employData.policyTerm || '',
+      licId: employData.licId || '',
       annualRenewalDate: employData.annualRenewalDate,
       isHraApplicable: employData.hraApplicable === "Yes",
       isBonusApplicable: employData.bonusApplicable === "Yes",
@@ -815,8 +815,8 @@ const Employee = () => {
       esiJoiningDate: employData.esiJoiningDate,
       esiNumber: employData.esiNumber,
       esiLastDate: employData.esiLastDate,
-      educationalQualification: employData.educationalQualification,
-      nationality: employData.nationality,
+      educationalQualification: employData.educationalQualification || '',
+      // nationality: employData.nationality,
       isPhysicallyHandicapped: employData.physicallyHandicapped === "Yes",
       category: employData.category,
       noLimit: employData.noLimit === "Yes",
@@ -1145,7 +1145,9 @@ const Employee = () => {
       }
       const mapped = {
 
-        name: full.name || "",
+        firstName: full.firstName || "",
+        middleName: full.middleName || "",
+        lastName: full.lastName || "",
         code: full.code || "",
         email: full.email || "",
         phone: full.phone || "",
@@ -1499,1198 +1501,1345 @@ const Employee = () => {
       toast.error('Failed to load employee details');
     }
   };
+
   const handleClose = () => setSelectedCompany(null);
-  const commonTextFieldProps = {
-    variant: "outlined",
-    fullWidth: true,
-    onChange: handleChange,
-    InputLabelProps: { shrink: true },
-  };
+
   const handleDeleteNominee = (index) => {
     const updated = [...nominees];
     updated.splice(index, 1);
     setNominees(updated);
   };
-  const handleCheckboxChange = (e) => {
-    const { name, checked } = e.target;
-    setEmployData((prev) => ({
-      ...prev,
-      [name]: checked,
-    }));
-  };
-  const calculateBasedOnValue = (monthlySalary, basedOn) => {
-    if (!basedOn || !monthlySalary) return 0;
-
-    // convert "60%" → 60
-    const percent = parseFloat(basedOn.replace("%", ""));
-    if (isNaN(percent)) return 0;
-
-    return Math.round((monthlySalary * percent) / 100);
-  };
-
-
-
-
 
   const renderStep1 = () => (
-  <Box>
-    {/* SECTION 1: Basic Employee Info */}
-    <SectionHeader title="Basic Employee Information" />
+    <Box>
+      {/* SECTION 1: Basic Employee Info */}
+      <SectionHeader title="Basic Employee Information" />
 
-    <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
-      <FormField label="Aadhaar Number" required xs={12} sm={6} md={4}>
-        <TextField
-          name="aadhaarNumber"
-          value={employData.aadhaarNumber}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-          sx={{
-            "& .MuiOutlinedInput-root": { height: "40px" },
-            "& .MuiOutlinedInput-input": { padding: "8px 12px" },
-          }}
-        />
-      </FormField>
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+        <FormField label="Aadhaar Number" required xs={12} sm={6} md={4}>
+          <TextField
+            name="aadhaarNumber"
+            value={employData.aadhaarNumber}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            sx={{
+              "& .MuiOutlinedInput-root": { height: "40px" },
+              "& .MuiOutlinedInput-input": { padding: "8px 12px" },
+            }}
+          />
+        </FormField>
 
-      <FormField label="Employee Code" required xs={12} sm={6} md={4}>
-        <TextField
-          name="code"
-          value={employData.code}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        />
-      </FormField>
+        <FormField label="Employee Code" required xs={12} sm={6} md={4}>
+          <TextField
+            name="code"
+            value={employData.code}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-      <FormField label="First Name" required xs={12} sm={12} md={4}>
-        <TextField
-          name="firstName"
-          value={employData?.firstName}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        />
-      </FormField>
-      <FormField label="Middle Name" required xs={12} sm={12} md={4}>
-        <TextField
-          name="middleName"
-          value={employData?.middleName}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        />
-      </FormField>
-      <FormField label="Last Name" required xs={12} sm={12} md={4}>
-        <TextField
-          name="lastName"
-          value={employData?.lastName}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        />
-      </FormField>
-    </Grid>
+        <FormField label="First Name" required xs={12} sm={12} md={4}>
+          <TextField
+            name="firstName"
+            value={employData.firstName}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-    {/* SECTION 2: Permanent Address */}
-    <SectionHeader title="Permanent Address" />
+         <FormField label="Middle Name"  xs={12} sm={12} md={4}>
+          <TextField
+            name="middleName"
+            value={employData.middleName}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-    <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
-      <FormField label="Flat/Building Name" xs={12} sm={6} md={3}>
-        <TextField
-          name="permPremiseOrBuilding"
-          value={employData.permPremiseOrBuilding}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        />
-      </FormField>
+         <FormField label="Last Name" required xs={12} sm={12} md={4}>
+          <TextField
+            name="lastName"
+            value={employData.lastName}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-      <FormField label="Area/Locality" xs={12} sm={6} md={3}>
-        <TextField
-          name="permAreaLocation"
-          value={employData.permAreaLocation}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        />
-      </FormField>
+        <FormField label="Nationality" xs={12} sm={12} md={4}> 
+          <TextField
+            select
+            id="nationality"
+            name="nationality"
+            value={employData.nationality || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            <MenuItem value="">Select Nationality</MenuItem>
+            <MenuItem value="Indian">Indian</MenuItem>
+            <MenuItem value="Non-Indian">Non-Indian</MenuItem>
+          </TextField>
+        </FormField>
+      </Grid>
 
-      <FormField label="City" xs={12} sm={6} md={3}>
-        <TextField
-          name="permTownCityDistrict"
-          value={employData.permTownCityDistrict}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        />
-      </FormField>
+      {/* SECTION 2: Permanent Address */}
+      <SectionHeader title="Permanent Address" />
 
-      <FormField label="PIN Code" xs={12} sm={6} md={3}>
-        <TextField
-          name="permPincode"
-          value={employData.permPincode}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        />
-      </FormField>
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+        <FormField label="Flat/Building Name" xs={12} sm={6} md={3}>
+          <TextField
+            name="permPremiseOrBuilding"
+            value={employData.permPremiseOrBuilding}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-      <FormField label="State" xs={12} sm={6} md={4}>
-        <TextField
-          name="permState"
-          select
-          value={employData.permState || ""}
-          onChange={(e) => {
-            handleChange(e);
-            fetchDistricts(e.target.value);
-          }}
-          variant="outlined"
-          size="small"
-          fullWidth
-        >
+        <FormField label="Area/Locality" xs={12} sm={6} md={3}>
+          <TextField
+            name="permAreaLocation"
+            value={employData.permAreaLocation}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-          {states.map(s => (
-            <MenuItem key={s.stateCode} value={s.stateCode}>
-              {s.stateName}
-            </MenuItem>
-          ))}
-        </TextField>
-      </FormField>
+        <FormField label="City" xs={12} sm={6} md={3}>
+          <TextField
+            name="permTownCityDistrict"
+            value={employData.permTownCityDistrict}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-      <FormField label="District" xs={12} sm={6} md={4}>
-        <TextField
-          name="townCityDistrict"
-          select
-          value={employData.townCityDistrict || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        >
-          {districts.map((d, i) => (
-            <MenuItem key={i} value={d}>{d}</MenuItem>
-          ))}
-        </TextField>
-      </FormField>
-    </Grid>
+        <FormField label="PIN Code" xs={12} sm={6} md={3}>
+          <TextField
+            name="permPincode"
+            value={employData.permPincode}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-    {/* SECTION 3: Residential Address */}
-    {/* SECTION 3: Residential Address */}
-    <SectionHeader title="Residential Address" />
+        <FormField label="State" xs={12} sm={6} md={4}>
+          <TextField
+            name="permState"
+            select
+            value={employData.permState || ""}
+            onChange={(e) => {
+              handleChange(e);
+              fetchDistricts(e.target.value);
+            }}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            {states.map(s => (
+              <MenuItem key={s.stateCode} value={s.stateCode}>
+                {s.stateName}
+              </MenuItem>
+            ))}
+          </TextField>
+        </FormField>
 
-    <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
-      <FormField label="Same as Permanent" xs={12} sm={6} md={4}>
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={employData.resSameAsPerm || false}
-              onChange={(e) => {
-                const checked = e.target.checked;
-                setEmployData((prev) => {
-                  if (!checked) {
-                    // Unchecked → clear residential fields
+        <FormField label="District" xs={12} sm={6} md={4}>
+          <TextField
+            name="townCityDistrict"
+            select
+            value={employData.townCityDistrict || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            {districts.map((d, i) => (
+              <MenuItem key={i} value={d}>{d}</MenuItem>
+            ))}
+          </TextField>
+        </FormField>
+      </Grid>
+
+      {/* SECTION 3: Residential Address */}
+      <SectionHeader title="Residential Address" />
+
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+        <FormField label="Same as Permanent" xs={12} sm={6} md={4}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={employData.resSameAsPerm || false}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setEmployData((prev) => {
+                    if (!checked) {
+                      return {
+                        ...prev,
+                        resSameAsPerm: false,
+                        flat: "",
+                        building: "",
+                        road: "",
+                        area: "",
+                        city: "",
+                        pin: "",
+                        state: "",
+                        townCityDistrict: "",
+                      };
+                    }
+
                     return {
                       ...prev,
-                      resSameAsPerm: false,
-                      flat: "",
-                      building: "",
-                      road: "",
-                      area: "",
-                      city: "",
-                      pin: "",
-                      state: "",
-                      townCityDistrict: "",
+                      resSameAsPerm: true,
+                      flat: prev.permPremiseOrBuilding || "",
+                      building: prev.permPremiseOrBuilding || "",
+                      road: prev.permRoadStreetLane || "",
+                      area: prev.permAreaLocation || "",
+                      city: prev.permTownCityDistrict || "",
+                      pin: prev.permPincode || "",
+                      state: prev.permState || "",
+                      townCityDistrict: prev.townCityDistrict || "",
                     };
-                  }
+                  });
+                }}
+              />
+            }
+            label="Check if same"
+          />
+        </FormField>
 
-                  // Checked → copy permanent → residential
-                  return {
+        {!employData.resSameAsPerm && (
+          <>
+            <FormField label="Flat/Building Name" xs={12} sm={6} md={3}>
+              <TextField
+                name="flat"
+                value={employData.flat || ""}
+                onChange={handleChange}
+                variant="outlined"
+                size="small"
+                fullWidth
+                sx={{
+                  "& .MuiOutlinedInput-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px 12px" },
+                }}
+              />
+            </FormField>
+
+            <FormField label="Area" xs={12} sm={6} md={3}>
+              <TextField
+                name="area"
+                value={employData.area || ""}
+                onChange={handleChange}
+                variant="outlined"
+                size="small"
+                fullWidth
+                sx={{
+                  "& .MuiOutlinedInput-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px 12px" },
+                }}
+              />
+            </FormField>
+
+            <FormField label="City" xs={12} sm={6} md={3}>
+              <TextField
+                name="city"
+                value={employData.city || ""}
+                onChange={handleChange}
+                variant="outlined"
+                size="small"
+                fullWidth
+                sx={{
+                  "& .MuiOutlinedInput-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px 12px" },
+                }}
+              />
+            </FormField>
+
+            <FormField label="PIN Code" xs={12} sm={6} md={3}>
+              <TextField
+                name="pin"
+                value={employData.pin || ""}
+                onChange={handleChange}
+                variant="outlined"
+                size="small"
+                fullWidth
+                sx={{
+                  "& .MuiOutlinedInput-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px 12px" },
+                }}
+              />
+            </FormField>
+
+            <FormField label="State" xs={12} sm={6} md={4}>
+              <TextField
+                name="state"
+                select
+                value={employData.state || ""}
+                onChange={(e) => {
+                  const selectedStateCode = e.target.value;
+                  setEmployData((prev) => ({
                     ...prev,
-                    resSameAsPerm: true,
-                    flat: prev.permPremiseOrBuilding || "",
-                    building: prev.permPremiseOrBuilding || "",
-                    road: prev.permRoadStreetLane || "",
-                    area: prev.permAreaLocation || "",
-                    city: prev.permTownCityDistrict || "",
-                    pin: prev.permPincode || "",
-                    state: prev.permState || "",
-                    townCityDistrict: prev.townCityDistrict || "",
-                  };
-                });
-              }}
-            />
-          }
-          label="Check if same"
-        />
-      </FormField>
+                    state: selectedStateCode,
+                    townCityDistrict: "",
+                  }));
+                  fetchDistricts(selectedStateCode);
+                }}
+                variant="outlined"
+                size="small"
+                fullWidth
+                sx={{
+                  "& .MuiOutlinedInput-root": { height: "40px" },
+                }}
+              >
+                {states.length > 0 ? (
+                  states.map((s) => (
+                    <MenuItem key={s.stateCode} value={s.stateCode}>
+                      {s.stateName}
+                    </MenuItem>
+                  ))
+                ) : (
+                  <MenuItem disabled>No states found</MenuItem>
+                )}
+              </TextField>
+            </FormField>
 
-      {!employData.resSameAsPerm && (
-        <>
-          <FormField label="Flat/Building Name" xs={12} sm={6} md={3}>
-            <TextField
-              name="flat"
-              value={employData.flat || ""}
-              onChange={handleChange}
-              variant="outlined"
-              size="small"
-              fullWidth
-              sx={{
-                "& .MuiOutlinedInput-root": { height: "40px" },
-                "& .MuiOutlinedInput-input": { padding: "8px 12px" },
-              }}
-            />
-          </FormField>
+            <FormField label="District" xs={12} sm={6} md={4}>
+              <TextField
+                name="townCityDistrict"
+                select
+                value={employData.townCityDistrict || ""}
+                onChange={handleChange}
+                variant="outlined"
+                size="small"
+                fullWidth
+                sx={{
+                  "& .MuiOutlinedInput-root": { height: "40px" },
+                }}
+              >
+                {districts.length > 0 ? (
+                  districts.map((district, index) => (
+                    <MenuItem key={index} value={district}>
+                      {district}
+                    </MenuItem>
+                  ))
+                ) : (
+                  <MenuItem disabled>Select a state first</MenuItem>
+                )}
+              </TextField>
+            </FormField>
+          </>
+        )}
+      </Grid>
 
-          <FormField label="Area" xs={12} sm={6} md={3}>
-            <TextField
-              name="building"
-              value={employData.building || ""}
-              onChange={handleChange}
-              variant="outlined"
-              size="small"
-              fullWidth
-              sx={{
-                "& .MuiOutlinedInput-root": { height: "40px" },
-                "& .MuiOutlinedInput-input": { padding: "8px 12px" },
-              }}
-            />
-          </FormField>
+      {/* SECTION 4: Employee/HR Details */}
+      <SectionHeader title="Employee/HR Details" />
 
-          <FormField label="Road/Street/Lane" xs={12} sm={6} md={3}>
-            <TextField
-              name="road"
-              value={employData.road || ""}
-              onChange={handleChange}
-              variant="outlined"
-              size="small"
-              fullWidth
-              sx={{
-                "& .MuiOutlinedInput-root": { height: "40px" },
-                "& .MuiOutlinedInput-input": { padding: "8px 12px" },
-              }}
-            />
-          </FormField>
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+        <FormField label="Email" required xs={12} sm={6} md={4}>
+          <TextField
+            name="email"
+            value={employData.email || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            type="email"
+          />
+        </FormField>
 
-          <FormField label="Area/Locality" xs={12} sm={6} md={3}>
-            <TextField
-              name="area"
-              value={employData.area || ""}
-              onChange={handleChange}
-              variant="outlined"
-              size="small"
-              fullWidth
-              sx={{
-                "& .MuiOutlinedInput-root": { height: "40px" },
-                "& .MuiOutlinedInput-input": { padding: "8px 12px" },
-              }}
-            />
-          </FormField>
+        <FormField label="Phone Number" required xs={12} sm={6} md={4}>
+          <TextField
+            name="phone"
+            value={employData.phone || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            type="tel"
+          />
+        </FormField>
 
-          <FormField label="City/Town" xs={12} sm={6} md={3}>
-            <TextField
-              name="city"
-              value={employData.city || ""}
-              onChange={handleChange}
-              variant="outlined"
-              size="small"
-              fullWidth
-              sx={{
-                "& .MuiOutlinedInput-root": { height: "40px" },
-                "& .MuiOutlinedInput-input": { padding: "8px 12px" },
-              }}
-            />
-          </FormField>
+        <FormField label="Department" required xs={12} sm={6} md={4}>
+          <TextField
+            select
+            name="department"
+            value={employData.department || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            {departments.map(d => (
+              <MenuItem key={d._id} value={d._id}>
+                {d.name || d.departmentName}
+              </MenuItem>
+            ))}
+          </TextField>
+        </FormField>
 
-          <FormField label="PIN Code" xs={12} sm={6} md={3}>
-            <TextField
-              name="pin"
-              value={employData.pin || ""}
-              onChange={handleChange}
-              variant="outlined"
-              size="small"
-              fullWidth
-              sx={{
-                "& .MuiOutlinedInput-root": { height: "40px" },
-                "& .MuiOutlinedInput-input": { padding: "8px 12px" },
-              }}
-            />
-          </FormField>
+        <FormField label="Designation" required xs={12} sm={6} md={4}>
+          <TextField
+            select
+            name="designation"
+            value={employData.designation || ""}
+            onChange={(e) => {
+              handleChange(e);
+              fetchSalaryTemplates(e.target.value);
+              setEmployData((prev) => ({ ...prev, salaryTemplate: "" }));
+            }}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            {designations.map(g => (
+              <MenuItem key={g._id} value={g._id}>
+                {g.name || g.designationName}
+              </MenuItem>
+            ))}
+          </TextField>
+        </FormField>
 
-          <FormField label="State" xs={12} sm={6} md={4}>
-            <TextField
-              name="state"
-              select
-              value={employData.state || ""}
+        <FormField label="Date of Birth" required xs={12} sm={6} md={4}>
+          <TextField
+            name="dateOfBirth"
+            type="date"
+            value={employData.dateOfBirth || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+          />
+        </FormField>
+
+        <FormField label="Gender" xs={12} sm={6} md={4}>
+          <TextField
+            select
+            name="gender"
+            value={employData.gender || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            <MenuItem value="Male">Male</MenuItem>
+            <MenuItem value="Female">Female</MenuItem>
+            <MenuItem value="Other">Other</MenuItem>
+          </TextField>
+        </FormField>
+
+        <FormField label="PAN Number" xs={12} sm={6} md={4}>
+          <TextField
+            name="pan"
+            value={employData.pan || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
+
+        <FormField label="NASSCOM Reg Number" xs={12} sm={6} md={4}>
+          <TextField
+            name="nasscomRegNo"
+            value={employData.nasscomRegNo || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
+
+        <FormField label="Joining Date" required xs={12} sm={6} md={4}>
+          <TextField
+            name="joiningDate"
+            type="date"
+            value={employData.joiningDate || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+          />
+        </FormField>
+
+        <FormField label="Blood Group" xs={12} sm={6} md={4}>
+          <TextField
+            select
+            name="bloodGroup"
+            value={employData.bloodGroup || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            <MenuItem value="">Select</MenuItem>
+            <MenuItem value="A+">A+</MenuItem>
+            <MenuItem value="A-">A-</MenuItem>
+            <MenuItem value="B+">B+</MenuItem>
+            <MenuItem value="B-">B-</MenuItem>
+            <MenuItem value="AB+">AB+</MenuItem>
+            <MenuItem value="AB-">AB-</MenuItem>
+            <MenuItem value="O+">O+</MenuItem>
+            <MenuItem value="O-">O-</MenuItem>
+          </TextField>
+        </FormField>
+
+        <FormField label="Identity Mark" xs={12} sm={6} md={4}>
+          <TextField
+            name="identityMark"
+            value={employData.identityMark || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
+
+        <FormField label="Caste" xs={12} sm={6} md={4}>
+          <TextField
+            name="caste"
+            value={employData.caste || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
+
+        <FormField label="Religion" xs={12} sm={6} md={4}>
+          <TextField
+            name="religion"
+            value={employData.religion || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
+
+        <FormField label="Manager" xs={12} sm={6} md={4}>
+          <TextField
+            select
+            name="manager"
+            value={employData.manager || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            {companies.map((emp) => (
+              <MenuItem key={emp._id} value={emp._id}>
+                {emp.name}
+              </MenuItem>
+            ))}
+          </TextField>
+        </FormField>
+
+        <FormField label="Probation Period" xs={12} sm={6} md={4}>
+          <TextField
+            name="probationPeriod"
+            value={employData.probationPeriod || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
+
+        <FormField label="Confirmation Date" xs={12} sm={6} md={4}>
+          <TextField
+            name="confirmationDate"
+            type="date"
+            value={employData.confirmationDate || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+          />
+        </FormField>
+
+        <FormField label="Notice Period" xs={12} sm={6} md={4}>
+          <TextField
+            name="noticePeriod"
+            value={employData.noticePeriod || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
+
+        <FormField label="Appraisal Date" xs={12} sm={6} md={4}>
+          <TextField
+            name="appraisalDate"
+            type="date"
+            value={employData.appraisalDate || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+          />
+        </FormField>
+
+        <FormField label="Commitment Completion Date" xs={12} sm={6} md={4}>
+          <TextField
+            name="commitmentCompletionDate"
+            type="date"
+            value={employData.commitmentCompletionDate || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+          />
+        </FormField>
+
+        <FormField label="Resignation Letter Date" xs={12} sm={6} md={4}>
+          <TextField
+            name="resignationLetterDate"
+            type="date"
+            value={employData.resignationLetterDate || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+          />
+        </FormField>
+
+        <FormField label="Last Working Date" xs={12} sm={6} md={4}>
+          <TextField
+            name="lastWorkingDate"
+            type="date"
+            value={employData.lastWorkingDate || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+          />
+        </FormField>
+
+        <FormField label="Reason For Leaving" xs={12} sm={6} md={4}>
+          <TextField
+            name="reason"
+            value={employData.reason || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
+
+        <FormField label="Date of Death" xs={12} sm={6} md={4}>
+          <TextField
+            name="dateOfDeath"
+            type="date"
+            value={employData.dateOfDeath || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+          />
+        </FormField>
+
+        <FormField label="" xs={12} sm={6} md={4}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                id="isActive"
+                name="isActive"
+                checked={true}      // always checked
+                disabled            // non-editable
+                color="primary"
+              />
+            }
+            label="Is Active"
+          />
+        </FormField>
+
+
+        <FormField label="" xs={12} sm={6} md={4}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                id="reimbursementApplicable"
+                name="reimbursementApplicable"
+                checked={employData.reimbursementApplicable === "Yes"}
+                onChange={(e) =>
+                  handleChange({
+                    target: {
+                      name: "reimbursementApplicable",
+                      value: e.target.checked ? "Yes" : "No",
+                    },
+                  })
+                }
+                color="primary"
+              />
+            }
+            label="Reimbursement Applicable"
+          />
+        </FormField>
+      </Grid>
+
+      {/* SECTION 5: Family Information */}
+      <SectionHeader title="Family Information" />
+
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+        <FormField label="Father's Name" xs={12} sm={6} md={4}>
+          <TextField
+            name="fatherName"
+            value={employData.fatherName || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
+
+        <FormField label="Mother's Name" xs={12} sm={6} md={4}>
+          <TextField
+            name="motherName"
+            value={employData.motherName || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
+
+        <FormField label="Marital Status" xs={12} sm={6} md={4}>
+          <TextField
+            select
+            name="maritalStatus"
+            value={employData.maritalStatus || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            <MenuItem value="Single">Single</MenuItem>
+            <MenuItem value="Married">Married</MenuItem>
+            <MenuItem value="Divorced">Divorced</MenuItem>
+            <MenuItem value="Widowed">Widowed</MenuItem>
+          </TextField>
+        </FormField>
+
+        <FormField label="Date of Marriage" xs={12} sm={6} md={4}>
+          <TextField
+            name="dateOfMarriage"
+            type="date"
+            value={employData.dateOfMarriage || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+          />
+        </FormField>
+
+        <FormField label="Spouse Name" xs={12} sm={6} md={4}>
+          <TextField
+            name="spouse"
+            value={employData.spouse || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
+
+        <FormField label="Number of Dependents" xs={12} sm={6} md={4}>
+          <TextField
+            name="noOfDependents"
+            value={employData.noOfDependents || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+            type="number"
+          />
+        </FormField>
+      </Grid>
+
+      {/* SECTION 6: Photos */}
+      <SectionHeader title="Photos" />
+
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+        <FormField label="Employee Photo" required xs={12} sm={6} md={4}>
+          <Button
+            variant="contained"
+            component="label"
+            fullWidth
+            size="small"
+          >
+            Choose File
+            <input
+              type="file"
+              hidden
+              name="employeePhoto"
+              accept="image/*"
               onChange={(e) => {
-                const selectedStateCode = e.target.value;
-                setEmployData((prev) => ({
-                  ...prev,
-                  state: selectedStateCode,
-                  townCityDistrict: "",
-                }));
-                fetchDistricts(selectedStateCode);
+                const file = e.target.files?.[0];
+                if (file) {
+                  setEmployData(prev => ({
+                    ...prev,
+                    employeePhoto: file
+                  }));
+                }
               }}
-              variant="outlined"
-              size="small"
-              fullWidth
-              sx={{
-                "& .MuiOutlinedInput-root": { height: "40px" },
+            />
+          </Button>
+          {employData.employeePhoto instanceof File && (
+            <Typography variant="caption" display="block" sx={{ mt: 1 }}>
+              {employData.employeePhoto.name}
+            </Typography>
+          )}
+        </FormField>
+
+        <FormField label="Family Photo" xs={12} sm={6} md={4}>
+          <Button
+            variant="contained"
+            component="label"
+            fullWidth
+            size="small"
+          >
+            Choose File
+            <input
+              type="file"
+              hidden
+              name="familyPhoto"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  setEmployData(prev => ({
+                    ...prev,
+                    familyPhoto: file
+                  }));
+                }
               }}
-            >
-              {states.length > 0 ? (
-                states.map((s) => (
-                  <MenuItem key={s.stateCode} value={s.stateCode}>
-                    {s.stateName}
-                  </MenuItem>
-                ))
-              ) : (
-                <MenuItem disabled>No states found</MenuItem>
-              )}
-            </TextField>
-          </FormField>
-
-          <FormField label="District" xs={12} sm={6} md={4}>
-            <TextField
-              name="townCityDistrict"
-              select
-              value={employData.townCityDistrict || ""}
-              onChange={handleChange}
-              variant="outlined"
-              size="small"
-              fullWidth
-              sx={{
-                "& .MuiOutlinedInput-root": { height: "40px" },
-              }}
-            >
-              {districts.length > 0 ? (
-                districts.map((district, index) => (
-                  <MenuItem key={index} value={district}>
-                    {district}
-                  </MenuItem>
-                ))
-              ) : (
-                <MenuItem disabled>Select a state first</MenuItem>
-              )}
-            </TextField>
-          </FormField>
-        </>
-      )}
-    </Grid>
-
-    {/* SECTION 4: Employee/HR Details */}
-    <SectionHeader title="Employee/HR Details" />
-
-    <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
-      <FormField label="Email" required xs={12} sm={6} md={4}>
-        <TextField
-          name="email"
-          value={employData.email || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-          type="email"
-        />
-      </FormField>
-
-      <FormField label="Phone Number" required xs={12} sm={6} md={4}>
-        <TextField
-          name="phone"
-          value={employData.phone || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-          type="tel"
-        />
-      </FormField>
-
-      <FormField label="Department" required xs={12} sm={6} md={4}>
-        <TextField
-          select
-          name="department"
-          value={employData.department || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        >
-          {departments.map(d => (
-            <MenuItem key={d._id} value={d._id}>
-              {d.name || d.departmentName}
-            </MenuItem>
-          ))}
-        </TextField>
-      </FormField>
-
-      <FormField label="Designation" required xs={12} sm={6} md={4}>
-        <TextField
-          select
-          name="designation"
-          value={employData.designation || ""}
-          onChange={(e) => {
-            handleChange(e);
-            fetchSalaryTemplates(e.target.value);
-            setEmployData((prev) => ({ ...prev, salaryTemplate: "" }));
-          }}
-          variant="outlined"
-          size="small"
-          fullWidth
-        >
-          {designations.map(g => (
-            <MenuItem key={g._id} value={g._id}>
-              {g.name || g.designationName}
-            </MenuItem>
-          ))}
-        </TextField>
-      </FormField>
-
-      <FormField label="Date of Birth" xs={12} sm={6} md={4}>
-        <TextField
-          name="dateOfBirth"
-          type="date"
-          value={employData.dateOfBirth || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-          InputLabelProps={{ shrink: true }}
-        />
-      </FormField>
-
-      <FormField label="Gender" xs={12} sm={6} md={4}>
-        <TextField
-          select
-          name="gender"
-          value={employData.gender || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        >
-          <MenuItem value="Male">Male</MenuItem>
-          <MenuItem value="Female">Female</MenuItem>
-          <MenuItem value="Other">Other</MenuItem>
-        </TextField>
-      </FormField>
-
-      <FormField label="PAN Number" xs={12} sm={6} md={4}>
-        <TextField
-          name="pan"
-          value={employData.pan || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-          placeholder="AAAAA0000A"
-        />
-      </FormField>
-
-      <FormField label="Joining Date" required xs={12} sm={6} md={4}>
-        <TextField
-          name="joiningDate"
-          type="date"
-          value={employData.joiningDate || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-          InputLabelProps={{ shrink: true }}
-        />
-      </FormField>
-
-      <FormField label="Blood Group" xs={12} sm={6} md={4}>
-        <TextField
-          select
-          name="bloodGroup"
-          value={employData.bloodGroup || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        >
-          <MenuItem value="">Select</MenuItem>
-          <MenuItem value="A+">A+</MenuItem>
-          <MenuItem value="A-">A-</MenuItem>
-          <MenuItem value="B+">B+</MenuItem>
-          <MenuItem value="B-">B-</MenuItem>
-          <MenuItem value="AB+">AB+</MenuItem>
-          <MenuItem value="AB-">AB-</MenuItem>
-          <MenuItem value="O+">O+</MenuItem>
-          <MenuItem value="O-">O-</MenuItem>
-        </TextField>
-      </FormField>
-    </Grid>
-
-    {/* SECTION 5: Family Information */}
-    <SectionHeader title="Family Information" />
-
-    <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
-      <FormField label="Father's Name" xs={12} sm={6} md={4}>
-        <TextField
-          name="fatherName"
-          value={employData.fatherName || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        />
-      </FormField>
-
-      <FormField label="Mother's Name" xs={12} sm={6} md={4}>
-        <TextField
-          name="motherName"
-          value={employData.motherName || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        />
-      </FormField>
-
-      <FormField label="Marital Status" xs={12} sm={6} md={4}>
-        <TextField
-          select
-          name="maritalStatus"
-          value={employData.maritalStatus || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        >
-          <MenuItem value="Single">Single</MenuItem>
-          <MenuItem value="Married">Married</MenuItem>
-          <MenuItem value="Divorced">Divorced</MenuItem>
-          <MenuItem value="Widowed">Widowed</MenuItem>
-        </TextField>
-      </FormField>
-
-      <FormField label="Spouse Name" xs={12} sm={6} md={4}>
-        <TextField
-          name="spouse"
-          value={employData.spouse || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-        />
-      </FormField>
-
-      <FormField label="Number of Dependents" xs={12} sm={6} md={4}>
-        <TextField
-          name="noOfDependents"
-          value={employData.noOfDependents || ""}
-          onChange={handleChange}
-          variant="outlined"
-          size="small"
-          fullWidth
-          type="number"
-        />
-      </FormField>
-    </Grid>
-  </Box>
-);
+            />
+          </Button>
+          {employData.familyPhoto instanceof File && (
+            <Typography variant="caption" display="block" sx={{ mt: 1 }}>
+              {employData.familyPhoto.name}
+            </Typography>
+          )}
+        </FormField>
+      </Grid>
+    </Box>
+  );
 
   const renderStep2 = () => (
-    <Grid container spacing={3}>
-      {/* Row 6 - Bank Details */}
-
-      <Grid item>
-        <label htmlFor="salaryTemplate" style={{ marginBottom: '8px', display: 'block' }}>Salary Template<span style={{ color: 'red' }}>*</span></label>
-        <TextField
-          select
-          id="salaryTemplate"
-          name="salaryTemplate"
-          value={employData.salaryTemplate || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        >
-          {salaryTemplates.length > 0 ? (
-            salaryTemplates.map((t) => (
-              <MenuItem key={t._id} value={t._id}>{t.templateName}</MenuItem>
-            ))
-          ) : (
-            <MenuItem disabled>{employData.designation ? 'No templates for designation' : 'Select designation first'}</MenuItem>
-          )}
-        </TextField>
-      </Grid>
-      <Grid item>
-        <label htmlFor="bankName" style={{ marginBottom: '8px', display: 'block' }}>Bank Name<span style={{ color: 'red' }}>*</span></label>
-        <TextField
-          id="bankName"
-          name="bankName"
-          value={employData.bankName || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      <Grid item>
-        <label htmlFor="bankBranch" style={{ marginBottom: '8px', display: 'block' }}>Bank Branch</label>
-        <TextField
-          id="bankBranch"
-          name="bankBranch"
-          value={employData.bankBranch || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
+    <Box>
+      {/* SECTION 1: Salary Template */}
+      <SectionHeader title="Salary Configuration" />
+      
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+        <FormField label="Salary Template" required xs={12} sm={6} md={4}>
+          <TextField
+            select
+            id="salaryTemplate"
+            name="salaryTemplate"
+            value={employData.salaryTemplate || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            {salaryTemplates.length > 0 ? (
+              salaryTemplates.map((t) => (
+                <MenuItem key={t._id} value={t._id}>{t.templateName}</MenuItem>
+              ))
+            ) : (
+              <MenuItem disabled>{employData.designation ? 'No templates for designation' : 'Select designation first'}</MenuItem>
+            )}
+          </TextField>
+        </FormField>
       </Grid>
 
-      <Grid item>
-        <label htmlFor="bankIFSC" style={{ marginBottom: '8px', display: 'block' }}>Bank IFSC<span style={{ color: 'red' }}>*</span></label>
-        <TextField
-          id="bankIFSC"
-          name="bankIFSC"
-          value={employData.bankIFSC || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      <Grid item>
-        <label htmlFor="bankAddress" style={{ marginBottom: '8px', display: 'block', marginTop: '-15px' }}>Bank Address</label>
-        <TextField
-          id="bankAddress"
-          name="bankAddress"
-          value={employData.bankAddress || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      <Grid item>
-        <label htmlFor="nameAsPerAccount" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Name as per A/C</label>
-        <TextField
-          id="nameAsPerAccount"
-          name="nameAsPerAccount"
-          value={employData.nameAsPerAccount || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
+      {/* SECTION 2: Bank Details */}
+      <SectionHeader title="Bank Details" />
+      
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+        <FormField label="Bank Name" required xs={12} sm={6} md={4}>
+          <TextField
+            id="bankName"
+            name="bankName"
+            value={employData.bankName || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
+        <FormField label="Bank Branch" xs={12} sm={6} md={4}>
+          <TextField
+            id="bankBranch"
+            name="bankBranch"
+            value={employData.bankBranch || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
+        <FormField label="Bank IFSC" required xs={12} sm={6} md={4}>
+          <TextField
+            id="bankIFSC"
+            name="bankIFSC"
+            value={employData.bankIFSC || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-      <Grid item>
-        <label htmlFor="salaryAccountNumber" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Salary A/C Number</label>
-        <TextField
-          id="salaryAccountNumber"
-          name="salaryAccountNumber"
-          value={employData.salaryAccountNumber || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      <Grid item>
-        <label htmlFor="paymentMode" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Payment Mode</label>
-        <TextField
-          select
-          id="paymentMode"
-          name="paymentMode"
-          value={employData.paymentMode || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        >
-          <MenuItem value="Cash">Cash</MenuItem>
-          <MenuItem value="Cheque">Cheque</MenuItem>
-          <MenuItem value="Transfer">Bank Transfer</MenuItem>
-        </TextField>
-      </Grid>
-      <Grid item>
-        <label htmlFor="accountType" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>A/C Type</label>
-        <TextField
-          select
-          id="accountType"
-          name="accountType"
-          value={employData.accountType || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        >
-          <MenuItem value="Savings">Savings</MenuItem>
-          <MenuItem value="Current">Current</MenuItem>
-          <MenuItem value="Salary">Salary</MenuItem>
-        </TextField>
+        <FormField label="Bank Address" xs={12} sm={6} md={4}>
+          <TextField
+            id="bankAddress"
+            name="bankAddress"
+            value={employData.bankAddress || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-      </Grid>
+        <FormField label="Name as per Account" xs={12} sm={6} md={4}>
+          <TextField
+            id="nameAsPerAccount"
+            name="nameAsPerAccount"
+            value={employData.nameAsPerAccount || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-      {/* Row 7 - LIC Details */}
+        <FormField label="Salary Account Number" xs={12} sm={6} md={4}>
+          <TextField
+            id="salaryAccountNumber"
+            name="salaryAccountNumber"
+            value={employData.salaryAccountNumber || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-      <Grid item>
-        <label htmlFor="bankRefNo" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Bank Ref No</label>
-        <TextField
-          id="bankRefNo"
-          name="bankRefNo"
-          value={employData.bankRefNo || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      <Grid item>
-        <label htmlFor="wardCircleRange" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Ward/Circle/Range</label>
-        <TextField
-          id="wardCircleRange"
-          name="wardCircleRange"
-          value={employData.wardCircleRange || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      <Grid item>
-        <label htmlFor="licPolicyNumber" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>LIC Policy Number</label>
-        <TextField
-          id="licPolicyNumber"
-          name="licPolicyNumber"
-          value={employData.licPolicyNumber || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
+        <FormField label="Payment Mode" xs={12} sm={6} md={4}>
+          <TextField
+            select
+            id="paymentMode"
+            name="paymentMode"
+            value={employData.paymentMode || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            <MenuItem value="Cash">Cash</MenuItem>
+            <MenuItem value="Cheque">Cheque</MenuItem>
+            <MenuItem value="Transfer">Bank Transfer</MenuItem>
+          </TextField>
+        </FormField>
 
+        <FormField label="Account Type" xs={12} sm={6} md={4}>
+          <TextField
+            select
+            id="accountType"
+            name="accountType"
+            value={employData.accountType || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          >
+            <MenuItem value="Savings">Savings</MenuItem>
+            <MenuItem value="Current">Current</MenuItem>
+            <MenuItem value="Salary">Salary</MenuItem>
+          </TextField>
+        </FormField>
 
-      {/* Row 8 - LIC Extra */}
+        <FormField label="Bank Reference Number" xs={12} sm={6} md={4}>
+          <TextField
+            id="bankRefNo"
+            name="bankRefNo"
+            value={employData.bankRefNo || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-      <Grid item>
-        <label htmlFor="policyTerm" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Policy Term</label>
-        <TextField
-          id="policyTerm"
-          name="policyTerm"
-          value={employData.policyTerm || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      <Grid item>
-        <label htmlFor="licId" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>LIC ID</label>
-        <TextField
-          id="licId"
-          name="licId"
-          value={employData.licId || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      <Grid item>
-        <label htmlFor="annualRenewalDate" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Annual Renewal Date</label>
-        <TextField
-          type="date"
-          id="annualRenewalDate"
-          name="annualRenewalDate"
-          value={employData.annualRenewalDate || ""}
-          onChange={handleChange}
-          InputLabelProps={{ shrink: true }}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
+        <FormField label="Ward/Circle/Range" xs={12} sm={6} md={4}>
+          <TextField
+            id="wardCircleRange"
+            name="wardCircleRange"
+            value={employData.wardCircleRange || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
 
-
-      {/* Row 9 - HRA, Bonus, Gratuity, LWF */}
-
-      <Grid item>
-        <FormControlLabel
-          control={
-            <Checkbox
-              id="hraApplicable"
-              name="hraApplicable"
-              checked={employData.hraApplicable === "Yes"} // checked when Yes
-              onChange={(e) =>
-                handleChange({
-                  target: {
-                    name: "hraApplicable",
-                    value: e.target.checked ? "Yes" : "No",
-                  },
-                })
-              }
-            />
-          }
-          label="HRA Applicable"
-          sx={{ marginTop: '5px' }}
-        />
+        <FormField label="Annual Renewal Date" xs={12} sm={6} md={4}>
+          <TextField
+            type="date"
+            id="annualRenewalDate"
+            name="annualRenewalDate"
+            value={employData.annualRenewalDate || ""}
+            onChange={handleChange}
+            InputLabelProps={{ shrink: true }}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
       </Grid>
 
-      <Grid item>
-        <FormControlLabel
-          control={
-            <Checkbox
-              id="bonusApplicable"
-              name="bonusApplicable"
-              checked={employData.bonusApplicable === "Yes"} // checked when Yes
-              onChange={(e) =>
-                handleChange({
-                  target: {
-                    name: "bonusApplicable",
-                    value: e.target.checked ? "Yes" : "No",
-                  },
-                })
-              }
-            />
-          }
-          label="Bonus Applicable"
-          sx={{ marginTop: '-14px' }}
-        />
+      {/* SECTION 3: Salary Components */}
+      <SectionHeader title="Salary Components" />
+      
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+        <FormField label="HRA Applicable" xs={12} sm={6} md={4}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                id="hraApplicable"
+                name="hraApplicable"
+                checked={employData.hraApplicable === "Yes"}
+                onChange={(e) =>
+                  handleChange({
+                    target: {
+                      name: "hraApplicable",
+                      value: e.target.checked ? "Yes" : "No",
+                    },
+                  })
+                }
+                size="small"
+              />
+            }
+            label="Yes"
+            sx={{ mt: -0.5 }}
+          />
+        </FormField>
+
+        <FormField label="Bonus Applicable" xs={12} sm={6} md={4}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                id="bonusApplicable"
+                name="bonusApplicable"
+                checked={employData.bonusApplicable === "Yes"}
+                onChange={(e) =>
+                  handleChange({
+                    target: {
+                      name: "bonusApplicable",
+                      value: e.target.checked ? "Yes" : "No",
+                    },
+                  })
+                }
+                size="small"
+              />
+            }
+            label="Yes"
+            sx={{ mt: -0.5 }}
+          />
+        </FormField>
+
+        <FormField label="Gratuity Applicable" xs={12} sm={6} md={4}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                id="gratuityApplicable"
+                name="gratuityApplicable"
+                checked={employData.gratuityApplicable === "Yes"}
+                onChange={(e) =>
+                  handleChange({
+                    target: {
+                      name: "gratuityApplicable",
+                      value: e.target.checked ? "Yes" : "No",
+                    },
+                  })
+                }
+                size="small"
+              />
+            }
+            label="Yes"
+            sx={{ mt: -0.5 }}
+          />
+        </FormField>
+
+        <FormField label="LWF Applicable" xs={12} sm={6} md={4}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                id="lwfApplicable"
+                name="lwfApplicable"
+                checked={employData.lwfApplicable === "Yes"}
+                onChange={(e) =>
+                  handleChange({
+                    target: {
+                      name: "lwfApplicable",
+                      value: e.target.checked ? "Yes" : "No",
+                    },
+                  })
+                }
+                size="small"
+              />
+            }
+            label="Yes"
+            sx={{ mt: -0.5 }}
+          />
+        </FormField>
+
+        <FormField label="PF Applicable" xs={12} sm={6} md={4}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                id="pfApplicable"
+                name="pfApplicable"
+                checked={employData?.pfApplicable || false}
+                onChange={(e) =>
+                  handleChange({
+                    target: {
+                      name: "pfApplicable",
+                      value: e.target.checked,
+                    },
+                  })
+                }
+                size="small"
+              />
+            }
+            label="Yes"
+            sx={{ mt: -0.5 }}
+          />
+        </FormField>
+
+        <FormField label="Physically Handicapped" xs={12} sm={6} md={4}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                id="physicallyHandicapped"
+                name="physicallyHandicapped"
+                checked={employData.physicallyHandicapped === "Yes"}
+                onChange={(e) =>
+                  handleChange({
+                    target: {
+                      name: "physicallyHandicapped",
+                      value: e.target.checked ? "Yes" : "No",
+                    },
+                  })
+                }
+                size="small"
+              />
+            }
+            label="Yes"
+            sx={{ mt: -0.5 }}
+          />
+        </FormField>
+
+        <FormField label="Category" xs={12} sm={6} md={4}>
+          <TextField
+            id="category"
+            name="category"
+            value={employData.category || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>
       </Grid>
 
-      <Grid item>
-        <FormControlLabel
-          control={
-            <Checkbox
-              id="gratuityApplicable"
-              name="gratuityApplicable"
-              checked={employData.gratuityApplicable === "Yes"} // checked when Yes
-              onChange={(e) =>
-                handleChange({
-                  target: {
-                    name: "gratuityApplicable",
-                    value: e.target.checked ? "Yes" : "No",
-                  },
-                })
-              }
-            />
-          }
-          label="Gratuity Applicable"
-          sx={{ marginTop: '-14px' }}
-        />
+      {/* SECTION 4: PF Details (Only shown when PF is applicable) */}
+      {employData.pfApplicable && (
+        <>
+          <SectionHeader title="Provident Fund (PF) Details" />
+          
+          <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+            <FormField label="If Already PF Member" xs={12} sm={6} md={4}>
+              <TextField
+                id="pfMember"
+                name="pfMember"
+                value={employData.pfMember || ""}
+                onChange={handleChange}
+                variant="outlined"
+                size="small"
+                fullWidth
+              />
+            </FormField>
+
+            <FormField label="PF Number" xs={12} sm={6} md={4}>
+              <TextField
+                id="pfNumber"
+                name="pfNumber"
+                value={employData.pfNumber || ""}
+                onChange={handleChange}
+                variant="outlined"
+                size="small"
+                fullWidth
+              />
+            </FormField>
+
+            <FormField label="UAN" xs={12} sm={6} md={4}>
+              <TextField
+                id="uan"
+                name="uan"
+                value={employData.uan || ""}
+                onChange={handleChange}
+                variant="outlined"
+                size="small"
+                fullWidth
+              />
+            </FormField>
+
+            <FormField label="Pension Applicable" xs={12} sm={6} md={4}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    id="pensionApplicable"
+                    name="pensionApplicable"
+                    checked={employData.pensionApplicable === "Yes"}
+                    onChange={(e) =>
+                      handleChange({
+                        target: {
+                          name: "pensionApplicable",
+                          value: e.target.checked ? "Yes" : "No",
+                        },
+                      })
+                    }
+                    size="small"
+                  />
+                }
+                label="Yes"
+                sx={{ mt: -0.5 }}
+              />
+            </FormField>
+
+            <FormField label="No Limit" xs={12} sm={6} md={4}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    id="noLimitChecked"
+                    name="noLimitChecked"
+                    checked={employData.noLimitChecked || false}
+                    onChange={(e) =>
+                      setEmployData({
+                        ...employData,
+                        noLimitChecked: e.target.checked,
+                        noLimit: e.target.checked ? "" : employData.noLimit,
+                      })
+                    }
+                    size="small"
+                    color="primary"
+                  />
+                }
+                label="Yes"
+                sx={{ mt: -0.5 }}
+              />
+            </FormField>
+
+            <FormField label="Pension on Higher Wages" xs={12} sm={6} md={4}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    id="pensionOnHigherWages"
+                    name="pensionOnHigherWages"
+                    checked={employData.pensionOnHigherWages === "Yes"}
+                    onChange={(e) =>
+                      handleChange({
+                        target: {
+                          name: "pensionOnHigherWages",
+                          value: e.target.checked ? "Yes" : "No",
+                        },
+                      })
+                    }
+                    size="small"
+                  />
+                }
+                label="Yes"
+                sx={{ mt: -0.5 }}
+              />
+            </FormField>
+          </Grid>
+        </>
+      )}
+
+      {/* SECTION 5: ESIC Details */}
+      <SectionHeader title="Employee State Insurance (ESIC) Details" />
+      
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+        <FormField label="ESIC Applicable" xs={12} sm={6} md={4}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                id="esiApplicable"
+                name="esiApplicable"
+                checked={employData.esiApplicable === "Yes" || false}
+                onChange={(e) =>
+                  handleChange({
+                    target: {
+                      name: "esiApplicable",
+                      value: e.target.checked ? "Yes" : "No",
+                    },
+                  })
+                }
+                size="small"
+              />
+            }
+            label="Yes"
+            sx={{ mt: -0.5 }}
+          />
+        </FormField>
+
+
+        {employData.esiApplicable === "Yes" && <FormField label="ESIC Number" xs={12} sm={6} md={4}>
+          <TextField
+            id="esiNumber"
+            name="esiNumber"
+            value={employData.esiNumber || ""}
+            onChange={handleChange}
+            variant="outlined"
+            size="small"
+            fullWidth
+          />
+        </FormField>}
       </Grid>
-
-
-
-
-
-      <Grid item>
-        <FormControlLabel
-          control={
-            <Checkbox
-              id="lwfApplicable"
-              name="lwfApplicable"
-              checked={employData.lwfApplicable === "Yes"} // checked when Yes
-              onChange={(e) =>
-                handleChange({
-                  target: {
-                    name: "lwfApplicable",
-                    value: e.target.checked ? "Yes" : "No",
-                  },
-                })
-              }
-            />
-          }
-          label="LWF Applicable"
-          sx={{ marginTop: '-14px' }}
-        />
-      </Grid>
-
-
-      <Grid item>
-
-
-        <FormControlLabel
-          control={
-            <Checkbox
-              name=" PF Applicable"
-              checked={employData.pfApplicable}
-              onChange={(e) => {
-                handleChange({
-                  target: {
-                    name: "pfApplicable",
-                    value: e.target.checked,
-                  },
-                });
-              }}
-
-            />
-          }
-          label="PF Applicable"
-          sx={{ userSelect: "none", marginTop: '-14px' }}
-        />
-      </Grid>
-
-
-
-      {/* Row 10 - Education & Personal */}
-      {/* <Grid container spacing={3} marginTop={-1}> */}
-      <Grid item>
-        <label htmlFor="educationalQualification" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Educational Qualification</label>
-        <TextField
-          id="educationalQualification"
-          name="educationalQualification"
-          value={employData.educationalQualification || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      <Grid item>
-        <label htmlFor="nationality" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>
-          Nationality
-        </label>
-        <TextField
-          select
-          id="nationality"
-          name="nationality"
-          value={employData.nationality || ""}
-          onChange={handleChange}
-          sx={{
-            width: '250px',
-            '& .MuiInputBase-root': { height: '40px' },
-            '& .MuiOutlinedInput-input': { padding: '8px' },
-          }}
-        >
-          <MenuItem value="">Select Nationality</MenuItem>
-          <MenuItem value="Indian">Indian</MenuItem>
-          <MenuItem value="Non-Indian">Non-Indian</MenuItem>
-        </TextField>
-      </Grid>
-      <Grid item>
-        <FormControlLabel
-          control={
-            <Checkbox
-              id="physicallyHandicapped"
-              name="physicallyHandicapped"
-              checked={employData.physicallyHandicapped === "Yes"} // checked when Yes
-              onChange={(e) =>
-                handleChange({
-                  target: {
-                    name: "physicallyHandicapped",
-                    value: e.target.checked ? "Yes" : "No",
-                  },
-                })
-              }
-            />
-          }
-          label="Physically Handicapped"
-          sx={{ marginTop: '20px' }}
-        />
-      </Grid>
-
-
-
-      <Grid item>
-        <label htmlFor="category" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>Category</label>
-        <TextField
-          id="category"
-          name="category"
-          value={employData.category || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      {/* <Grid item>
-            <label htmlFor="registeredInPMRPY" style={{ marginBottom: '8px', display: 'block' }}>Registered in PMRPY</label>
-            <TextField
-              select
-              id="registeredInPMRPY"
-              name="registeredInPMRPY"
-              value={employData.registeredInPMRPY || ""}
-              onChange={handleChange}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            >
-              <MenuItem value="Yes">Yes</MenuItem>
-              <MenuItem value="No">No</MenuItem>
-            </TextField>
-
-
-        {/* Row 11 - PF Details */}
-
-      <Grid item>
-        <label htmlFor="pfMember" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>If already member, enter PF</label>
-        <TextField
-          id="pfMember"
-          name="pfMember"
-          value={employData.pfMember || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      {/* <Grid item>
-            <label htmlFor="pfJoiningDate" style={{ marginBottom: '8px', display: 'block' }}>PF Joining Date</label>
-            <TextField
-              type="date"
-              id="pfJoiningDate"
-              name="pfJoiningDate"
-              value={employData.pfJoiningDate || ""}
-              onChange={handleChange}
-              InputLabelProps={{ shrink: true }}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            />
-          </Grid> */}
-      <Grid item>
-        <label htmlFor="pfNumber" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>PF Number</label>
-        <TextField
-          id="pfNumber"
-          name="pfNumber"
-          value={employData.pfNumber || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-
-
-
-      {/* <Grid item>
-            <label htmlFor="pfLastDate" style={{ marginBottom: '8px', display: 'block' }}>PF Last Date</label>
-            <TextField
-              type="date"
-              id="pfLastDate"
-              name="pfLastDate"
-              value={employData.pfLastDate || ""}
-              onChange={handleChange}
-              InputLabelProps={{ shrink: true }}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            />
-          </Grid> */}
-      <Grid item>
-        <label htmlFor="uan" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>UAN</label>
-        <TextField
-          id="uan"
-          name="uan"
-          value={employData.uan || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      <Grid item>
-        <FormControlLabel
-          control={
-            <Checkbox
-              id="pensionApplicable"
-              name="pensionApplicable"
-              checked={employData.pensionApplicable === "Yes"} // checked when Yes
-              onChange={(e) =>
-                handleChange({
-                  target: {
-                    name: "pensionApplicable",
-                    value: e.target.checked ? "Yes" : "No",
-                  },
-                })
-              }
-            />
-          }
-          label="Pension Applicable"
-          sx={{ marginTop: '-2px' }}
-        />
-      </Grid>
-
-
-
-
-      <Grid item>
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={employData.noLimitChecked || false}
-              onChange={(e) =>
-                setEmployData({
-                  ...employData,
-                  noLimitChecked: e.target.checked,
-                  noLimit: e.target.checked ? "" : employData.noLimit,
-                })
-              }
-              color="primary"
-            />
-          }
-          label="No Limit"
-          sx={{ mb: 1, display: "block" }}
-        />
-
-        {/* <TextField
-              id="noLimit"
-              name="noLimit"
-              value={employData.noLimit || ""}
-              onChange={handleChange}
-              disabled={employData.noLimitChecked || false} // disable input if checkbox is checked
-              placeholder="Enter value"
-              sx={{
-                width: "330px",
-                "& .MuiInputBase-root": { height: "40px" },
-                "& .MuiOutlinedInput-input": { padding: "8px" },
-              }}
-            /> */}
-      </Grid>
-
-      <Grid item>
-        <FormControlLabel
-          control={
-            <Checkbox
-              id="esiApplicable"
-              name="esiApplicable"
-              checked={employData.esiApplicable === "Yes"} // checked if Yes
-              onChange={(e) =>
-                handleChange({
-                  target: {
-                    name: "esiApplicable",
-                    value: e.target.checked ? "Yes" : "No",
-                  },
-                })
-              }
-            />
-          }
-          label="ESI Applicable"
-          sx={{ mb: 1 }}
-        />
-      </Grid>
-      <Grid item>
-        <FormControlLabel
-          control={
-            <Checkbox
-              id="pensionOnHigherWages"
-              name="pensionOnHigherWages"
-              checked={employData.pensionOnHigherWages === "Yes"} // checked if Yes
-              onChange={(e) =>
-                handleChange({
-                  target: {
-                    name: "pensionOnHigherWages",
-                    value: e.target.checked ? "Yes" : "No",
-                  },
-                })
-              }
-            />
-          }
-          label="Pension on Higher Wages"
-          sx={{ mb: 1 }}
-        />
-      </Grid>
-
-
-      {/* <Grid item>
-            <label htmlFor="esiJoiningDate" style={{ marginBottom: '8px', display: 'block' }}>ESI Joining Date</label>
-            <TextField
-              type="date"
-              id="esiJoiningDate"
-              name="esiJoiningDate"
-              value={employData.esiJoiningDate || ""}
-              onChange={handleChange}
-              InputLabelProps={{ shrink: true }}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            />
-          </Grid> */}
-      <Grid item>
-        <label htmlFor="esiNumber" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>ESI Number</label>
-        <TextField
-          id="esiNumber"
-          name="esiNumber"
-          value={employData.esiNumber || ""}
-          onChange={handleChange}
-          sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-        />
-      </Grid>
-      {/* <Grid item>
-            <label htmlFor="esiLastDate" style={{ marginBottom: '8px', display: 'block' }}>ESI Last Date</label>
-            <TextField
-              type="date"
-              id="esiLastDate"
-              name="esiLastDate"
-              value={employData.esiLastDate || ""}
-              onChange={handleChange}
-              InputLabelProps={{ shrink: true }}
-              sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-            />
-          </Grid> */}
-
-
-    </Grid>
+    </Box>
   );
 
   const renderStep3 = () => {
@@ -3003,194 +3152,122 @@ const Employee = () => {
   };
 
   const renderStep4 = () => (
+  <Box>
+    {/* SECTION: Educational Qualification */}
+    <SectionHeader title="Educational Details" />
 
-    <Grid container spacing={3}>
-
-
-      <Grid container spacing={3} marginTop={-1}>
-        <Grid item>
-          <label htmlFor="recruitmentAgency" style={{ marginBottom: '8px', display: 'block' }}>Recruitment Agency</label>
-          <TextField
-            id="recruitmentAgency"
-            name="recruitmentAgency"
-            value={employData.recruitmentAgency || ""}
-            variant="outlined"
-            onChange={handleChange}
-            sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-          />
-        </Grid>
-
-        {/* <Grid item>
-          <label htmlFor="companyVehicle" style={{ marginBottom: '8px', display: 'block' }}>Company Vehicle</label>
-          <TextField
-            id="companyVehicle"
-            name="companyVehicle"
-            value={employData.companyVehicle || ""}
-            variant="outlined"
-            onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-          />
-        </Grid> */}
-
-        <Grid item>
-          <label htmlFor="bankMandate" style={{ marginBottom: '8px', display: 'block' }}>Bank Mandate</label>
-          <TextField
-            id="bankMandate"
-            name="bankMandate"
-            value={employData.bankMandate || ""}
-            variant="outlined"
-            onChange={handleChange}
-            sx={{ width: '250px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-          />
-        </Grid>
-      </Grid>
-
-      {/* Row 6 - Corp Credit Card, Employment Status, Transport Route */}
-      <Grid container spacing={3} marginTop={-1}>
-        {/* <Grid item>
-          <label htmlFor="corpCreditCard" style={{ marginBottom: '8px', display: 'block' }}>Corp Credit Card Number</label>
-          <TextField
-            id="corpCreditCard"
-            name="corpCreditCard"
-            value={employData.corpCreditCard || ""}
-            variant="outlined"
-            onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-          />
-        </Grid> */}
-
-        {/* <Grid item>
-          <label htmlFor="employmentStatus" style={{ marginBottom: '8px', display: 'block' }}>Employment Status</label>
-          <TextField
-            id="employmentStatus"
-            name="employmentStatus"
-            value={employData.employmentStatus || ""}
-            variant="outlined"
-            onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-          />
-        </Grid> */}
-
-        {/* <Grid item>
-          <label htmlFor="transportRoute" style={{ marginBottom: '8px', display: 'block' }}>Transport Route</label>
-          <TextField
-            id="transportRoute"
-            name="transportRoute"
-            value={employData.transportRoute || ""}
-            variant="outlined"
-            onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-          />
-        </Grid> */}
-      </Grid>
-
-      {/* Row 7 - Laptops and Work Location */}
-      <Grid container spacing={3} marginTop={3}>
-        {/* <Grid item>
-          <label htmlFor="laptops" style={{ marginBottom: '8px', display: 'block' }}>Laptops</label>
-          <TextField
-            id="laptops"
-            name="laptops"
-            value={employData.laptops || ""}
-            variant="outlined"
-            onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-          />
-        </Grid> */}
-
-        {/* <Grid item>
-          <label htmlFor="workLocation" style={{ marginBottom: '8px', display: 'block' }}>Work Location</label>
-          <TextField
-            id="workLocation"
-            name="workLocation"
-            value={employData.workLocation || ""}
-            variant="outlined"
-            onChange={handleChange}
-            sx={{ width: '330px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}
-          />
-        </Grid> */}
-      </Grid>
-
-      {/* Row 8 - Educational Qualification Table */}
-      {education.map((edu, index) => (
-        <Grid
-          container
-          spacing={3}
-          key={index}
-          marginTop={-1}
-          padding={2}
-          border="1px solid #ccc"
-          borderRadius="8px"
-          position="relative"
-          bgcolor="#f9f9f9"
-        >
-          <Grid item xs={12} sm={6}>
-            <label style={{ marginBottom: "8px", display: "block" }}>Qualification<span style={{ color: 'red' }}>*</span></label>
+    {education.map((edu, index) => (
+      <Paper
+        key={index}
+        elevation={0}
+        sx={{
+          p: { xs: 1.5, sm: 2, md: 2.5 },
+          mb: 2.5,
+          bgcolor: "#f9f9f9",
+          border: "1px solid #e0e0e0",
+          borderRadius: "8px",
+        }}
+      >
+        <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} alignItems="flex-start">
+          <FormField label="Qualification" required xs={12} sm={6} md={3}>
             <TextField
               value={edu.qualification}
               onChange={(e) => handleEducationChange(index, "qualification", e.target.value)}
-              sx={{ width: "130px", "& .MuiInputBase-root": { height: "40px" } }}
+              variant="outlined"
+              size="small"
+              fullWidth
             />
-          </Grid>
+          </FormField>
 
-          <Grid item xs={12} sm={6}>
-            <label style={{ marginBottom: "8px", display: "block" }}>University</label>
+          <FormField label="University/Board" xs={12} sm={6} md={3}>
             <TextField
               value={edu.university}
               onChange={(e) => handleEducationChange(index, "university", e.target.value)}
-              sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" } }}
+              variant="outlined"
+              size="small"
+              fullWidth
             />
-          </Grid>
+          </FormField>
 
-          {/* <Grid item xs={12} sm={4}>
-      <label style={{ marginBottom: "8px", display: "block" }}>Subject</label>
-      <TextField
-        value={edu.subject}
-        onChange={(e) => handleEducationChange(index, "subject", e.target.value)}
-        sx={{ width: "330px", "& .MuiInputBase-root": { height: "40px" } }}
-      />
-    </Grid> */}
-
-          <Grid item xs={12} sm={4}>
-            <label style={{ marginBottom: "8px", display: "block" }}>Year</label>
+          <FormField label="Year of Passing" xs={12} sm={6} md={2}>
             <TextField
               value={edu.year}
               onChange={(e) => handleEducationChange(index, "year", e.target.value)}
-              sx={{ width: "130px", "& .MuiInputBase-root": { height: "40px" } }}
+              variant="outlined"
+              size="small"
+              fullWidth
+              type="number"
             />
-          </Grid>
+          </FormField>
 
-          <Grid item xs={12} sm={4}>
-            <label style={{ marginBottom: "8px", display: "block" }}>Percentage</label>
-            <TextField
-              value={edu.percentage}
-              onChange={(e) => handleEducationChange(index, "percentage", e.target.value)}
-              sx={{ width: "130px", "& .MuiInputBase-root": { height: "40px" } }}
-            />
-          </Grid>
+          <Grid 
+            item 
+            xs={12} 
+            sm={12} 
+            md={4}
+            sx={{
+              display: "flex",
+              flexDirection: { xs: "column", sm: "column", md: "row" },
+              gap: { xs: 1.5, sm: 1.5, md: 2 },
+              alignItems: { xs: "flex-start", sm: "flex-start", md: "flex-end" },
+            }}
+          >
+            <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: "#444",
+                  mb: 1,
+                  fontSize: { xs: "0.75rem", sm: "0.875rem" },
+                }}
+              >
+                Percentage/Grade
+              </Typography>
+              <TextField
+                value={edu.percentage}
+                onChange={(e) => handleEducationChange(index, "percentage", e.target.value)}
+                variant="outlined"
+                size="small"
+                fullWidth
+              />
+            </Box>
 
-          <Grid item xs={12} display="flex" justifyContent="space-between" alignItems="center">
-            {/* <strong>Education {index + 1}</strong> */}
-            <strong>Education</strong>
-            <IconButton color="error" onClick={() => handleDeleteEducation(index)}>
-              <DeleteIcon />
+            <IconButton
+              color="error"
+              onClick={() => handleDeleteEducation(index)}
+              size="small"
+              sx={{
+                border: "1px solid #ff5252",
+                borderRadius: "6px",
+                padding: "6px",
+                minWidth: "40px",
+                height: "40px",
+                flexShrink: 0,
+              }}
+            >
+              <DeleteIcon fontSize="small" />
             </IconButton>
           </Grid>
         </Grid>
-      ))}
+      </Paper>
+    ))}
 
+    <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mt: 1 }}>
       <Grid item xs={12}>
-        <Button variant="outlined" onClick={handleAddEducation}>
-          + Add New
+        <Button
+          variant="outlined"
+          onClick={handleAddEducation}
+          sx={{
+            width: { xs: "100%", sm: "auto" },
+            minWidth: "150px",
+          }}
+        >
+          + Add New Education
         </Button>
       </Grid>
-
-
-
-
-
     </Grid>
-  );
+  </Box>
+);
 
   const renderStep5 = () => (
 
@@ -3307,7 +3384,6 @@ const Employee = () => {
 
   );
 
-  // 👇 Add this inside your component (after renderStep5, before return)
   const renderStep6 = () => (
     <Grid container spacing={3}>
       {nominees.map((nominee, index) => (
@@ -3388,14 +3464,11 @@ const Employee = () => {
     </Grid>
   );
 
-
-
-
   if (view === "list") {
     return (
       <Box p={3}>
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-          <Typography variant="h5">Employies List</Typography>
+          <Typography variant="h5">Employee List</Typography>
           <Button variant="contained" onClick={() => setView('form')}>Add New Employe</Button>
         </Box>
         <div style={{ height: 350, width: "100%" }}>
@@ -3406,9 +3479,10 @@ const Employee = () => {
             }))}
             columns={[
               {
-                field: "name",
+                field: "employeeName", // Changed from "name" to "employeeName" for clarity
                 headerName: "Employee Name",
                 flex: 1,
+                renderCell: (params) => `${params.row.firstName || ''} ${params.row.lastName || ''}`.trim(), // Combine firstName and lastName
               },
               {
                 field: "email",
@@ -3755,15 +3829,15 @@ const Employee = () => {
                       <TableCell>{selectedCompany.financeDetails?.uan || "-"}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>ESI Number</TableCell>
+                      <TableCell>ESIC Number</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.esiNumber || "-"}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>ESI Joining Date</TableCell>
+                      <TableCell>ESIC Joining Date</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.esiJoiningDate ? String(selectedCompany.financeDetails.esiJoiningDate).split('T')[0] : '-'}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>ESI Last Date</TableCell>
+                      <TableCell>ESIC Last Date</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.esiLastDate ? String(selectedCompany.financeDetails.esiLastDate).split('T')[0] : '-'}</TableCell>
                     </TableRow>
                     <TableRow>
@@ -3823,7 +3897,7 @@ const Employee = () => {
                       <TableCell>{selectedCompany.financeDetails?.isPensionOnHigherWages ? 'Yes' : 'No'}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>ESI Applicable</TableCell>
+                      <TableCell>ESIC Applicable</TableCell>
                       <TableCell>{selectedCompany.financeDetails?.isEsiApplicable ? 'Yes' : 'No'}</TableCell>
                     </TableRow>
                     {/* <TableRow>
@@ -4168,7 +4242,6 @@ const Employee = () => {
   }
 
   return (
-
     <Box p={3} sx={{ mt: -1, mr: -4, ml: -4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} mt={-3}>
         <Typography variant="h4" fontWeight="bold">{editId ? "Update Employee" : "Add Employee"}</Typography>
