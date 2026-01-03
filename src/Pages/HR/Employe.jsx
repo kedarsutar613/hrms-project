@@ -712,9 +712,9 @@ const Employee = () => {
 
     // 👤 Core Employee Info
     const core = {
-      name: employData.firstName,
-      name: employData.middleName,
-      name: employData.lastName,
+      firstName: employData.firstName,
+      middleName: employData.middleName,
+      lastName: employData.lastName,
       code: employData.code,
       email: employData.email,
       phone: employData.phone,
@@ -1097,7 +1097,7 @@ const Employee = () => {
         toast.error("Please select a Salary Template in Finance section");
         return;
       }
-
+      console.log({core});
       if (editId) {
         await employeService.updateEmploye(editId, formData);
         toast.success("Employee updated successfully!");
@@ -1750,7 +1750,7 @@ const Employee = () => {
             />
           </FormField>
 
-          <FormField label="Building/Premise" xs={12} sm={6} md={3}>
+          <FormField label="Area" xs={12} sm={6} md={3}>
             <TextField
               name="building"
               value={employData.building || ""}
@@ -4209,38 +4209,39 @@ const Employee = () => {
           {activeStep === 5 && renderStep6()}
 
           <Box
-  sx={{
-    display: "flex",
-    justifyContent: "space-between",
-    gap: { xs: 1, sm: 2 },
-    mt: 4,
-    flexDirection: { xs: "column", sm: "row" },
-  }}
->
-  <Button
-    disabled={activeStep === 0}
-    variant="outlined"
-    sx={{
-      width: { xs: "100%", sm: "auto" },
-      minWidth: "120px",
-      height: "40px",
-    }}
-  >
-    Back
-  </Button>
-  <Button
-    variant="contained"
-    color="primary"
-    type="submit"
-    sx={{
-      width: { xs: "100%", sm: "auto" },
-      minWidth: "120px",
-      height: "40px",
-    }}
-  >
-    {activeStep === steps.length - 1 ? (editId ? "Update" : "Submit") : "Next"}
-  </Button>
-</Box>
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: { xs: 1, sm: 2 },
+              mt: 4,
+              flexDirection: { xs: "column", sm: "row" },
+            }}
+          >
+            <Button
+              disabled={activeStep === 0}
+              variant="outlined"
+              onClick={handleBack}
+              sx={{
+                width: { xs: "100%", sm: "auto" },
+                minWidth: "120px",
+                height: "40px",
+              }}
+            >
+              Back
+            </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              type="submit"
+              sx={{
+                width: { xs: "100%", sm: "auto" },
+                minWidth: "120px",
+                height: "40px",
+              }}
+            >
+              {activeStep === steps.length - 1 ? (editId ? "Update" : "Submit") : "Next"}
+            </Button>
+          </Box>
         </form>
       </Paper>
     </Box>
