@@ -78,7 +78,8 @@ export const AddressAutocompleteField = ({
         InputProps={{
           endAdornment: loading ? (
             <CircularProgress size={20} sx={{ mr: 1 }} />
-          ) : null,
+          ) : <LocationOnIcon size={15} sx={{ color: '#0a3672', mr: 1 }} />,
+
         }}
         {...textFieldProps}
       />
