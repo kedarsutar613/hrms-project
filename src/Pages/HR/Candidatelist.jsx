@@ -24,6 +24,7 @@ function Candidatelist() {
   const fetchJobs = async () => {
     try {
       const response = await recruitmentService.getcndidate();
+      console.log("Jobs Response:", response);
       const data = response?.data || [];
       setJobs(data);
     } catch (error) {
@@ -39,6 +40,7 @@ function Candidatelist() {
       setLoading(true);
 
       const response = await recruitmentService.getCandidates(jobId);
+      console.log("Candidates Response:", response);
       const data = response?.data || [];
 
       const formatted = data
@@ -90,16 +92,28 @@ function Candidatelist() {
     { field: "phone", headerName: "Phone", width: 150 },
     { field: "status", headerName: "Status", width: 150 },
 
-    {
-      field: "resumeLink",
-      headerName: "Resume",
-      width: 120,
-      renderCell: (params) => (
-        <a href={params.value} target="_blank" rel="noreferrer">
-          View
-        </a>
-      ),
-    },
+ {
+  field: "resumeLink",
+  headerName: "Resume",
+  width: 120,
+  renderCell: (params) => {
+    if (!params.value) return "-";
+
+    const BASE_URL = "https://backend.revo.co.in"; // 🔴 change if needed
+
+    // remove "public/" from path
+    const filePath = params.value.replace("public/", "");
+
+    const fileUrl = `${BASE_URL}/${filePath}`;
+
+    return (
+      <a href={fileUrl} target="_blank" rel="noreferrer">
+        View
+      </a>
+    );
+  },
+},
+
 
     {
       field: "action",

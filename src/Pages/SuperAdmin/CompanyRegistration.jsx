@@ -278,96 +278,140 @@ const CompanyManagement = () => {
       toast.error(err.response?.data?.message || "Failed to save company");
     }
   };
-  const handleEdit = (company) => {
-    const formatDate = (d) => (d ? String(d).split("T")[0] : "");
+const handleEdit = (company) => {
+  const formatDate = (d) => (d ? d.split("T")[0] : "");
 
-    console.log("Company Edit Data →", company);
+  console.log("Company Edit Data →", company);
 
-    setCompanyData({
-      // Basic company profile
-      code: company.code || "",
-      cin: company.cin || "",
-      name: company.name || "",
-      flat: company.flat || "",
-      premiseOrBuilding: company.premiseOrBuilding || "",
-      roadStreetLane: company.roadStreetLane || "",
-      areaLocation: company.areaLocation || "",
-      townCityDistrict: company.townCityDistrict || "",
-      pincode: company.pincode || "",
-      state: company.state || "",
-      typeOfCompany: company.typeOfCompany || "",
-      branchOrDivision: company.branchOrDivision || "",
-      principleEmployerNam: company.principleEmployerName || "",
+  setCompanyData({
+    // ===== BASIC COMPANY =====
+    code: company.code ?? "",
+    cin: company.cin ?? "",
+    name: company.name ?? "",
+    flat: company.flat ?? "",
+    premiseOrBuilding: company.premiseOrBuilding ?? "",
+    roadStreetLane: company.roadStreetLane ?? "",
+    areaLocation: company.areaLocation ?? "",
+    townCityDistrict: company.townCityDistrict ?? "",
+    pincode: company.pincode ?? "",
+    state: company.state ?? "",
+    typeOfCompany: company.typeOfCompany ?? "",
+    branchOrDivision: company.branchOrDivision ?? "",
+
+    phone: company.phone ?? "",
+    email: company.email ?? "",
+    website: company.website ?? "",
+
+    // ===== TAX DETAILS =====
+    pan: company.pan ?? "",
+    tan: company.tan ?? "",
+    tdsCircle: company.tdsCircle ?? "",
+    tanRegNo: company.tanRegNo ?? "",
+    typeOfDeductor: company.typeOfDeductor ?? "",
+    gstin: company.gstin ?? "",
+    ainOfPAO_TO_CDDO: company.ainOfPAO_TO_CDDO ?? "",
+
+    // ===== PF / ESIC / PT =====
+    pfNumber: company.pfNumber ?? "",
+    pfCoverageDate: formatDate(company.pfCoverageDate),
+    esicNumber: company.esicNumber ?? "",
+    esicCoverageDate: formatDate(company.esicCoverageDate),
+    ptRegCertificateNumber: company.ptRegCertificateNumber ?? "",
+    ptEnrCertificateNumber: company.ptEnrCertificateNumber ?? "",
+    lwfRegNumber: company.lwfRegNumber ?? "",
+    labourIdentificationNo: company.labourIdentificationNo ?? "",
+
+    // ===== RESPONSIBLE PERSON =====
+    responsiblePerson: company.responsiblePerson ?? "",
+    authorizedPersonName: company.authorizedPersonName ?? "",
+    designation: company.designation ?? "",
+    sex: company.sex ?? "",
+    dateOfBirth: formatDate(company.dateOfBirth),
+
+    authPersonFlat: company.authPersonFlat ?? "",
+    authPersonPremiseOrBuilding: company.authPersonPremiseOrBuilding ?? "",
+    authPersonRoadStreetLane: company.authPersonRoadStreetLane ?? "",
+    authPersonAreaLocation: company.authPersonAreaLocation ?? "",
+    authPersonTownCityDistrict: company.authPersonTownCityDistrict ?? "",
+    authPersonPincode: company.authPersonPincode ?? "",
+    authPersonState: company.authPersonState ?? "",
+    authPersonEmail: company.authPersonEmail ?? "",
+    authPersonPAN: company.authPersonPAN ?? "",
 
 
-      phone: company.phone || "",
-      email: company.email || "",
-      website: company.website || "",
+    // ===== PF / ESTABLISHMENT DETAILS =====
+establishmentCode: company.establishmentCode ?? "",
+regionCode: company.regionCode ?? "",
+officeCode: company.officeCode ?? "",
+extensionCode: company.extensionCode ?? "",
+estId: company.estId ?? "",
 
-      // PAN / TAN / Tax
-      pan: company.pan || "",
-      tan: company.tan || "",
-      tdsCircle: company.tdsCircle || "",
-      tanRegNo: company.tanRegNo || "",
-      typeOfDeductor: company.typeOfDeductor || "",
-      gstin: company.gstin || "",
-      ainOfPAO_TO_CDDO: company.ainOfPAO_TO_CDDO || "",
+fromYear: company.fromYear ?? "",
+toYear: company.toYear ?? "",
 
-      // PF / ESIC / PT
-      pfNumber: company.pfNumber || "",
-      pfCoverageDate: formatDate(company.pfCoverageDate),
-      esicNumber: company.esicNumber || "",
-      esicCoverageDate: formatDate(company.esicCoverageDate),
-      ptRegCertificateNumber: company.ptRegCertificateNumber || "",
-      ptEnrCertificateNumber: company.ptEnrCertificateNumber || "",
-      lwfRegNumber: company.lwfRegNumber || "",
-      labourIdentificationNo: company.labourIdentificationNo || "",
+// ===== PF / CONTRIBUTION =====
+pfContribution: company.pfContribution ?? "",
+emprPercentage: company.emprPercentage ?? "",
+emplPercentage: company.emplPercentage ?? "",
 
-      // Person responsible
-      responsiblePerson: company.responsiblePerson || "",
-      authorizedPersonName: company.authorizedPersonName || "",
-      designation: company.designation || "",
-      sex: company.sex || "",
-      dateOfBirth: formatDate(company.dateOfBirth),
+// ===== ACCOUNTS =====
+account2: company.account2 ?? "",
+account21: company.account21 ?? "",
+account22: company.account22 ?? "",
+
+// ===== SALARY / LIMITS =====
+salaryLimit: company.salaryLimit ?? "",
+pfSalaryLimit: company.pfSalaryLimit ?? "",
+pensionSalaryLimit: company.pensionSalaryLimit ?? "",
+retirementAge: company.retirementAge ?? "",
+
+// ===== REGISTRATION =====
+registrationYear: company.registrationYear ?? "",
+registrationNo: company.registrationNo ?? "",
+
+// ===== BANK / CONTACT =====
+countryCodePhoneNo: company.countryCodePhoneNo ?? "",
+bankName: company.bankName ?? "",
+accountNumber: company.accountNumber ?? "",
+
+// ===== PHONE SPLIT =====
+countryCode: company.countryCodePhoneNo?.slice(0, 2) || "",
+phone: company.countryCodePhoneNo?.slice(2) || "",
+
+authPersonCountryCode: company.authPersonCountryCodePhone?.slice(0, 2) || "",
+authPersonPhone: company.authPersonCountryCodePhone?.slice(2) || "",
 
 
-      authPersonFlat: company.authPersonFlat || "",
-      authPersonPremiseOrBuilding: company.authPersonPremiseOrBuilding || "",
-      authPersonRoadStreetLane: company.authPersonRoadStreetLane || "",
-      authPersonAreaLocation: company.authPersonAreaLocation || "",
-      authPersonTownCityDistrict: company.authPersonTownCityDistrict || "",
-      authPersonPincode: company.authPersonPincode || "",
-      authPersonState: company.authPersonState || "",
-      // ❌ REMOVED authPersonCountryCodePhone
-      authPersonEmail: company.authPersonEmail || "",
-      authPersonPAN: company.authPersonPAN || "",
+// ===== AIN of PAO / TO / CDDO =====
+ainOfPAO_TO_CDDO: company.ainOfPAO_TO_CDDO ?? "",
 
-      // Employer Relationship
-      branchOrDivision: company.branchOrDivision || "",
-      principleEmployerName: company.principleEmployerName || "",
-      principleEmployerAddress: company.principleEmployerAddress || "",
 
-      // Plan info
-      plan: company.plan?._id || company.plan || "",
+    // ===== EMPLOYER =====
+    principleEmployerName: company.principleEmployerName ?? "",
+    principleEmployerAddress: company.principleEmployerAddress ?? "",
 
-      // Logo/File
-      logo: company.logo || null,
+    // ===== PLAN =====
+    plan: company.plan?._id ?? "",
 
-      // Leave setup
-      leaveSetupType: company.leaveSetupType || "",
-    });
+    // ===== FILE =====
+    logo: company.logo ?? null,
 
-    // Edit Mode
-    setEditId(company._id);
+    // ===== SETTINGS =====
+    leaveSetupType: company.leaveSetupType ?? "",
+  });
 
-    // Move user to correct step in form
-    let stepToOpen = 0;
-    if (company.gstin || company.tdsCircle) stepToOpen = 2;
-    else if (company.authorizedPersonName || company.designation) stepToOpen = 1;
-    setActiveStep(stepToOpen);
+  // Enable edit mode
+  setEditId(company._id);
 
-    setView("form");
-  };
+  // Open correct step
+  let stepToOpen = 0;
+  if (company.gstin || company.tdsCircle) stepToOpen = 2;
+  else if (company.authorizedPersonName) stepToOpen = 1;
+
+  setActiveStep(stepToOpen);
+  setView("form");
+};
+
   const IMAGE_BASE_URL = "https://backend.revo.co.in/";
 
 
@@ -1488,9 +1532,9 @@ const CompanyManagement = () => {
       <Grid item>
         <label htmlFor="ain" style={{ marginBottom: '8px', display: 'block', marginTop: '-14px' }}>AIN of PAO/TO/CDDO</label>
         <TextField
-          id="ain"
-          name="ain"
-          value={companyData.ain}
+          id="ainOfPAO_TO_CDDO"
+            name="ainOfPAO_TO_CDDO"
+          value={companyData.ainOfPAO_TO_CDDO || ""}
           variant="outlined"
           onChange={handleChange}
           sx={{ width: '190px', '& .MuiInputBase-root': { height: '40px' }, '& .MuiOutlinedInput-input': { padding: '8px' } }}

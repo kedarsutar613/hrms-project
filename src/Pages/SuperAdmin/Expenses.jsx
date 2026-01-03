@@ -24,6 +24,7 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import { ExpensesService } from "../../API/SuperAdmin/Expenses.services";
 import { FirmMasterService } from "../../API/SuperAdmin/Firm.Service";
 import { DataGrid } from "@mui/x-data-grid";
+import { ToastContainer, toast} from "react-toastify";
 const expensesService = new ExpensesService();
 const firmService = new FirmMasterService();
 
@@ -92,7 +93,7 @@ const [view, setView] = useState("form");
       );
     }
   };
-  console.log("dd", expenses);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -134,11 +135,13 @@ const [view, setView] = useState("form");
         await expensesService.updateexpenses(editId, fd, {
           headers: { "Content-Type": "multipart/form-data" },
         });
+        toast.success("Expense updated successfully!");
         setEditId(null);
       } else {
         await expensesService.addexpenses(fd, {
           headers: { "Content-Type": "multipart/form-data" },
         });
+        toast.success("Expense added successfully!");
       }
 
       // Reset form
@@ -175,10 +178,11 @@ const [view, setView] = useState("form");
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this expense?")) {
+   {
       try {
         await expensesService.deleteexpenses(id);
         fetchExpenses();
+        toast.success("Expense deleted successfully!");
       } catch (err) {
         console.error(
           "Error deleting expense:",
@@ -583,7 +587,7 @@ const expenseColumns = [
       </Paper>
 )}
 
-
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
     </Box>
 
   );
