@@ -35,6 +35,7 @@ import { PlanService } from "../../API/SuperAdmin/PlanSubcription.Service";
 import { CompanyService } from "../../API/SuperAdmin/Company.service";
 
 import { SalaryTemplateService } from "../../API/HR Services/SalaryTemplate.Service";
+import { AddressAutocompleteField } from '../../Components/Common/AddressAutocompleteField';
 
 import { EmployeService } from "../../API/HR Services/Employee.service"
 
@@ -1609,13 +1610,26 @@ const Employee = () => {
         </FormField>
 
         <FormField label="Area/Locality" xs={12} sm={6} md={3}>
-          <TextField
-            name="permAreaLocation"
+          <AddressAutocompleteField
+            label=""
             value={employData.permAreaLocation}
-            onChange={handleChange}
-            variant="outlined"
-            size="small"
-            fullWidth
+            onChange={(value) =>
+              setEmployData((prev) => ({ ...prev, permAreaLocation: value }))
+            }
+            onAddressSelect={(addressDetails) => {
+              console.log({addressDetails})
+              setEmployData((prev) => ({
+                ...prev,
+                permPremiseOrBuilding: addressDetails.building || prev.permPremiseOrBuilding,
+                permAreaLocation: addressDetails.area || "",
+                permTownCityDistrict: addressDetails.city || "",
+                permPincode: addressDetails.pincode || "",
+                permState: addressDetails.state || "",
+                townCityDistrict: addressDetails.district || "",
+              }));
+            }}
+            provider="nominatim"
+            country="in"
           />
         </FormField>
 
@@ -1644,38 +1658,23 @@ const Employee = () => {
         <FormField label="State" xs={12} sm={6} md={4}>
           <TextField
             name="permState"
-            select
-            value={employData.permState || ""}
-            onChange={(e) => {
-              handleChange(e);
-              fetchDistricts(e.target.value);
-            }}
+            value={employData.permState}
+            onChange={handleChange}
             variant="outlined"
             size="small"
             fullWidth
-          >
-            {states.map(s => (
-              <MenuItem key={s.stateCode} value={s.stateCode}>
-                {s.stateName}
-              </MenuItem>
-            ))}
-          </TextField>
+          />
         </FormField>
 
         <FormField label="District" xs={12} sm={6} md={4}>
           <TextField
             name="townCityDistrict"
-            select
-            value={employData.townCityDistrict || ""}
+            value={employData.townCityDistrict}
             onChange={handleChange}
             variant="outlined"
             size="small"
             fullWidth
-          >
-            {districts.map((d, i) => (
-              <MenuItem key={i} value={d}>{d}</MenuItem>
-            ))}
-          </TextField>
+          />
         </FormField>
       </Grid>
 
@@ -1744,17 +1743,25 @@ const Employee = () => {
             </FormField>
 
             <FormField label="Area" xs={12} sm={6} md={3}>
-              <TextField
-                name="area"
-                value={employData.area || ""}
-                onChange={handleChange}
-                variant="outlined"
-                size="small"
-                fullWidth
-                sx={{
-                  "& .MuiOutlinedInput-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px 12px" },
+              <AddressAutocompleteField
+                label=""
+                value={employData.area}
+                onChange={(value) =>
+                  setEmployData((prev) => ({ ...prev, area: value }))
+                }
+                onAddressSelect={(addressDetails) => {
+                  console.log({addressDetails})
+                  setEmployData((prev) => ({
+                    ...prev,
+                    permAreaLocation: addressDetails.area || "",
+                    city: addressDetails.city || "",
+                    pin: addressDetails.pincode || "",
+                    state: addressDetails.state || "",
+                    townCityDistrict: addressDetails.district || "",
+                  }));
                 }}
+                provider="nominatim"
+                country="in"
               />
             </FormField>
 
@@ -1791,40 +1798,21 @@ const Employee = () => {
             <FormField label="State" xs={12} sm={6} md={4}>
               <TextField
                 name="state"
-                select
                 value={employData.state || ""}
-                onChange={(e) => {
-                  const selectedStateCode = e.target.value;
-                  setEmployData((prev) => ({
-                    ...prev,
-                    state: selectedStateCode,
-                    townCityDistrict: "",
-                  }));
-                  fetchDistricts(selectedStateCode);
-                }}
+                onChange={handleChange}
                 variant="outlined"
                 size="small"
                 fullWidth
                 sx={{
                   "& .MuiOutlinedInput-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px 12px" },
                 }}
-              >
-                {states.length > 0 ? (
-                  states.map((s) => (
-                    <MenuItem key={s.stateCode} value={s.stateCode}>
-                      {s.stateName}
-                    </MenuItem>
-                  ))
-                ) : (
-                  <MenuItem disabled>No states found</MenuItem>
-                )}
-              </TextField>
+              />
             </FormField>
 
             <FormField label="District" xs={12} sm={6} md={4}>
               <TextField
                 name="townCityDistrict"
-                select
                 value={employData.townCityDistrict || ""}
                 onChange={handleChange}
                 variant="outlined"
@@ -1832,18 +1820,9 @@ const Employee = () => {
                 fullWidth
                 sx={{
                   "& .MuiOutlinedInput-root": { height: "40px" },
+                  "& .MuiOutlinedInput-input": { padding: "8px 12px" },
                 }}
-              >
-                {districts.length > 0 ? (
-                  districts.map((district, index) => (
-                    <MenuItem key={index} value={district}>
-                      {district}
-                    </MenuItem>
-                  ))
-                ) : (
-                  <MenuItem disabled>Select a state first</MenuItem>
-                )}
-              </TextField>
+              />
             </FormField>
           </>
         )}
