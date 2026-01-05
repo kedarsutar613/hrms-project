@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   Table,
   TableBody,
@@ -12,10 +12,10 @@ import {
   Grid,
   TextField,
   MenuItem,
-} from "@mui/material";
-import { ClaimsService } from "../../API/HR Services/Finance.service";
-import { toast } from "react-toastify";
-import { DataGrid } from "@mui/x-data-grid";
+} from '@mui/material';
+import { ClaimsService } from '../../API/HR Services/Finance.service';
+import { toast } from 'react-toastify';
+import { DataGrid } from '@mui/x-data-grid';
 
 const claimsService = new ClaimsService();
 
@@ -23,25 +23,25 @@ function ClaimRequest() {
   const [claims, setClaims] = useState([]);
   const [filteredClaims, setFilteredClaims] = useState([]);
   const [filters, setFilters] = useState({
-    fromDate: "",
-    toDate: "",
-    status: "",
-    category: "",
-    employeeName: "",
+    fromDate: '',
+    toDate: '',
+    status: '',
+    category: '',
+    employeeName: '',
   });
 
   // ✅ Fetch all claims
   const fetchClaims = async () => {
     try {
       const response = await claimsService.getClaims();
-      console.log("Fetched claims:", response);
+      console.log('Fetched claims:', response);
       const data = response?.data || response;
       const claimArray = Array.isArray(data) ? data : [data];
       setClaims(claimArray);
       setFilteredClaims(claimArray);
     } catch (err) {
-      console.error("Error fetching claims:", err);
-      toast.error("Failed to fetch claims!");
+      console.error('Error fetching claims:', err);
+      toast.error('Failed to fetch claims!');
     }
   };
 
@@ -53,8 +53,8 @@ function ClaimRequest() {
       toast.success(`Claim ${newStatus} successfully!`);
       fetchClaims();
     } catch (err) {
-      console.error("Error updating claim status:", err);
-      toast.error("Failed to update status!");
+      console.error('Error updating claim status:', err);
+      toast.error('Failed to update status!');
     }
   };
 
@@ -64,9 +64,7 @@ function ClaimRequest() {
 
     // Filter by status
     if (filters.status) {
-      filtered = filtered.filter(
-        (claim) => claim.status === filters.status
-      );
+      filtered = filtered.filter((claim) => claim.status === filters.status);
     }
 
     // Filter by category
@@ -89,15 +87,13 @@ function ClaimRequest() {
     // Filter by date range
     if (filters.fromDate) {
       filtered = filtered.filter(
-        (claim) =>
-          new Date(claim.claimDate) >= new Date(filters.fromDate)
+        (claim) => new Date(claim.claimDate) >= new Date(filters.fromDate)
       );
     }
 
     if (filters.toDate) {
       filtered = filtered.filter(
-        (claim) =>
-          new Date(claim.claimDate) <= new Date(filters.toDate)
+        (claim) => new Date(claim.claimDate) <= new Date(filters.toDate)
       );
     }
 
@@ -117,8 +113,9 @@ function ClaimRequest() {
     applyFilters();
   }, [filters, claims]);
 
-  
-  const uniqueCategories = [...new Set(claims.map((c) => c.category).filter(Boolean))];
+  const uniqueCategories = [
+    ...new Set(claims.map((c) => c.category).filter(Boolean)),
+  ];
 
   return (
     <Paper sx={{ padding: 3, marginTop: -1 }}>
@@ -170,28 +167,26 @@ function ClaimRequest() {
           </TextField>
         </Grid>
 
-       <Grid item xs={12} sm={3}>
-  <TextField
-    select
-    
-    name="category"
-    value={filters.category}
-    onChange={handleFilterChange}
-    fullWidth
-    SelectProps={{ displayEmpty: true }}
-  >
-    <MenuItem value="">
-      <em>Select Category</em>
-    </MenuItem>
-    <MenuItem value="Travel">Travel</MenuItem>
-    <MenuItem value="Food">Food</MenuItem>
-    <MenuItem value="Medical">Medical</MenuItem>
-    <MenuItem value="Accommodation">Accommodation</MenuItem>
-    <MenuItem value="Office Supplies">Office Supplies</MenuItem>
-    <MenuItem value="Other">Other</MenuItem>
-  </TextField>
-</Grid>
-
+        <Grid item xs={12} sm={3}>
+          <TextField
+            select
+            name="category"
+            value={filters.category}
+            onChange={handleFilterChange}
+            fullWidth
+            SelectProps={{ displayEmpty: true }}
+          >
+            <MenuItem value="">
+              <em>Select Category</em>
+            </MenuItem>
+            <MenuItem value="Travel">Travel</MenuItem>
+            <MenuItem value="Food">Food</MenuItem>
+            <MenuItem value="Medical">Medical</MenuItem>
+            <MenuItem value="Accommodation">Accommodation</MenuItem>
+            <MenuItem value="Office Supplies">Office Supplies</MenuItem>
+            <MenuItem value="Other">Other</MenuItem>
+          </TextField>
+        </Grid>
 
         <Grid item xs={12} sm={3}>
           <TextField
@@ -209,16 +204,15 @@ function ClaimRequest() {
         <Table>
           <TableHead>
             <TableRow>
-             
-              <TableCell sx={{ fontWeight: "bold" }}>Claim Date</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Employee Name</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Email</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Category</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Amount (₹)</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Description</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Proof</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Status</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Actions</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Claim Date</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Employee Name</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Email</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Category</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Amount (₹)</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Description</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Proof</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Status</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Actions</TableCell>
             </TableRow>
           </TableHead>
 
@@ -226,55 +220,54 @@ function ClaimRequest() {
             {filteredClaims.length > 0 ? (
               filteredClaims.map((claim) => (
                 <TableRow key={claim._id}>
-              
                   <TableCell>
-                    {new Date(claim.claimDate).toLocaleDateString("en-GB", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
+                    {new Date(claim.claimDate).toLocaleDateString('en-GB', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
                     })}
                   </TableCell>
-                  <TableCell>{claim.employeeId?.name || "-"}</TableCell>
-                  <TableCell>{claim.employeeId?.email || "-"}</TableCell>
-                  <TableCell>{claim.category || "-"}</TableCell>
-                  <TableCell>{claim.amount || "-"}</TableCell>
-                  <TableCell>{claim.description || "-"}</TableCell>
-          <TableCell>
-  {claim.proof ? (
-    <a
-      href={`https://backend.revo.co.in/${claim.proof.replace("public/", "")}`}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      View Proof
-    </a>
-  ) : (
-    "-"
-  )}
-</TableCell>
+                  <TableCell>{claim.employeeId?.name || '-'}</TableCell>
+                  <TableCell>{claim.employeeId?.email || '-'}</TableCell>
+                  <TableCell>{claim.category || '-'}</TableCell>
+                  <TableCell>{claim.amount || '-'}</TableCell>
+                  <TableCell>{claim.description || '-'}</TableCell>
+                  <TableCell>
+                    {claim.proof ? (
+                      <a
+                        href={`https://backend.revo.co.in/${claim.proof.replace('public/', '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        View Proof
+                      </a>
+                    ) : (
+                      '-'
+                    )}
+                  </TableCell>
 
                   <TableCell
                     sx={{
                       color:
-                        claim.status === "Approved"
-                          ? "green"
-                          : claim.status === "Rejected"
-                          ? "red"
-                          : "orange",
+                        claim.status === 'Approved'
+                          ? 'green'
+                          : claim.status === 'Rejected'
+                            ? 'red'
+                            : 'orange',
                       fontWeight: 600,
                     }}
                   >
-                    {claim.status || "-"}
+                    {claim.status || '-'}
                   </TableCell>
                   <TableCell>
-                    {claim.status === "Pending" ? (
+                    {claim.status === 'Pending' ? (
                       <>
                         <Button
                           variant="contained"
                           color="success"
                           size="small"
                           onClick={() =>
-                            handleStatusUpdate(claim._id, "Approved")
+                            handleStatusUpdate(claim._id, 'Approved')
                           }
                           sx={{ mr: 1 }}
                         >
@@ -285,14 +278,14 @@ function ClaimRequest() {
                           color="error"
                           size="small"
                           onClick={() =>
-                            handleStatusUpdate(claim._id, "Rejected")
+                            handleStatusUpdate(claim._id, 'Rejected')
                           }
                         >
                           Reject
                         </Button>
                       </>
                     ) : (
-                      "-"
+                      '-'
                     )}
                   </TableCell>
                 </TableRow>

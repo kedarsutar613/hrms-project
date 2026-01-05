@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   TextField,
@@ -13,15 +13,15 @@ import {
   TableRow,
   Paper,
   IconButton,
-} from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
-import { RoleService } from "../../API/SuperAdmin/Role.Service";
+} from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { RoleService } from '../../API/SuperAdmin/Role.Service';
 
 const roleService = new RoleService();
 
 const Role = () => {
-  const [roleData, setRoleData] = useState({ roleName: "" });
+  const [roleData, setRoleData] = useState({ roleName: '' });
   const [roles, setRoles] = useState([]);
   const [editId, setEditId] = useState(null);
 
@@ -36,7 +36,7 @@ const Role = () => {
       const data = response?.data || response;
       setRoles(Array.isArray(data) ? data : [data]);
     } catch (err) {
-      console.error("Error fetching roles:", err.response?.data || err.message);
+      console.error('Error fetching roles:', err.response?.data || err.message);
     }
   };
 
@@ -54,10 +54,10 @@ const Role = () => {
         await roleService.addRole(roleData);
       }
 
-      setRoleData({ roleName: "" });
+      setRoleData({ roleName: '' });
       fetchRoles();
     } catch (err) {
-      console.error("Error saving role:", err.response?.data || err.message);
+      console.error('Error saving role:', err.response?.data || err.message);
     }
   };
 
@@ -67,12 +67,15 @@ const Role = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this role?")) {
+    if (window.confirm('Are you sure you want to delete this role?')) {
       try {
         await roleService.deleteRole(id);
         fetchRoles();
       } catch (err) {
-        console.error("Error deleting role:", err.response?.data || err.message);
+        console.error(
+          'Error deleting role:',
+          err.response?.data || err.message
+        );
       }
     }
   };
@@ -80,7 +83,7 @@ const Role = () => {
   return (
     <Box p={3}>
       <Typography variant="h5" mb={2}>
-        {editId ? "Update Role" : "Add Role"}
+        {editId ? 'Update Role' : 'Add Role'}
       </Typography>
 
       {/* Form */}
@@ -99,12 +102,12 @@ const Role = () => {
         </Grid>
 
         <Button type="submit" variant="contained" color="primary">
-          {editId ? "Update Role" : "Add Role"}
+          {editId ? 'Update Role' : 'Add Role'}
         </Button>
       </form>
 
       {/* Table */}
-      <Box mt={4} sx={{ overflowX: "auto" }}>
+      <Box mt={4} sx={{ overflowX: 'auto' }}>
         <TableContainer component={Paper}>
           <Table sx={{ minWidth: 600 }}>
             <TableHead>
@@ -118,10 +121,16 @@ const Role = () => {
                 <TableRow key={role._id}>
                   <TableCell>{role.roleName}</TableCell>
                   <TableCell>
-                    <IconButton color="primary" onClick={() => handleEdit(role)}>
+                    <IconButton
+                      color="primary"
+                      onClick={() => handleEdit(role)}
+                    >
                       <EditIcon />
                     </IconButton>
-                    <IconButton color="error" onClick={() => handleDelete(role._id)}>
+                    <IconButton
+                      color="error"
+                      onClick={() => handleDelete(role._id)}
+                    >
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>

@@ -1,26 +1,26 @@
-import { BaseService } from "../base.service";
+import { BaseService } from '../base.service';
 
 export class DesignationService extends BaseService {
   constructor() {
     super();
-     const token = localStorage.getItem("token")?.replace(/"/g, "");;
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
 
-  this.headers = {
-  Authorization: `Bearer ${token}`,
-};
+    this.headers = {
+      Authorization: `Bearer ${token}`,
+    };
 
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   // Add new plan
   addDesignation = async (planData) => {
     return this.callApi(
       `${this.resourceUrl}/designations`,
-      "POST",
-     this.headers,
+      'POST',
+      this.headers,
       planData
     );
   };
@@ -29,24 +29,23 @@ export class DesignationService extends BaseService {
   getDesignations = async () => {
     return this.callApi(
       `${this.resourceUrl}/designations`,
-      "GET",
+      'GET',
       this.headers
     );
   };
 
-getDesignationsByDepartment = async (departmentId) => {
-  return this.callApi(
-    `${this.resourceUrl}/designations/department/${departmentId}`,
-    "GET",
-    this.headers
-  );
-};
-
-
-   getDesignationsByDepartment = async (departmentId) => {
+  getDesignationsByDepartment = async (departmentId) => {
     return this.callApi(
       `${this.resourceUrl}/designations/department/${departmentId}`,
-      "GET",
+      'GET',
+      this.headers
+    );
+  };
+
+  getDesignationsByDepartment = async (departmentId) => {
+    return this.callApi(
+      `${this.resourceUrl}/designations/department/${departmentId}`,
+      'GET',
       this.headers
     );
   };
@@ -55,8 +54,8 @@ getDesignationsByDepartment = async (departmentId) => {
   updateDesignations = async (id, planData) => {
     return this.callApi(
       `${this.resourceUrl}/designations/${id}`,
-      "PUT", 
-        this.headers,
+      'PUT',
+      this.headers,
       planData
     );
   };
@@ -64,8 +63,8 @@ getDesignationsByDepartment = async (departmentId) => {
   deleteDesignations = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/designations/${id}`, // 👈 check this route
-      "DELETE",
-      this.headers,
-        );
+      'DELETE',
+      this.headers
+    );
   };
 }

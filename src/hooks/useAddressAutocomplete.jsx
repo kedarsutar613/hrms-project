@@ -30,7 +30,8 @@ export const useAddressAutocomplete = (provider = 'nominatim') => {
           .filter(Boolean)
           .join(', '),
         details: {
-          building: result.address?.house_number || result.address?.amenity || '',
+          building:
+            result.address?.house_number || result.address?.amenity || '',
           area: result.address?.suburb || result.address?.neighbourhood || '',
           city: result.address?.city || result.address?.town || '',
           district: result.address?.county || '',

@@ -1,10 +1,10 @@
-import { BaseService } from "../base.service";
+import { BaseService } from '../base.service';
 
 export class AdminDashboardService extends BaseService {
   constructor() {
     super();
 
-    const token = localStorage.getItem("token")?.replace(/"/g, "");
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
 
     this.headers = {
       Authorization: `Bearer ${token}`,
@@ -13,14 +13,14 @@ export class AdminDashboardService extends BaseService {
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   // 📄 Invoice Analytics
   getInvoiceAnalytics = async () => {
     return this.callApi(
       `${this.resourceUrl}/invoices/analytics`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -29,7 +29,7 @@ export class AdminDashboardService extends BaseService {
   getQuotationAnalytics = async () => {
     return this.callApi(
       `${this.resourceUrl}/quotations/analytics`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -38,7 +38,7 @@ export class AdminDashboardService extends BaseService {
   getFirmAnalytics = async () => {
     return this.callApi(
       `${this.resourceUrl}/firmMaster/analytics`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -47,7 +47,7 @@ export class AdminDashboardService extends BaseService {
   getPaymentAnalytics = async () => {
     return this.callApi(
       `${this.resourceUrl}/payments/analytics`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -56,7 +56,7 @@ export class AdminDashboardService extends BaseService {
   getPayrollAnalytics = async () => {
     return this.callApi(
       `${this.resourceUrl}/company-expenses/analytics`,
-      "GET",
+      'GET',
       this.headers
     );
   };

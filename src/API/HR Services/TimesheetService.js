@@ -1,24 +1,24 @@
-import { BaseService } from "../base.service";
+import { BaseService } from '../base.service';
 
 export class TimesheetService extends BaseService {
   constructor() {
     super();
-    const token = localStorage.getItem("token")?.replace(/"/g, "");
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
     this.headers = {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     };
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   // "Save" (Draft) APIs
   async createDraft(data) {
     return this.callApi(
       `${this.resourceUrl}/timesheet/draft`,
-      "POST",
+      'POST',
       this.headers,
       data
     );
@@ -27,14 +27,14 @@ export class TimesheetService extends BaseService {
   async getDrafts() {
     return this.callApi(
       `${this.resourceUrl}/timesheet/draft`,
-      "GET",
+      'GET',
       this.headers
     );
   }
-   async gettimesheetall() {
+  async gettimesheetall() {
     return this.callApi(
       `${this.resourceUrl}/timesheet/all-submitted`,
-      "GET",
+      'GET',
       this.headers
     );
   }
@@ -42,7 +42,7 @@ export class TimesheetService extends BaseService {
   async updateDraft(id, data) {
     return this.callApi(
       `${this.resourceUrl}/timesheet/draft/${id}`,
-      "PUT",
+      'PUT',
       this.headers,
       data
     );
@@ -51,7 +51,7 @@ export class TimesheetService extends BaseService {
   async deleteDraft(id) {
     return this.callApi(
       `${this.resourceUrl}/timesheet/draft/${id}`,
-      "DELETE",
+      'DELETE',
       this.headers,
       {}
     );
@@ -61,7 +61,7 @@ export class TimesheetService extends BaseService {
   async submitTasks(data) {
     return this.callApi(
       `${this.resourceUrl}/timesheet/submit`,
-      "POST",
+      'POST',
       this.headers,
       data
     );
@@ -70,8 +70,8 @@ export class TimesheetService extends BaseService {
   async getSubmittedTasks() {
     return this.callApi(
       `${this.resourceUrl}/timesheet/submitted`,
-      "GET",
+      'GET',
       this.headers
     );
   }
-} 
+}

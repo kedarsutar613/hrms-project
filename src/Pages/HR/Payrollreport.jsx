@@ -1,21 +1,15 @@
-import React, { useState, useEffect } from "react";
-import { PayrollService } from "../../API/HR Services/Payroll.Service";
-import {
-  Box,
-  Button,
-  MenuItem,
-  TextField,
-  Typography,
-} from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
-import DownloadIcon from "@mui/icons-material/Download";
+import React, { useState, useEffect } from 'react';
+import { PayrollService } from '../../API/HR Services/Payroll.Service';
+import { Box, Button, MenuItem, TextField, Typography } from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
+import DownloadIcon from '@mui/icons-material/Download';
 
 const payrollService = new PayrollService();
 
 function Payrollreport() {
   const [rows, setRows] = useState([]);
-  const [month, setMonth] = useState("");
-  const [year, setYear] = useState("");
+  const [month, setMonth] = useState('');
+  const [year, setYear] = useState('');
 
   useEffect(() => {
     const now = new Date();
@@ -23,17 +17,15 @@ function Payrollreport() {
     setYear(now.getFullYear());
   }, []);
 
-  
   const handleDownload = (fileUrl) => {
     if (!fileUrl) return;
 
-    
     window.location.href = fileUrl;
   };
 
   const fetchComponents = async () => {
     if (!month || !year) {
-      alert("Please select month and year");
+      alert('Please select month and year');
       return;
     }
 
@@ -44,31 +36,30 @@ function Payrollreport() {
       setRows([
         {
           id: 1,
-          success: data.success ? "Yes" : "No",
+          success: data.success ? 'Yes' : 'No',
           message: data.message,
           fileName: data.fileName,
           fileUrl: data.fileUrl,
         },
       ]);
     } catch (err) {
-      console.error("Error fetching payroll:", err);
+      console.error('Error fetching payroll:', err);
     }
   };
 
   const columns = [
-    { field: "success", headerName: "Success", width: 120 },
-    { field: "message", headerName: "Message", flex: 1 },
+    { field: 'success', headerName: 'Success', width: 120 },
+    { field: 'message', headerName: 'Message', flex: 1 },
 
-   
     {
-      field: "fileName",
-      headerName: "File Name",
+      field: 'fileName',
+      headerName: 'File Name',
       flex: 1,
       renderCell: (params) => (
         <span
           style={{
-            color: "#1976d2",
-            cursor: "pointer",
+            color: '#1976d2',
+            cursor: 'pointer',
             fontWeight: 500,
           }}
           onClick={() => handleDownload(params.row.fileUrl)}
@@ -78,10 +69,9 @@ function Payrollreport() {
       ),
     },
 
-   
     {
-      field: "download",
-      headerName: "Download",
+      field: 'download',
+      headerName: 'Download',
       width: 150,
       renderCell: (params) => (
         <Button
@@ -114,8 +104,8 @@ function Payrollreport() {
         >
           {[...Array(12)].map((_, i) => (
             <MenuItem key={i + 1} value={i + 1}>
-              {new Date(0, i).toLocaleString("default", {
-                month: "long",
+              {new Date(0, i).toLocaleString('default', {
+                month: 'long',
               })}
             </MenuItem>
           ))}

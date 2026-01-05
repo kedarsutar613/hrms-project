@@ -1,10 +1,10 @@
-import { BaseService } from "../base.service";
+import { BaseService } from '../base.service';
 
 export class AdvancesService extends BaseService {
   constructor() {
     super();
 
-    const token = localStorage.getItem("token")?.replace(/"/g, "");
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
 
     // ✅ Authorization header only (Content-Type handled in callApi)
     this.headers = {
@@ -15,44 +15,50 @@ export class AdvancesService extends BaseService {
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   // ✅ Get all advances
-     getAdvances = async () => {
-    return this.callApi(`${this.resourceUrl}/advances/my-requests`, "GET", this.headers);
-  };
-  
-     getAdvancesteam = async () => {
-    return this.callApi(`${this.resourceUrl}/advances/team-requests`, "GET", this.headers);
+  getAdvances = async () => {
+    return this.callApi(
+      `${this.resourceUrl}/advances/my-requests`,
+      'GET',
+      this.headers
+    );
   };
 
- 
+  getAdvancesteam = async () => {
+    return this.callApi(
+      `${this.resourceUrl}/advances/team-requests`,
+      'GET',
+      this.headers
+    );
+  };
+
   addAdvance = async (requestData) => {
     return this.callApi(
       `${this.resourceUrl}/advances`,
-      "POST",
+      'POST',
       this.headers,
       requestData
     );
   };
 
   // ✅ Update specific advance record by ID
-updateAdvanceStatus = async (id, updateData) => {
-  return this.callApi(
-    `${this.resourceUrl}/advances/${id}/status`,
-    "PATCH",
-    this.headers,
-    updateData
-  );
-};
-
+  updateAdvanceStatus = async (id, updateData) => {
+    return this.callApi(
+      `${this.resourceUrl}/advances/${id}/status`,
+      'PATCH',
+      this.headers,
+      updateData
+    );
+  };
 
   // ✅ Get a single advance record by ID
   getAdvanceById = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/advances/${id}`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -61,7 +67,7 @@ updateAdvanceStatus = async (id, updateData) => {
   deleteAdvance = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/advances/${id}`,
-      "DELETE",
+      'DELETE',
       this.headers
     );
   };

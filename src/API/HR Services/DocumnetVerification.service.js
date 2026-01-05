@@ -1,10 +1,10 @@
-import { BaseService } from "../base.service";
-import axios from "axios";
+import { BaseService } from '../base.service';
+import axios from 'axios';
 
 export class DocumentVerificationService extends BaseService {
   constructor() {
     super();
-    const token = localStorage.getItem("token")?.replace(/"/g, "");
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
 
     this.headers = {
       Authorization: `Bearer ${token}`,
@@ -12,7 +12,7 @@ export class DocumentVerificationService extends BaseService {
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   // Create document set (multipart/form-data)
@@ -20,7 +20,7 @@ export class DocumentVerificationService extends BaseService {
     return axios.post(`${this.resourceUrl}/documents`, formData, {
       headers: {
         ...this.headers,
-        "Content-Type": "multipart/form-data",
+        'Content-Type': 'multipart/form-data',
       },
     });
   };
@@ -29,7 +29,7 @@ export class DocumentVerificationService extends BaseService {
   getDocumentsByEmployeeId = async (employeeId) => {
     return this.callApi(
       `${this.resourceUrl}/documents/${employeeId}`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -39,19 +39,16 @@ export class DocumentVerificationService extends BaseService {
     return axios.put(`${this.resourceUrl}/documents/${employeeId}`, formData, {
       headers: {
         ...this.headers,
-        "Content-Type": "multipart/form-data",
+        'Content-Type': 'multipart/form-data',
       },
     });
   };
 
-deleteDocuments = async (employeeId, documentTypeId) => {
-  return this.callApi(
-    `${this.resourceUrl}/documents/${employeeId}/${documentTypeId}`,
-    "DELETE",
-    this.headers
-  );
-};
-
-
+  deleteDocuments = async (employeeId, documentTypeId) => {
+    return this.callApi(
+      `${this.resourceUrl}/documents/${employeeId}/${documentTypeId}`,
+      'DELETE',
+      this.headers
+    );
+  };
 }
-

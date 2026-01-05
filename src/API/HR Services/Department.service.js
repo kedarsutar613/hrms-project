@@ -1,38 +1,30 @@
-import { BaseService } from "../base.service";
+import { BaseService } from '../base.service';
 
 export class DepartmentService extends BaseService {
   constructor() {
     super();
-    const token = localStorage.getItem("token")?.replace(/"/g, "");;
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
 
-this.headers = {
-  Authorization: `Bearer ${token}`, // ✅ No Content-Type here
-};
+    this.headers = {
+      Authorization: `Bearer ${token}`, // ✅ No Content-Type here
+    };
 
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
-
-    
+      '';
   }
 
   // Get all departments
   getDepartments = async () => {
-    
-    return this.callApi(
-      `${this.resourceUrl}/departments`,
-      "GET",
- this.headers
- 
-    );
+    return this.callApi(`${this.resourceUrl}/departments`, 'GET', this.headers);
   };
 
   // Get department by id
   getDepartmentById = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/departments/${id}`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -41,7 +33,7 @@ this.headers = {
   addDepartment = async (departmentData) => {
     return this.callApi(
       `${this.resourceUrl}/departments`,
-      "POST",
+      'POST',
       this.headers,
       departmentData
     );
@@ -51,7 +43,7 @@ this.headers = {
   updateDepartment = async (id, departmentData) => {
     return this.callApi(
       `${this.resourceUrl}/departments/${id}`,
-      "PUT",
+      'PUT',
       this.headers,
       departmentData
     );
@@ -61,8 +53,8 @@ this.headers = {
   deleteDepartment = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/departments/${id}`,
-      "DELETE",
-     this.headers,
+      'DELETE',
+      this.headers,
       {}
     );
   };

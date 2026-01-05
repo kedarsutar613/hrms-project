@@ -1,71 +1,70 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
   Button,
   Paper,
   Grid,
-  TextField, MenuItem,
-} from "@mui/material";
-import { toast, ToastContainer } from "react-toastify";
-import { RecruitmentService } from "../../API/HR Services/Interview.service";
+  TextField,
+  MenuItem,
+} from '@mui/material';
+import { toast, ToastContainer } from 'react-toastify';
+import { RecruitmentService } from '../../API/HR Services/Interview.service';
 
 const recruitmentService = new RecruitmentService();
 
 function Application() {
   // ✅ FORM STATES
-  const [jobId, setJobId] = useState("");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-const [resumeFile, setResumeFile] = useState(null);
+  const [jobId, setJobId] = useState('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [resumeFile, setResumeFile] = useState(null);
 
   const [loading, setLoading] = useState(false);
 
   const [jobs, setJobs] = useState([]);
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  if (!jobId || !name || !email || !phone || !resumeFile) {
-    toast.error("Please fill all fields");
-    return;
-  }
+    if (!jobId || !name || !email || !phone || !resumeFile) {
+      toast.error('Please fill all fields');
+      return;
+    }
 
-  const formData = new FormData();
-  formData.append("jobId", jobId);
-  formData.append("name", name);
-  formData.append("email", email);
-  formData.append("phone", phone);
-  formData.append("resume", resumeFile);
+    const formData = new FormData();
+    formData.append('jobId', jobId);
+    formData.append('name', name);
+    formData.append('email', email);
+    formData.append('phone', phone);
+    formData.append('resume', resumeFile);
 
-  try {
-    await recruitmentService.applyJob(formData);
-    toast.success("Application submitted successfully!");
+    try {
+      await recruitmentService.applyJob(formData);
+      toast.success('Application submitted successfully!');
 
-    setJobId("");
-    setName("");
-    setEmail("");
-    setPhone("");
-    setResumeFile(null);
-  } catch (error) {
-    console.error("Submit Error:", error);
-    toast.error("Failed to submit application");
-  }
-};
-
-
+      setJobId('');
+      setName('');
+      setEmail('');
+      setPhone('');
+      setResumeFile(null);
+    } catch (error) {
+      console.error('Submit Error:', error);
+      toast.error('Failed to submit application');
+    }
+  };
 
   const fetchJobs = async () => {
     try {
       setLoading(true);
 
       const response = await recruitmentService.getcndidate();
-      console.log("📌 Jobs API Response:", response);
+      console.log('📌 Jobs API Response:', response);
 
       setJobs(response?.data || []); // contains roleName, jobId, etc.
     } catch (error) {
-      console.error("❌ Failed to load jobs:", error);
+      console.error('❌ Failed to load jobs:', error);
     } finally {
       setLoading(false);
     }
@@ -75,10 +74,9 @@ const handleSubmit = async (e) => {
     fetchJobs();
   }, []);
 
-
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -4, mr: -4, ml: -4 }}>
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: "bold" }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
+      <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold' }}>
         Job Application
       </Typography>
 
@@ -93,9 +91,9 @@ const handleSubmit = async (e) => {
               value={jobId}
               onChange={(e) => setJobId(e.target.value)}
               sx={{
-                width: "230px",
-                "& .MuiInputBase-root": { height: "40px" },
-                "& .MuiOutlinedInput-input": { padding: "8px" },
+                width: '230px',
+                '& .MuiInputBase-root': { height: '40px' },
+                '& .MuiOutlinedInput-input': { padding: '8px' },
                 mt: 4,
                 ml: -8,
               }}
@@ -121,7 +119,8 @@ const handleSubmit = async (e) => {
                 width: '230px',
                 '& .MuiInputBase-root': { height: '40px' },
                 '& .MuiOutlinedInput-input': { padding: '8px' },
-                mt: 4, ml: -17
+                mt: 4,
+                ml: -17,
               }}
             />
           </Grid>
@@ -138,7 +137,8 @@ const handleSubmit = async (e) => {
                 width: '230px',
                 '& .MuiInputBase-root': { height: '40px' },
                 '& .MuiOutlinedInput-input': { padding: '8px' },
-                mt: 4, ml: -6
+                mt: 4,
+                ml: -6,
               }}
             />
           </Grid>
@@ -154,31 +154,30 @@ const handleSubmit = async (e) => {
                 width: '230px',
                 '& .MuiInputBase-root': { height: '40px' },
                 '& .MuiOutlinedInput-input': { padding: '8px' },
-                mt: 4, ml: -6
+                mt: 4,
+                ml: -6,
               }}
               inputProps={{ maxLength: 10 }}
             />
           </Grid>
 
-       <Grid item xs={12}>
-  <label>Resume</label>
+          <Grid item xs={12}>
+            <label>Resume</label>
 
-  <TextField
-    type="file"
-    fullWidth
-    inputProps={{ accept: ".pdf,.doc,.docx" }}
-    onChange={(e) => setResumeFile(e.target.files[0])}
-    sx={{
-      width: "230px",
-      "& .MuiInputBase-root": { height: "40px" },
-      "& .MuiOutlinedInput-input": { padding: "6px" },
-      mt: 4,
-      ml: -8,
-    }}
-  />
-</Grid>
-
-
+            <TextField
+              type="file"
+              fullWidth
+              inputProps={{ accept: '.pdf,.doc,.docx' }}
+              onChange={(e) => setResumeFile(e.target.files[0])}
+              sx={{
+                width: '230px',
+                '& .MuiInputBase-root': { height: '40px' },
+                '& .MuiOutlinedInput-input': { padding: '6px' },
+                mt: 4,
+                ml: -8,
+              }}
+            />
+          </Grid>
 
           {/* ✅ SUBMIT BUTTON */}
           <Grid item xs={12}>

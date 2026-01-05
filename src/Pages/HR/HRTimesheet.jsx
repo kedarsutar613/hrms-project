@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   TextField,
@@ -18,22 +18,22 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-} from "@mui/material";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import dayjs from "dayjs";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
-import { TimesheetService } from "../../API/HR Services/TimesheetService";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+} from '@mui/material';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs from 'dayjs';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { TimesheetService } from '../../API/HR Services/TimesheetService';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const initialFormState = {
-  date: "",
-  task: "",
-  description: "",
-  time: "",
-  taskStatus: "Pending",
+  date: '',
+  task: '',
+  description: '',
+  time: '',
+  taskStatus: 'Pending',
 };
 
 const timesheetService = new TimesheetService();
@@ -65,7 +65,7 @@ const HRTimesheet = () => {
         }))
       );
     } catch (error) {
-      console.error("Error fetching draft tasks:", error);
+      console.error('Error fetching draft tasks:', error);
     } finally {
       setLoading(false);
     }
@@ -83,7 +83,7 @@ const HRTimesheet = () => {
         }))
       );
     } catch (error) {
-      console.error("Error fetching submitted tasks:", error);
+      console.error('Error fetching submitted tasks:', error);
     } finally {
       setLoading(false);
     }
@@ -99,12 +99,12 @@ const HRTimesheet = () => {
   const handleSave = async () => {
     if (loading) return;
     if (!formData.date || !formData.task || !formData.time) {
-      toast.error("Please fill in Date, Tasks, and Time.");
+      toast.error('Please fill in Date, Tasks, and Time.');
       return;
     }
 
     const payload = {
-      date: dayjs(formData.date).format("YYYY-MM-DD"),
+      date: dayjs(formData.date).format('YYYY-MM-DD'),
       task: formData.task,
       description: formData.description,
       time: parseInt(formData.time, 10),
@@ -115,18 +115,18 @@ const HRTimesheet = () => {
     try {
       if (editId !== null) {
         await timesheetService.updateDraft(editId, payload);
-        toast.success("Draft updated successfully!");
+        toast.success('Draft updated successfully!');
       } else {
         await timesheetService.createDraft(payload);
-        toast.success("Draft saved successfully!");
+        toast.success('Draft saved successfully!');
       }
 
       setFormData(initialFormState);
       setEditId(null);
       fetchDraftTasks();
     } catch (error) {
-      console.error("Error saving draft:", error);
-      toast.error(error.response?.data?.message || "Failed to save draft.");
+      console.error('Error saving draft:', error);
+      toast.error(error.response?.data?.message || 'Failed to save draft.');
     } finally {
       setLoading(false);
     }
@@ -136,13 +136,13 @@ const HRTimesheet = () => {
   const handleSubmit = async () => {
     if (loading) return;
     if (!formData.date || !formData.task || !formData.time) {
-      toast.error("Please fill in Date, Tasks, and Time.");
+      toast.error('Please fill in Date, Tasks, and Time.');
       return;
     }
 
     const payload = [
       {
-        date: dayjs(formData.date).format("YYYY-MM-DD"),
+        date: dayjs(formData.date).format('YYYY-MM-DD'),
         task: formData.task,
         description: formData.description,
         time: parseInt(formData.time, 10),
@@ -150,12 +150,12 @@ const HRTimesheet = () => {
       },
     ];
 
-    console.log("📤 Submitting payload:", payload);
+    console.log('📤 Submitting payload:', payload);
 
     setLoading(true);
     try {
       await timesheetService.submitTasks(payload);
-      toast.success("Task submitted successfully!");
+      toast.success('Task submitted successfully!');
 
       if (editId !== null) {
         await timesheetService.deleteDraft(editId);
@@ -166,8 +166,8 @@ const HRTimesheet = () => {
       fetchDraftTasks();
       fetchSubmittedTasks();
     } catch (error) {
-      console.error("Error submitting task:", error);
-      toast.error(error.response?.data?.message || "Failed to submit task.");
+      console.error('Error submitting task:', error);
+      toast.error(error.response?.data?.message || 'Failed to submit task.');
     } finally {
       setLoading(false);
     }
@@ -175,26 +175,26 @@ const HRTimesheet = () => {
 
   const handleEdit = (task) => {
     setFormData({
-      date: dayjs(task.date).format("YYYY-MM-DD"),
+      date: dayjs(task.date).format('YYYY-MM-DD'),
       task: task.task,
       description: task.description,
       time: task.time,
-      taskStatus: task.taskStatus || "Pending",
+      taskStatus: task.taskStatus || 'Pending',
     });
     setEditId(task.id);
   };
 
   const handleSingleSubmit = async (task) => {
     if (loading) return;
-    if (!window.confirm("Are you sure you want to submit this task?")) return;
+    if (!window.confirm('Are you sure you want to submit this task?')) return;
 
     const payload = [
       {
-        date: dayjs(task.date).format("YYYY-MM-DD"),
+        date: dayjs(task.date).format('YYYY-MM-DD'),
         task: task.task,
         description: task.description,
         time: parseInt(task.time, 10),
-        taskStatus: "Completed",
+        taskStatus: 'Completed',
       },
     ];
 
@@ -202,12 +202,12 @@ const HRTimesheet = () => {
     try {
       await timesheetService.submitTasks(payload);
       await timesheetService.deleteDraft(task.id);
-      toast.success("Task submitted successfully!");
+      toast.success('Task submitted successfully!');
       fetchDraftTasks();
       fetchSubmittedTasks();
     } catch (error) {
-      console.error("Error submitting task:", error);
-      toast.error(error.response?.data?.message || "Failed to submit task.");
+      console.error('Error submitting task:', error);
+      toast.error(error.response?.data?.message || 'Failed to submit task.');
     } finally {
       setLoading(false);
     }
@@ -215,20 +215,20 @@ const HRTimesheet = () => {
 
   const handleDelete = async (id) => {
     if (loading) return;
-    if (!window.confirm("Are you sure you want to delete this draft?")) return;
+    if (!window.confirm('Are you sure you want to delete this draft?')) return;
 
     setLoading(true);
     try {
       await timesheetService.deleteDraft(id);
-      toast.success("Draft deleted successfully!");
+      toast.success('Draft deleted successfully!');
       fetchDraftTasks();
       if (editId === id) {
         setFormData(initialFormState);
         setEditId(null);
       }
     } catch (error) {
-      console.error("Error deleting draft:", error);
-      toast.error(error.response?.data?.message || "Failed to delete draft.");
+      console.error('Error deleting draft:', error);
+      toast.error(error.response?.data?.message || 'Failed to delete draft.');
     } finally {
       setLoading(false);
     }
@@ -292,9 +292,7 @@ const HRTimesheet = () => {
                       />
                     </TableCell>
                   )}
-                  <TableCell>
-                    {dayjs(task.date).format("YYYY-MM-DD")}
-                  </TableCell>
+                  <TableCell>{dayjs(task.date).format('YYYY-MM-DD')}</TableCell>
                   <TableCell>{task.task}</TableCell>
                   <TableCell>{task.description}</TableCell>
 
@@ -314,9 +312,9 @@ const HRTimesheet = () => {
                         onClick={() => handleEdit(task)}
                         color="primary"
                         sx={{
-                          border: "1px solid ",
-                          padding: "4px",
-                          borderRadius: "8px"
+                          border: '1px solid ',
+                          padding: '4px',
+                          borderRadius: '8px',
                         }}
                       >
                         <EditIcon />
@@ -325,9 +323,9 @@ const HRTimesheet = () => {
                         onClick={() => handleDelete(task.id)}
                         color="error"
                         sx={{
-                          border: "1px solid ",
-                          padding: "4px",
-                          borderRadius: "8px"
+                          border: '1px solid ',
+                          padding: '4px',
+                          borderRadius: '8px',
                         }}
                       >
                         <DeleteIcon />
@@ -351,8 +349,14 @@ const HRTimesheet = () => {
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <Box p={3} ml={-2} >
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} mt={-4} >
+      <Box p={3} ml={-2}>
+        <Box
+          display="flex"
+          justifyContent="space-between"
+          alignItems="center"
+          mb={2}
+          mt={-4}
+        >
           <Typography variant="h4" fontWeight="bold">
             Timesheet
           </Typography>
@@ -361,7 +365,10 @@ const HRTimesheet = () => {
             onClick={() => {
               fetchSubmittedTasks();
               setOpenListModal(true);
-              window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+              window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: 'smooth',
+              });
             }}
           >
             View Timesheet
@@ -377,14 +384,14 @@ const HRTimesheet = () => {
               <TextField
                 type="date"
                 name="date"
-                value={formData.date || ""}
+                value={formData.date || ''}
                 onChange={handleChange}
                 fullWidth
                 required
                 sx={{
-                  width: "150px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '150px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
                 InputLabelProps={{ shrink: true }}
               />
@@ -400,9 +407,9 @@ const HRTimesheet = () => {
                 onChange={handleChange}
                 fullWidth
                 sx={{
-                  width: "230px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
               />
             </Grid>
@@ -417,9 +424,9 @@ const HRTimesheet = () => {
                 onChange={handleChange}
                 fullWidth
                 sx={{
-                  width: "200px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '200px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
               />
             </Grid>
@@ -435,34 +442,49 @@ const HRTimesheet = () => {
                 onChange={handleChange}
                 fullWidth
                 sx={{
-                  width: "130px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '130px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
               />
             </Grid>
           </Grid>
 
           <Box mt={3} display="flex" justifyContent="flex-end" gap={2}>
-            <Button variant="contained" color="primary" onClick={handleSave} disabled={loading}>
-              {editId !== null ? "Update" : "Save"}
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleSave}
+              disabled={loading}
+            >
+              {editId !== null ? 'Update' : 'Save'}
             </Button>
-            <Button variant="contained" color="secondary" onClick={handleSubmit} disabled={loading}>
+            <Button
+              variant="contained"
+              color="secondary"
+              onClick={handleSubmit}
+              disabled={loading}
+            >
               Submit
             </Button>
           </Box>
         </Paper>
 
-        <Dialog open={openListModal} onClose={() => setOpenListModal(false)} maxWidth="md" fullWidth>
+        <Dialog
+          open={openListModal}
+          onClose={() => setOpenListModal(false)}
+          maxWidth="md"
+          fullWidth
+        >
           <DialogContent dividers>
-            {renderTaskTable("Submitted Timesheet", submittedTasks, true)}
+            {renderTaskTable('Submitted Timesheet', submittedTasks, true)}
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setOpenListModal(false)}>Close</Button>
           </DialogActions>
         </Dialog>
 
-        {renderTaskTable("Saved Tasks", savedTasks)}
+        {renderTaskTable('Saved Tasks', savedTasks)}
 
         <ToastContainer position="top-right" autoClose={3000} />
       </Box>

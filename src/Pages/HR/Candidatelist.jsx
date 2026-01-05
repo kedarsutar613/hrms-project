@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Typography,
@@ -7,16 +7,16 @@ import {
   Stack,
   MenuItem,
   TextField,
-} from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
-import { RecruitmentService } from "../../API/HR Services/Interview.service";
-import { toast, ToastContainer } from "react-toastify";
+} from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
+import { RecruitmentService } from '../../API/HR Services/Interview.service';
+import { toast, ToastContainer } from 'react-toastify';
 
 const recruitmentService = new RecruitmentService();
 
 function Candidatelist() {
   const [jobs, setJobs] = useState([]);
-  const [selectedJobId, setSelectedJobId] = useState("");
+  const [selectedJobId, setSelectedJobId] = useState('');
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -24,11 +24,11 @@ function Candidatelist() {
   const fetchJobs = async () => {
     try {
       const response = await recruitmentService.getcndidate();
-      console.log("Jobs Response:", response);
+      console.log('Jobs Response:', response);
       const data = response?.data || [];
       setJobs(data);
     } catch (error) {
-      console.error("❌ Failed to load jobs:", error);
+      console.error('❌ Failed to load jobs:', error);
     }
   };
 
@@ -40,11 +40,13 @@ function Candidatelist() {
       setLoading(true);
 
       const response = await recruitmentService.getCandidates(jobId);
-      console.log("Candidates Response:", response);
+      console.log('Candidates Response:', response);
       const data = response?.data || [];
 
       const formatted = data
-        .filter((item) => item.status !== "Shortlisted" && item.status !== "Rejected")
+        .filter(
+          (item) => item.status !== 'Shortlisted' && item.status !== 'Rejected'
+        )
         .map((item, index) => ({
           id: item._id || index,
           candidateId: item._id,
@@ -57,7 +59,7 @@ function Candidatelist() {
 
       setRows(formatted);
     } catch (error) {
-      console.error("❌ Failed to load candidates:", error);
+      console.error('❌ Failed to load candidates:', error);
     } finally {
       setLoading(false);
     }
@@ -87,37 +89,36 @@ function Candidatelist() {
 
   // DATAGRID COLUMNS
   const columns = [
-    { field: "name", headerName: "Name", width: 180 },
-    { field: "email", headerName: "Email", width: 220 },
-    { field: "phone", headerName: "Phone", width: 150 },
-    { field: "status", headerName: "Status", width: 150 },
-
- {
-  field: "resumeLink",
-  headerName: "Resume",
-  width: 120,
-  renderCell: (params) => {
-    if (!params.value) return "-";
-
-    const BASE_URL = "https://backend.revo.co.in"; // 🔴 change if needed
-
-    // remove "public/" from path
-    const filePath = params.value.replace("public/", "");
-
-    const fileUrl = `${BASE_URL}/${filePath}`;
-
-    return (
-      <a href={fileUrl} target="_blank" rel="noreferrer">
-        View
-      </a>
-    );
-  },
-},
-
+    { field: 'name', headerName: 'Name', width: 180 },
+    { field: 'email', headerName: 'Email', width: 220 },
+    { field: 'phone', headerName: 'Phone', width: 150 },
+    { field: 'status', headerName: 'Status', width: 150 },
 
     {
-      field: "action",
-      headerName: "Actions",
+      field: 'resumeLink',
+      headerName: 'Resume',
+      width: 120,
+      renderCell: (params) => {
+        if (!params.value) return '-';
+
+        const BASE_URL = 'https://backend.revo.co.in'; // 🔴 change if needed
+
+        // remove "public/" from path
+        const filePath = params.value.replace('public/', '');
+
+        const fileUrl = `${BASE_URL}/${filePath}`;
+
+        return (
+          <a href={fileUrl} target="_blank" rel="noreferrer">
+            View
+          </a>
+        );
+      },
+    },
+
+    {
+      field: 'action',
+      headerName: 'Actions',
       width: 250,
       renderCell: (params) => (
         <Stack direction="row" spacing={1}>
@@ -125,7 +126,7 @@ function Candidatelist() {
             variant="contained"
             color="success"
             size="small"
-            onClick={() => handleAction(params.row.candidateId, "Accept")}
+            onClick={() => handleAction(params.row.candidateId, 'Accept')}
           >
             Accept
           </Button>
@@ -134,7 +135,7 @@ function Candidatelist() {
             variant="contained"
             color="error"
             size="small"
-            onClick={() => handleAction(params.row.candidateId, "Reject")}
+            onClick={() => handleAction(params.row.candidateId, 'Reject')}
           >
             Reject
           </Button>
@@ -144,7 +145,7 @@ function Candidatelist() {
   ];
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto",  mt: -4, mr: -4, ml: -4 }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
       <Typography variant="h4" fontWeight="Bold">
         Candidate List
       </Typography>
@@ -156,7 +157,7 @@ function Candidatelist() {
         label="Select Job Role"
         value={selectedJobId}
         onChange={(e) => setSelectedJobId(e.target.value)}
-        sx={{ mb:2,mt: 2,maxWidth: 200 }}
+        sx={{ mb: 2, mt: 2, maxWidth: 200 }}
       >
         {jobs.map((job) => (
           <MenuItem key={job._id} value={job._id}>

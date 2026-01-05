@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Typography,
@@ -12,20 +12,26 @@ import {
   Checkbox,
   Button,
   Paper,
-} from "@mui/material";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+} from '@mui/material';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 // Example modules — you can add more
-const MODULES = ["Department", "Designation", "Employee", "Attendance", "Payroll"];
+const MODULES = [
+  'Department',
+  'Designation',
+  'Employee',
+  'Attendance',
+  'Payroll',
+];
 
 const AccessControlPage = () => {
   const [roles, setRoles] = useState([
-    { _id: "1", name: "Admin" },
-    { _id: "2", name: "HR" },
-    { _id: "3", name: "Employee" },
+    { _id: '1', name: 'Admin' },
+    { _id: '2', name: 'HR' },
+    { _id: '3', name: 'Employee' },
   ]);
-  const [selectedRole, setSelectedRole] = useState("");
+  const [selectedRole, setSelectedRole] = useState('');
   const [permissions, setPermissions] = useState({});
 
   // ✅ Load permissions when role selected
@@ -40,7 +46,7 @@ const AccessControlPage = () => {
         setPermissions(data.permissions || {});
       })
       .catch(() => {
-        toast.error("Failed to load role permissions");
+        toast.error('Failed to load role permissions');
       });
   }, [selectedRole]);
 
@@ -58,19 +64,19 @@ const AccessControlPage = () => {
   // ✅ Save permissions
   const handleSave = async () => {
     if (!selectedRole) {
-      toast.error("Please select a role first");
+      toast.error('Please select a role first');
       return;
     }
 
     try {
       await fetch(`http://localhost:5000/api/roles/${selectedRole}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ permissions }),
       });
-      toast.success("Permissions updated successfully!");
+      toast.success('Permissions updated successfully!');
     } catch (error) {
-      toast.error("Failed to update permissions");
+      toast.error('Failed to update permissions');
     }
   };
 
@@ -82,7 +88,7 @@ const AccessControlPage = () => {
 
       <Paper sx={{ p: 3 }}>
         {/* Role Selector */}
-        <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
           <Typography sx={{ mr: 2 }}>Select Role:</Typography>
           <Select
             value={selectedRole}
@@ -102,18 +108,26 @@ const AccessControlPage = () => {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ fontWeight: "bold" }}>Module</TableCell>
-              <TableCell align="center" sx={{ fontWeight: "bold" }}>View</TableCell>
-              <TableCell align="center" sx={{ fontWeight: "bold" }}>Add</TableCell>
-              <TableCell align="center" sx={{ fontWeight: "bold" }}>Edit</TableCell>
-              <TableCell align="center" sx={{ fontWeight: "bold" }}>Delete</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Module</TableCell>
+              <TableCell align="center" sx={{ fontWeight: 'bold' }}>
+                View
+              </TableCell>
+              <TableCell align="center" sx={{ fontWeight: 'bold' }}>
+                Add
+              </TableCell>
+              <TableCell align="center" sx={{ fontWeight: 'bold' }}>
+                Edit
+              </TableCell>
+              <TableCell align="center" sx={{ fontWeight: 'bold' }}>
+                Delete
+              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {MODULES.map((mod) => (
               <TableRow key={mod}>
                 <TableCell>{mod}</TableCell>
-                {["view", "add", "edit", "delete"].map((action) => (
+                {['view', 'add', 'edit', 'delete'].map((action) => (
                   <TableCell align="center" key={action}>
                     <Checkbox
                       checked={permissions[mod]?.[action] || false}

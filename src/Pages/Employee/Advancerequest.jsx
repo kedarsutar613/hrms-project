@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   Table,
   TableBody,
@@ -10,15 +10,16 @@ import {
   Button,
   CircularProgress,
   Typography,
-  Box,Dialog,
+  Box,
+  Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
   TextField,
-} from "@mui/material";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import { AdvancesService } from "../../API/Employee/Advances.service";
+} from '@mui/material';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { AdvancesService } from '../../API/Employee/Advances.service';
 
 const advancesService = new AdvancesService();
 
@@ -26,63 +27,60 @@ function Advancerequest() {
   const [advanceList, setAdvanceList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
-const [selectedId, setSelectedId] = useState(null);
-const [rejectionReason, setRejectionReason] = useState("");
-
+  const [selectedId, setSelectedId] = useState(null);
+  const [rejectionReason, setRejectionReason] = useState('');
 
   // ✅ Fetch advance requests for team
   const fetchAdvancesTeam = async () => {
     try {
       setLoading(true);
       const response = await advancesService.getAdvancesteam();
-      console.log("📦 Raw API Response:", response);
+      console.log('📦 Raw API Response:', response);
 
-      const data =
-        Array.isArray(response)
-          ? response
-          : Array.isArray(response?.data)
+      const data = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.data)
           ? response.data
           : Array.isArray(response?.data?.data)
-          ? response.data.data
-          : [];
+            ? response.data.data
+            : [];
 
-      console.log("✅ Final Parsed Data:", data);
+      console.log('✅ Final Parsed Data:', data);
       setAdvanceList(data);
     } catch (err) {
-      console.error("❌ Error fetching advance requests:", err);
-      toast.error("Failed to fetch advance requests");
+      console.error('❌ Error fetching advance requests:', err);
+      toast.error('Failed to fetch advance requests');
       setAdvanceList([]);
     } finally {
       setLoading(false);
     }
   };
 
- const handleRejectConfirm = async () => {
-  try {
-    const payload = {
-      status: "Rejected",
-      rejectionReason,
-    };
+  const handleRejectConfirm = async () => {
+    try {
+      const payload = {
+        status: 'Rejected',
+        rejectionReason,
+      };
 
-    const response = await advancesService.updateAdvanceStatus(
-      selectedId,
-      payload
-    );
+      const response = await advancesService.updateAdvanceStatus(
+        selectedId,
+        payload
+      );
 
-    console.log("✅ Status updated:", response);
-    toast.success("Advance rejected successfully!");
+      console.log('✅ Status updated:', response);
+      toast.success('Advance rejected successfully!');
 
-    setRejectDialogOpen(false);
-    setRejectionReason("");
-    setSelectedId(null);
+      setRejectDialogOpen(false);
+      setRejectionReason('');
+      setSelectedId(null);
 
-    fetchAdvancesTeam(); // refresh list
-  } catch (err) {
-    console.error("❌ Error updating status:", err);
-    toast.error("Failed to reject advance");
-  }
-};
-
+      fetchAdvancesTeam(); // refresh list
+    } catch (err) {
+      console.error('❌ Error updating status:', err);
+      toast.error('Failed to reject advance');
+    }
+  };
 
   useEffect(() => {
     fetchAdvancesTeam();
@@ -96,7 +94,7 @@ const [rejectionReason, setRejectionReason] = useState("");
       </Typography>
 
       {loading ? (
-        <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
           <CircularProgress />
         </Box>
       ) : advanceList.length > 0 ? (
@@ -104,17 +102,27 @@ const [rejectionReason, setRejectionReason] = useState("");
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell><b>Employee Name</b></TableCell>
-                <TableCell><b>Amount</b></TableCell>
-                <TableCell><b>Reason</b></TableCell>
-                <TableCell><b>Status</b></TableCell>
-                <TableCell align="center"><b>Actions</b></TableCell>
+                <TableCell>
+                  <b>Employee Name</b>
+                </TableCell>
+                <TableCell>
+                  <b>Amount</b>
+                </TableCell>
+                <TableCell>
+                  <b>Reason</b>
+                </TableCell>
+                <TableCell>
+                  <b>Status</b>
+                </TableCell>
+                <TableCell align="center">
+                  <b>Actions</b>
+                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {advanceList.map((item) => (
                 <TableRow key={item._id}>
-                  <TableCell>{item.employeeId?.name || "N/A"}</TableCell>
+                  <TableCell>{item.employeeId?.name || 'N/A'}</TableCell>
                   <TableCell>₹{item.amount}</TableCell>
                   <TableCell>{item.reason}</TableCell>
                   <TableCell>{item.status}</TableCell>
@@ -124,24 +132,23 @@ const [rejectionReason, setRejectionReason] = useState("");
                       color="success"
                       size="small"
                       sx={{ mr: 1 }}
-                      disabled={item.status === "Approved"}
-                      onClick={() => handleStatusUpdate(item._id, "Approved")}
+                      disabled={item.status === 'Approved'}
+                      onClick={() => handleStatusUpdate(item._id, 'Approved')}
                     >
                       Accept
                     </Button>
-                   <Button
-  variant="contained"
-  color="error"
-  size="small"
-  disabled={item.status === "Rejected"}
-  onClick={() => {
-    setSelectedId(item._id);
-    setRejectDialogOpen(true);
-  }}
->
-  Reject
-</Button>
-
+                    <Button
+                      variant="contained"
+                      color="error"
+                      size="small"
+                      disabled={item.status === 'Rejected'}
+                      onClick={() => {
+                        setSelectedId(item._id);
+                        setRejectDialogOpen(true);
+                      }}
+                    >
+                      Reject
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -152,52 +159,47 @@ const [rejectionReason, setRejectionReason] = useState("");
         <Typography sx={{ mt: 2 }}>No advance requests found.</Typography>
       )}
 
-
-
       <Dialog
-  open={rejectDialogOpen}
-  onClose={() => setRejectDialogOpen(false)}
-  maxWidth="sm"
-  fullWidth
->
-  <DialogTitle>Reject Advance</DialogTitle>
+        open={rejectDialogOpen}
+        onClose={() => setRejectDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>Reject Advance</DialogTitle>
 
-  <DialogContent>
-    <Typography mb={1}>
-      Please provide a reason for rejection
-    </Typography>
+        <DialogContent>
+          <Typography mb={1}>Please provide a reason for rejection</Typography>
 
-    <TextField
-      fullWidth
-      multiline
-      rows={3}
-      placeholder="Enter rejection reason"
-      value={rejectionReason}
-      onChange={(e) => setRejectionReason(e.target.value)}
-    />
-  </DialogContent>
+          <TextField
+            fullWidth
+            multiline
+            rows={3}
+            placeholder="Enter rejection reason"
+            value={rejectionReason}
+            onChange={(e) => setRejectionReason(e.target.value)}
+          />
+        </DialogContent>
 
-  <DialogActions>
-    <Button
-      onClick={() => {
-        setRejectDialogOpen(false);
-        setRejectionReason("");
-      }}
-    >
-      Cancel
-    </Button>
+        <DialogActions>
+          <Button
+            onClick={() => {
+              setRejectDialogOpen(false);
+              setRejectionReason('');
+            }}
+          >
+            Cancel
+          </Button>
 
-    <Button
-      variant="contained"
-      color="error"
-      disabled={!rejectionReason.trim()}
-      onClick={() => handleRejectConfirm()}
-    >
-      Confirm Reject
-    </Button>
-  </DialogActions>
-</Dialog>
-
+          <Button
+            variant="contained"
+            color="error"
+            disabled={!rejectionReason.trim()}
+            onClick={() => handleRejectConfirm()}
+          >
+            Confirm Reject
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

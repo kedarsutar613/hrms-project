@@ -1,9 +1,9 @@
-import { BaseService } from "../base.service";
+import { BaseService } from '../base.service';
 
 export class PayrollService extends BaseService {
   constructor() {
     super();
-    const token = localStorage.getItem("token")?.replace(/"/g, "");
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
 
     this.headers = {
       Authorization: `Bearer ${token}`,
@@ -12,17 +12,17 @@ export class PayrollService extends BaseService {
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   // Add new plan
   addPayroll = async (planData) => {
     return this.callApi(
       `${this.resourceUrl}/generate-payroll/generate`,
-      "POST",
+      'POST',
       {
         ...this.headers,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       planData
     );
@@ -33,27 +33,25 @@ export class PayrollService extends BaseService {
     const params = new URLSearchParams({ month, year });
     return this.callApi(
       `${this.resourceUrl}/payroll?${params.toString()}`,
-      "GET",
+      'GET',
       this.headers
     );
   };
 
-
-getreportPayroll = async (month, year) => {
-  return this.callApi(
-    `${this.resourceUrl}/generate-payroll/pf-text-file?month=${month}&year=${year}`,
-    "GET",
-    this.headers
-  );
-};
-
+  getreportPayroll = async (month, year) => {
+    return this.callApi(
+      `${this.resourceUrl}/generate-payroll/pf-text-file?month=${month}&year=${year}`,
+      'GET',
+      this.headers
+    );
+  };
 
   // Update a plan by id
   updatePayroll = async (id, planData) => {
     return this.callApi(
       `${this.resourceUrl}/payroll/${id}`,
-      "PUT", 
-      { "Content-Type": "application/json" },
+      'PUT',
+      { 'Content-Type': 'application/json' },
       planData
     );
   };
@@ -62,9 +60,9 @@ getreportPayroll = async (month, year) => {
   deletePayroll = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/payroll/${id}`,
-      "DELETE",
-      { "Content-Type": "application/json" },
-      {} 
+      'DELETE',
+      { 'Content-Type': 'application/json' },
+      {}
     );
   };
 
@@ -73,7 +71,7 @@ getreportPayroll = async (month, year) => {
     const params = new URLSearchParams({ month, year });
     return this.callApi(
       `${this.resourceUrl}/payroll/status?${params.toString()}`,
-      "GET",
+      'GET',
       this.headers
     );
   };

@@ -1,5 +1,4 @@
-import { BaseService } from "../base.service";
-
+import { BaseService } from '../base.service';
 
 export class InvoiceService extends BaseService {
   constructor() {
@@ -7,38 +6,37 @@ export class InvoiceService extends BaseService {
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   addInvoice = async (quotationData) => {
     return this.callApi(
       `${this.resourceUrl}/invoices`,
-      "POST",
-      { "Content-Type": "application/json"},
+      'POST',
+      { 'Content-Type': 'application/json' },
       quotationData
     );
   };
 
   getInvoice = async () => {
-    return this.callApi(`${this.resourceUrl}/invoices`, "GET", this.headers);
+    return this.callApi(`${this.resourceUrl}/invoices`, 'GET', this.headers);
   };
 
- 
   updateInvoice = async (id, quotationData) => {
     return this.callApi(
       `${this.resourceUrl}/invoices/${id}`,
-      "PUT",
-      { "Content-Type": "application/json" },
+      'PUT',
+      { 'Content-Type': 'application/json' },
       quotationData
     );
   };
 
   deleteInvoice = async (id) => {
     return this.callApi(
-      `${this.resourceUrl}/invoices/${id}`, 
-      "DELETE",
-      { "Content-Type": "application/json" },
-      {} 
+      `${this.resourceUrl}/invoices/${id}`,
+      'DELETE',
+      { 'Content-Type': 'application/json' },
+      {}
     );
   };
 }

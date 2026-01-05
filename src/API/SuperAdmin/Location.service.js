@@ -1,4 +1,4 @@
-import { BaseService } from "../base.service";
+import { BaseService } from '../base.service';
 
 export class LocationService extends BaseService {
   constructor() {
@@ -6,14 +6,13 @@ export class LocationService extends BaseService {
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
-
 
   getStates = async () => {
     return this.callApi(
       `${this.resourceUrl}/locations/states`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -21,17 +20,16 @@ export class LocationService extends BaseService {
   getDistricts = async (stateId) => {
     return this.callApi(
       `${this.resourceUrl}/locations/states/${stateId}/districts`,
-      "GET",
-        this.headers
+      'GET',
+      this.headers
     );
   };
 
   getCountrycode = async () => {
     return this.callApi(
       `${this.resourceUrl}/locations/country-codes`,
-      "GET",
+      'GET',
       this.headers
     );
-}
-
+  };
 }

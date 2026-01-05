@@ -1,10 +1,10 @@
-import { BaseService } from "../base.service";
+import { BaseService } from '../base.service';
 
 export class AttendenceService extends BaseService {
   constructor() {
     super();
 
-    const token = localStorage.getItem("token")?.replace(/"/g, "");
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
 
     // ✅ Authorization header only (Content-Type handled in callApi)
     this.headers = {
@@ -15,23 +15,27 @@ export class AttendenceService extends BaseService {
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   // ✅ Get all attendance records
   getAttendance = async () => {
-    return this.callApi(`${this.resourceUrl}/attendance`, "GET", this.headers);
+    return this.callApi(`${this.resourceUrl}/attendance`, 'GET', this.headers);
   };
 
-   getAttendanceall = async () => {
-    return this.callApi(`${this.resourceUrl}/attendance/all`, "GET", this.headers);
+  getAttendanceall = async () => {
+    return this.callApi(
+      `${this.resourceUrl}/attendance/all`,
+      'GET',
+      this.headers
+    );
   };
 
   // ✅ Add a new attendance record
   addAttendance = async (requestData) => {
     return this.callApi(
       `${this.resourceUrl}/attendance`,
-      "POST",
+      'POST',
       this.headers,
       requestData
     );
@@ -41,26 +45,21 @@ export class AttendenceService extends BaseService {
   updateAttendance = async (id, statusData) => {
     return this.callApi(
       `${this.resourceUrl}/attendance/${id}`,
-      "PUT",
+      'PUT',
       this.headers,
       statusData
     );
   };
 
-    getAttendance = async (id) => {
-    return this.callApi(
-      `${this.resourceUrl}/attendance`,
-      "GET",
-      this.headers
-    );
+  getAttendance = async (id) => {
+    return this.callApi(`${this.resourceUrl}/attendance`, 'GET', this.headers);
   };
-
 
   // ✅ Optional: Get a single attendance record by ID
   getAttendanceById = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/attendance/${id}`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -69,7 +68,7 @@ export class AttendenceService extends BaseService {
   deleteAttendance = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/attendance/${id}`,
-      "DELETE",
+      'DELETE',
       this.headers
     );
   };

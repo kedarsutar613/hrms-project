@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Typography,
@@ -6,13 +6,13 @@ import {
   MenuItem,
   Paper,
   Stack,
-  Button
-} from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
-import { toast } from "react-toastify";
-import { AssetService } from "../../API/HR Services/Asset.Service";
-import * as XLSX from "xlsx";
-import { saveAs } from "file-saver";
+  Button,
+} from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
+import { toast } from 'react-toastify';
+import { AssetService } from '../../API/HR Services/Asset.Service';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
 
 const assetService = new AssetService();
 
@@ -20,8 +20,8 @@ function Assetreport() {
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const [searchText, setSearchText] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [searchText, setSearchText] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
 
   // Fetch assets
   const fetchAssets = async () => {
@@ -32,12 +32,12 @@ function Assetreport() {
       const data = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
-        ? response.data
-        : [];
+          ? response.data
+          : [];
 
       setAssets(data);
     } catch {
-      toast.error("Failed to fetch assets");
+      toast.error('Failed to fetch assets');
     } finally {
       setLoading(false);
     }
@@ -48,13 +48,13 @@ function Assetreport() {
   }, []);
 
   const columns = [
-    { field: "assetId", headerName: "Asset ID", flex: 1 },
-    { field: "category", headerName: "Category", flex: 1 },
-    { field: "allocatedTo", headerName: "Allocated To", flex: 1.2 },
-    { field: "serialNumber", headerName: "Serial No", flex: 1 },
-    { field: "status", headerName: "Status", flex: 1 },
-    { field: "modelName", headerName: "Model", flex: 1 },
-    { field: "purchaseCost", headerName: "Purchase Cost", flex: 1 }
+    { field: 'assetId', headerName: 'Asset ID', flex: 1 },
+    { field: 'category', headerName: 'Category', flex: 1 },
+    { field: 'allocatedTo', headerName: 'Allocated To', flex: 1.2 },
+    { field: 'serialNumber', headerName: 'Serial No', flex: 1 },
+    { field: 'status', headerName: 'Status', flex: 1 },
+    { field: 'modelName', headerName: 'Model', flex: 1 },
+    { field: 'purchaseCost', headerName: 'Purchase Cost', flex: 1 },
   ];
 
   // Filters
@@ -71,36 +71,36 @@ function Assetreport() {
 
   const rows = filteredAssets.map((asset, i) => ({
     id: asset?._id || i,
-    assetId: asset?.assetId || "—",
-    category: asset?.category?.category || "—",
-    allocatedTo: asset?.allocatedTo?.name || "—",
-    serialNumber: asset?.serialNumber || "—",
-    status: asset?.status || "—",
-    modelName: asset?.modelName || "—",
-    purchaseCost: asset?.purchaseCost || 0
+    assetId: asset?.assetId || '—',
+    category: asset?.category?.category || '—',
+    allocatedTo: asset?.allocatedTo?.name || '—',
+    serialNumber: asset?.serialNumber || '—',
+    status: asset?.status || '—',
+    modelName: asset?.modelName || '—',
+    purchaseCost: asset?.purchaseCost || 0,
   }));
 
   // Export Excel
   const handleExportExcel = () => {
     if (rows.length === 0) {
-      toast.error("No data to export");
+      toast.error('No data to export');
       return;
     }
 
     const worksheet = XLSX.utils.json_to_sheet(rows);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Asset Report");
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Asset Report');
 
     const excelBuffer = XLSX.write(workbook, {
-      bookType: "xlsx",
-      type: "array"
+      bookType: 'xlsx',
+      type: 'array',
     });
 
-    saveAs(new Blob([excelBuffer]), "Asset_Report.xlsx");
+    saveAs(new Blob([excelBuffer]), 'Asset_Report.xlsx');
   };
 
   return (
-    <Box sx={{ px: 0, py: 3, width: "100%" }}>
+    <Box sx={{ px: 0, py: 3, width: '100%' }}>
       <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Asset
       </Typography>
@@ -142,8 +142,8 @@ function Assetreport() {
         sx={{
           p: 2,
           borderRadius: 3,
-          backgroundColor: "#fff",
-          boxShadow: "0 6px 20px rgba(0,0,0,0.08)"
+          backgroundColor: '#fff',
+          boxShadow: '0 6px 20px rgba(0,0,0,0.08)',
         }}
       >
         <Box sx={{ height: 520 }}>
@@ -154,14 +154,14 @@ function Assetreport() {
             pageSizeOptions={[10, 25, 50]}
             disableRowSelectionOnClick
             sx={{
-              border: "none",
-              "& .MuiDataGrid-columnHeaders": {
-                backgroundColor: "#f5f7fa",
-                fontWeight: "bold"
+              border: 'none',
+              '& .MuiDataGrid-columnHeaders': {
+                backgroundColor: '#f5f7fa',
+                fontWeight: 'bold',
               },
-              "& .MuiDataGrid-row:hover": {
-                backgroundColor: "#f6faff"
-              }
+              '& .MuiDataGrid-row:hover': {
+                backgroundColor: '#f6faff',
+              },
             }}
           />
         </Box>

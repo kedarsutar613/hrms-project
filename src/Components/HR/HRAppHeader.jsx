@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   AppBar,
   Toolbar,
@@ -10,15 +10,15 @@ import {
   Menu,
   MenuItem,
   Divider,
-} from "@mui/material";
+} from '@mui/material';
 
-import SearchIcon from "@mui/icons-material/Search";
-import NotificationsIcon from "@mui/icons-material/Notifications";
-import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import SearchIcon from '@mui/icons-material/Search';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 
-import { AuthService } from "../../API/Auth.service";
-import { useNavigate } from "react-router-dom";
-import RevoLogo from "../../assets/revo-logo.png";
+import { AuthService } from '../../API/Auth.service';
+import { useNavigate } from 'react-router-dom';
+import RevoLogo from '../../assets/revo-logo.png';
 
 export default function AppHeader() {
   const [anchorEl, setAnchorEl] = useState(null);
@@ -31,9 +31,9 @@ export default function AppHeader() {
   const clearAllStorage = () => {
     localStorage.clear();
     sessionStorage.clear();
-    document.cookie.split(";").forEach((c) => {
+    document.cookie.split(';').forEach((c) => {
       document.cookie = c
-        .replace(/^ +/, "")
+        .replace(/^ +/, '')
         .replace(/=.*/, `=;expires=${new Date().toUTCString()};path=/`);
     });
   };
@@ -42,11 +42,11 @@ export default function AppHeader() {
     try {
       await authService.logout();
     } catch (error) {
-      console.error("Logout failed:", error);
+      console.error('Logout failed:', error);
     } finally {
       clearAllStorage();
       handleMenuClose();
-      navigate("/login");
+      navigate('/login');
     }
   };
 
@@ -55,22 +55,22 @@ export default function AppHeader() {
       position="fixed"
       elevation={0}
       sx={{
-        backgroundColor: "#fff",
-        color: "#333",
+        backgroundColor: '#fff',
+        color: '#333',
         zIndex: (theme) => theme.zIndex.drawer + 1,
-        boxShadow: "0px 1px 4px rgba(0, 0, 0, 0.1)",
+        boxShadow: '0px 1px 4px rgba(0, 0, 0, 0.1)',
       }}
     >
       <Toolbar
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
+          display: 'flex',
+          justifyContent: 'space-between',
           px: 3,
           height: 70,
         }}
       >
         {/* LEFT — LOGO */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Box
             component="img"
             src={RevoLogo}
@@ -78,8 +78,8 @@ export default function AppHeader() {
             sx={{
               height: 45,
               ml: 3,
-              width: "auto",
-              objectFit: "contain",
+              width: 'auto',
+              objectFit: 'contain',
             }}
           />
         </Box>
@@ -87,39 +87,39 @@ export default function AppHeader() {
         {/* CENTER — SEARCH BAR */}
         <Box
           sx={{
-            display: "flex",
-            alignItems: "center",
-            backgroundColor: "#f5f6fa",
+            display: 'flex',
+            alignItems: 'center',
+            backgroundColor: '#f5f6fa',
             borderRadius: 2,
             px: 1.5,
             py: 0.5,
-            width: "350px",
-            maxWidth: "40%",
-            boxShadow: "inset 0 1px 2px rgba(0,0,0,0.05)",
+            width: '350px',
+            maxWidth: '40%',
+            boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.05)',
           }}
         >
-          <SearchIcon sx={{ color: "#888", fontSize: 20 }} />
+          <SearchIcon sx={{ color: '#888', fontSize: 20 }} />
           <InputBase
             placeholder="Search…"
-            inputProps={{ "aria-label": "search" }}
-            sx={{ color: "#333", ml: 1, width: "100%", fontSize: 14 }}
+            inputProps={{ 'aria-label': 'search' }}
+            sx={{ color: '#333', ml: 1, width: '100%', fontSize: 14 }}
           />
         </Box>
 
         {/* RIGHT — ICONS */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-
-          
-
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           {/* HELP ICON → opens Help List page */}
-          <IconButton color="default" onClick={() => navigate("/helplist")}>
-            <HelpOutlineIcon sx={{ color: "#555" }} />
+          <IconButton color="default" onClick={() => navigate('/helplist')}>
+            <HelpOutlineIcon sx={{ color: '#555' }} />
           </IconButton>
 
           {/* NOTIFICATIONS ICON */}
-          <IconButton color="default" onClick={() => navigate("/notifications")}>
+          <IconButton
+            color="default"
+            onClick={() => navigate('/notifications')}
+          >
             <Badge variant="dot" color="error">
-              <NotificationsIcon sx={{ color: "#555" }} />
+              <NotificationsIcon sx={{ color: '#555' }} />
             </Badge>
           </IconButton>
 
@@ -129,11 +129,11 @@ export default function AppHeader() {
               sx={{
                 width: 35,
                 height: 35,
-                bgcolor: "#0a3672",
-                color: "white",
-                fontWeight: "bold",
-                fontSize: "1rem",
-                border: "2px solid #0a3672",
+                bgcolor: '#0a3672',
+                color: 'white',
+                fontWeight: 'bold',
+                fontSize: '1rem',
+                border: '2px solid #0a3672',
               }}
             >
               R
@@ -145,11 +145,11 @@ export default function AppHeader() {
             anchorEl={anchorEl}
             open={Boolean(anchorEl)}
             onClose={handleMenuClose}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            transformOrigin={{ vertical: "top", horizontal: "right" }}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
           >
-            <MenuItem onClick={() => navigate("/profile")}>My Profile</MenuItem>
-            <MenuItem onClick={() => navigate("/settings")}>Settings</MenuItem>
+            <MenuItem onClick={() => navigate('/profile')}>My Profile</MenuItem>
+            <MenuItem onClick={() => navigate('/settings')}>Settings</MenuItem>
             <Divider />
             <MenuItem onClick={handleLogout}>Logout</MenuItem>
           </Menu>

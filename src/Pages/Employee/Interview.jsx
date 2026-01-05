@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Typography,
@@ -17,12 +17,9 @@ import {
   DialogActions,
   TextField,
   MenuItem,
+} from '@mui/material';
 
-  
-} from "@mui/material";
-
-
-import { InterviewService } from "../../API/Employee/Interview.service";
+import { InterviewService } from '../../API/Employee/Interview.service';
 
 const interviewService = new InterviewService();
 
@@ -32,9 +29,9 @@ function Interview() {
 
   // POPUP STATES
   const [open, setOpen] = useState(false);
-  const [candidateId, setCandidateId] = useState("");
-  const [decision, setDecision] = useState("");
-  const [feedback, setFeedback] = useState("");
+  const [candidateId, setCandidateId] = useState('');
+  const [decision, setDecision] = useState('');
+  const [feedback, setFeedback] = useState('');
 
   // ---------------------- LOAD ASSIGNED INTERVIEWS ----------------------
   const fetchAssignments = async () => {
@@ -42,11 +39,11 @@ function Interview() {
       setLoading(true);
 
       const res = await interviewService.getMyAssignments();
-      console.log("📌 My Assignments Response:", res);
+      console.log('📌 My Assignments Response:', res);
 
       setAssignments(res?.data || []);
     } catch (err) {
-      console.error("❌ Failed to load assignments:", err);
+      console.error('❌ Failed to load assignments:', err);
     } finally {
       setLoading(false);
     }
@@ -56,25 +53,27 @@ function Interview() {
     fetchAssignments();
   }, []);
 
-
   const handleStart = (id) => {
     setCandidateId(id);
-    setDecision("");
-    setFeedback("");
+    setDecision('');
+    setFeedback('');
     setOpen(true);
   };
 
   const handleSave = async () => {
-  try {
-    await interviewService.submitInterviewResult(candidateId, decision, feedback);
+    try {
+      await interviewService.submitInterviewResult(
+        candidateId,
+        decision,
+        feedback
+      );
 
-    setOpen(false);
-    fetchAssignments();
-  } catch (err) {
-    console.error("❌ Error updating round:", err);
-  }
-};
-
+      setOpen(false);
+      fetchAssignments();
+    } catch (err) {
+      console.error('❌ Error updating round:', err);
+    }
+  };
 
   return (
     <Box p={3}>
@@ -89,16 +88,32 @@ function Interview() {
       ) : (
         <TableContainer component={Paper}>
           <Table>
-            <TableHead sx={{ backgroundColor: "#f4f4f4" }}>
+            <TableHead sx={{ backgroundColor: '#f4f4f4' }}>
               <TableRow>
-                <TableCell><strong>Name</strong></TableCell>
-                <TableCell><strong>Email</strong></TableCell>
-                <TableCell><strong>Phone</strong></TableCell>
-                <TableCell><strong>Job Role</strong></TableCell>
-                <TableCell><strong>Round</strong></TableCell>
-                <TableCell><strong>Status</strong></TableCell>
-                <TableCell><strong>Resume</strong></TableCell>
-                <TableCell><strong>Action</strong></TableCell>
+                <TableCell>
+                  <strong>Name</strong>
+                </TableCell>
+                <TableCell>
+                  <strong>Email</strong>
+                </TableCell>
+                <TableCell>
+                  <strong>Phone</strong>
+                </TableCell>
+                <TableCell>
+                  <strong>Job Role</strong>
+                </TableCell>
+                <TableCell>
+                  <strong>Round</strong>
+                </TableCell>
+                <TableCell>
+                  <strong>Status</strong>
+                </TableCell>
+                <TableCell>
+                  <strong>Resume</strong>
+                </TableCell>
+                <TableCell>
+                  <strong>Action</strong>
+                </TableCell>
               </TableRow>
             </TableHead>
 
@@ -112,27 +127,26 @@ function Interview() {
                   <TableCell>Round {item.currentRoundOrder}</TableCell>
                   <TableCell>{item.status}</TableCell>
 
-               <TableCell>
-  {item?.resumeLink ? (
-    <Typography
-      component="a"
-      href={item.resumeLink}
-      target="_blank"
-      rel="noopener noreferrer"
-      sx={{
-        color: "primary.main",
-        cursor: "pointer",
-        fontWeight: 500,
-        textDecoration: "underline",
-      }}
-    >
-      {item.name}
-    </Typography>
-  ) : (
-    item.name || "—"
-  )}
-</TableCell>
-
+                  <TableCell>
+                    {item?.resumeLink ? (
+                      <Typography
+                        component="a"
+                        href={item.resumeLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        sx={{
+                          color: 'primary.main',
+                          cursor: 'pointer',
+                          fontWeight: 500,
+                          textDecoration: 'underline',
+                        }}
+                      >
+                        {item.name}
+                      </Typography>
+                    ) : (
+                      item.name || '—'
+                    )}
+                  </TableCell>
 
                   <TableCell>
                     <Button
@@ -147,7 +161,6 @@ function Interview() {
                 </TableRow>
               ))}
             </TableBody>
-
           </Table>
         </TableContainer>
       )}
@@ -167,7 +180,6 @@ function Interview() {
           >
             <MenuItem value="Passed">Passed</MenuItem>
             <MenuItem value="Failed">Failed</MenuItem>
-           
           </TextField>
 
           <TextField
@@ -187,8 +199,6 @@ function Interview() {
           </Button>
         </DialogActions>
       </Dialog>
-
-      
     </Box>
   );
 }

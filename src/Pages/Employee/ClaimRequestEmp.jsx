@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   Table,
   TableBody,
@@ -12,9 +12,9 @@ import {
   Grid,
   TextField,
   MenuItem,
-} from "@mui/material";
-import { ClaimsService } from "../../API/HR Services/Finance.service";
-import { toast } from "react-toastify";
+} from '@mui/material';
+import { ClaimsService } from '../../API/HR Services/Finance.service';
+import { toast } from 'react-toastify';
 
 const claimsService = new ClaimsService();
 
@@ -22,25 +22,25 @@ function ClaimRequestEmp() {
   const [claims, setClaims] = useState([]);
   const [filteredClaims, setFilteredClaims] = useState([]);
   const [filters, setFilters] = useState({
-    fromDate: "",
-    toDate: "",
-    status: "",
-    category: "",
-    employeeName: "",
+    fromDate: '',
+    toDate: '',
+    status: '',
+    category: '',
+    employeeName: '',
   });
 
   // ✅ Fetch all claims
   const fetchClaims = async () => {
     try {
       const response = await claimsService.getClaims();
-      console.log("Fetched claims:", response);
+      console.log('Fetched claims:', response);
       const data = response?.data || response;
       const claimArray = Array.isArray(data) ? data : [data];
       setClaims(claimArray);
       setFilteredClaims(claimArray);
     } catch (err) {
-      console.error("Error fetching claims:", err);
-      toast.error("Failed to fetch claims!");
+      console.error('Error fetching claims:', err);
+      toast.error('Failed to fetch claims!');
     }
   };
 
@@ -52,8 +52,8 @@ function ClaimRequestEmp() {
       toast.success(`Claim ${newStatus} successfully!`);
       fetchClaims();
     } catch (err) {
-      console.error("Error updating claim status:", err);
-      toast.error("Failed to update status!");
+      console.error('Error updating claim status:', err);
+      toast.error('Failed to update status!');
     }
   };
 
@@ -63,9 +63,7 @@ function ClaimRequestEmp() {
 
     // Filter by status
     if (filters.status) {
-      filtered = filtered.filter(
-        (claim) => claim.status === filters.status
-      );
+      filtered = filtered.filter((claim) => claim.status === filters.status);
     }
 
     // Filter by category
@@ -88,15 +86,13 @@ function ClaimRequestEmp() {
     // Filter by date range
     if (filters.fromDate) {
       filtered = filtered.filter(
-        (claim) =>
-          new Date(claim.claimDate) >= new Date(filters.fromDate)
+        (claim) => new Date(claim.claimDate) >= new Date(filters.fromDate)
       );
     }
 
     if (filters.toDate) {
       filtered = filtered.filter(
-        (claim) =>
-          new Date(claim.claimDate) <= new Date(filters.toDate)
+        (claim) => new Date(claim.claimDate) <= new Date(filters.toDate)
       );
     }
 
@@ -117,11 +113,13 @@ function ClaimRequestEmp() {
   }, [filters, claims]);
 
   // ✅ Extract unique categories for dropdown
-  const uniqueCategories = [...new Set(claims.map((c) => c.category).filter(Boolean))];
+  const uniqueCategories = [
+    ...new Set(claims.map((c) => c.category).filter(Boolean)),
+  ];
 
   return (
     <Paper sx={{ padding: 3, marginTop: 3 }}>
-      <Typography variant="h5" fontWeight="bold" gutterBottom >
+      <Typography variant="h5" fontWeight="bold" gutterBottom>
         Finance Claim Requests
       </Typography>
 
@@ -172,7 +170,6 @@ function ClaimRequestEmp() {
         <Grid item xs={12} sm={3}>
           <TextField
             select
-
             name="category"
             value={filters.category}
             onChange={handleFilterChange}
@@ -191,7 +188,6 @@ function ClaimRequestEmp() {
           </TextField>
         </Grid>
 
-
         <Grid item xs={12} sm={3}>
           <TextField
             label="Employee Name"
@@ -208,16 +204,16 @@ function ClaimRequestEmp() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ fontWeight: "bold" }}>Claim ID</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Claim Date</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Employee Name</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Email</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Category</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Amount (₹)</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Description</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Proof</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Status</TableCell>
-              <TableCell sx={{ fontWeight: "bold" }}>Actions</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Claim ID</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Claim Date</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Employee Name</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Email</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Category</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Amount (₹)</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Description</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Proof</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Status</TableCell>
+              <TableCell sx={{ fontWeight: 'bold' }}>Actions</TableCell>
             </TableRow>
           </TableHead>
 
@@ -225,19 +221,19 @@ function ClaimRequestEmp() {
             {filteredClaims.length > 0 ? (
               filteredClaims.map((claim) => (
                 <TableRow key={claim._id}>
-                  <TableCell>{claim.claimId || "-"}</TableCell>
+                  <TableCell>{claim.claimId || '-'}</TableCell>
                   <TableCell>
-                    {new Date(claim.claimDate).toLocaleDateString("en-GB", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
+                    {new Date(claim.claimDate).toLocaleDateString('en-GB', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
                     })}
                   </TableCell>
-                  <TableCell>{claim.employeeId?.name || "-"}</TableCell>
-                  <TableCell>{claim.employeeId?.email || "-"}</TableCell>
-                  <TableCell>{claim.category || "-"}</TableCell>
-                  <TableCell>{claim.amount || "-"}</TableCell>
-                  <TableCell>{claim.description || "-"}</TableCell>
+                  <TableCell>{claim.employeeId?.name || '-'}</TableCell>
+                  <TableCell>{claim.employeeId?.email || '-'}</TableCell>
+                  <TableCell>{claim.category || '-'}</TableCell>
+                  <TableCell>{claim.amount || '-'}</TableCell>
+                  <TableCell>{claim.description || '-'}</TableCell>
                   <TableCell>
                     {claim.proof ? (
                       <a
@@ -248,31 +244,31 @@ function ClaimRequestEmp() {
                         View Proof
                       </a>
                     ) : (
-                      "-"
+                      '-'
                     )}
                   </TableCell>
                   <TableCell
                     sx={{
                       color:
-                        claim.status === "Approved"
-                          ? "green"
-                          : claim.status === "Rejected"
-                            ? "red"
-                            : "orange",
+                        claim.status === 'Approved'
+                          ? 'green'
+                          : claim.status === 'Rejected'
+                            ? 'red'
+                            : 'orange',
                       fontWeight: 600,
                     }}
                   >
-                    {claim.status || "-"}
+                    {claim.status || '-'}
                   </TableCell>
                   <TableCell>
-                    {claim.status === "Pending" ? (
+                    {claim.status === 'Pending' ? (
                       <>
                         <Button
                           variant="contained"
                           color="success"
                           size="small"
                           onClick={() =>
-                            handleStatusUpdate(claim._id, "Approved")
+                            handleStatusUpdate(claim._id, 'Approved')
                           }
                           sx={{ mr: 1 }}
                         >
@@ -283,14 +279,14 @@ function ClaimRequestEmp() {
                           color="error"
                           size="small"
                           onClick={() =>
-                            handleStatusUpdate(claim._id, "Rejected")
+                            handleStatusUpdate(claim._id, 'Rejected')
                           }
                         >
                           Reject
                         </Button>
                       </>
                     ) : (
-                      "-"
+                      '-'
                     )}
                   </TableCell>
                 </TableRow>

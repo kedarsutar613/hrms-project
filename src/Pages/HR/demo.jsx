@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   TextField,
@@ -20,30 +20,30 @@ import {
   DialogActions,
   Card,
   CardContent,
-} from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import CloseIcon from "@mui/icons-material/Close";
-import { AssetService } from "../../API/HR Services/Asset.Service"; 
-import { EmployeService } from "../../API/HR Services/Employee.service";
-import { toast } from "react-toastify";
-import FormField from "../../Components/FormField";
+} from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import CloseIcon from '@mui/icons-material/Close';
+import { AssetService } from '../../API/HR Services/Asset.Service';
+import { EmployeService } from '../../API/HR Services/Employee.service';
+import { toast } from 'react-toastify';
+import FormField from '../../Components/FormField';
 
 const assetService = new AssetService();
 const employeeService = new EmployeService();
 
 const initialAssetData = {
-    category: "",
-    modelName: "",
-    manufacturer: "",
-    serialNumber: "",
-  allocatedTo: "", // Employee ObjectId
-    purchaseCost: "",
-    vendorName: "",
+  category: '',
+  modelName: '',
+  manufacturer: '',
+  serialNumber: '',
+  allocatedTo: '', // Employee ObjectId
+  purchaseCost: '',
+  vendorName: '',
   allocationDate: new Date().toISOString().split('T')[0],
-  warrantyExpiry: "",
-  force: false
+  warrantyExpiry: '',
+  force: false,
 };
 
 const Assets = () => {
@@ -51,14 +51,14 @@ const Assets = () => {
   const [assets, setAssets] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [editId, setEditId] = useState(null);
-  const [view, setView] = useState("list"); // 'form' or 'list'
+  const [view, setView] = useState('list'); // 'form' or 'list'
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [confirmationModal, setConfirmationModal] = useState({
     open: false,
-    message: "",
-    category: "",
-    serialNumber: "",
-    employeeName: ""
+    message: '',
+    category: '',
+    serialNumber: '',
+    employeeName: '',
   });
 
   useEffect(() => {
@@ -69,8 +69,7 @@ const Assets = () => {
   const fetchAssets = async () => {
     try {
       const response = await assetService.getAssets();
-  
-      
+
       const data = response?.data;
       if (Array.isArray(data)) {
         setAssets(data);
@@ -80,8 +79,8 @@ const Assets = () => {
         setAssets([]);
       }
     } catch (err) {
-      console.error("Error fetching assets:", err);
-      toast.error("Failed to fetch assets");
+      console.error('Error fetching assets:', err);
+      toast.error('Failed to fetch assets');
       setAssets([]);
     }
   };
@@ -89,12 +88,10 @@ const Assets = () => {
   const fetchEmployees = async () => {
     try {
       const response = await employeeService.getEmploye();
-      
 
-      
       const data = response;
       if (Array.isArray(data)) {
-        console.log("Employees loaded:", data);
+        console.log('Employees loaded:', data);
         setEmployees(data);
       } else if (data && typeof data === 'object') {
         setEmployees([data]);
@@ -102,8 +99,8 @@ const Assets = () => {
         setEmployees([]);
       }
     } catch (err) {
-      console.error("Error fetching employees:", err);
-      toast.error("Failed to fetch employees");
+      console.error('Error fetching employees:', err);
+      toast.error('Failed to fetch employees');
       setEmployees([]);
     }
   };
@@ -118,73 +115,84 @@ const Assets = () => {
 
     // Validate required fields
     if (!assetData.category) {
-      toast.error("Please select a category");
+      toast.error('Please select a category');
       return;
     }
     if (!assetData.modelName) {
-      toast.error("Please enter model name");
+      toast.error('Please enter model name');
       return;
     }
     if (!assetData.manufacturer) {
-      toast.error("Please enter manufacturer");
+      toast.error('Please enter manufacturer');
       return;
     }
     if (!assetData.allocatedTo) {
-      toast.error("Please select an employee");
+      toast.error('Please select an employee');
       return;
     }
-    
+
     // Prepare data with proper types
     const payload = {
       category: assetData.category,
       modelName: assetData.modelName,
       manufacturer: assetData.manufacturer,
-      serialNumber: assetData.serialNumber || "",
+      serialNumber: assetData.serialNumber || '',
       allocatedTo: assetData.allocatedTo, // Employee ObjectId
       purchaseCost: Number(assetData.purchaseCost) || 0,
-      vendorName: assetData.vendorName || "",
+      vendorName: assetData.vendorName || '',
       allocationDate: assetData.allocationDate,
-      warrantyExpiry: assetData.warrantyExpiry || "",
-      force: assetData.force
+      warrantyExpiry: assetData.warrantyExpiry || '',
+      force: assetData.force,
     };
-    
-    console.log("Sending payload:", payload);
+
+    console.log('Sending payload:', payload);
 
     try {
       if (editId) {
         await assetService.updateAssets(editId, payload);
-        toast.success("Asset updated successfully!");
+        toast.success('Asset updated successfully!');
         setEditId(null);
       } else {
         await assetService.addAssets(payload);
-        toast.success("Asset added successfully!");
+        toast.success('Asset added successfully!');
       }
       setAssetData(initialAssetData);
       await fetchAssets();
-      setView("list");
+      setView('list');
     } catch (err) {
-      console.error("Full error:", err);
-      console.error("Error response:", err.response);
-      
+      console.error('Full error:', err);
+      console.error('Error response:', err.response);
+
       // Check if it's a conflict error (409 status)
-      if (err.response?.status === 409 && err.response?.data?.message?.includes("already has")) {
+      if (
+        err.response?.status === 409 &&
+        err.response?.data?.message?.includes('already has')
+      ) {
         // Get employee name for the confirmation modal
-        const selectedEmployee = employees.find(emp => emp._id === assetData.allocatedTo);
-        const employeeName = selectedEmployee?.name || 
-          (selectedEmployee?.firstName ? `${selectedEmployee.firstName} ${selectedEmployee.lastName || ""}`.trim() : "Unknown");
-        
+        const selectedEmployee = employees.find(
+          (emp) => emp._id === assetData.allocatedTo
+        );
+        const employeeName =
+          selectedEmployee?.name ||
+          (selectedEmployee?.firstName
+            ? `${selectedEmployee.firstName} ${selectedEmployee.lastName || ''}`.trim()
+            : 'Unknown');
+
         // Show confirmation modal
         setConfirmationModal({
           open: true,
-          message: `This person has already allocated this ${assetData.category} asset, are you want to allocate again this asset (${assetData.category}${assetData.serialNumber ? ` - ${assetData.serialNumber}` : ""})?`,
+          message: `This person has already allocated this ${assetData.category} asset, are you want to allocate again this asset (${assetData.category}${assetData.serialNumber ? ` - ${assetData.serialNumber}` : ''})?`,
           category: assetData.category,
           serialNumber: assetData.serialNumber,
-          employeeName: employeeName
+          employeeName: employeeName,
         });
         return;
       }
-      
-      const errorMessage = err.response?.data?.message || err.response?.data?.error || "Failed to save asset";
+
+      const errorMessage =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Failed to save asset';
       toast.error(errorMessage);
     }
   };
@@ -192,112 +200,128 @@ const Assets = () => {
   const handleEdit = (asset) => {
     // Format dates for input fields
     const formatDate = (dateString) => {
-      if (!dateString) return "";
+      if (!dateString) return '';
       return new Date(dateString).toISOString().split('T')[0];
     };
-    
+
     // Extract employee _id from populated allocatedTo
-    const allocatedToId = typeof asset.allocatedTo === 'object' 
-      ? asset.allocatedTo?._id || "" 
-      : asset.allocatedTo || "";
-      
+    const allocatedToId =
+      typeof asset.allocatedTo === 'object'
+        ? asset.allocatedTo?._id || ''
+        : asset.allocatedTo || '';
+
     setAssetData({
-      category: asset.category || "",
-      modelName: asset.modelName || "",
-      manufacturer: asset.manufacturer || "",
-      serialNumber: asset.serialNumber || "",
+      category: asset.category || '',
+      modelName: asset.modelName || '',
+      manufacturer: asset.manufacturer || '',
+      serialNumber: asset.serialNumber || '',
       allocatedTo: allocatedToId,
-      purchaseCost: asset.purchaseCost || "",
-      vendorName: asset.vendorName || "",
+      purchaseCost: asset.purchaseCost || '',
+      vendorName: asset.vendorName || '',
       allocationDate: formatDate(asset.allocationDate),
       warrantyExpiry: formatDate(asset.warrantyExpiry),
-      force: true
+      force: true,
     });
     setEditId(asset._id);
-    setView("form");
+    setView('form');
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this asset?")) return;
-      try {
-        await assetService.deleteAssets(id);
-      toast.success("Asset deleted successfully!");
-        fetchAssets();
-      } catch (err) {
-      console.error("Error deleting asset:", err.response?.data || err.message);
-      toast.error(err.response?.data?.message || "Failed to delete asset");
+    if (!window.confirm('Are you sure you want to delete this asset?')) return;
+    try {
+      await assetService.deleteAssets(id);
+      toast.success('Asset deleted successfully!');
+      fetchAssets();
+    } catch (err) {
+      console.error('Error deleting asset:', err.response?.data || err.message);
+      toast.error(err.response?.data?.message || 'Failed to delete asset');
     }
   };
 
   const handleView = (asset) => {
-    console.log("View clicked for asset:", asset);
+    console.log('View clicked for asset:', asset);
     setSelectedAsset(asset);
   };
 
   const handleClose = () => {
-    console.log("Closing dialog");
+    console.log('Closing dialog');
     setSelectedAsset(null);
   };
 
   const handleConfirmationYes = async () => {
     // Set force to true and retry the submission
-    setAssetData(prev => ({ ...prev, force: true }));
-    
+    setAssetData((prev) => ({ ...prev, force: true }));
+
     // Close the confirmation modal
-    setConfirmationModal(prev => ({ ...prev, open: false }));
-    
+    setConfirmationModal((prev) => ({ ...prev, open: false }));
+
     // Retry the submission with force: true
     const payload = {
       category: assetData.category,
       modelName: assetData.modelName,
       manufacturer: assetData.manufacturer,
-      serialNumber: assetData.serialNumber || "",
+      serialNumber: assetData.serialNumber || '',
       allocatedTo: assetData.allocatedTo,
       purchaseCost: Number(assetData.purchaseCost) || 0,
-      vendorName: assetData.vendorName || "",
+      vendorName: assetData.vendorName || '',
       allocationDate: assetData.allocationDate,
-      warrantyExpiry: assetData.warrantyExpiry || "",
-      force: true
+      warrantyExpiry: assetData.warrantyExpiry || '',
+      force: true,
     };
-    
+
     try {
       if (editId) {
         await assetService.updateAssets(editId, payload);
-        toast.success("Asset updated successfully!");
+        toast.success('Asset updated successfully!');
         setEditId(null);
       } else {
         await assetService.addAssets(payload);
-        toast.success("Asset added successfully!");
+        toast.success('Asset added successfully!');
       }
       setAssetData(initialAssetData);
       await fetchAssets();
-      setView("list");
+      setView('list');
     } catch (err) {
-      console.error("Error after confirmation:", err);
-      const errorMessage = err.response?.data?.message || err.response?.data?.error || "Failed to save asset";
+      console.error('Error after confirmation:', err);
+      const errorMessage =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Failed to save asset';
       toast.error(errorMessage);
     }
   };
 
   const handleConfirmationNo = () => {
     // Close the confirmation modal without saving
-    setConfirmationModal(prev => ({ ...prev, open: false }));
-    toast.info("Asset allocation cancelled");
+    setConfirmationModal((prev) => ({ ...prev, open: false }));
+    toast.info('Asset allocation cancelled');
   };
 
   // Category options
-  const categoryOptions = ['Laptop', 'Mobile', 'Desktop', 'Furniture', 'Vehicle', 'Others'];
+  const categoryOptions = [
+    'Laptop',
+    'Mobile',
+    'Desktop',
+    'Furniture',
+    'Vehicle',
+    'Others',
+  ];
 
   // List View
-  if (view === "list") {
+  if (view === 'list') {
     return (
       <Box p={3}>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Box
+          display="flex"
+          justifyContent="space-between"
+          alignItems="center"
+          mb={2}
+        >
           <Typography variant="h5">Assets List</Typography>
           <Button
             variant="contained"
             onClick={() => {
-              setView("form");
+              setView('form');
               setAssetData(initialAssetData);
               setEditId(null);
             }}
@@ -320,34 +344,46 @@ const Assets = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {Array.isArray(assets) && assets.map((asset) => (
-                <TableRow key={asset._id}>
-                  <TableCell>{String(asset.assetId || "-")}</TableCell>
-                  <TableCell>{String(asset.category || "-")}</TableCell>
-                  <TableCell>{String(asset.modelName || "-")}</TableCell>
-                  <TableCell>{String(asset.manufacturer || "-")}</TableCell>
-                  <TableCell>{String(asset.serialNumber || "-")}</TableCell>
-                  <TableCell>
-                    {asset.allocatedTo?.name 
-                      ? asset.allocatedTo.name
-                      : asset.allocatedTo?.firstName 
-                        ? `${asset.allocatedTo.firstName} ${asset.allocatedTo.lastName || ""}`.trim()
-                        : String(asset.allocatedTo) || "-"}
-                  </TableCell>
-                  <TableCell>₹{Number(asset.purchaseCost || 0).toFixed(2)}</TableCell>
-                  <TableCell>
-                    <IconButton onClick={() => handleView(asset)} color="info">
-                      <VisibilityIcon />
-                    </IconButton>
-                    <IconButton onClick={() => handleEdit(asset)} color="primary">
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton onClick={() => handleDelete(asset._id)} color="error">
-                      <DeleteIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {Array.isArray(assets) &&
+                assets.map((asset) => (
+                  <TableRow key={asset._id}>
+                    <TableCell>{String(asset.assetId || '-')}</TableCell>
+                    <TableCell>{String(asset.category || '-')}</TableCell>
+                    <TableCell>{String(asset.modelName || '-')}</TableCell>
+                    <TableCell>{String(asset.manufacturer || '-')}</TableCell>
+                    <TableCell>{String(asset.serialNumber || '-')}</TableCell>
+                    <TableCell>
+                      {asset.allocatedTo?.name
+                        ? asset.allocatedTo.name
+                        : asset.allocatedTo?.firstName
+                          ? `${asset.allocatedTo.firstName} ${asset.allocatedTo.lastName || ''}`.trim()
+                          : String(asset.allocatedTo) || '-'}
+                    </TableCell>
+                    <TableCell>
+                      ₹{Number(asset.purchaseCost || 0).toFixed(2)}
+                    </TableCell>
+                    <TableCell>
+                      <IconButton
+                        onClick={() => handleView(asset)}
+                        color="info"
+                      >
+                        <VisibilityIcon />
+                      </IconButton>
+                      <IconButton
+                        onClick={() => handleEdit(asset)}
+                        color="primary"
+                      >
+                        <EditIcon />
+                      </IconButton>
+                      <IconButton
+                        onClick={() => handleDelete(asset._id)}
+                        color="error"
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                ))}
               {(!Array.isArray(assets) || assets.length === 0) && (
                 <TableRow>
                   <TableCell colSpan={8} align="center">
@@ -360,9 +396,18 @@ const Assets = () => {
         </TableContainer>
 
         {/* View Dialog - Shared between list and form views */}
-        <Dialog open={!!selectedAsset} onClose={handleClose} maxWidth="lg" fullWidth>
+        <Dialog
+          open={!!selectedAsset}
+          onClose={handleClose}
+          maxWidth="lg"
+          fullWidth
+        >
           <DialogTitle>
-            <Box display="flex" justifyContent="space-between" alignItems="center">
+            <Box
+              display="flex"
+              justifyContent="space-between"
+              alignItems="center"
+            >
               <Typography variant="h6">Asset Details</Typography>
               <IconButton onClick={handleClose} size="small">
                 <CloseIcon />
@@ -374,30 +419,89 @@ const Assets = () => {
               <Box sx={{ mt: 2 }}>
                 {/* Basic Information */}
                 <Card variant="outlined" sx={{ mb: 2, p: 2 }}>
-                  <Typography variant="h6" gutterBottom>Asset Information</Typography>
+                  <Typography variant="h6" gutterBottom>
+                    Asset Information
+                  </Typography>
                   <TableContainer>
                     <Table>
                       <TableBody>
                         {[
-                          { label: "Asset ID", value: selectedAsset.assetId },
-                          { label: "Category", value: selectedAsset.category },
-                          { label: "Model Name", value: selectedAsset.modelName },
-                          { label: "Manufacturer", value: selectedAsset.manufacturer },
-                          { label: "Serial Number", value: selectedAsset.serialNumber },
-                          { label: "Allocated To", value: typeof selectedAsset.allocatedTo === 'object' ? (selectedAsset.allocatedTo?.name || `${selectedAsset.allocatedTo?.firstName} ${selectedAsset.allocatedTo?.lastName || ""}`.trim()) : selectedAsset.allocatedTo },
-                          { label: "Purchase Cost", value: `₹${Number(selectedAsset.purchaseCost || 0).toFixed(2)}` },
-                          { label: "Vendor Name", value: selectedAsset.vendorName },
-                          { label: "Allocation Date", value: selectedAsset.allocationDate ? new Date(selectedAsset.allocationDate).toLocaleDateString() : "-" },
-                          { label: "Warranty Expiry", value: selectedAsset.warrantyExpiry ? new Date(selectedAsset.warrantyExpiry).toLocaleDateString() : "-" },
-                          { label: "Return Date", value: selectedAsset.returnDate ? new Date(selectedAsset.returnDate).toLocaleDateString() : "Active" },
-                          { label: "Created At", value: selectedAsset.createdAt ? new Date(selectedAsset.createdAt).toLocaleDateString() : "-" },
-                          { label: "Updated At", value: selectedAsset.updatedAt ? new Date(selectedAsset.updatedAt).toLocaleDateString() : "-" },
+                          { label: 'Asset ID', value: selectedAsset.assetId },
+                          { label: 'Category', value: selectedAsset.category },
+                          {
+                            label: 'Model Name',
+                            value: selectedAsset.modelName,
+                          },
+                          {
+                            label: 'Manufacturer',
+                            value: selectedAsset.manufacturer,
+                          },
+                          {
+                            label: 'Serial Number',
+                            value: selectedAsset.serialNumber,
+                          },
+                          {
+                            label: 'Allocated To',
+                            value:
+                              typeof selectedAsset.allocatedTo === 'object'
+                                ? selectedAsset.allocatedTo?.name ||
+                                  `${selectedAsset.allocatedTo?.firstName} ${selectedAsset.allocatedTo?.lastName || ''}`.trim()
+                                : selectedAsset.allocatedTo,
+                          },
+                          {
+                            label: 'Purchase Cost',
+                            value: `₹${Number(selectedAsset.purchaseCost || 0).toFixed(2)}`,
+                          },
+                          {
+                            label: 'Vendor Name',
+                            value: selectedAsset.vendorName,
+                          },
+                          {
+                            label: 'Allocation Date',
+                            value: selectedAsset.allocationDate
+                              ? new Date(
+                                  selectedAsset.allocationDate
+                                ).toLocaleDateString()
+                              : '-',
+                          },
+                          {
+                            label: 'Warranty Expiry',
+                            value: selectedAsset.warrantyExpiry
+                              ? new Date(
+                                  selectedAsset.warrantyExpiry
+                                ).toLocaleDateString()
+                              : '-',
+                          },
+                          {
+                            label: 'Return Date',
+                            value: selectedAsset.returnDate
+                              ? new Date(
+                                  selectedAsset.returnDate
+                                ).toLocaleDateString()
+                              : 'Active',
+                          },
+                          {
+                            label: 'Created At',
+                            value: selectedAsset.createdAt
+                              ? new Date(
+                                  selectedAsset.createdAt
+                                ).toLocaleDateString()
+                              : '-',
+                          },
+                          {
+                            label: 'Updated At',
+                            value: selectedAsset.updatedAt
+                              ? new Date(
+                                  selectedAsset.updatedAt
+                                ).toLocaleDateString()
+                              : '-',
+                          },
                         ].map((field, index) => (
                           <TableRow key={index}>
-                            <TableCell sx={{ fontWeight: 600, width: "40%" }}>
+                            <TableCell sx={{ fontWeight: 600, width: '40%' }}>
                               {field.label}
                             </TableCell>
-                            <TableCell>{field.value || "-"}</TableCell>
+                            <TableCell>{field.value || '-'}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -415,7 +519,12 @@ const Assets = () => {
         </Dialog>
 
         {/* Confirmation Modal for Duplicate Allocation */}
-        <Dialog open={confirmationModal.open} onClose={handleConfirmationNo} maxWidth="sm" fullWidth>
+        <Dialog
+          open={confirmationModal.open}
+          onClose={handleConfirmationNo}
+          maxWidth="sm"
+          fullWidth
+        >
           <DialogTitle>
             <Typography variant="h6" color="warning.main">
               ⚠️ Duplicate Asset Allocation
@@ -425,7 +534,7 @@ const Assets = () => {
             <Typography variant="body1" sx={{ mt: 2 }}>
               {confirmationModal.message}
             </Typography>
-            <Box sx={{ mt: 2, p: 2, bgcolor: "#f5f5f5", borderRadius: 1 }}>
+            <Box sx={{ mt: 2, p: 2, bgcolor: '#f5f5f5', borderRadius: 1 }}>
               <Typography variant="body2" color="text.secondary">
                 <strong>Employee:</strong> {confirmationModal.employeeName}
               </Typography>
@@ -434,16 +543,25 @@ const Assets = () => {
               </Typography>
               {confirmationModal.serialNumber && (
                 <Typography variant="body2" color="text.secondary">
-                  <strong>Serial Number:</strong> {confirmationModal.serialNumber}
+                  <strong>Serial Number:</strong>{' '}
+                  {confirmationModal.serialNumber}
                 </Typography>
               )}
             </Box>
           </DialogContent>
           <DialogActions>
-            <Button onClick={handleConfirmationNo} variant="outlined" color="secondary">
+            <Button
+              onClick={handleConfirmationNo}
+              variant="outlined"
+              color="secondary"
+            >
               No, Cancel
             </Button>
-            <Button onClick={handleConfirmationYes} variant="contained" color="warning">
+            <Button
+              onClick={handleConfirmationYes}
+              variant="contained"
+              color="warning"
+            >
               Yes, Allocate Anyway
             </Button>
           </DialogActions>
@@ -455,14 +573,19 @@ const Assets = () => {
   // Form View
   return (
     <Box p={3}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        mb={3}
+      >
         <Typography variant="h5" sx={{ fontWeight: 600 }}>
-          {editId ? "Update Asset" : "Add Asset"}
+          {editId ? 'Update Asset' : 'Add Asset'}
         </Typography>
-        <Button 
-          variant="outlined" 
-          onClick={() => setView("list")}
-          sx={{ minWidth: "150px" }}
+        <Button
+          variant="outlined"
+          onClick={() => setView('list')}
+          sx={{ minWidth: '150px' }}
         >
           View All Assets
         </Button>
@@ -480,8 +603,8 @@ const Assets = () => {
                 select
                 required
                 options={[
-                  { value: "", label: "Select Category" },
-                  ...categoryOptions.map((cat) => ({ value: cat, label: cat }))
+                  { value: '', label: 'Select Category' },
+                  ...categoryOptions.map((cat) => ({ value: cat, label: cat })),
                 ]}
                 placeholder="Select category"
               />
@@ -529,17 +652,25 @@ const Assets = () => {
                 select
                 required
                 options={[
-                  { value: "", label: "Select Employee" },
-                  ...(employees.length === 0 
-                    ? [{ value: "", label: "No employees found", disabled: true }]
+                  { value: '', label: 'Select Employee' },
+                  ...(employees.length === 0
+                    ? [
+                        {
+                          value: '',
+                          label: 'No employees found',
+                          disabled: true,
+                        },
+                      ]
                     : employees.map((employee) => ({
                         value: employee._id,
-                        label: `${employee.name || `${employee.firstName || ""} ${employee.lastName || ""}`.trim()}${
-                          employee.internalId ? ` (${employee.internalId})` : 
-                          employee.employeeId ? ` (${employee.employeeId})` : ""
-                        }`
-                      }))
-                  )
+                        label: `${employee.name || `${employee.firstName || ''} ${employee.lastName || ''}`.trim()}${
+                          employee.internalId
+                            ? ` (${employee.internalId})`
+                            : employee.employeeId
+                              ? ` (${employee.employeeId})`
+                              : ''
+                        }`,
+                      }))),
                 ]}
                 placeholder="Select Employee"
               />
@@ -591,41 +722,46 @@ const Assets = () => {
             </Grid>
           </Grid>
 
-          <Box 
-            display="flex" 
-            justifyContent="flex-end" 
+          <Box
+            display="flex"
+            justifyContent="flex-end"
             gap={2}
             mt={{ xs: 3, sm: 4 }}
             sx={{
-              borderTop: "1px solid #e0e0e0",
-              pt: 3
+              borderTop: '1px solid #e0e0e0',
+              pt: 3,
             }}
           >
-            <Button 
-              variant="outlined" 
+            <Button
+              variant="outlined"
               onClick={() => {
-                setView("list");
+                setView('list');
                 setAssetData(initialAssetData);
                 setEditId(null);
               }}
-              sx={{ minWidth: "120px" }}
+              sx={{ minWidth: '120px' }}
             >
               Cancel
             </Button>
-            <Button 
-              type="submit" 
-              variant="contained" 
+            <Button
+              type="submit"
+              variant="contained"
               color="primary"
-              sx={{ minWidth: "120px" }}
+              sx={{ minWidth: '120px' }}
             >
-              {editId ? "Update Asset" : "Save Asset"}
+              {editId ? 'Update Asset' : 'Save Asset'}
             </Button>
           </Box>
         </form>
       </Paper>
 
       {/* Confirmation Modal for Duplicate Allocation */}
-      <Dialog open={confirmationModal.open} onClose={handleConfirmationNo} maxWidth="sm" fullWidth>
+      <Dialog
+        open={confirmationModal.open}
+        onClose={handleConfirmationNo}
+        maxWidth="sm"
+        fullWidth
+      >
         <DialogTitle>
           <Typography variant="h6" color="warning.main">
             ⚠️ Duplicate Asset Allocation
@@ -635,7 +771,7 @@ const Assets = () => {
           <Typography variant="body1" sx={{ mt: 2 }}>
             {confirmationModal.message}
           </Typography>
-          <Box sx={{ mt: 2, p: 2, bgcolor: "#f5f5f5", borderRadius: 1 }}>
+          <Box sx={{ mt: 2, p: 2, bgcolor: '#f5f5f5', borderRadius: 1 }}>
             <Typography variant="body2" color="text.secondary">
               <strong>Employee:</strong> {confirmationModal.employeeName}
             </Typography>
@@ -650,10 +786,18 @@ const Assets = () => {
           </Box>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleConfirmationNo} variant="outlined" color="secondary">
+          <Button
+            onClick={handleConfirmationNo}
+            variant="outlined"
+            color="secondary"
+          >
             No, Cancel
           </Button>
-          <Button onClick={handleConfirmationYes} variant="contained" color="warning">
+          <Button
+            onClick={handleConfirmationYes}
+            variant="contained"
+            color="warning"
+          >
             Yes, Allocate Anyway
           </Button>
         </DialogActions>

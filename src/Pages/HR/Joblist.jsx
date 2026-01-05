@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from "react";
-import { Box, Typography, Paper, TextField } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
-import { RecruitmentService } from "../../API/HR Services/Interview.service";
+import React, { useEffect, useState } from 'react';
+import { Box, Typography, Paper, TextField } from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
+import { RecruitmentService } from '../../API/HR Services/Interview.service';
 
 const recruitmentService = new RecruitmentService();
 
 function Joblist() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [searchText, setSearchText] = useState("");
+  const [searchText, setSearchText] = useState('');
 
   // 🔥 FETCH JOBS
   const fetchJobs = async () => {
@@ -16,11 +16,11 @@ function Joblist() {
       setLoading(true);
 
       const response = await recruitmentService.getcndidate();
-      console.log("📌 Jobs API Response:", response);
+      console.log('📌 Jobs API Response:', response);
 
       setJobs(response?.data || []);
     } catch (error) {
-      console.error("❌ Failed to load jobs:", error);
+      console.error('❌ Failed to load jobs:', error);
     } finally {
       setLoading(false);
     }
@@ -38,59 +38,57 @@ function Joblist() {
   // GRID ROWS
   const rows = filteredJobs.map((job, index) => ({
     id: job._id || index,
-    roleName: job.roleName || "—",
-    salaryRange: job.salaryRange || "—",
-   openDate: job.openDate || null, 
+    roleName: job.roleName || '—',
+    salaryRange: job.salaryRange || '—',
+    openDate: job.openDate || null,
     closeDate: job.closeDate,
     rounds: job.rounds || [],
     totalRounds: job.rounds?.length || 0,
     finalRound:
-      job.rounds?.find((r) => r.isFinal)?.roundName || "No Final Round",
+      job.rounds?.find((r) => r.isFinal)?.roundName || 'No Final Round',
     isActive: job.isActive,
   }));
 
   // GRID COLUMNS
   const columns = [
-    { field: "roleName", headerName: "Role Name", flex: 1.5 },
-    { field: "salaryRange", headerName: "Salary Range", flex: 1 },
-
-   {
-  field: "openDate",
-  headerName: "Open Date",
-  flex: 1,
- 
-},
+    { field: 'roleName', headerName: 'Role Name', flex: 1.5 },
+    { field: 'salaryRange', headerName: 'Salary Range', flex: 1 },
 
     {
-      field: "closeDate",
-      headerName: "Close Date",
-      flex: 1,
-     
-    },
-
-    {
-      field: "totalRounds",
-      headerName: "Total Rounds",
+      field: 'openDate',
+      headerName: 'Open Date',
       flex: 1,
     },
 
     {
-      field: "finalRound",
-      headerName: "Final Round",
+      field: 'closeDate',
+      headerName: 'Close Date',
+      flex: 1,
+    },
+
+    {
+      field: 'totalRounds',
+      headerName: 'Total Rounds',
+      flex: 1,
+    },
+
+    {
+      field: 'finalRound',
+      headerName: 'Final Round',
       flex: 1.2,
     },
 
     {
-      field: "isActive",
-      headerName: "Status",
+      field: 'isActive',
+      headerName: 'Status',
       flex: 1,
-      valueFormatter: (params) => (params.value ? "Active" : "Closed"),
+      valueFormatter: (params) => (params.value ? 'Active' : 'Closed'),
     },
   ];
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -4, mr: -4, ml: -4 }}>
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: "bold" }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
+      <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold' }}>
         Job List
       </Typography>
 

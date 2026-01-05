@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Outlet, useNavigate, useLocation } from "react-router-dom";
+import { useState } from 'react';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Box,
   Drawer,
@@ -10,16 +10,16 @@ import {
   Toolbar,
   Typography,
   Collapse,
-} from "@mui/material";
+} from '@mui/material';
 
-import DashboardIcon from "@mui/icons-material/Dashboard";
-import AssessmentIcon from "@mui/icons-material/Assessment";
-import BarChartIcon from "@mui/icons-material/BarChart";
-import ExpandLess from "@mui/icons-material/ExpandLess";
-import ExpandMore from "@mui/icons-material/ExpandMore";
-import PeopleIcon from "@mui/icons-material/People";
+import DashboardIcon from '@mui/icons-material/Dashboard';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+import BarChartIcon from '@mui/icons-material/BarChart';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import PeopleIcon from '@mui/icons-material/People';
 
-import AppHeader from "../Components/AppHeader";
+import AppHeader from '../Components/AppHeader';
 
 const drawerWidth = 240;
 
@@ -37,26 +37,26 @@ export default function SidebarLayout() {
 
   let role;
   try {
-    const userStr = localStorage.getItem("user");
+    const userStr = localStorage.getItem('user');
     role = userStr ? JSON.parse(userStr)?.role : undefined;
   } catch {
     role = undefined;
   }
 
   return (
-    <Box sx={{ display: "flex" }}>
+    <Box sx={{ display: 'flex' }}>
       {/* Sidebar */}
       <Drawer
         variant="permanent"
         sx={{
           width: drawerWidth,
           flexShrink: 0,
-          "& .MuiDrawer-paper": {
+          '& .MuiDrawer-paper': {
             width: drawerWidth,
-            boxSizing: "border-box",
-            background: "#fff",
-            borderRight: "1px solid #eee",
-            height: "100vh",
+            boxSizing: 'border-box',
+            background: '#fff',
+            borderRight: '1px solid #eee',
+            height: '100vh',
             top: 0,
           },
         }}
@@ -67,8 +67,8 @@ export default function SidebarLayout() {
         <Box sx={{ px: 2, py: 1 }}>
           {/* Dashboard */}
           <ListItemButton
-            onClick={() => navigate("/dashboard")}
-            selected={location.pathname === "/dashboard"}
+            onClick={() => navigate('/dashboard')}
+            selected={location.pathname === '/dashboard'}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
               <DashboardIcon />
@@ -77,22 +77,22 @@ export default function SidebarLayout() {
           </ListItemButton>
 
           {/* 🔵 Masters Menu */}
-          {role === "SUPER-ADMIN" && (
+          {role === 'SUPER-ADMIN' && (
             <>
-              <ListItemButton onClick={() => toggleMenu("master")}>
+              <ListItemButton onClick={() => toggleMenu('master')}>
                 <ListItemIcon sx={{ minWidth: 35 }}>
                   <DashboardIcon />
                 </ListItemIcon>
                 <ListItemText primary="Masters" />
-                {openMenu === "master" ? <ExpandLess /> : <ExpandMore />}
+                {openMenu === 'master' ? <ExpandLess /> : <ExpandMore />}
               </ListItemButton>
 
-              <Collapse in={openMenu === "master"} timeout="auto" unmountOnExit>
+              <Collapse in={openMenu === 'master'} timeout="auto" unmountOnExit>
                 <List component="div" disablePadding>
                   <ListItemButton
                     sx={{ pl: 6 }}
-                    selected={location.pathname === "/role"}
-                    onClick={() => navigate("/role")}
+                    selected={location.pathname === '/role'}
+                    onClick={() => navigate('/role')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <AssessmentIcon fontSize="small" />
@@ -102,8 +102,8 @@ export default function SidebarLayout() {
 
                   <ListItemButton
                     sx={{ pl: 6 }}
-                    selected={location.pathname === "/plan-subscription"}
-                    onClick={() => navigate("/plan-subscription")}
+                    selected={location.pathname === '/plan-subscription'}
+                    onClick={() => navigate('/plan-subscription')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <BarChartIcon fontSize="small" />
@@ -113,8 +113,8 @@ export default function SidebarLayout() {
 
                   <ListItemButton
                     sx={{ pl: 6 }}
-                    selected={location.pathname === "/company"}
-                    onClick={() => navigate("/company")}
+                    selected={location.pathname === '/company'}
+                    onClick={() => navigate('/company')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <BarChartIcon fontSize="small" />
@@ -127,22 +127,26 @@ export default function SidebarLayout() {
           )}
 
           {/* 🔵 Billing Menu */}
-          {role === "SUPER-ADMIN" && (
+          {role === 'SUPER-ADMIN' && (
             <>
-              <ListItemButton onClick={() => toggleMenu("billing")}>
+              <ListItemButton onClick={() => toggleMenu('billing')}>
                 <ListItemIcon sx={{ minWidth: 35 }}>
                   <DashboardIcon />
                 </ListItemIcon>
                 <ListItemText primary="Billing" />
-                {openMenu === "billing" ? <ExpandLess /> : <ExpandMore />}
+                {openMenu === 'billing' ? <ExpandLess /> : <ExpandMore />}
               </ListItemButton>
 
-              <Collapse in={openMenu === "billing"} timeout="auto" unmountOnExit>
+              <Collapse
+                in={openMenu === 'billing'}
+                timeout="auto"
+                unmountOnExit
+              >
                 <List component="div" disablePadding>
                   <ListItemButton
                     sx={{ pl: 6 }}
-                    selected={location.pathname.startsWith("/firm")}
-                    onClick={() => navigate("/firm")}
+                    selected={location.pathname.startsWith('/firm')}
+                    onClick={() => navigate('/firm')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <AssessmentIcon fontSize="small" />
@@ -152,8 +156,8 @@ export default function SidebarLayout() {
 
                   <ListItemButton
                     sx={{ pl: 6 }}
-                    selected={location.pathname.startsWith("/quotation")}
-                    onClick={() => navigate("/quotation")}
+                    selected={location.pathname.startsWith('/quotation')}
+                    onClick={() => navigate('/quotation')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <AssessmentIcon fontSize="small" />
@@ -163,8 +167,10 @@ export default function SidebarLayout() {
 
                   <ListItemButton
                     sx={{ pl: 6 }}
-                    selected={location.pathname.startsWith("/invoicemasterpage")}
-                    onClick={() => navigate("/invoicemasterpage")}
+                    selected={location.pathname.startsWith(
+                      '/invoicemasterpage'
+                    )}
+                    onClick={() => navigate('/invoicemasterpage')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <AssessmentIcon fontSize="small" />
@@ -174,8 +180,8 @@ export default function SidebarLayout() {
 
                   <ListItemButton
                     sx={{ pl: 6 }}
-                    selected={location.pathname.startsWith("/expenses")}
-                    onClick={() => navigate("/expenses")}
+                    selected={location.pathname.startsWith('/expenses')}
+                    onClick={() => navigate('/expenses')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <AssessmentIcon fontSize="small" />
@@ -185,8 +191,8 @@ export default function SidebarLayout() {
 
                   <ListItemButton
                     sx={{ pl: 6 }}
-                    selected={location.pathname.startsWith("/payment")}
-                    onClick={() => navigate("/payment")}
+                    selected={location.pathname.startsWith('/payment')}
+                    onClick={() => navigate('/payment')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <AssessmentIcon fontSize="small" />
@@ -200,8 +206,8 @@ export default function SidebarLayout() {
 
           {/* Reports */}
           <ListItemButton
-            onClick={() => navigate("/report")}
-            selected={location.pathname === "/report"}
+            onClick={() => navigate('/report')}
+            selected={location.pathname === '/report'}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
               <PeopleIcon />
@@ -217,8 +223,8 @@ export default function SidebarLayout() {
         sx={{
           flexGrow: 1,
           p: 3,
-          minHeight: "100vh",
-          backgroundColor: "#f5f5f5",
+          minHeight: '100vh',
+          backgroundColor: '#f5f5f5',
         }}
       >
         <AppHeader />

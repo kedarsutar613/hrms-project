@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   TextField,
@@ -16,18 +16,18 @@ import {
   TableHead,
   TableRow,
   CircularProgress,
-} from "@mui/material";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import { AdvancesService } from "../../API/Employee/Advances.service";
-import { DataGrid } from "@mui/x-data-grid";
+} from '@mui/material';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { AdvancesService } from '../../API/Employee/Advances.service';
+import { DataGrid } from '@mui/x-data-grid';
 
 const advancesService = new AdvancesService();
 
 function Payrolladvance() {
   const [formData, setFormData] = useState({
-    amount: "",
-    reason: "",
+    amount: '',
+    reason: '',
   });
   const [loading, setLoading] = useState(false);
   const [openListModal, setOpenListModal] = useState(false);
@@ -47,7 +47,7 @@ function Payrolladvance() {
     e.preventDefault();
 
     if (!formData.amount || !formData.reason) {
-      toast.warning("Please fill in all fields!");
+      toast.warning('Please fill in all fields!');
       return;
     }
 
@@ -60,18 +60,18 @@ function Payrolladvance() {
       };
 
       const response = await advancesService.addAdvance(payload);
-      console.log("✅ Advance Saved:", response);
+      console.log('✅ Advance Saved:', response);
 
-      toast.success("Advance request submitted successfully!");
+      toast.success('Advance request submitted successfully!');
 
       // ✅ Reset form
       setFormData({
-        amount: "",
-        reason: "",
+        amount: '',
+        reason: '',
       });
     } catch (err) {
-      console.error("❌ Error submitting advance:", err);
-      toast.error("Failed to submit advance request!");
+      console.error('❌ Error submitting advance:', err);
+      toast.error('Failed to submit advance request!');
     } finally {
       setLoading(false);
     }
@@ -82,22 +82,21 @@ function Payrolladvance() {
     try {
       setLoadingList(true);
       const response = await advancesService.getAdvances();
-      console.log("✅ Advance API Response:", response);
+      console.log('✅ Advance API Response:', response);
 
       // Normalize response shape
-      const data =
-        Array.isArray(response)
-          ? response
-          : Array.isArray(response?.data)
+      const data = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.data)
           ? response.data
           : Array.isArray(response?.data?.data)
-          ? response.data.data
-          : [];
+            ? response.data.data
+            : [];
 
       setAdvanceList(data);
     } catch (err) {
-      console.error("❌ Error fetching advances:", err);
-      toast.error("Failed to fetch advances");
+      console.error('❌ Error fetching advances:', err);
+      toast.error('Failed to fetch advances');
       setAdvanceList([]);
     } finally {
       setLoadingList(false);
@@ -106,39 +105,37 @@ function Payrolladvance() {
 
   // ✅ Fetch only once when dialog opens
   useEffect(() => {
-    
-      fetchAdvance();
-    
+    fetchAdvance();
   }, [openListModal]);
 
   const advanceColumns = [
-  {
-    field: "amount",
-    headerName: "Amount (₹)",
-    flex: 1,
-  },
-  {
-    field: "reason",
-    headerName: "Reason",
-    flex: 1,
-  },
-  {
-    field: "status",
-    headerName: "Status",
-    flex: 1,
-    valueGetter: (params) => params?.row?.status || "Pending",
-  },
-   
-];
-
+    {
+      field: 'amount',
+      headerName: 'Amount (₹)',
+      flex: 1,
+    },
+    {
+      field: 'reason',
+      headerName: 'Reason',
+      flex: 1,
+    },
+    {
+      field: 'status',
+      headerName: 'Status',
+      flex: 1,
+      valueGetter: (params) => params?.row?.status || 'Pending',
+    },
+  ];
 
   return (
     <Box
       sx={{
         maxWidth: 1200,
-        margin: "40px auto",
+        margin: '40px auto',
         padding: 3,
-        mt: 4, mr: -4, ml: -1
+        mt: 4,
+        mr: -4,
+        ml: -1,
       }}
     >
       {/* Header + Button */}
@@ -146,9 +143,12 @@ function Payrolladvance() {
         display="flex"
         justifyContent="space-between"
         alignItems="center"
-        mb={2} mt={-9}     ml={-3}  >
+        mb={2}
+        mt={-9}
+        ml={-3}
+      >
         <Typography variant="h4" fontWeight="bold">
-       Advance
+          Advance
         </Typography>
         {/* <Button
           variant="outlined"
@@ -159,13 +159,13 @@ function Payrolladvance() {
       </Box>
 
       {/* Form */}
-      <Paper elevation={3} sx={{ p: 3 ,ml:-3 }}>
+      <Paper elevation={3} sx={{ p: 3, ml: -3 }}>
         <form onSubmit={handleSubmit}>
           <Box
             sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 3
+              display: 'flex',
+              alignItems: 'center',
+              gap: 3,
             }}
           >
             {/* Amount Field */}
@@ -178,9 +178,9 @@ function Payrolladvance() {
                 onChange={handleChange}
                 required
                 sx={{
-                  width: "200px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '200px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
               />
             </Box>
@@ -195,9 +195,9 @@ function Payrolladvance() {
                 multiline
                 required
                 sx={{
-                  width: "300px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '300px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
               />
             </Box>
@@ -208,40 +208,39 @@ function Payrolladvance() {
               color="primary"
               type="submit"
               disabled={loading}
-              sx={{ height: "40px", mt: 3, ml: 55 }}
+              sx={{ height: '40px', mt: 3, ml: 55 }}
             >
-              {loading ? "Saving..." : "Save"}
+              {loading ? 'Saving...' : 'Save'}
             </Button>
           </Box>
         </form>
-         <DialogTitle>All Payroll Advances</DialogTitle>
-          <DialogContent  dividers>
-    {loadingList ? (
-      <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
-        <CircularProgress />
-      </Box>
-    ) : advanceList.length > 0 ? (
-      <Box sx={{ height: 350, width: "100%" }}>
-        <DataGrid
-          rows={advanceList.map((item) => ({
-            id: item._id,
-            ...item,
-          }))}
-          columns={advanceColumns}
-          pageSize={10}
-          rowsPerPageOptions={[10, 20, 50]}
-          disableSelectionOnClick
-        />
-      </Box>
-    ) : (
-      <Typography sx={{ p: 2 }}>No advance records found.</Typography>
-    )}
-  </DialogContent>
-
+        <DialogTitle>All Payroll Advances</DialogTitle>
+        <DialogContent dividers>
+          {loadingList ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+              <CircularProgress />
+            </Box>
+          ) : advanceList.length > 0 ? (
+            <Box sx={{ height: 350, width: '100%' }}>
+              <DataGrid
+                rows={advanceList.map((item) => ({
+                  id: item._id,
+                  ...item,
+                }))}
+                columns={advanceColumns}
+                pageSize={10}
+                rowsPerPageOptions={[10, 20, 50]}
+                disableSelectionOnClick
+              />
+            </Box>
+          ) : (
+            <Typography sx={{ p: 2 }}>No advance records found.</Typography>
+          )}
+        </DialogContent>
       </Paper>
 
       {/* ✅ Advance List Dialog */}
-  {/* <Dialog
+      {/* <Dialog
   open={openListModal}
   onClose={() => setOpenListModal(false)}
   fullWidth
@@ -276,7 +275,6 @@ function Payrolladvance() {
     <Button onClick={() => setOpenListModal(false)}>Close</Button>
   </DialogActions>
 </Dialog> */}
-
 
       {/* ✅ Toast Notifications */}
       <ToastContainer position="top-right" autoClose={3000} />

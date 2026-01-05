@@ -1,10 +1,10 @@
-import { BaseService } from "../base.service";
-import axios from "axios";
+import { BaseService } from '../base.service';
+import axios from 'axios';
 
 export class GeneratePayrollService extends BaseService {
   constructor() {
     super();
-    const token = localStorage.getItem("token")?.replace(/"/g, "");
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
 
     this.headers = {
       Authorization: `Bearer ${token}`,
@@ -13,7 +13,7 @@ export class GeneratePayrollService extends BaseService {
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   // ------------------- Payroll APIs -------------------
@@ -23,12 +23,12 @@ export class GeneratePayrollService extends BaseService {
     try {
       const response = await this.callApi(
         `${this.resourceUrl}/generate-payroll/all`,
-        "GET",
+        'GET',
         this.headers
       );
       return Array.isArray(response?.data) ? response.data : [];
     } catch (err) {
-      console.error("Error fetching payrolls:", err);
+      console.error('Error fetching payrolls:', err);
       return [];
     }
   };
@@ -37,7 +37,7 @@ export class GeneratePayrollService extends BaseService {
   getPayrollStatus = async (month, year) => {
     return this.callApi(
       `${this.resourceUrl}/generate-payroll/status?month=${month}&year=${year}`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -52,7 +52,7 @@ export class GeneratePayrollService extends BaseService {
       );
       return response.data;
     } catch (err) {
-      console.error("Error generating payroll:", err);
+      console.error('Error generating payroll:', err);
       return null;
     }
   };
@@ -67,7 +67,7 @@ export class GeneratePayrollService extends BaseService {
       );
       return response.data;
     } catch (err) {
-      console.error("Error updating payroll:", err);
+      console.error('Error updating payroll:', err);
       return null;
     }
   };
@@ -81,7 +81,7 @@ export class GeneratePayrollService extends BaseService {
       );
       return response.data;
     } catch (err) {
-      console.error("Error deleting payroll:", err);
+      console.error('Error deleting payroll:', err);
       return null;
     }
   };
@@ -90,25 +90,24 @@ export class GeneratePayrollService extends BaseService {
   getAdvancesByEmployeeId = async (employeeId) => {
     return this.callApi(
       `${this.resourceUrl}/advances/employee/${employeeId}`,
-      "GET",
+      'GET',
       this.headers
     );
   };
 
-    getallsalaryslip = async (employeeId) => {
+  getallsalaryslip = async (employeeId) => {
     return this.callApi(
       `${this.resourceUrl}/generate-payroll/all`,
-      "GET",
+      'GET',
       this.headers
     );
   };
-
 
   // Get attendance by employee id
   getAttendanceByEmployeeId = async (employeeId) => {
     return this.callApi(
       `${this.resourceUrl}/attendance/employee/${employeeId}`,
-      "GET",
+      'GET',
       this.headers
     );
   };

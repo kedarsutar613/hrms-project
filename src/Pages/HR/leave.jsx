@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   TextField,
@@ -16,21 +16,22 @@ import {
   TableRow,
   Dialog,
   DialogTitle,
-  DialogContent, IconButton
-} from "@mui/material";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import { LeaveService } from "../../API/HR Services/Leave.service";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
-import { DataGrid } from "@mui/x-data-grid";
+  DialogContent,
+  IconButton,
+} from '@mui/material';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { LeaveService } from '../../API/HR Services/Leave.service';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { DataGrid } from '@mui/x-data-grid';
 
 const leaveService = new LeaveService();
 
 const initialLeaveData = {
-  title: "",
-  annualQuota: "",
-  noticePeriodInDays: "",
+  title: '',
+  annualQuota: '',
+  noticePeriodInDays: '',
   isCarryForwardAllowed: false,
 };
 
@@ -56,8 +57,12 @@ const Leave = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!leaveData.title || !leaveData.annualQuota || !leaveData.noticePeriodInDays) {
-      toast.error("Please fill all required fields");
+    if (
+      !leaveData.title ||
+      !leaveData.annualQuota ||
+      !leaveData.noticePeriodInDays
+    ) {
+      toast.error('Please fill all required fields');
       return;
     }
 
@@ -71,42 +76,38 @@ const Leave = () => {
     try {
       if (editingId) {
         await leaveService.updateLeave(editingId, payload);
-        toast.success("Leave updated successfully!");
+        toast.success('Leave updated successfully!');
       } else {
         await leaveService.addLeave(payload);
-        toast.success("Leave added successfully!");
+        toast.success('Leave added successfully!');
       }
       setLeaveData(initialLeaveData);
       setEditingId(null);
       fetchLeaves();
     } catch (err) {
-      console.error("❌ Error saving leave:", err);
-      toast.error("Failed to save leave");
+      console.error('❌ Error saving leave:', err);
+      toast.error('Failed to save leave');
     }
   };
-
 
   const fetchLeaves = async () => {
     try {
       setLoading(true);
       const response = await leaveService.getLeaves();
-      console.log("✅ Full API Response:", response);
+      console.log('✅ Full API Response:', response);
 
+      const data = Array.isArray(response?.data?.data)
+        ? response.data.data
+        : Array.isArray(response?.data)
+          ? response.data
+          : Array.isArray(response)
+            ? response
+            : [];
 
-      const data =
-        Array.isArray(response?.data?.data)
-          ? response.data.data
-          : Array.isArray(response?.data)
-            ? response.data
-            : Array.isArray(response)
-              ? response
-              : [];
-
-
-      console.log("✅ Final Parsed Leaves:", data);
+      console.log('✅ Final Parsed Leaves:', data);
       setLeaves(data);
     } catch (err) {
-      console.error("❌ Error fetching leaves:", err);
+      console.error('❌ Error fetching leaves:', err);
     } finally {
       setLoading(false);
     }
@@ -114,34 +115,34 @@ const Leave = () => {
 
   const leaveColumns = [
     {
-      field: "title",
-      headerName: "Title",
+      field: 'title',
+      headerName: 'Title',
       flex: 1,
-      headerClassName: "header-style",
+      headerClassName: 'header-style',
     },
     {
-      field: "annualQuota",
-      headerName: "Annual Quota",
+      field: 'annualQuota',
+      headerName: 'Annual Quota',
       flex: 1,
-      headerClassName: "header-style",
+      headerClassName: 'header-style',
     },
     {
-      field: "noticePeriodInDays",
-      headerName: "Approve Period (Days)",
+      field: 'noticePeriodInDays',
+      headerName: 'Approve Period (Days)',
       flex: 1,
-      headerClassName: "header-style",
+      headerClassName: 'header-style',
     },
     {
-      field: "isCarryForwardAllowed",
-      headerName: "Carry Forward",
+      field: 'isCarryForwardAllowed',
+      headerName: 'Carry Forward',
       flex: 1,
       valueGetter: (params) =>
-        params.row?.isCarryForwardAllowed ? "Yes" : "No",
-      headerClassName: "header-style",
+        params.row?.isCarryForwardAllowed ? 'Yes' : 'No',
+      headerClassName: 'header-style',
     },
     {
-      field: "action",
-      headerName: "Action",
+      field: 'action',
+      headerName: 'Action',
       flex: 1,
       sortable: false,
       renderCell: (params) => (
@@ -150,9 +151,9 @@ const Leave = () => {
             color="primary"
             onClick={() => handleEdit(params.row)}
             sx={{
-              border: "1px solid ",
-              padding: "4px",
-              borderRadius: "8px"
+              border: '1px solid ',
+              padding: '4px',
+              borderRadius: '8px',
             }}
           >
             <EditIcon />
@@ -162,19 +163,18 @@ const Leave = () => {
             color="error"
             onClick={() => handleDelete(params.row._id)}
             sx={{
-              border: "1px solid ",
-              padding: "4px",
-              borderRadius: "8px"
+              border: '1px solid ',
+              padding: '4px',
+              borderRadius: '8px',
             }}
           >
             <DeleteIcon />
           </IconButton>
         </>
       ),
-      headerClassName: "header-style",
+      headerClassName: 'header-style',
     },
   ];
-
 
   const handleEdit = (leave) => {
     setLeaveData({
@@ -188,14 +188,14 @@ const Leave = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this leave?")) {
+    if (window.confirm('Are you sure you want to delete this leave?')) {
       try {
         await leaveService.deleteLeave(id);
-        toast.success("Leave deleted successfully!");
+        toast.success('Leave deleted successfully!');
         fetchLeaves(); // refresh list
       } catch (err) {
-        console.error("❌ Error deleting leave:", err);
-        toast.error("Failed to delete leave");
+        console.error('❌ Error deleting leave:', err);
+        toast.error('Failed to delete leave');
       }
     }
   };
@@ -205,9 +205,16 @@ const Leave = () => {
   }, []);
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto", mt: -3, mt: -3, mr: -4, ml: -4 }}>
+    <Box
+      sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -3, mt: -3, mr: -4, ml: -4 }}
+    >
       {/* Header + Button */}
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        mb={2}
+      >
         <Typography variant="h4" fontWeight="bold">
           Add Leave
         </Typography>
@@ -220,7 +227,6 @@ const Leave = () => {
 >
   View Leave
 </Button> */}
-
       </Box>
 
       {/* Add Leave Form */}
@@ -230,7 +236,7 @@ const Leave = () => {
             {/* Title */}
             <Grid item xs={12} sm={6}>
               <Typography variant="body2" sx={{ mb: 1 }}>
-                Leave Title<span style={{ color: "red" }}>*</span>
+                Leave Title<span style={{ color: 'red' }}>*</span>
               </Typography>
               <TextField
                 fullWidth
@@ -240,9 +246,9 @@ const Leave = () => {
                 variant="outlined"
                 required
                 sx={{
-                  width: "230px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
               />
             </Grid>
@@ -250,7 +256,7 @@ const Leave = () => {
             {/* Annual Quota */}
             <Grid item xs={12} sm={6}>
               <Typography variant="body2" sx={{ mb: 1 }}>
-                Annual Quota<span style={{ color: "red" }}>*</span>
+                Annual Quota<span style={{ color: 'red' }}>*</span>
               </Typography>
               <TextField
                 fullWidth
@@ -261,9 +267,9 @@ const Leave = () => {
                 variant="outlined"
                 required
                 sx={{
-                  width: "230px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
               />
             </Grid>
@@ -271,7 +277,7 @@ const Leave = () => {
             {/* Notice Period */}
             <Grid item xs={12} sm={6}>
               <Typography variant="body2" sx={{ mb: 1 }}>
-                Notice Period (Days)<span style={{ color: "red" }}>*</span>
+                Notice Period (Days)<span style={{ color: 'red' }}>*</span>
               </Typography>
               <TextField
                 fullWidth
@@ -282,9 +288,9 @@ const Leave = () => {
                 variant="outlined"
                 required
                 sx={{
-                  width: "230px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
               />
             </Grid>
@@ -310,32 +316,29 @@ const Leave = () => {
               color="primary"
               sx={{ px: 6, py: 1.2 }}
             >
-              {editingId ? "Update" : "Save"}
+              {editingId ? 'Update' : 'Save'}
             </Button>
-
           </Box>
         </form>
         <DialogTitle>All Leave Records</DialogTitle>
 
         <DialogContent dividers>
-
           {/* ⭐ REPLACED TABLE WITH DATAGRID HERE ⭐ */}
-          <div style={{ height: 350, width: "100%" }}>
+          <div style={{ height: 350, width: '100%' }}>
             <DataGrid
-              rows={leaves || []}                 // <-- show data
-              columns={leaveColumns}              // <-- show columns
-              getRowId={(row) => row._id}         // <-- required for MUI
+              rows={leaves || []} // <-- show data
+              columns={leaveColumns} // <-- show columns
+              getRowId={(row) => row._id} // <-- required for MUI
               pageSizeOptions={[5, 10, 20]}
               disableRowSelectionOnClick
               sx={{
-                "& .header-style": {
-                  fontWeight: "bold",
-                  fontSize: "16px",
+                '& .header-style': {
+                  fontWeight: 'bold',
+                  fontSize: '16px',
                 },
               }}
             />
           </div>
-
         </DialogContent>
       </Paper>
 
@@ -348,24 +351,22 @@ const Leave = () => {
         <DialogTitle>All Leave Records</DialogTitle>
 
         <DialogContent dividers>
-
           {/* ⭐ REPLACED TABLE WITH DATAGRID HERE ⭐ */}
-          <div style={{ height: 350, width: "100%" }}>
+          <div style={{ height: 350, width: '100%' }}>
             <DataGrid
-              rows={leaves || []}                 // <-- show data
-              columns={leaveColumns}              // <-- show columns
-              getRowId={(row) => row._id}         // <-- required for MUI
+              rows={leaves || []} // <-- show data
+              columns={leaveColumns} // <-- show columns
+              getRowId={(row) => row._id} // <-- required for MUI
               pageSizeOptions={[5, 10, 20]}
               disableRowSelectionOnClick
               sx={{
-                "& .header-style": {
-                  fontWeight: "bold",
-                  fontSize: "16px",
+                '& .header-style': {
+                  fontWeight: 'bold',
+                  fontSize: '16px',
                 },
               }}
             />
           </div>
-
         </DialogContent>
 
         <Box display="flex" justifyContent="flex-end" p={2}>
@@ -378,8 +379,6 @@ const Leave = () => {
           </Button>
         </Box>
       </Dialog>
-
-
 
       <ToastContainer position="top-right" autoClose={3000} />
     </Box>

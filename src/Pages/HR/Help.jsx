@@ -1,55 +1,56 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   Box,
   Typography,
   TextField,
   MenuItem,
   Button,
-  Paper
-} from "@mui/material";
-import { HelpService } from "../../API/HR Services/Help.service";
-import { toast } from "react-toastify";
+  Paper,
+} from '@mui/material';
+import { HelpService } from '../../API/HR Services/Help.service';
+import { toast } from 'react-toastify';
 
 const helpService = new HelpService();
 
 function HelpCreate() {
-  const [querySubject, setQuerySubject] = useState("");
-  const [queryDescription, setQueryDescription] = useState("");
-  const [severity, setSeverity] = useState("");
+  const [querySubject, setQuerySubject] = useState('');
+  const [queryDescription, setQueryDescription] = useState('');
+  const [severity, setSeverity] = useState('');
   const [proof, setProof] = useState(null);
 
   const handleSubmit = async () => {
     if (!querySubject || !queryDescription || !severity) {
-      toast.error("All fields except proof are required");
+      toast.error('All fields except proof are required');
       return;
     }
 
     const formData = new FormData();
-    formData.append("querySubject", querySubject);
-    formData.append("queryDescription", queryDescription);
-    formData.append("severity", severity);
+    formData.append('querySubject', querySubject);
+    formData.append('queryDescription', queryDescription);
+    formData.append('severity', severity);
 
-    if (proof) formData.append("proof", proof);
+    if (proof) formData.append('proof', proof);
 
     try {
       const res = await helpService.addHelpQuery(formData);
-      toast.success(res.message || "Help Query Submitted!");
+      toast.success(res.message || 'Help Query Submitted!');
 
       // Reset
-      setQuerySubject("");
-      setQueryDescription("");
-      setSeverity("");
+      setQuerySubject('');
+      setQueryDescription('');
+      setSeverity('');
       setProof(null);
-
     } catch (err) {
-      console.error("Submit error:", err);
-      toast.error("Failed to submit help query");
+      console.error('Submit error:', err);
+      toast.error('Failed to submit help query');
     }
   };
 
   return (
     <Box sx={{ p: 3, maxWidth: 600 }}>
-      <Typography variant="h4" mb={2}>Submit Help Query</Typography>
+      <Typography variant="h4" mb={2}>
+        Submit Help Query
+      </Typography>
 
       <Paper sx={{ p: 3 }}>
         <TextField
@@ -85,7 +86,11 @@ function HelpCreate() {
 
         <Button variant="outlined" component="label" fullWidth sx={{ mb: 1 }}>
           Upload Proof (Optional)
-          <input type="file" hidden onChange={(e) => setProof(e.target.files[0])} />
+          <input
+            type="file"
+            hidden
+            onChange={(e) => setProof(e.target.files[0])}
+          />
         </Button>
 
         {proof && <Typography>📎 File: {proof.name}</Typography>}

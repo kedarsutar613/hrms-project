@@ -1,4 +1,4 @@
-import { BaseService } from "../base.service";
+import { BaseService } from '../base.service';
 
 export class DashboardService extends BaseService {
   constructor() {
@@ -7,31 +7,29 @@ export class DashboardService extends BaseService {
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
-
-  
+      '';
   }
 
-   getemp = async () => {
+  getemp = async () => {
     return this.callApi(
       `${this.resourceUrl}/employees/dashboard`,
-      "GET",
+      'GET',
       this.headers
     );
   };
 
-   geattendance = async () => {
+  geattendance = async () => {
     return this.callApi(
       `${this.resourceUrl}/attendance/analytics`,
-      "GET",
+      'GET',
       this.headers
     );
   };
 
-   gealeave = async () => {
+  gealeave = async () => {
     return this.callApi(
       `${this.resourceUrl}/leave-request/analytics`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -39,22 +37,20 @@ export class DashboardService extends BaseService {
   getdepartment = async () => {
     return this.callApi(
       `${this.resourceUrl}/departments/analytics`,
-      "GET",
+      'GET',
       this.headers
     );
   };
 
-  
-getGeneratePayroll = async () => {
-  const now = new Date();
-  const month = now.getMonth() + 1; // 1–12
-  const year = now.getFullYear();
+  getGeneratePayroll = async () => {
+    const now = new Date();
+    const month = now.getMonth() + 1; // 1–12
+    const year = now.getFullYear();
 
-  return this.callApi(
-    `${this.resourceUrl}/generate-payroll/analytics?month=${month}&year=${year}`,
-    "GET",
-    this.headers
-  );
-};
-
+    return this.callApi(
+      `${this.resourceUrl}/generate-payroll/analytics?month=${month}&year=${year}`,
+      'GET',
+      this.headers
+    );
+  };
 }

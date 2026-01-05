@@ -1,10 +1,10 @@
-import { BaseService } from "../base.service";
-import axios from "axios";
+import { BaseService } from '../base.service';
+import axios from 'axios';
 
 export class PaySlipService extends BaseService {
   constructor() {
     super();
-    const token = localStorage.getItem("token")?.replace(/"/g, "");
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
 
     this.headers = {
       Authorization: `Bearer ${token}`,
@@ -13,7 +13,7 @@ export class PaySlipService extends BaseService {
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   // Fetch all employees (or all payrolls)
@@ -21,13 +21,13 @@ export class PaySlipService extends BaseService {
     try {
       const response = await this.callApi(
         `${this.resourceUrl}/generate-payroll/all`,
-        "GET",
+        'GET',
         this.headers
       );
       // Ensure it always returns an array
       return Array.isArray(response?.data) ? response.data : [];
     } catch (err) {
-      console.error("Error fetching payrolls:", err);
+      console.error('Error fetching payrolls:', err);
       return [];
     }
   };
@@ -38,12 +38,12 @@ export class PaySlipService extends BaseService {
     try {
       const response = await this.callApi(
         `${this.resourceUrl}/employees/designation/${designationId}`,
-        "GET",
+        'GET',
         this.headers
       );
       return Array.isArray(response?.data) ? response.data : [];
     } catch (err) {
-      console.error("Error fetching employees by designation:", err);
+      console.error('Error fetching employees by designation:', err);
       return [];
     }
   };

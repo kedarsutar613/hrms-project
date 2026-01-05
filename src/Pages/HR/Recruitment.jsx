@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -8,34 +8,34 @@ import {
   TextField,
   Checkbox,
   FormControlLabel,
-  IconButton
-} from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
-import AddCircleIcon from "@mui/icons-material/AddCircle";
-import DeleteIcon from "@mui/icons-material/Delete";
-import { toast } from "react-toastify";
-import { RecruitmentService } from "../../API/HR Services/Interview.service";
+  IconButton,
+} from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
+import AddCircleIcon from '@mui/icons-material/AddCircle';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { toast } from 'react-toastify';
+import { RecruitmentService } from '../../API/HR Services/Interview.service';
 
 const recruitmentService = new RecruitmentService();
 
 function Recruitment() {
   // -------------------- STATE --------------------
-  const [roleName, setRoleName] = useState("");
-  const [salaryRange, setSalaryRange] = useState("");
-  const [closeDate, setCloseDate] = useState("");
+  const [roleName, setRoleName] = useState('');
+  const [salaryRange, setSalaryRange] = useState('');
+  const [closeDate, setCloseDate] = useState('');
   const [jobs, setJobs] = useState([]);
-  const [searchText, setSearchText] = useState("");
+  const [searchText, setSearchText] = useState('');
   const [loading, setLoading] = useState(false);
 
   const [rounds, setRounds] = useState([
-    { roundName: "", order: 1, isFinal: false },
+    { roundName: '', order: 1, isFinal: false },
   ]);
 
   // -------------------- ROUNDS --------------------
   const addRound = () => {
     setRounds([
       ...rounds,
-      { roundName: "", order: rounds.length + 1, isFinal: false },
+      { roundName: '', order: rounds.length + 1, isFinal: false },
     ]);
   };
 
@@ -58,7 +58,7 @@ function Recruitment() {
   // -------------------- SUBMIT JOB --------------------
   const handleSubmit = async () => {
     if (!roleName || !salaryRange || !closeDate || rounds.length === 0) {
-      toast.error("Please fill all required fields");
+      toast.error('Please fill all required fields');
       return;
     }
 
@@ -66,17 +66,17 @@ function Recruitment() {
 
     try {
       await recruitmentService.addJob(payload);
-      toast.success("Job created successfully!");
+      toast.success('Job created successfully!');
 
-      setRoleName("");
-      setSalaryRange("");
-      setCloseDate("");
-      setRounds([{ roundName: "", order: 1, isFinal: false }]);
+      setRoleName('');
+      setSalaryRange('');
+      setCloseDate('');
+      setRounds([{ roundName: '', order: 1, isFinal: false }]);
 
       fetchJobs();
     } catch (error) {
       console.error(error);
-      toast.error("Failed to create job");
+      toast.error('Failed to create job');
     }
   };
 
@@ -85,10 +85,10 @@ function Recruitment() {
     try {
       setLoading(true);
       const response = await recruitmentService.getcndidate();
-      console.log("📌 Jobs API Response:", response);
+      console.log('📌 Jobs API Response:', response);
       setJobs(response?.data || []);
     } catch (error) {
-      console.error("❌ Failed to load jobs:", error);
+      console.error('❌ Failed to load jobs:', error);
     } finally {
       setLoading(false);
     }
@@ -106,76 +106,74 @@ function Recruitment() {
   // -------------------- GRID ROWS --------------------
   const rows = filteredJobs.map((job, index) => ({
     id: job._id || index,
-    roleName: job.roleName || "—",
-    salaryRange: job.salaryRange || "—",
+    roleName: job.roleName || '—',
+    salaryRange: job.salaryRange || '—',
     openDate: job.openDate || null,
     closeDate: job.closeDate || null,
     totalRounds: job.rounds?.length || 0,
     finalRound:
-      job.rounds?.find((r) => r.isFinal)?.roundName || "No Final Round",
+      job.rounds?.find((r) => r.isFinal)?.roundName || 'No Final Round',
     isActive: job.isActive,
   }));
 
   // -------------------- GRID COLUMNS --------------------
   const columns = [
-    { field: "roleName", headerName: "Role Name", flex: 1.5 },
-    { field: "salaryRange", headerName: "Salary Range", flex: 1 },
+    { field: 'roleName', headerName: 'Role Name', flex: 1.5 },
+    { field: 'salaryRange', headerName: 'Salary Range', flex: 1 },
 
     {
-      field: "openDate",
-      headerName: "Open Date",
+      field: 'openDate',
+      headerName: 'Open Date',
       flex: 1,
       renderCell: (params) => {
-      const date = params.value;
-      if (!date) return "";
-      const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
-      return formattedDate;
-    },
+        const date = params.value;
+        if (!date) return '';
+        const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
+        return formattedDate;
+      },
     },
 
     {
-      field: "closeDate",
-      headerName: "Close Date",
+      field: 'closeDate',
+      headerName: 'Close Date',
       flex: 1,
       renderCell: (params) => {
-      const date = params.value;
-      if (!date) return "";
-      const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
-      return formattedDate;
-    },
+        const date = params.value;
+        if (!date) return '';
+        const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
+        return formattedDate;
+      },
     },
 
     {
-      field: "totalRounds",
-      headerName: "Rounds",
+      field: 'totalRounds',
+      headerName: 'Rounds',
       flex: 1,
     },
 
     {
-      field: "finalRound",
-      headerName: "Final Round",
+      field: 'finalRound',
+      headerName: 'Final Round',
       flex: 1.2,
     },
 
     {
-      field: "isActive",
-      headerName: "Status",
+      field: 'isActive',
+      headerName: 'Status',
       flex: 1,
-      valueFormatter: (params) => (params.value ? "Active" : "Closed"),
+      valueFormatter: (params) => (params.value ? 'Active' : 'Closed'),
     },
   ];
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1300, mx: "auto", mt: -3, mr: -4, ml: -4 }}>
-      
+    <Box sx={{ p: 3, maxWidth: 1300, mx: 'auto', mt: -3, mr: -4, ml: -4 }}>
       {/* ------------ JOB FORM ------------ */}
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: "bold" }}>
+      <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold' }}>
         Recruitment - Add Job
       </Typography>
 
       <Paper elevation={3} sx={{ p: 3 }}>
         <Grid container spacing={3}>
-          
           {/* ROLE NAME */}
           <Grid item xs={12} sm={4}>
             <label>Role Name</label>
@@ -183,13 +181,13 @@ function Recruitment() {
               fullWidth
               value={roleName}
               onChange={(e) => setRoleName(e.target.value)}
-             sx={{
-      width: "230px",
-      "& .MuiInputBase-root": { height: "40px" },
-      "& .MuiOutlinedInput-input": { padding: "8px" },
-      mt: 4,ml:-11
-      
-    }}
+              sx={{
+                width: '230px',
+                '& .MuiInputBase-root': { height: '40px' },
+                '& .MuiOutlinedInput-input': { padding: '8px' },
+                mt: 4,
+                ml: -11,
+              }}
             />
           </Grid>
 
@@ -201,12 +199,12 @@ function Recruitment() {
               value={salaryRange}
               onChange={(e) => setSalaryRange(e.target.value)}
               sx={{
-      width: "230px",
-      "& .MuiInputBase-root": { height: "40px" },
-      "& .MuiOutlinedInput-input": { padding: "8px" },
-      mt: 4,ml:-13
-      
-    }}
+                width: '230px',
+                '& .MuiInputBase-root': { height: '40px' },
+                '& .MuiOutlinedInput-input': { padding: '8px' },
+                mt: 4,
+                ml: -13,
+              }}
             />
           </Grid>
 
@@ -218,19 +216,19 @@ function Recruitment() {
               type="date"
               value={closeDate}
               onChange={(e) => setCloseDate(e.target.value)}
-               sx={{
-      width: "230px",
-      "& .MuiInputBase-root": { height: "40px" },
-      "& .MuiOutlinedInput-input": { padding: "8px" },
-      mt: 4,ml:-10
-      
-    }}
+              sx={{
+                width: '230px',
+                '& .MuiInputBase-root': { height: '40px' },
+                '& .MuiOutlinedInput-input': { padding: '8px' },
+                mt: 4,
+                ml: -10,
+              }}
             />
           </Grid>
 
           {/* ROUNDS TITLE */}
           <Grid item xs={12}>
-            <Typography variant="h6" sx={{ mt: 10,ml:-95, }}>
+            <Typography variant="h6" sx={{ mt: 10, ml: -95 }}>
               Interview Rounds
             </Typography>
           </Grid>
@@ -242,7 +240,7 @@ function Recruitment() {
               spacing={2}
               key={index}
               alignItems="center"
-              sx={{ mb: 1,mt: -4}}
+              sx={{ mb: 1, mt: -4 }}
             >
               <Grid item xs={12} sm={5}>
                 <TextField
@@ -250,15 +248,13 @@ function Recruitment() {
                   label={`Round ${round.order} Name`}
                   value={round.roundName}
                   onChange={(e) =>
-                    handleRoundChange(index, "roundName", e.target.value)
+                    handleRoundChange(index, 'roundName', e.target.value)
                   }
                   sx={{
-      width: "230px",
-      "& .MuiInputBase-root": { height: "40px" },
-      "& .MuiOutlinedInput-input": { padding: "8px" },
-    
-      
-    }}
+                    width: '230px',
+                    '& .MuiInputBase-root': { height: '40px' },
+                    '& .MuiOutlinedInput-input': { padding: '8px' },
+                  }}
                 />
               </Grid>
 
@@ -268,7 +264,7 @@ function Recruitment() {
                     <Checkbox
                       checked={round.isFinal}
                       onChange={(e) =>
-                        handleRoundChange(index, "isFinal", e.target.checked)
+                        handleRoundChange(index, 'isFinal', e.target.checked)
                       }
                     />
                   }
@@ -278,10 +274,7 @@ function Recruitment() {
 
               <Grid item xs={12} sm={2}>
                 {rounds.length > 1 && (
-                  <IconButton
-                    color="error"
-                    onClick={() => removeRound(index)}
-                  >
+                  <IconButton color="error" onClick={() => removeRound(index)}>
                     <DeleteIcon />
                   </IconButton>
                 )}
@@ -303,7 +296,7 @@ function Recruitment() {
 
           {/* SUBMIT BUTTON */}
           <Grid item xs={12}>
-            <Button variant="contained" onClick={handleSubmit} sx={{ml:45}}>
+            <Button variant="contained" onClick={handleSubmit} sx={{ ml: 45 }}>
               Create Job
             </Button>
           </Grid>
@@ -311,8 +304,8 @@ function Recruitment() {
       </Paper>
 
       {/* ------------ JOB LIST ------------ */}
-      <Box sx={{ mt: 2}}>
-        <Typography variant="h4" sx={{ mb: 2, fontWeight: "bold" }}>
+      <Box sx={{ mt: 2 }}>
+        <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold' }}>
           Job List
         </Typography>
 

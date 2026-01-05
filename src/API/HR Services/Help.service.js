@@ -1,22 +1,22 @@
-import { BaseService } from "../base.service";
+import { BaseService } from '../base.service';
 
 export class HelpService extends BaseService {
   constructor() {
     super();
-    const token = localStorage.getItem("token")?.replace(/"/g, "");
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
 
     this.headers = { Authorization: `Bearer ${token}` };
 
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   addHelpQuery = async (formData) => {
     return this.callApi(
       `${this.resourceUrl}/help-queries/create`,
-      "POST",
+      'POST',
       this.headers,
       formData
     );
@@ -25,7 +25,7 @@ export class HelpService extends BaseService {
   getHelpList = async () => {
     return this.callApi(
       `${this.resourceUrl}/help-queries/list`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -33,7 +33,7 @@ export class HelpService extends BaseService {
   getQueryDetails = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/help-queries/${id}`,
-      "GET",
+      'GET',
       this.headers
     );
   };
@@ -41,7 +41,7 @@ export class HelpService extends BaseService {
   replyToQuery = async (id, formData) => {
     return this.callApi(
       `${this.resourceUrl}/help-queries/${id}/reply`,
-      "POST",
+      'POST',
       this.headers,
       formData
     );

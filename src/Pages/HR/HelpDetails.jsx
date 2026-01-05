@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Typography,
   Paper,
   TextField,
   Button,
-  MenuItem
-} from "@mui/material";
-import { useParams } from "react-router-dom";
-import { HelpService } from "../../API/HR Services/Help.service";
-import { toast, ToastContainer } from "react-toastify";
+  MenuItem,
+} from '@mui/material';
+import { useParams } from 'react-router-dom';
+import { HelpService } from '../../API/HR Services/Help.service';
+import { toast, ToastContainer } from 'react-toastify';
 
 const helpService = new HelpService();
 
@@ -17,16 +17,16 @@ function HelpDetails() {
   const { id } = useParams();
 
   const [query, setQuery] = useState(null);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
   const [attachment, setAttachment] = useState(null);
-  const [newStatus, setNewStatus] = useState("");
+  const [newStatus, setNewStatus] = useState('');
 
   const cleanUrl = (url) => {
-  if (!url) return null;
+    if (!url) return null;
 
-  // REMOVE ONLY the `/public` segment — keep domain
-  return url.replace("/public", "");
-};
+    // REMOVE ONLY the `/public` segment — keep domain
+    return url.replace('/public', '');
+  };
 
   // Fetch Query Details
   const fetchDetails = async () => {
@@ -34,7 +34,7 @@ function HelpDetails() {
       const res = await helpService.getQueryDetails(id);
       setQuery(res.data);
     } catch (err) {
-      console.error("Error loading query:", err);
+      console.error('Error loading query:', err);
     }
   };
 
@@ -44,58 +44,56 @@ function HelpDetails() {
 
   const sendReply = async () => {
     const formData = new FormData();
-    formData.append("message", message);
+    formData.append('message', message);
 
-    if (newStatus) formData.append("newStatus", newStatus);
-    if (attachment) formData.append("attachment", attachment);
+    if (newStatus) formData.append('newStatus', newStatus);
+    if (attachment) formData.append('attachment', attachment);
 
     try {
       await helpService.replyToQuery(id, formData);
 
-      toast.success("Reply sent successfully!");
+      toast.success('Reply sent successfully!');
 
-      setMessage("");
+      setMessage('');
       setAttachment(null);
-      setNewStatus("");
+      setNewStatus('');
 
       fetchDetails(); // Reload thread
     } catch (err) {
-      console.error("Error sending reply:", err);
-      toast.error("Failed to send reply");
+      console.error('Error sending reply:', err);
+      toast.error('Failed to send reply');
     }
   };
 
   if (!query) return <Typography>Loading...</Typography>;
 
   return (
-    <Box sx={{ p: 3, maxWidth: 900, mx: "auto", mt: -3 }}>
+    <Box sx={{ p: 3, maxWidth: 900, mx: 'auto', mt: -3 }}>
       <Typography variant="h4" fontWeight="bold" mb={2}>
         {query.querySubject}
       </Typography>
 
-     
       <Paper sx={{ p: 3, mb: 3 }}>
         <Typography sx={{ fontSize: 16, mb: 1 }}>
           {query.queryDescription}
         </Typography>
 
         {/* Proof Image */}
-       {cleanUrl(query.proof) && (
-  <img
-    src={cleanUrl(query.proof)}
-    alt="Proof"
-    width="250"
-    style={{ 
-      marginTop: 10, 
-      borderRadius: 6,
-      cursor: "pointer"
-    }}
-    onClick={() => window.open(cleanUrl(query.proof), "_blank")}
-  />
-)}
+        {cleanUrl(query.proof) && (
+          <img
+            src={cleanUrl(query.proof)}
+            alt="Proof"
+            width="250"
+            style={{
+              marginTop: 10,
+              borderRadius: 6,
+              cursor: 'pointer',
+            }}
+            onClick={() => window.open(cleanUrl(query.proof), '_blank')}
+          />
+        )}
 
-
-        <Typography sx={{ mt: 2, fontWeight: "bold" }}>
+        <Typography sx={{ mt: 2, fontWeight: 'bold' }}>
           Current Status: {query.status}
         </Typography>
       </Paper>
@@ -104,10 +102,8 @@ function HelpDetails() {
         Conversation
       </Typography>
 
-      <Paper sx={{ p: 2, maxHeight: 350, overflowY: "auto", mb: 3 }}>
-        {query.thread.length === 0 && (
-          <Typography>No messages yet.</Typography>
-        )}
+      <Paper sx={{ p: 2, maxHeight: 350, overflowY: 'auto', mb: 3 }}>
+        {query.thread.length === 0 && <Typography>No messages yet.</Typography>}
 
         {query.thread.map((msg, index) => (
           <Box
@@ -116,39 +112,35 @@ function HelpDetails() {
               mb: 2,
               p: 1.5,
               borderRadius: 2,
-              background: "#f7f7f7",
+              background: '#f7f7f7',
             }}
           >
-            <Typography fontWeight="bold">
-              {msg.senderRole}
-            </Typography>
+            <Typography fontWeight="bold">{msg.senderRole}</Typography>
 
             <Typography>{msg.message}</Typography>
 
-      {cleanUrl(query.proof) && (
-  <img
-    src={cleanUrl(query.proof)}
-    alt="Proof"
-    onClick={() => window.open(cleanUrl(query.proof), "_blank")}
-    style={{
-      width: "250px",
-      marginTop: 10,
-      borderRadius: "6px",
-      cursor: "pointer",
-      display: "block",
-    }}
-  />
-)}
+            {cleanUrl(query.proof) && (
+              <img
+                src={cleanUrl(query.proof)}
+                alt="Proof"
+                onClick={() => window.open(cleanUrl(query.proof), '_blank')}
+                style={{
+                  width: '250px',
+                  marginTop: 10,
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  display: 'block',
+                }}
+              />
+            )}
 
-
-            <Typography sx={{ fontSize: 12, mt: 1, color: "gray" }}>
+            <Typography sx={{ fontSize: 12, mt: 1, color: 'gray' }}>
               {new Date(msg.date).toLocaleString()}
             </Typography>
           </Box>
         ))}
       </Paper>
 
-     
       <Paper sx={{ p: 3 }}>
         <TextField
           select
@@ -183,11 +175,7 @@ function HelpDetails() {
           />
         </Button>
 
-        <Button
-          variant="contained"
-          sx={{ ml: 2 }}
-          onClick={sendReply}
-        >
+        <Button variant="contained" sx={{ ml: 2 }} onClick={sendReply}>
           Send Reply
         </Button>
       </Paper>

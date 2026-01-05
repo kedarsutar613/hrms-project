@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { BulkService } from "../../API/HR Services/Bulkupload";
+import React, { useEffect, useState } from 'react';
+import { BulkService } from '../../API/HR Services/Bulkupload';
 import {
   Box,
   TextField,
@@ -7,26 +7,25 @@ import {
   Typography,
   CircularProgress,
   Button,
-} from "@mui/material";
+} from '@mui/material';
 
 function Bulkupload() {
   const [templates, setTemplates] = useState([]);
-  const [selectedType, setSelectedType] = useState("");
+  const [selectedType, setSelectedType] = useState('');
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [templateData, setTemplateData] = useState(null);
 
   const bulkService = new BulkService();
-
 
   const fetchTemplates = async () => {
     try {
       setLoading(true);
       const response = await bulkService.getBulk();
-      console.log("Templates response:", response);
+      console.log('Templates response:', response);
 
       if (response?.data && Array.isArray(response.data)) {
         setTemplates(response.data);
@@ -34,18 +33,18 @@ function Bulkupload() {
         setTemplates(response);
       } else {
         setTemplates([
-          { name: "attendance", type: "attendance" },
-          { name: "employee", type: "employee" },
-          { name: "salary", type: "salary" },
+          { name: 'attendance', type: 'attendance' },
+          { name: 'employee', type: 'employee' },
+          { name: 'salary', type: 'salary' },
         ]);
       }
     } catch (err) {
-      console.error("Error fetching templates:", err);
-      setError("Failed to load template types.");
+      console.error('Error fetching templates:', err);
+      setError('Failed to load template types.');
       setTemplates([
-        { name: "attendance", type: "attendance" },
-        { name: "employee", type: "employee" },
-        { name: "salary", type: "salary" },
+        { name: 'attendance', type: 'attendance' },
+        { name: 'employee', type: 'employee' },
+        { name: 'salary', type: 'salary' },
       ]);
     } finally {
       setLoading(false);
@@ -56,20 +55,19 @@ function Bulkupload() {
     fetchTemplates();
   }, []);
 
- 
   const handleChange = async (e) => {
     const value = e.target.value;
     setSelectedType(value);
     setTemplateData(null);
-    setSuccess("");
-    setError("");
+    setSuccess('');
+    setError('');
 
     if (value) {
       try {
         const response = await bulkService.getBulk(value);
         setTemplateData(response?.data || response);
       } catch (err) {
-        console.error("Error fetching type:", err);
+        console.error('Error fetching type:', err);
         setError(`Failed to load template for ${value}`);
       }
     }
@@ -78,67 +76,65 @@ function Bulkupload() {
   // ✅ File select handler
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
-    if (selectedFile && selectedFile.name.endsWith(".csv")) {
+    if (selectedFile && selectedFile.name.endsWith('.csv')) {
       setFile(selectedFile);
-      setError("");
+      setError('');
     } else {
       setFile(null);
-      setError("Please select a valid CSV file (.csv only).");
+      setError('Please select a valid CSV file (.csv only).');
     }
   };
-const handleUpload = async () => {
-  if (!selectedType) return setError("Please select a template type first.");
-  if (!file) return setError("Please select a CSV file to upload.");
+  const handleUpload = async () => {
+    if (!selectedType) return setError('Please select a template type first.');
+    if (!file) return setError('Please select a CSV file to upload.');
 
-  try {
-    setUploading(true);
-    setError("");
-    setSuccess("");
-
-  
-    let companyId = localStorage.getItem("companyId");
     try {
-      companyId = JSON.parse(companyId);
-    } catch {
-    
+      setUploading(true);
+      setError('');
+      setSuccess('');
+
+      let companyId = localStorage.getItem('companyId');
+      try {
+        companyId = JSON.parse(companyId);
+      } catch {}
+
+      console.log('Retrieved company ID:', companyId);
+
+      if (!companyId) {
+        return setError('Company ID not found. Please log in again.');
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('fileName', file.name);
+      formData.append('type', selectedType);
+
+      const response = await bulkService.postBulk(
+        selectedType,
+        formData,
+        companyId
+      );
+
+      setSuccess('CSV file uploaded successfully!');
+    } catch (err) {
+      console.error('❌ Error uploading file:', err);
+      const msg = err.message || 'Upload failed (No file uploaded)';
+      setError(msg);
+    } finally {
+      setUploading(false);
     }
-
-    console.log("Retrieved company ID:", companyId);
-
-    if (!companyId) {
-      return setError("Company ID not found. Please log in again.");
-    }
-
-  
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("fileName", file.name);
-    formData.append("type", selectedType);
-
-    const response = await bulkService.postBulk(selectedType, formData, companyId);
-
-
-    setSuccess("CSV file uploaded successfully!");
-  } catch (err) {
-    console.error("❌ Error uploading file:", err);
-    const msg = err.message || "Upload failed (No file uploaded)";
-    setError(msg);
-  } finally {
-    setUploading(false);
-  }
-};
-
+  };
 
   return (
     <Box
       sx={{
         maxWidth: 500,
-        mx: "auto",
+        mx: 'auto',
         mt: 5,
         p: 3,
         borderRadius: 2,
         boxShadow: 2,
-        backgroundColor: "#fafafa",
+        backgroundColor: '#fafafa',
       }}
     >
       <Typography variant="h4" sx={{ mb: 3 }} fontWeight={600}>
@@ -146,12 +142,11 @@ const handleUpload = async () => {
       </Typography>
 
       {loading ? (
-        <Box sx={{ textAlign: "center", py: 2 }}>
+        <Box sx={{ textAlign: 'center', py: 2 }}>
           <CircularProgress size={30} />
         </Box>
       ) : (
         <>
-          
           <TextField
             select
             label="Select Template Type"
@@ -178,7 +173,7 @@ const handleUpload = async () => {
               type="file"
               accept=".csv"
               onChange={handleFileChange}
-              style={{ display: "block", marginBottom: "10px" }}
+              style={{ display: 'block', marginBottom: '10px' }}
             />
             <Button
               variant="contained"
@@ -186,11 +181,10 @@ const handleUpload = async () => {
               onClick={handleUpload}
               disabled={uploading || !file || !selectedType}
             >
-              {uploading ? "Uploading..." : "Upload CSV"}
+              {uploading ? 'Uploading...' : 'Upload CSV'}
             </Button>
           </Box>
 
-  
           {error && (
             <Typography color="error" sx={{ mt: 1 }}>
               {error}
@@ -210,12 +204,12 @@ const handleUpload = async () => {
               </Typography>
               <pre
                 style={{
-                  background: "#fff",
-                  padding: "10px",
-                  borderRadius: "8px",
-                  fontSize: "13px",
-                  overflowX: "auto",
-                  textAlign: "left",
+                  background: '#fff',
+                  padding: '10px',
+                  borderRadius: '8px',
+                  fontSize: '13px',
+                  overflowX: 'auto',
+                  textAlign: 'left',
                 }}
               >
                 {JSON.stringify(templateData, null, 2)}

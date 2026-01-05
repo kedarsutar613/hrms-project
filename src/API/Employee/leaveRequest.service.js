@@ -1,10 +1,10 @@
-import { BaseService } from "../base.service";
+import { BaseService } from '../base.service';
 
 export class LeaverequestService extends BaseService {
   constructor() {
     super();
 
-    const token = localStorage.getItem("token")?.replace(/"/g, "");
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
 
     // ✅ Only Authorization header (Content-Type handled in callApi)
     this.headers = {
@@ -15,35 +15,30 @@ export class LeaverequestService extends BaseService {
     this.resourceUrl =
       import.meta.env.VITE_API_BASE_URL ||
       process.env.REACT_APP_API_BASE_URL ||
-      "";
+      '';
   }
 
   // ✅ Get all my leave requests
   getMyLeaveRequests = async () => {
     return this.callApi(
       `${this.resourceUrl}/leave-request/my-requests`,
-      "GET",
+      'GET',
       this.headers
     );
   };
 
-getMyLeaveRequestsById = async (leaveTypeId) => {
-  return this.callApi(
-    `${this.resourceUrl}/leave-request/balance/${leaveTypeId}`,
-    "GET",
-    this.headers
-  );
-};
+  getMyLeaveRequestsById = async (leaveTypeId) => {
+    return this.callApi(
+      `${this.resourceUrl}/leave-request/balance/${leaveTypeId}`,
+      'GET',
+      this.headers
+    );
+  };
 
-
-
-  
-
-  
   addLeaveRequest = async (requestData) => {
     return this.callApi(
       `${this.resourceUrl}/leave-request`,
-      "POST",
+      'POST',
       this.headers,
       requestData
     );
@@ -53,7 +48,7 @@ getMyLeaveRequestsById = async (leaveTypeId) => {
   updateLeaveStatus = async (id, statusData) => {
     return this.callApi(
       `${this.resourceUrl}/leave-request/${id}/status`,
-      "PUT",
+      'PUT',
       this.headers,
       statusData
     );
@@ -63,7 +58,7 @@ getMyLeaveRequestsById = async (leaveTypeId) => {
   cancelLeaveRequest = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/leave-request/${id}/cancel`,
-      "PATCH",
+      'PATCH',
       this.headers,
       {}
     );
@@ -73,7 +68,7 @@ getMyLeaveRequestsById = async (leaveTypeId) => {
   getLeaveRequestById = async (id) => {
     return this.callApi(
       `${this.resourceUrl}/leave-request/${id}`,
-      "GET",
+      'GET',
       this.headers
     );
   };

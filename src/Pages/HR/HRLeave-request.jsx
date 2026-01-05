@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   TextField,
   MenuItem,
@@ -19,13 +19,13 @@ import {
   TableRow,
   IconButton,
   Card,
-} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import DeleteIcon from "@mui/icons-material/Delete";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import { LeaveService } from "../../API/HR Services/Leave.service";
-import { LeaverequestService } from "../../API/Employee/leaveRequest.service";
+} from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { LeaveService } from '../../API/HR Services/Leave.service';
+import { LeaverequestService } from '../../API/Employee/leaveRequest.service';
 
 const leaveService = new LeaveService();
 const leaveRequestService = new LeaverequestService();
@@ -37,16 +37,16 @@ function HRLeaverequests() {
   const [openListModal, setOpenListModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    leaveType: "",
-    description: "",
-    fromDate: "",
-    toDate: "",
+    leaveType: '',
+    description: '',
+    fromDate: '',
+    toDate: '',
     numberOfDays: 0,
   });
   const fetchLeaveTypes = async () => {
     try {
       const response = await leaveService.getLeaves();
-      console.log("✅ Leave Types Response:", response);
+      console.log('✅ Leave Types Response:', response);
 
       let data = [];
 
@@ -60,17 +60,16 @@ function HRLeaverequests() {
 
       setLeaveTypes(data);
     } catch (err) {
-      console.error("❌ Error fetching leave types:", err);
-      toast.error("Failed to load leave types");
+      console.error('❌ Error fetching leave types:', err);
+      toast.error('Failed to load leave types');
     }
   };
-
 
   // ✅ Fetch all user's leave requests
   const fetchLeaveRequests = async () => {
     try {
       const response = await leaveRequestService.getMyLeaveRequests();
-      console.log("✅ Full API Response:", response);
+      console.log('✅ Full API Response:', response);
 
       // 🟢 Handle all possible formats
       const data = Array.isArray(response)
@@ -81,14 +80,13 @@ function HRLeaverequests() {
             ? response.data.data
             : [];
 
-      console.log("✅ Final Parsed Leave Requests:", data);
+      console.log('✅ Final Parsed Leave Requests:', data);
 
       setLeaveRequests(data);
     } catch (err) {
-      console.error("❌ Error fetching leave requests:", err);
+      console.error('❌ Error fetching leave requests:', err);
     }
   };
-
 
   useEffect(() => {
     fetchLeaveTypes();
@@ -122,18 +120,18 @@ function HRLeaverequests() {
     try {
       setLoading(true);
       const res = await leaveRequestService.addLeaveRequest(formData);
-      toast.success("Leave request submitted successfully!");
+      toast.success('Leave request submitted successfully!');
       setFormData({
-        leaveType: "",
-        description: "",
-        fromDate: "",
-        toDate: "",
+        leaveType: '',
+        description: '',
+        fromDate: '',
+        toDate: '',
         numberOfDays: 0,
       });
       fetchLeaveRequests();
     } catch (err) {
-      console.error("❌ Error submitting leave:", err);
-      toast.error("Error submitting leave request!");
+      console.error('❌ Error submitting leave:', err);
+      toast.error('Error submitting leave request!');
     } finally {
       setLoading(false);
     }
@@ -141,21 +139,27 @@ function HRLeaverequests() {
 
   // ✅ Cancel leave request
   const handleCancel = async (id) => {
-    if (!window.confirm("Are you sure you want to cancel this request?")) return;
+    if (!window.confirm('Are you sure you want to cancel this request?'))
+      return;
     try {
       await leaveRequestService.cancelLeaveRequest(id);
-      toast.success("Leave request cancelled!");
+      toast.success('Leave request cancelled!');
       fetchLeaveRequests();
     } catch (err) {
-      console.error("❌ Error cancelling leave:", err);
-      toast.error("Failed to cancel leave request!");
+      console.error('❌ Error cancelling leave:', err);
+      toast.error('Failed to cancel leave request!');
     }
   };
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: "auto" }}>
+    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto' }}>
       {/* Header */}
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        mb={2}
+      >
         <Typography variant="h4" fontWeight="bold">
           Request Leave
         </Typography>
@@ -177,7 +181,7 @@ function HRLeaverequests() {
             {/* Leave Type */}
             <Grid item xs={12} sm={6}>
               <Typography variant="body2" sx={{ mb: 1 }}>
-                Leave Type<span style={{ color: "red" }}>*</span>
+                Leave Type<span style={{ color: 'red' }}>*</span>
               </Typography>
               <TextField
                 select
@@ -187,9 +191,9 @@ function HRLeaverequests() {
                 onChange={handleChange}
                 variant="outlined"
                 sx={{
-                  width: "230px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
                 required
               >
@@ -203,13 +207,12 @@ function HRLeaverequests() {
                   </MenuItem>
                 ))}
               </TextField>
-
             </Grid>
 
             {/* Description */}
             <Grid item xs={12} sm={6}>
               <Typography variant="body2" sx={{ mb: 1 }}>
-                Description<span style={{ color: "red" }}>*</span>
+                Description<span style={{ color: 'red' }}>*</span>
               </Typography>
               <TextField
                 fullWidth
@@ -218,9 +221,9 @@ function HRLeaverequests() {
                 onChange={handleChange}
                 variant="outlined"
                 sx={{
-                  width: "330px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '330px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
                 required
               />
@@ -229,7 +232,7 @@ function HRLeaverequests() {
             {/* From Date */}
             <Grid item xs={12} sm={6}>
               <Typography variant="body2" sx={{ mb: 1 }}>
-                From Date<span style={{ color: "red" }}>*</span>
+                From Date<span style={{ color: 'red' }}>*</span>
               </Typography>
               <TextField
                 fullWidth
@@ -239,9 +242,9 @@ function HRLeaverequests() {
                 onChange={handleChange}
                 variant="outlined"
                 sx={{
-                  width: "150px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '150px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
                 InputLabelProps={{ shrink: true }}
                 required
@@ -251,7 +254,7 @@ function HRLeaverequests() {
             {/* To Date */}
             <Grid item xs={12} sm={6}>
               <Typography variant="body2" sx={{ mb: 1 }}>
-                To Date<span style={{ color: "red" }}>*</span>
+                To Date<span style={{ color: 'red' }}>*</span>
               </Typography>
               <TextField
                 fullWidth
@@ -261,9 +264,9 @@ function HRLeaverequests() {
                 onChange={handleChange}
                 variant="outlined"
                 sx={{
-                  width: "150px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '150px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
                 InputLabelProps={{ shrink: true }}
                 required
@@ -282,9 +285,9 @@ function HRLeaverequests() {
                 variant="outlined"
                 InputProps={{ readOnly: true }}
                 sx={{
-                  width: "100px",
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
+                  width: '100px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
               />
             </Grid>
@@ -297,7 +300,7 @@ function HRLeaverequests() {
               color="primary"
               sx={{ mt: -5, px: 5, py: 1 }}
             >
-              {loading ? "Submitting..." : "Save"}
+              {loading ? 'Submitting...' : 'Save'}
             </Button>
           </Box>
         </form>
@@ -316,21 +319,33 @@ function HRLeaverequests() {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>Leave Type</TableCell>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>From</TableCell>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>To</TableCell>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>Days</TableCell>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>Description</TableCell>
-                  <TableCell sx={{ fontWeight: "bold", fontSize: "18px" }}>Status</TableCell>
+                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>
+                    Leave Type
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>
+                    From
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>
+                    To
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>
+                    Days
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>
+                    Description
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>
+                    Status
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {Array.isArray(leaveRequests) && leaveRequests.length > 0 ? (
                   leaveRequests.map((leave) => (
                     <TableRow key={leave._id}>
-                      <TableCell>{leave.leaveType?.title || "-"}</TableCell>
-                      <TableCell>{leave.fromDate?.split("T")[0]}</TableCell>
-                      <TableCell>{leave.toDate?.split("T")[0]}</TableCell>
+                      <TableCell>{leave.leaveType?.title || '-'}</TableCell>
+                      <TableCell>{leave.fromDate?.split('T')[0]}</TableCell>
+                      <TableCell>{leave.toDate?.split('T')[0]}</TableCell>
                       <TableCell>{leave.numberOfDays}</TableCell>
                       <TableCell>{leave.description}</TableCell>
                       <TableCell> {leave.status} </TableCell>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Paper,
@@ -10,11 +10,11 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
-} from "@mui/material";
-import { PieChart, BarChart } from "@mui/x-charts";
-import { AttendenceService } from "../../API/Employee/Attendance.service";
-import { DashbordEmpService } from "../../API/Employee/DashbordEmp.service";
-import { toast } from "react-toastify";
+} from '@mui/material';
+import { PieChart, BarChart } from '@mui/x-charts';
+import { AttendenceService } from '../../API/Employee/Attendance.service';
+import { DashbordEmpService } from '../../API/Employee/DashbordEmp.service';
+import { toast } from 'react-toastify';
 
 const attendanceService = new AttendenceService();
 const dashbordEmpService = new DashbordEmpService();
@@ -26,7 +26,7 @@ export default function EmployeeDashboard() {
   const [leaveData, setLeaveData] = useState({});
   const [timesheetData, setTimesheetData] = useState({});
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [actionType, setActionType] = useState("");
+  const [actionType, setActionType] = useState('');
   const [attendanceId, setAttendanceId] = useState(null);
   const [isPunchedIn, setIsPunchedIn] = useState(false);
 
@@ -47,12 +47,12 @@ export default function EmployeeDashboard() {
   /* ------------------ PUNCH ------------------ */
   const handlePunchIn = async () => {
     const res = await attendanceService.addAttendance({
-      date: new Date().toISOString().split("T")[0],
+      date: new Date().toISOString().split('T')[0],
       punchIn: new Date().toISOString(),
     });
     setAttendanceId(res?.data?._id);
     setIsPunchedIn(true);
-    toast.success("Punched In");
+    toast.success('Punched In');
   };
 
   const handlePunchOut = async () => {
@@ -60,15 +60,27 @@ export default function EmployeeDashboard() {
       punchOut: new Date().toISOString(),
     });
     setIsPunchedIn(false);
-    toast.success("Punched Out");
+    toast.success('Punched Out');
   };
 
   /* ------------------ GRAPH DATA ------------------ */
   const attendancePie = attendanceData?.monthSummary
     ? [
-        { id: 0, value: num(attendanceData.monthSummary.present), label: "Present" },
-        { id: 1, value: num(attendanceData.monthSummary.absent), label: "Absent" },
-        { id: 2, value: num(attendanceData.monthSummary.leave), label: "Leave" },
+        {
+          id: 0,
+          value: num(attendanceData.monthSummary.present),
+          label: 'Present',
+        },
+        {
+          id: 1,
+          value: num(attendanceData.monthSummary.absent),
+          label: 'Absent',
+        },
+        {
+          id: 2,
+          value: num(attendanceData.monthSummary.leave),
+          label: 'Leave',
+        },
       ]
     : [];
 
@@ -79,7 +91,7 @@ export default function EmployeeDashboard() {
       label: b.leaveType,
     })) || [];
 
-  const timesheetBarX = ["Submitted", "Draft"];
+  const timesheetBarX = ['Submitted', 'Draft'];
   const timesheetBarY = [
     num(timesheetData?.month?.submittedEntries),
     num(timesheetData?.month?.draftEntries),
@@ -88,40 +100,53 @@ export default function EmployeeDashboard() {
   return (
     <Box
       sx={{
-        height: "calc(100vh - 70px)", // ✅ header safe
-        background: "#f5f6fa",
+        height: 'calc(100vh - 70px)', // ✅ header safe
+        background: '#f5f6fa',
         px: 2,
         py: 1.5,
-        overflow: "hidden",          // ✅ no scroll
-        display: "flex",
-        flexDirection: "column",
+        overflow: 'hidden', // ✅ no scroll
+        display: 'flex',
+        flexDirection: 'column',
         gap: 1.5,
       }}
     >
       {/* ================= TOP KPIs ================= */}
       <Grid container spacing={1.5}>
-        <SummaryCard title="Present Days" value={attendanceData?.monthSummary?.present} />
+        <SummaryCard
+          title="Present Days"
+          value={attendanceData?.monthSummary?.present}
+        />
         <SummaryCard title="Leave Balance" value={leaveData?.totalRemaining} />
-        <SummaryCard title="Hours This Month" value={timesheetData?.month?.totalHours} />
+        <SummaryCard
+          title="Hours This Month"
+          value={timesheetData?.month?.totalHours}
+        />
 
         {/* Punch Button */}
         <Grid item xs={12} sm={6} md={3}>
-          <Paper sx={{ ...card, height: 90, display: "flex", justifyContent: "center" }}>
+          <Paper
+            sx={{
+              ...card,
+              height: 90,
+              display: 'flex',
+              justifyContent: 'center',
+            }}
+          >
             <Button
               onClick={() => {
-                setActionType(isPunchedIn ? "out" : "in");
+                setActionType(isPunchedIn ? 'out' : 'in');
                 setConfirmOpen(true);
               }}
               sx={{
                 width: 80,
                 height: 80,
-                borderRadius: "50%",
+                borderRadius: '50%',
                 fontWeight: 700,
-                color: "#fff",
-                backgroundColor: isPunchedIn ? "#dc2626" : "#16a34a",
+                color: '#fff',
+                backgroundColor: isPunchedIn ? '#dc2626' : '#16a34a',
               }}
             >
-              {isPunchedIn ? "OUT" : "IN"}
+              {isPunchedIn ? 'OUT' : 'IN'}
             </Button>
           </Paper>
         </Grid>
@@ -130,11 +155,17 @@ export default function EmployeeDashboard() {
       {/* ================= CHARTS ROW ================= */}
       <Grid container spacing={1.5} sx={{ flex: 1 }}>
         <DashboardCard title="Attendance Overview">
-          <PieChart series={[{ data: attendancePie, innerRadius: 55 }]} height={170} />
+          <PieChart
+            series={[{ data: attendancePie, innerRadius: 55 }]}
+            height={170}
+          />
         </DashboardCard>
 
         <DashboardCard title="Leave Balance">
-          <PieChart series={[{ data: leavePie, innerRadius: 55 }]} height={170} />
+          <PieChart
+            series={[{ data: leavePie, innerRadius: 55 }]}
+            height={170}
+          />
         </DashboardCard>
       </Grid>
 
@@ -142,22 +173,25 @@ export default function EmployeeDashboard() {
       <Grid container spacing={1.5} sx={{ flex: 1 }}>
         <DashboardCard title="Timesheet Summary">
           <BarChart
-            xAxis={[{ scaleType: "band", data: timesheetBarX }]}
+            xAxis={[{ scaleType: 'band', data: timesheetBarX }]}
             series={[{ data: timesheetBarY }]}
             height={170}
           />
         </DashboardCard>
 
         <DashboardCard title="Today Status">
-          <Typography fontSize={13}>Status: {attendanceData?.today?.status}</Typography>
           <Typography fontSize={13}>
-            Punch In:{" "}
-            {attendanceData?.today?.punchIn
-              ? new Date(attendanceData.today.punchIn).toLocaleTimeString()
-              : "-"}
+            Status: {attendanceData?.today?.status}
           </Typography>
           <Typography fontSize={13}>
-            Working Hours: {attendanceData?.today?.workingHours?.toFixed(2) || 0} hrs
+            Punch In:{' '}
+            {attendanceData?.today?.punchIn
+              ? new Date(attendanceData.today.punchIn).toLocaleTimeString()
+              : '-'}
+          </Typography>
+          <Typography fontSize={13}>
+            Working Hours:{' '}
+            {attendanceData?.today?.workingHours?.toFixed(2) || 0} hrs
           </Typography>
         </DashboardCard>
       </Grid>
@@ -174,7 +208,7 @@ export default function EmployeeDashboard() {
             variant="contained"
             onClick={() => {
               setConfirmOpen(false);
-              actionType === "in" ? handlePunchIn() : handlePunchOut();
+              actionType === 'in' ? handlePunchIn() : handlePunchOut();
             }}
           >
             Confirm
@@ -194,11 +228,11 @@ const SummaryCard = ({ title, value }) => (
         p: 1.5,
         height: 90,
         borderRadius: 2,
-        backgroundColor: "#fff",
-        boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
+        backgroundColor: '#fff',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
       }}
     >
       <Typography fontSize={12} color="text.secondary" fontWeight={600}>
@@ -228,7 +262,7 @@ const DashboardCard = ({ title, children }) => (
 const card = {
   p: 1.5,
   borderRadius: 2,
-  height: "100%",
-  backgroundColor: "#fff",
-  boxShadow: "0 4px 14px rgba(0,0,0,0.06)",
+  height: '100%',
+  backgroundColor: '#fff',
+  boxShadow: '0 4px 14px rgba(0,0,0,0.06)',
 };
