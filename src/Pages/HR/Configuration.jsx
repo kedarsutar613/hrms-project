@@ -98,7 +98,9 @@ function Configuration() {
     groupNumber: "",
     employeeESICContribution: "",
     employerESICContribution: "",
-    esicSalaryLimit: ""
+    esicSalaryLimit: "",
+    companyPrefix: "",
+    companyCode: ""
   });
 
   const daysOfWeek = [
@@ -344,7 +346,9 @@ function Configuration() {
       employeeESICContribution: Number(pfFields.employeeESICContribution),
       employerESICContribution: Number(pfFields.employerESICContribution),
       esicSalaryLimit: Number(pfFields.esicSalaryLimit),
-
+      companyPrefix: pfFields?.companyPrefix,
+      companyCode: pfFields?.companyCode
+    
     };
 
 
@@ -764,6 +768,29 @@ function Configuration() {
                 />
               ))}
             </Box>
+
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, marginTop: 5 }}>
+              <TextField
+                size="small"
+                label="Company Prefix"
+                value={pfFields.companyPrefix}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, companyPrefix: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+
+              <TextField
+                size="small"
+                label="Company Code"
+                value={pfFields.companyCode}
+                onChange={(e) =>
+                  setPfFields({ ...pfFields, companyCode: e.target.value })
+                }
+                sx={{ width: 230 }}
+              />
+              </Box>
+            
 
             <Button sx={{ ml: 110 }} onClick={() => setActiveStep(3)}>Back</Button>
             <Button variant="contained" onClick={() => setActiveStep(5)} sx={{ mr: 2 }}>
