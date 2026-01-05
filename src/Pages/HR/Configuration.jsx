@@ -27,6 +27,11 @@ import { ConfigurationsService } from '../../API/HR Services/configurations';
 import { DepartmentService } from '../../API/HR Services/Department.service';
 import { DesignationService } from '../../API/HR Services/Designation.service';
 import { EmployeService } from '../../API/HR Services/Employee.service';
+import CheckboxList from '../../Components/Common/CheckboxList';
+import ApproverSelector from '../../Components/Common/ApproverSelector';
+import StepperButtons from '../../Components/Common/StepperButtons';
+import PFESICFields from '../../Components/Common/PFESICFields';
+import MultiSelectChips from '../../Components/Common/MultiSelectChips';
 const departmentService = new DepartmentService();
 const service = new ConfigurationsService();
 const employeeService = new EmployeService();
@@ -369,776 +374,478 @@ function Configuration() {
         </Stepper>
         {activeStep === 0 && (
           <>
-            {configItems.map((item, index) => (
-              <TableRow key={index}>
-                <TableCell>
-                  <Typography sx={{ fontWeight: 500 }}>{item.name}</Typography>
-                </TableCell>
+            <Typography sx={{ mb: 3, fontWeight: 600 }}>
+              Salary Deductions Configuration
+            </Typography>
 
-                <TableCell align="center">
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={item.addToCTC}
-                        onChange={(e) =>
-                          handleChange(index, 'addToCTC', e.target.checked)
-                        }
-                      />
-                    }
-                    label="Add to CTC"
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
+            <TableContainer component={Paper} sx={{ mb: 3 }}>
+              <Table>
+                <TableHead>
+                  <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
+                    <TableCell sx={{ fontWeight: 600 }}>Deduction Type</TableCell>
+            
+                    <TableCell align="center" sx={{ fontWeight: 600 }}>
+                      Add to CTC
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {configItems.map((item, index) => (
+                    <TableRow key={index}>
+                      <TableCell sx={{ fontWeight: 500 }}>{item.name}</TableCell>
+                      <TableCell align="center">
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={item.addToCTC}
+                              onChange={(e) =>
+                                handleChange(index, 'addToCTC', e.target.checked)
+                              }
+                            />
+                          }
+                          label=""
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
 
-            <Button
-              variant="contained"
-              sx={{ mt: 2, ml: 120 }}
-              onClick={() => setActiveStep(1)}
-            >
-              Next
-            </Button>
+            <StepperButtons
+              canGoPrevious={false}
+              canGoNext={true}
+              isLastStep={false}
+              onNext={() => setActiveStep(1)}
+              onSubmit={() => {}}
+            />
           </>
         )}
 
         {activeStep === 1 && (
           <>
-            <Typography sx={{ mb: 1 }}></Typography>
-
-            <Box display="flex" gap={2} flexWrap="wrap">
-              {/* Department */}
-              <TextField
-                select
-                label="Department"
-                value={selectedDepartment}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  setSelectedDepartment(id);
-                  setSelectedDesignation('');
-                  setSelectedEmployee('');
-                  fetchDesignationsByDepartment(id, false);
-                }}
-                sx={{ width: 230 }}
-                size="small"
-              >
-                {departments.map((dept) => (
-                  <MenuItem key={dept._id} value={dept._id}>
-                    {dept.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              {/* Designation */}
-              <TextField
-                select
-                label="Designation"
-                value={selectedDesignation}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  setSelectedDesignation(id);
-                  setSelectedEmployee('');
-                  fetchEmployeesByDesignation(id, false);
-                }}
-                sx={{ width: 230 }}
-                size="small"
-              >
-                {designations.map((d) => (
-                  <MenuItem key={d._id} value={d._id}>
-                    {d.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              <Box
-                sx={{
-                  width: 300,
-                  border: '1px solid #ccc',
-                  borderRadius: 2,
-                  p: 2,
-                  maxHeight: 200,
-                  overflowY: 'auto',
-                }}
-              >
-                <Typography sx={{ fontWeight: 500, mb: 1 }}>
-                  Select Employee
-                </Typography>
-
-                {employees.map((emp) => (
-                  <FormControlLabel
-                    key={emp._id}
-                    control={
-                      <Checkbox
-                        checked={selectedEmployee.includes(emp._id)} // ✅ FIX
-                        onChange={() => {
-                          if (selectedEmployee.includes(emp._id)) {
-                            setSelectedEmployee(
-                              selectedEmployee.filter((id) => id !== emp._id)
-                            );
-                          } else {
-                            setSelectedEmployee([...selectedEmployee, emp._id]);
-                          }
-                        }}
-                      />
-                    }
-                    label={emp.name}
-                    sx={{ display: 'block' }}
-                  />
-                ))}
-              </Box>
-
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={claimReporting}
-                    onChange={(e) => setClaimReporting(e.target.checked)}
-                  />
-                }
-                label="Is Reporting Person"
-              />
-            </Box>
-
-            <Box mt={2}>
-              <Button sx={{ ml: 115 }} onClick={() => setActiveStep(0)}>
-                Back
-              </Button>
-              <Button
-                variant="contained"
-                onClick={() => setActiveStep(2)}
-                sx={{ mr: 2 }}
-              >
-                Next
-              </Button>
-            </Box>
-          </>
-        )}
-
-        {/* ---------------- STEP 3 ---------------- */}
-        {activeStep === 2 && (
-          <>
-            <Typography sx={{ mb: 1 }}></Typography>
-
-            <Box display="flex" gap={2} flexWrap="wrap">
-              {/* Department */}
-              <TextField
-                select
-                label="Department"
-                value={leaveDepartment}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  setLeaveDepartment(id);
-                  setLeaveDesignation('');
-                  setLeaveEmployee('');
-                  fetchDesignationsByDepartment(id, true);
-                }}
-                sx={{ width: 230 }}
-                size="small"
-              >
-                {departments.map((dept) => (
-                  <MenuItem key={dept._id} value={dept._id}>
-                    {dept.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              {/* Designation */}
-              <TextField
-                select
-                label="Designation"
-                value={leaveDesignation}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  setLeaveDesignation(id);
-                  setLeaveEmployee('');
-                  fetchEmployeesByDesignation(id, true);
-                }}
-                sx={{ width: 230 }}
-                size="small"
-              >
-                {leaveDesignations.map((d) => (
-                  <MenuItem key={d._id} value={d._id}>
-                    {d.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              <Box
-                sx={{
-                  width: 300,
-                  border: '1px solid #ccc',
-                  borderRadius: 2,
-                  p: 2,
-                  maxHeight: 200,
-                  overflowY: 'auto',
-                }}
-              >
-                <Typography sx={{ fontWeight: 500, mb: 1 }}>
-                  Select Employee
-                </Typography>
-
-                {leaveEmployees.map((emp) => (
-                  <FormControlLabel
-                    key={emp._id}
-                    control={
-                      // USE THIS ▼
-                      <Checkbox
-                        checked={leaveEmployee.includes(emp._id)}
-                        onChange={() => {
-                          if (leaveEmployee.includes(emp._id)) {
-                            setLeaveEmployee(
-                              leaveEmployee.filter((id) => id !== emp._id)
-                            );
-                          } else {
-                            setLeaveEmployee([...leaveEmployee, emp._id]);
-                          }
-                        }}
-                      />
-                    }
-                    label={emp.name}
-                    sx={{ display: 'block' }}
-                  />
-                ))}
-              </Box>
-
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={claimReporting}
-                    onChange={(e) => setClaimReporting(e.target.checked)}
-                  />
-                }
-                label="Is Reporting Person"
-              />
-            </Box>
-
-            <Box mt={2}>
-              <Button sx={{ ml: 115 }} onClick={() => setActiveStep(1)}>
-                Back
-              </Button>
-              <Button variant="contained" onClick={() => setActiveStep(3)}>
-                Next
-              </Button>
-            </Box>
-          </>
-        )}
-
-        {/* ---------------- STEP 4 ---------------- */}
-        {activeStep === 3 && (
-          <>
-            <Box display="flex" alignItems="center" gap={1}>
-              <Typography sx={{ fontWeight: 500 }}>
-                Working Days in Month:
-              </Typography>
-              <TextField
-                type="number"
-                size="small"
-                value={daysInMonth}
-                onChange={(e) => setDaysInMonth(e.target.value)}
-                sx={{ width: 150 }}
-              />
-            </Box>
-
-            <Typography sx={{ mt: 2, mb: 1, fontWeight: 500 }}>
-              Select Weekdays:
+            <Typography sx={{ mb: 4, fontWeight: 600, fontSize: 18 }}>
+              Claim Approvers Configuration
             </Typography>
 
-            <FormGroup row>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={selectedDays.length === daysOfWeek.length}
-                    indeterminate={
-                      selectedDays.length > 0 &&
-                      selectedDays.length < daysOfWeek.length
-                    }
-                    onChange={handleSelectAll}
-                  />
+            <ApproverSelector
+              requestType="Claim"
+              departments={departments}
+              designations={designations}
+              employees={employees}
+              selectedDepartment={selectedDepartment}
+              selectedDesignation={selectedDesignation}
+              selectedEmployees={selectedEmployee}
+              isReportingPerson={claimReporting}
+              onDepartmentChange={(id) => {
+                setSelectedDepartment(id);
+                setSelectedDesignation('');
+                setSelectedEmployee([]);
+                fetchDesignationsByDepartment(id, false);
+              }}
+              onDesignationChange={(id) => {
+                setSelectedDesignation(id);
+                setSelectedEmployee([]);
+                fetchEmployeesByDesignation(false);
+              }}
+              onEmployeeToggle={(empId) => {
+                if (selectedEmployee.includes(empId)) {
+                  setSelectedEmployee(
+                    selectedEmployee.filter((id) => id !== empId)
+                  );
+                } else {
+                  setSelectedEmployee([...selectedEmployee, empId]);
                 }
-                label="All Days"
-              />
+              }}
+              onReportingPersonChange={(checked) => setClaimReporting(checked)}
+            />
 
-              {daysOfWeek.map((day) => (
+            <StepperButtons
+              canGoPrevious={true}
+              canGoNext={true}
+              isLastStep={false}
+              onPrevious={() => setActiveStep(0)}
+              onNext={() => setActiveStep(2)}
+              onSubmit={() => {}}
+            />
+          </>
+        )}
+
+        {activeStep === 2 && (
+          <>
+            <Typography sx={{ mb: 4, fontWeight: 600, fontSize: 18 }}>
+              Leave Approvers Configuration
+            </Typography>
+
+            <ApproverSelector
+              requestType="Leave"
+              departments={departments}
+              designations={leaveDesignations}
+              employees={leaveEmployees}
+              selectedDepartment={leaveDepartment}
+              selectedDesignation={leaveDesignation}
+              selectedEmployees={leaveEmployee}
+              isReportingPerson={leaveReporting}
+              onDepartmentChange={(id) => {
+                setLeaveDepartment(id);
+                setLeaveDesignation('');
+                setLeaveEmployee([]);
+                fetchDesignationsByDepartment(id, true);
+              }}
+              onDesignationChange={(id) => {
+                setLeaveDesignation(id);
+                setLeaveEmployee([]);
+                fetchEmployeesByDesignation(true);
+              }}
+              onEmployeeToggle={(empId) => {
+                if (leaveEmployee.includes(empId)) {
+                  setLeaveEmployee(leaveEmployee.filter((id) => id !== empId));
+                } else {
+                  setLeaveEmployee([...leaveEmployee, empId]);
+                }
+              }}
+              onReportingPersonChange={(checked) => setLeaveReporting(checked)}
+            />
+
+            <StepperButtons
+              canGoPrevious={true}
+              canGoNext={true}
+              isLastStep={false}
+              onPrevious={() => setActiveStep(1)}
+              onNext={() => setActiveStep(3)}
+              onSubmit={() => {}}
+            />
+          </>
+        )}
+
+        {/* ---------------- STEP 4 - Working Days & Weekdays ---------------- */}
+        {activeStep === 3 && (
+          <>
+            <Typography sx={{ mb: 3, fontWeight: 600, fontSize: 18 }}>
+              Working Days & Weekdays Configuration
+            </Typography>
+
+            {/* Working Days in Month */}
+            <Box
+              sx={{
+                mb: 4,
+                p: 2,
+                backgroundColor: '#f9f9f9',
+                borderRadius: 2,
+                border: '1px solid #e0e0e0',
+              }}
+            >
+              <Typography sx={{ mb: 2, fontWeight: 600, color: '#1976d2' }}>
+                Payroll Configuration
+              </Typography>
+              <Box display="flex" alignItems="center" gap={2}>
+                <Typography sx={{ fontWeight: 500, minWidth: 200 }}>
+                  Working Days in Month:
+                </Typography>
+                <TextField
+                  type="number"
+                  size="small"
+                  value={daysInMonth}
+                  onChange={(e) => setDaysInMonth(e.target.value)}
+                  sx={{ width: 150 }}
+                  inputProps={{ min: 1, max: 31 }}
+                  helperText="Enter number of working days (e.g., 22, 26)"
+                />
+              </Box>
+            </Box>
+
+            {/* Working Days of Week */}
+            <Box
+              sx={{
+                mb: 4,
+                p: 2,
+                backgroundColor: '#f9f9f9',
+                borderRadius: 2,
+                border: '1px solid #e0e0e0',
+              }}
+            >
+              <Typography sx={{ mb: 3, fontWeight: 600, color: '#1976d2' }}>
+                Weekly Working Days
+              </Typography>
+
+              <FormGroup row sx={{ gap: 0.5 }}>
                 <FormControlLabel
-                  key={day}
                   control={
                     <Checkbox
-                      checked={selectedDays.includes(day)}
-                      onChange={() => handleDayToggle(day)}
+                      checked={selectedDays.length === daysOfWeek.length}
+                      indeterminate={
+                        selectedDays.length > 0 &&
+                        selectedDays.length < daysOfWeek.length
+                      }
+                      onChange={handleSelectAll}
                     />
                   }
-                  label={day}
+                  label={
+                    <Typography sx={{ fontWeight: 600, color: '#1976d2' }}>
+                      Select All Days
+                    </Typography>
+                  }
                 />
-              ))}
-            </FormGroup>
+              </FormGroup>
 
-            <Box mt={2}>
-              <Button sx={{ ml: 115 }} onClick={() => setActiveStep(2)}>
-                Back
-              </Button>
-              <Button
-                variant="contained"
-                onClick={() => setActiveStep(4)}
-                sx={{ mr: 2 }}
-              >
-                Next
-              </Button>
+              <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1 }}>
+                {daysOfWeek.map((day) => (
+                  <FormControlLabel
+                    key={day}
+                    control={
+                      <Checkbox
+                        checked={selectedDays.includes(day)}
+                        onChange={() => handleDayToggle(day)}
+                      />
+                    }
+                    label={day}
+                    sx={{
+                      p: 1,
+                      border: selectedDays.includes(day) ? '2px solid #1976d2' : '1px solid #e0e0e0',
+                      borderRadius: 1,
+                      backgroundColor: selectedDays.includes(day) ? '#e3f2fd' : '#fff',
+                      transition: 'all 0.2s',
+                    }}
+                  />
+                ))}
+              </Box>
+
+              <Typography sx={{ mt: 2, fontSize: 13, color: '#666' }}>
+                {selectedDays.length} day(s) selected
+              </Typography>
             </Box>
+
+            <StepperButtons
+              canGoPrevious={true}
+              canGoNext={true}
+              isLastStep={false}
+              onPrevious={() => setActiveStep(2)}
+              onNext={() => setActiveStep(4)}
+              onSubmit={() => {}}
+            />
           </>
         )}
 
         {activeStep === 4 && (
           <>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={otApplicable}
-                  onChange={(e) => setOtApplicable(e.target.checked)}
-                />
-              }
-              label="OT Applicable"
-            />
+            <Typography sx={{ mb: 4, fontWeight: 600, fontSize: 18 }}>
+              General Configuration
+            </Typography>
 
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Typography sx={{ fontWeight: 500 }}>Based On:</Typography>
-              <TextField
-                select
-                size="small"
-                value={basedOn}
-                onChange={(e) => setBasedOn(e.target.value)}
-                sx={{ width: 150 }}
-                disabled={!otApplicable}
-              >
-                <MenuItem value="">Select</MenuItem>
-                {basedOnOptions.map((option, i) => (
-                  <MenuItem key={i} value={option}>
-                    {option}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Box>
-
+            {/* OT Configuration Section */}
             <Box
               sx={{
-                width: 280,
-                border: '1px solid #ddd',
+                mb: 4,
+                p: 3,
+                backgroundColor: '#f9f9f9',
                 borderRadius: 2,
-                p: 2,
-                mt: 2,
-                maxHeight: 250,
-                overflowY: 'auto',
+                border: '1px solid #e0e0e0',
               }}
             >
-              <Typography sx={{ fontWeight: 600, mb: 1 }}>
-                Select Departments
+              <Typography sx={{ mb: 2, fontWeight: 600, color: '#1976d2' }}>
+                Overtime (OT) Settings
               </Typography>
 
-              {departments.map((dept) => (
-                <FormControlLabel
-                  key={dept._id}
-                  control={
-                    <Checkbox
-                      checked={timesheetDepts.includes(dept._id)}
-                      onChange={() => {
-                        if (timesheetDepts.includes(dept._id)) {
-                          setTimesheetDepts(
-                            timesheetDepts.filter((id) => id !== dept._id)
-                          );
-                        } else {
-                          setTimesheetDepts([...timesheetDepts, dept._id]);
-                        }
-                      }}
-                    />
-                  }
-                  label={dept.name}
-                  sx={{ display: 'block' }}
-                />
-              ))}
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={otApplicable}
+                    onChange={(e) => setOtApplicable(e.target.checked)}
+                  />
+                }
+                label={
+                  <Box>
+                    <Typography sx={{ fontWeight: 600 }}>
+                      Enable OT (Overtime)
+                    </Typography>
+                    <Typography sx={{ fontSize: 12, color: '#666' }}>
+                      Allow overtime calculation for employees
+                    </Typography>
+                  </Box>
+                }
+              />
+
+              {otApplicable && (
+                <Box sx={{ mt: 2, ml: 4, p: 2, backgroundColor: '#fff', borderRadius: 1, border: '1px solid #e0e0e0' }}>
+                  <Typography sx={{ fontWeight: 500, mb: 2 }}>
+                    Calculate OT Based On:
+                  </Typography>
+                  <TextField
+                    select
+                    size="small"
+                    value={basedOn}
+                    onChange={(e) => setBasedOn(e.target.value)}
+                    sx={{ width: 200 }}
+                    fullWidth
+                  >
+                    <MenuItem value="">-- Select Calculation Method --</MenuItem>
+                    {basedOnOptions.map((option, i) => (
+                      <MenuItem key={i} value={option}>
+                        {option}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Box>
+              )}
             </Box>
 
+            {/* Timesheet Configuration Section */}
             <Box
               sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-                marginTop: 5,
+                mb: 4,
+                p: 3,
+                backgroundColor: '#f9f9f9',
+                borderRadius: 2,
+                border: '1px solid #e0e0e0',
               }}
             >
-              <TextField
-                size="small"
-                label="Company Prefix"
-                value={pfFields.companyInitials}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, companyInitials: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
+              <Typography sx={{ mb: 3, fontWeight: 600, color: '#1976d2' }}>
+                Timesheet Requirements
+              </Typography>
 
-              <TextField
-                size="small"
-                label="Company Code"
-                value={pfFields.startNumber}
-                onChange={(e) => {
-                  console.log({ e });
-                  setPfFields({ ...pfFields, startNumber: e.target.value });
+              <Typography sx={{ mb: 2, fontSize: 14 }}>
+                Select departments where timesheet submission is mandatory:
+              </Typography>
+
+              <MultiSelectChips
+                items={departments}
+                selectedIds={timesheetDepts}
+                onToggle={(deptId) => {
+                  if (timesheetDepts.includes(deptId)) {
+                    setTimesheetDepts(
+                      timesheetDepts.filter((id) => id !== deptId)
+                    );
+                  } else {
+                    setTimesheetDepts([...timesheetDepts, deptId]);
+                  }
                 }}
-                sx={{ width: 230 }}
+                label="Mandatory Timesheet Departments"
+                placeholder="Click to select departments..."
+                itemLabelKey="name"
+                maxChipsDisplay={5}
               />
             </Box>
 
-            <Button sx={{ ml: 110 }} onClick={() => setActiveStep(3)}>
-              Back
-            </Button>
-            <Button
-              variant="contained"
-              onClick={() => setActiveStep(5)}
-              sx={{ mr: 2 }}
+            {/* Company Information Section */}
+            <Box
+              sx={{
+                mb: 3,
+                p: 3,
+                backgroundColor: '#f9f9f9',
+                borderRadius: 2,
+                border: '1px solid #e0e0e0',
+              }}
             >
-              Next
-            </Button>
+              <Typography sx={{ mb: 3, fontWeight: 600, color: '#1976d2' }}>
+                Company Information
+              </Typography>
+
+              <Box display="flex" gap={2} flexWrap="wrap">
+                <TextField
+                  size="small"
+                  label="Company Prefix"
+                  value={pfFields.companyInitials}
+                  onChange={(e) =>
+                    setPfFields({ ...pfFields, companyInitials: e.target.value })
+                  }
+                  sx={{ width: 230 }}
+                  placeholder="e.g., ABC, XYZ"
+                  helperText="Used for employee ID generation"
+                />
+
+                <TextField
+                  size="small"
+                  label="Company Code"
+                  value={pfFields.startNumber}
+                  onChange={(e) => {
+                    setPfFields({ ...pfFields, startNumber: e.target.value });
+                  }}
+                  sx={{ width: 230 }}
+                  placeholder="e.g., 001, C001"
+                  helperText="Unique company identifier"
+                />
+              </Box>
+            </Box>
+
+            <StepperButtons
+              canGoPrevious={true}
+              canGoNext={true}
+              isLastStep={false}
+              onPrevious={() => setActiveStep(3)}
+              onNext={() => setActiveStep(5)}
+              onSubmit={() => {}}
+            />
           </>
         )}
 
         {activeStep === 5 && (
           <>
-            <Typography sx={{ mb: 1 }}></Typography>
+            <Typography sx={{ mb: 4, fontWeight: 600, fontSize: 18 }}>
+              Advance Approvers Configuration
+            </Typography>
 
-            <Box display="flex" gap={2} flexWrap="wrap">
-              {/* Department */}
-              <TextField
-                select
-                label="Department"
-                value={leaveDepartment}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  setLeaveDepartment(id);
-                  setLeaveDesignation('');
-                  setLeaveEmployee('');
-                  fetchDesignationsByDepartment(id, true);
-                }}
-                sx={{ width: 230 }}
-                size="small"
-              >
-                {departments.map((dept) => (
-                  <MenuItem key={dept._id} value={dept._id}>
-                    {dept.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              {/* Designation */}
-              <TextField
-                select
-                label="Designation"
-                value={leaveDesignation}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  setLeaveDesignation(id);
-                  setLeaveEmployee('');
-                  fetchEmployeesByDesignation(id, true);
-                }}
-                sx={{ width: 230 }}
-                size="small"
-              >
-                {leaveDesignations.map((d) => (
-                  <MenuItem key={d._id} value={d._id}>
-                    {d.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <Box
-                sx={{
-                  width: 300,
-                  border: '1px solid #ccc',
-                  borderRadius: 2,
-                  p: 2,
-                  maxHeight: 200,
-                  overflowY: 'auto',
-                }}
-              >
-                <Typography sx={{ fontWeight: 500, mb: 1 }}>
-                  Select Employee
-                </Typography>
-
-                {employees.map((emp) => (
-                  <FormControlLabel
-                    key={emp._id}
-                    control={
-                      <Checkbox
-                        checked={advanceEmployee.includes(emp._id)} // ✅ FIX
-                        onChange={() => {
-                          if (advanceEmployee.includes(emp._id)) {
-                            setAdvanceEmployee(
-                              advanceEmployee.filter((id) => id !== emp._id)
-                            );
-                          } else {
-                            setAdvanceEmployee([...advanceEmployee, emp._id]);
-                          }
-                        }}
-                      />
-                    }
-                    label={emp.name}
-                    sx={{ display: 'block' }}
-                  />
-                ))}
-              </Box>
-
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={claimReporting}
-                    onChange={(e) => setClaimReporting(e.target.checked)}
-                  />
+            <ApproverSelector
+              requestType="Advance"
+              departments={departments}
+              designations={leaveDesignations}
+              employees={employees}
+              selectedDepartment={leaveDepartment}
+              selectedDesignation={leaveDesignation}
+              selectedEmployees={advanceEmployee}
+              isReportingPerson={advanceReporting}
+              onDepartmentChange={(id) => {
+                setLeaveDepartment(id);
+                setLeaveDesignation('');
+                setAdvanceEmployee([]);
+                fetchDesignationsByDepartment(id, true);
+              }}
+              onDesignationChange={(id) => {
+                setLeaveDesignation(id);
+                setAdvanceEmployee([]);
+                fetchEmployeesByDesignation(true);
+              }}
+              onEmployeeToggle={(empId) => {
+                if (advanceEmployee.includes(empId)) {
+                  setAdvanceEmployee(
+                    advanceEmployee.filter((id) => id !== empId)
+                  );
+                } else {
+                  setAdvanceEmployee([...advanceEmployee, empId]);
                 }
-                label="Is Reporting Person"
-              />
-              <Button sx={{ ml: 110 }} onClick={() => setActiveStep(4)}>
-                Back
-              </Button>
-              <Button
-                variant="contained"
-                onClick={() => setActiveStep(6)}
-                sx={{ mr: 2 }}
-              >
-                Next
-              </Button>
-            </Box>
+              }}
+              onReportingPersonChange={(checked) => setAdvanceReporting(checked)}
+            />
+
+            <StepperButtons
+              canGoPrevious={true}
+              canGoNext={true}
+              isLastStep={false}
+              onPrevious={() => setActiveStep(4)}
+              onNext={() => setActiveStep(6)}
+              onSubmit={() => {}}
+            />
           </>
         )}
 
         {activeStep === 6 && (
           <>
-            <Typography sx={{ mb: 2, fontWeight: 600 }}>
+            <Typography sx={{ mb: 3, fontWeight: 600 }}>
               PF & ESIC Information
             </Typography>
 
-            <Box display="flex" gap={2} flexWrap="wrap">
-              <TextField
-                size="small"
-                label="Establishment Code"
-                value={pfFields.establishmentCode}
-                onChange={(e) =>
-                  setPfFields({
-                    ...pfFields,
-                    establishmentCode: e.target.value,
-                  })
-                }
-                sx={{ width: 230 }}
-              />
+            <PFESICFields
+              values={pfFields}
+              onChange={setPfFields}
+            />
 
-              <TextField
-                size="small"
-                label="Region Code"
-                value={pfFields.regionCode}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, regionCode: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                label="Office Code"
-                value={pfFields.officeCode}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, officeCode: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                label="Est ID"
-                value={pfFields.estId}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, estId: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="PF Contribution %"
-                value={pfFields.pfContributionPercentage}
-                onChange={(e) =>
-                  setPfFields({
-                    ...pfFields,
-                    pfContributionPercentage: e.target.value,
-                  })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="Employee Pension Contribution %"
-                value={pfFields.employeePensionContribution}
-                onChange={(e) =>
-                  setPfFields({
-                    ...pfFields,
-                    employeePensionContribution: e.target.value,
-                  })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="Employer Pension Contribution %"
-                value={pfFields.employerPensionContribution}
-                onChange={(e) =>
-                  setPfFields({
-                    ...pfFields,
-                    employerPensionContribution: e.target.value,
-                  })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="Account 2"
-                value={pfFields.account2}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, account2: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="Account 10"
-                value={pfFields.account10}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, account10: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="Account 21"
-                value={pfFields.account21}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, account21: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="Account 22"
-                value={pfFields.account22}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, account22: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="Retirement Age"
-                value={pfFields.retirementAge}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, retirementAge: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="Pension Salary Limit"
-                value={pfFields.pensionSalaryLimit}
-                onChange={(e) =>
-                  setPfFields({
-                    ...pfFields,
-                    pensionSalaryLimit: e.target.value,
-                  })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="PF Salary Limit"
-                value={pfFields.pfSalaryLimit}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, pfSalaryLimit: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                label="Group Number"
-                value={pfFields.groupNumber}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, groupNumber: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="Employee ESIC Contribution %"
-                value={pfFields.employeeESICContribution}
-                onChange={(e) =>
-                  setPfFields({
-                    ...pfFields,
-                    employeeESICContribution: e.target.value,
-                  })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="Employer ESIC Contribution %"
-                value={pfFields.employerESICContribution}
-                onChange={(e) =>
-                  setPfFields({
-                    ...pfFields,
-                    employerESICContribution: e.target.value,
-                  })
-                }
-                sx={{ width: 230 }}
-              />
-
-              <TextField
-                size="small"
-                type="number"
-                label="ESIC Salary Limit"
-                value={pfFields.esicSalaryLimit}
-                onChange={(e) =>
-                  setPfFields({ ...pfFields, esicSalaryLimit: e.target.value })
-                }
-                sx={{ width: 230 }}
-              />
-            </Box>
-
-            <Box mt={2}>
-              <Button sx={{ ml: 115 }} onClick={() => setActiveStep(1)}>
-                Back
-              </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={handleSubmit}
-                sx={{ ml: 125, mt: -7 }}
-              >
-                Save
-              </Button>
-            </Box>
+            <StepperButtons
+              canGoPrevious={true}
+              canGoNext={false}
+              isLastStep={true}
+              onPrevious={() => setActiveStep(5)}
+              onNext={() => {}}
+              onSubmit={handleSubmit}
+            />
           </>
         )}
       </Box>
