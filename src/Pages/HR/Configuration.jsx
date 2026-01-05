@@ -194,18 +194,15 @@ function Configuration() {
 
       setTimesheetDepts(data.timesheetMandatoryForDepts || []);
     } catch (err) {
-      console.error('❌ Error fetching configurations:', err);
     }
   };
 
   const fetchDepartments = async () => {
     try {
       const res = await departmentService.getDepartments();
-      console.log('✅ Departments fetched:', res);
       const data = res?.data;
       setDepartments(Array.isArray(data) ? data : data ? [data] : []);
     } catch (err) {
-      console.error('❌ Error fetching departments:', err);
       setDepartments([]);
     }
   };
@@ -223,7 +220,6 @@ function Configuration() {
       if (isLeave) setLeaveDesignations(formatted);
       else setDesignations(formatted);
     } catch (err) {
-      console.error('❌ Error fetching designations:', err);
       if (isLeave) setLeaveDesignations([]);
       else setDesignations([]);
     }
@@ -232,7 +228,6 @@ function Configuration() {
   const fetchEmployeesByDesignation = async (isLeave = false) => {
     try {
       const res = await employeeService.getEmploye();
-      console.log('✅ Employees fetched:', res);
 
       const data = res?.data;
       const list = Array.isArray(data) ? data : Array.isArray(res) ? res : [];
@@ -240,7 +235,6 @@ function Configuration() {
       if (isLeave) setLeaveEmployees(list);
       else setEmployees(list);
     } catch (err) {
-      console.error('❌ Error fetching employees:', err);
       if (isLeave) setLeaveEmployees([]);
       else setEmployees([]);
     }
@@ -331,7 +325,6 @@ function Configuration() {
       toast.success('Configuration saved successfully!');
       fetchconfigurations();
     } catch (error) {
-      console.error('❌ Error saving configuration:', error);
       toast.error('Failed to save configuration.');
     }
   };
@@ -549,7 +542,7 @@ function Configuration() {
                   onChange={(e) => setDaysInMonth(e.target.value)}
                   sx={{ width: 150 }}
                   inputProps={{ min: 1, max: 31 }}
-                  helperText="Enter number of working days (e.g., 22, 26)"
+                  // helperText="Enter number of working days (e.g., 22, 26)"
                 />
               </Box>
             </Box>
