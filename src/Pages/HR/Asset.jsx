@@ -210,13 +210,9 @@ const Assets = () => {
   };
 
   const handleConfirmationYes = async () => {
-    // Set force to true and retry the submission
     setAssetData((prev) => ({ ...prev, force: true }));
-
-    // Close the confirmation modal
     setConfirmationModal((prev) => ({ ...prev, open: false }));
 
-    // Retry the submission with force: true
     const payload = {
       category: assetData.category,
       modelName: assetData.modelName,
