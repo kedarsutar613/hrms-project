@@ -33,7 +33,6 @@ export default function Login() {
 
     try {
       const res = await authService.login(form.email, form.password);
-      console.log('✅ API Response:', res);
 
       const token = res?.accessToken;
       const user = res?.user;
@@ -45,7 +44,6 @@ export default function Login() {
         // ✅ THIS IS THE IMPORTANT PART
         if (user.company) {
           localStorage.setItem('companyId', JSON.stringify(user.company));
-          console.log('✅ Company ID saved:', user.company);
         } else {
           console.warn('⚠️ No company ID found in login response.');
         }

@@ -24,7 +24,6 @@ function Candidatelist() {
   const fetchJobs = async () => {
     try {
       const response = await recruitmentService.getcndidate();
-      console.log('Jobs Response:', response);
       const data = response?.data || [];
       setJobs(data);
     } catch (error) {
@@ -40,7 +39,6 @@ function Candidatelist() {
       setLoading(true);
 
       const response = await recruitmentService.getCandidates(jobId);
-      console.log('Candidates Response:', response);
       const data = response?.data || [];
 
       const formatted = data

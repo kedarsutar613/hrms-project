@@ -87,7 +87,6 @@ const QuotationMasterPage = () => {
   const fetchQuotations = async () => {
     try {
       const response = await quotationService.getQuotations();
-      console.log('Quotation responserr:', response);
       const data = response?.data || response;
       setQuotations(data);
     } catch (err) {

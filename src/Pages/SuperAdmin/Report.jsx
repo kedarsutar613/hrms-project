@@ -12,7 +12,6 @@ function Report() {
       const response = await invoiceService.getInvoice();
       const data = response?.data || response;
       setInvoices(Array.isArray(data) ? data : [data]);
-      console.log('invoice data:', data);
     } catch (err) {
       console.error('Error fetching invoices:', err);
     }

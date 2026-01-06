@@ -21,7 +21,6 @@ export default function AssetCategories() {
   const fetchCategories = async () => {
     try {
       const resp = await assetsService.getAssetsCategories();
-      console.log('Categories →', resp);
       setRows(Array.isArray(resp?.data) ? resp.data : []);
     } catch (err) {
       console.error('Error in get:', err);

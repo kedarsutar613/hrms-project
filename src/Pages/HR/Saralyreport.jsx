@@ -24,8 +24,7 @@ function Salaryreport() {
   const fetchSalarySlips = async () => {
     try {
       setLoading(true);
-      const response = await generatePayrollService.getallsalaryslip();
-      console.log('✅ RAW Salary API Response:', response);
+      const response = await generatePayrollService.getallsalaryslip()
 
       // ✅ FORCE ARRAY
       const salaryArray = Array.isArray(response)
@@ -33,8 +32,6 @@ function Salaryreport() {
         : Array.isArray(response?.data)
           ? response.data
           : [];
-
-      console.log('✅ FINAL Salary Array:', salaryArray);
       setSalaryData(salaryArray);
     } catch (err) {
       console.error('❌ Error fetching salary report:', err);

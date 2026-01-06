@@ -44,7 +44,6 @@ function Selectedcandidate() {
   const fetchEmployees = async (isLeave = false) => {
     try {
       const res = await employeeService.getEmploye();
-      console.log('✅ Employees fetched:', res);
 
       const data = res?.data;
       const list = Array.isArray(data) ? data : Array.isArray(res) ? res : [];
@@ -65,7 +64,6 @@ function Selectedcandidate() {
     try {
       setLoading(true);
       const res = await recruitmentService.getCandidates(jobId);
-      console.log('✅ Candidates fetched:', res);
       const formatted = (res?.data || []).map((c) => ({
         id: c._id,
         name: c.name,
@@ -89,7 +87,6 @@ function Selectedcandidate() {
   const handleAssignInterviewer = async (candidateId, interviewerId) => {
     try {
       await recruitmentService.interviewerAssign(candidateId, interviewerId);
-      console.log('✔ Interviewer Assigned Successfully!');
 
       fetchCandidates(selectedJobId);
     } catch (err) {

@@ -65,7 +65,6 @@ const Expenses = () => {
   const fetchFirms = async () => {
     try {
       const response = await firmService.getFirm();
-      console.log('Firm response:', response);
       const data = response?.data || response;
       const firmsArray = Array.isArray(data) ? data : [data];
       setFirms(firmsArray);
@@ -81,7 +80,7 @@ const Expenses = () => {
   const fetchExpenses = async () => {
     try {
       const response = await expensesService.getexpenses();
-      console.log('Expenses response:', response);
+
       const data = response?.data || response;
       const expensesArray = Array.isArray(data) ? data : [data];
       setExpenses(expensesArray);

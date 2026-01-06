@@ -32,15 +32,11 @@ function DocumentMaster() {
     try {
       const response = await documentService.getDocumentmaster();
 
-      console.log('FULL API RESPONSE:', response);
-
       const data = Array.isArray(response?.data)
         ? response.data
         : Array.isArray(response)
           ? response
           : [];
-
-      console.log('Fetched Documents:', data);
 
       setDocuments(data);
     } catch (error) {
@@ -81,7 +77,6 @@ function DocumentMaster() {
   };
 
   const handleDelete = async (id) => {
-    console.log('Deleting ID:', id);
 
     try {
       await documentService.deleteDesignations(id);

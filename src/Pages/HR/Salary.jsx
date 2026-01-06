@@ -126,7 +126,6 @@ const Salary = () => {
       setLoading(true);
       const res = await salaryService.getSalaryComponents();
 
-      console.log('res', res);
       if (res && Array.isArray(res.data)) {
         setSalaryList(res.data);
       } else if (Array.isArray(res)) {

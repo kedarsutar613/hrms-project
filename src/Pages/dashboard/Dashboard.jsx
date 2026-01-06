@@ -1,195 +1,307 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Box, Paper, Typography, Grid, Chip } from '@mui/material';
+import React, { useMemo } from 'react';
+import { Typography } from '@mui/material';
+import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
 import { PieChart, BarChart } from '@mui/x-charts';
-import { AdminDashboardService } from '../../API/SuperAdmin/Admindash.Service';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import DescriptionIcon from '@mui/icons-material/Description';
+import PeopleIcon from '@mui/icons-material/People';
+import PaymentIcon from '@mui/icons-material/Payment';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import useAdminDashboard from '../../hooks/SuperAdmin/useAdminDashboard';
+import AdminDashboardCard from '../../Components/Common/SuperAdmin/AdminDashboardCard';
+import AdminStatsCard from '../../Components/Common/SuperAdmin/AdminStatsCard';
+import {
+  DashboardContainer,
+  DashboardHeader,
+  DashboardStatsRow,
+  FirstChartsRow,
+  SecondChartsRow,
+  PayrollChartsRow,
+  InvoiceChartItem,
+  QuotationChartItem,
+  ClientChartItem,
+  PaymentChartItem,
+  PayrollChartItem,
+  StatsCardItem,
+  HeaderTitleBox,
+} from '../../Components/Common/SuperAdmin/AdminDashboardLayout';
 
-const admindashboardService = new AdminDashboardService();
-
-/* ---------- HELPERS ---------- */
-const arr = (v) => (Array.isArray(v) ? v : []);
+const num = (v) => v ?? 0;
+const arr = (a) => (Array.isArray(a) ? a : []);
 
 export default function AdminDashboard() {
-  const [invoice, setInvoice] = useState({});
-  const [quotation, setQuotation] = useState({});
-  const [client, setClient] = useState({});
-  const [payment, setPayment] = useState({});
-  const [payroll, setPayroll] = useState({});
+  const {
+    data,
+    isLoading,
+    isRefreshing,
+    handleRefresh,
+  } = useAdminDashboard();
 
-  const fetchDashboard = useCallback(async () => {
-    try {
-      const [invoiceData, quotationData, firmData, paymentData, payrollData] =
-        await Promise.all([
-          admindashboardService.getInvoiceAnalytics(),
-          admindashboardService.getQuotationAnalytics(),
-          admindashboardService.getFirmAnalytics(),
-          admindashboardService.getPaymentAnalytics(),
-          admindashboardService.getPayrollAnalytics(),
-        ]);
 
-      setInvoice(invoiceData || {});
-      setQuotation(quotationData || {});
-      setClient(firmData || {});
-      setPayment(paymentData || {});
-      setPayroll(payrollData || {});
-    } catch (err) {
-      console.error('Admin dashboard error:', err);
-    }
-  }, []);
+  // ==================== CHART DATA ====================
+  const chartData = useMemo(() => {
+    const { invoices, quotations, clients, payments, payroll } = data;
 
-  useEffect(() => {
-    fetchDashboard();
-  }, [fetchDashboard]);
+    // Define color palettes for each chart
+    const invoiceColors = ['#0a3672', '#1a5490', '#2874be', '#3688d9'];
+    const quotationColors = ['#10b981', '#059669', '#047857', '#065f46'];
+    const clientColors = ['#f59e0b', '#d97706', '#b45309', '#92400e'];
+    const payrollColors = ['#dc2626', '#b91c1c', '#991b1b', '#7f1d1d'];
 
-  /* ---------- CHART DATA ---------- */
-  const invoicePie = arr(invoice.statusBreakdown).map((s, i) => ({
-    id: i,
-    value: s.count,
-    label: s._id,
-  }));
+    return {
+      invoicePie: arr(invoices.statusBreakdown).map((s, i) => ({
+        id: i,
+        value: s.count,
+        label: s._id,
+      })),
+      invoiceColors,
+      quotationPie: arr(quotations.statusStats).map((s, i) => ({
+        id: i,
+        value: s.count,
+        label: s._id,
+      })),
+      quotationColors,
+      clientPie: arr(clients.statusBreakdown).map((s, i) => ({
+        id: i,
+        value: s.count,
+        label: s._id,
+      })),
+      clientColors,
+      paymentBarX: arr(payments.modeBreakdown).map((m) => m._id),
+      paymentBarY: arr(payments.modeBreakdown).map((m) => m.count),
+      payrollPie: arr(payroll.categoryBreakdown).map((c, i) => ({
+        id: i,
+        value: c.count,
+        label: c._id,
+      })),
+      payrollColors,
+    };
+  }, [data]);
 
-  const quotationPie = arr(quotation.statusStats).map((s, i) => ({
-    id: i,
-    value: s.count,
-    label: s._id,
-  }));
-
-  const clientPie = arr(client.statusBreakdown).map((s, i) => ({
-    id: i,
-    value: s.count,
-    label: s._id,
-  }));
-
-  const paymentBarX = arr(payment.modeBreakdown).map((m) => m._id);
-  const paymentBarY = arr(payment.modeBreakdown).map((m) => m.count);
-
-  const payrollPie = arr(payroll.categoryBreakdown).map((c, i) => ({
-    id: i,
-    value: c.count,
-    label: c._id,
-  }));
+  // ==================== STATS CONFIG ====================
+  const statsConfig = [
+    {
+      title: 'Invoices',
+      value: num(data.invoices?.summary?.totalInvoices),
+      icon: ReceiptLongIcon,
+      color: '#0a3672',
+    },
+    {
+      title: 'Quotations',
+      value: num(data.quotations?.totalQuotations),
+      icon: DescriptionIcon,
+      color: '#10b981',
+    },
+    {
+      title: 'Clients',
+      value: num(data.clients?.totalClients),
+      icon: PeopleIcon,
+      color: '#f59e0b',
+    },
+    {
+      title: 'Payments',
+      value: num(data.payments?.summary?.count),
+      icon: PaymentIcon,
+      color: '#1976d2',
+    },
+    {
+      title: 'Payroll Entries',
+      value: num(data.payroll?.summary?.count),
+      icon: AccountBalanceIcon,
+      color: '#dc2626',
+    },
+  ];
 
   return (
-    <Box
-      sx={{
-        height: 'calc(100vh - 70px)', // ✅ header safe
-        backgroundColor: '#f5f6fa',
-        px: 2,
-        py: 1.5,
-        overflow: 'hidden', // ✅ no scroll
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 1.5,
-      }}
-    >
-      {/* ================= SUMMARY ================= */}
-      <Grid container spacing={1}>
-        <SummaryCard title="Invoices" value={invoice.summary?.totalInvoices} />
-        <SummaryCard title="Quotations" value={quotation.totalQuotations} />
-        <SummaryCard title="Clients" value={client.totalClients} />
-        <SummaryCard title="Payments" value={payment.summary?.count} />
-        <SummaryCard title="Payroll Entries" value={payroll.summary?.count} />
-      </Grid>
+    <DashboardContainer>
+      {/* Header with Title and Refresh Button */}
+      <DashboardHeader>
+        <HeaderTitleBox>
+          <Typography sx={{ fontSize: { xs: 22, md: 28 }, fontWeight: 800, color: '#0a3672' }}>
+            Dashboard
+          </Typography>
+          <Typography sx={{ fontSize: 13, color: 'rgba(0,0,0,0.6)', mt: 0.5 }}>
+            Welcome back! Here's your business overview.
+          </Typography>
+        </HeaderTitleBox>
+        <button
+          onClick={handleRefresh}
+          disabled={isRefreshing}
+          style={{
+            background: 'linear-gradient(135deg, #0a3672 0%, #1a5490 100%)',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '8px',
+            padding: '8px 16px',
+            cursor: isRefreshing ? 'not-allowed' : 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '13px',
+            fontWeight: 600,
+            opacity: isRefreshing ? 0.6 : 1,
+            transition: 'all 0.3s ease',
+          }}
+        >
+          <RefreshOutlinedIcon sx={{ fontSize: 16, animation: isRefreshing ? 'spin 1s linear infinite' : 'none' }} />
+          {isRefreshing ? 'Refreshing...' : 'Refresh'}
+        </button>
+      </DashboardHeader>
 
-      {/* ================= CHARTS ROW 1 ================= */}
-      <Grid container spacing={1} sx={{ flex: 1 }}>
-        <DashboardCard title="Invoice Overview">
-          <PieChart
-            series={[{ data: invoicePie, innerRadius: 60 }]}
-            height={170}
-          />
-        </DashboardCard>
+      {/* Stats Row */}
+      <DashboardStatsRow>
+        {statsConfig.map((stat, idx) => (
+          <StatsCardItem key={idx}>
+            <AdminStatsCard
+              title={stat.title}
+              value={stat.value}
+              icon={stat.icon}
+              color={stat.color}
+              isLoading={isLoading}
+            />
+          </StatsCardItem>
+        ))}
+      </DashboardStatsRow>
 
-        <DashboardCard title="Quotation Overview">
-          <PieChart
-            series={[{ data: quotationPie, innerRadius: 60 }]}
-            height={170}
-          />
-        </DashboardCard>
-      </Grid>
+      {/* First Charts Row - Invoice & Quotation */}
+      <FirstChartsRow>
+        <InvoiceChartItem>
+          <AdminDashboardCard
+            title="Invoice Overview"
+            isLoading={isLoading}
+          >
+            <PieChart
+              series={[
+                {
+                  data: chartData.invoicePie,
+                  innerRadius: 50,
+                  cornerRadius: 5,
+                  paddingAngle: 2,
+                  colors: chartData.invoiceColors,
+                },
+              ]}
+              slotProps={{
+                legend: {
+                  hidden: true,
+                },
+              }}
+              // height={180}
+            />
+          </AdminDashboardCard>
+        </InvoiceChartItem>
 
-      {/* ================= CHARTS ROW 2 ================= */}
-      <Grid container spacing={1} sx={{ flex: 1 }}>
-        <DashboardCard title="Client Overview">
-          <PieChart
-            series={[{ data: clientPie, innerRadius: 60 }]}
-            height={170}
-          />
-        </DashboardCard>
+        <QuotationChartItem>
+          <AdminDashboardCard
+            title="Quotation Overview"
+            isLoading={isLoading}
+          >
+            <PieChart
+              series={[
+                {
+                  data: chartData.quotationPie,
+                  innerRadius: 50,
+                  cornerRadius: 5,
+                  paddingAngle: 2,
+                  colors: chartData.quotationColors,
+                },
+              ]}
+              slotProps={{
+                legend: {
+                  hidden: true,
+                },
+              }}
+              // height={180}
+            />
+          </AdminDashboardCard>
+        </QuotationChartItem>
+      </FirstChartsRow>
 
-        <DashboardCard title="Payment Modes">
-          <BarChart
-            xAxis={[{ scaleType: 'band', data: paymentBarX }]}
-            series={[{ data: paymentBarY }]}
-            height={170}
-          />
-        </DashboardCard>
-      </Grid>
+      {/* Second Charts Row - Client & Payment */}
+      <SecondChartsRow>
+        <ClientChartItem>
+          <AdminDashboardCard
+            title="Client Overview"
+            isLoading={isLoading}
+          >
+            <PieChart
+              series={[
+                {
+                  data: chartData.clientPie,
+                  innerRadius: 50,
+                  cornerRadius: 5,
+                  paddingAngle: 2,
+                  colors: chartData.clientColors,
+                },
+              ]}
+              slotProps={{
+                legend: {
+                  hidden: true,
+                },
+              }}
+              // height={180}
+            />
+          </AdminDashboardCard>
+        </ClientChartItem>
 
-      {/* ================= PAYROLL ================= */}
-      <Grid
-        container
-        spacing={1}
-        sx={{ flex: 1, marginLeft: '750px', marginTop: '-300px' }}
-      >
-        <DashboardCard title="Payroll Expense Categories">
-          <PieChart
-            series={[{ data: payrollPie, innerRadius: 65 }]}
-            height={170}
-          />
-        </DashboardCard>
-      </Grid>
-    </Box>
+        <PaymentChartItem>
+          <AdminDashboardCard
+            title="Payment Modes"
+            isLoading={isLoading}
+          >
+            <BarChart
+              xAxis={[{ scaleType: 'band', data: chartData.paymentBarX }]}
+              series={[
+                {
+                  data: chartData.paymentBarY,
+                  color: '#1976d2',
+                },
+              ]}
+              slotProps={{
+                legend: {
+                  hidden: true,
+                },
+              }}
+              margin={{ left: 40, right: 10, top: 10, bottom: 30 }}
+              // height={180}
+            />
+          </AdminDashboardCard>
+        </PaymentChartItem>
+      </SecondChartsRow>
+
+      {/* Payroll Charts Row */}
+      <PayrollChartsRow>
+        <PayrollChartItem>
+          <AdminDashboardCard
+            title="Payroll Expense Categories"
+            isLoading={isLoading}
+          >
+            <PieChart
+              series={[
+                {
+                  data: chartData.payrollPie,
+                  innerRadius: 50,
+                  cornerRadius: 5,
+                  paddingAngle: 2,
+                  colors: chartData.payrollColors,
+                },
+              ]}
+              slotProps={{
+                legend: {
+                  hidden: true,
+                },
+              }}
+              // height={180}
+            />
+          </AdminDashboardCard>
+        </PayrollChartItem>
+      </PayrollChartsRow>
+
+      <style>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
+    </DashboardContainer>
   );
 }
-
-/* ================= COMPONENTS ================= */
-
-const SummaryCard = ({ title, value }) => (
-  <Grid item xs={6} sm={4} md={2.4}>
-    <Paper
-      sx={{
-        p: 1,
-        borderRadius: 2,
-        backgroundColor: '#fff',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
-        height: 120,
-        width: 150,
-        // ✅ compact
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-      }}
-    >
-      <Typography fontSize={25} color="text.secondary" fontWeight={600}>
-        {title}
-      </Typography>
-      <Typography fontSize={25} fontWeight={700}>
-        {value ?? 0}
-      </Typography>
-    </Paper>
-  </Grid>
-);
-
-const DashboardCard = ({ title, children }) => (
-  <Grid item xs={12} md={6}>
-    <Paper sx={card}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-        <Typography fontSize={14} fontWeight={600}>
-          {title}
-        </Typography>
-        <Chip label="This Month" size="small" />
-      </Box>
-      {children}
-    </Paper>
-  </Grid>
-);
-
-/* ================= STYLES ================= */
-
-const card = {
-  p: 1.5,
-  borderRadius: 2,
-  height: '100%',
-  backgroundColor: '#fff',
-  boxShadow: '0 6px 18px rgba(0,0,0,0.06)',
-};

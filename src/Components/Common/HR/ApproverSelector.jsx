@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, TextField, MenuItem, FormControlLabel, Checkbox, Typography } from '@mui/material';
-import MultiSelectChips from './MultiSelectChips';
+import MultiSelectChips from '../MultiSelectChips';
 
 /**
  * Reusable ApproverSelector component for selecting approvers by Department > Designation > Employees

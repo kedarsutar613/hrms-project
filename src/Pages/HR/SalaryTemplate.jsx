@@ -192,7 +192,7 @@ function SalaryTemplate() {
   const fetchSalaryList = async () => {
     try {
       const res = await salaryTemplateService.getSalaryTemplates();
-      console.log('res', res);
+
       const data = res.data || [];
 
       setSalaryList(data);
@@ -349,9 +349,6 @@ function SalaryTemplate() {
       await fetchSalary();
     }
 
-    console.log('🧾 Editing salary template:', salary);
-    console.log('💾 Salary Components in state:', salaryComponents);
-
     // Map each component from API into the table
     const mappedItems = (salary.components || []).map((c) => {
       // Handle both: if c.component is object or string
@@ -370,8 +367,6 @@ function SalaryTemplate() {
         status: 'Active',
       };
     });
-
-    console.log('✅ Mapped Items:', mappedItems);
 
     setItems(mappedItems);
 

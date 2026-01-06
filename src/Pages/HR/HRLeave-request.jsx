@@ -46,7 +46,6 @@ function HRLeaverequests() {
   const fetchLeaveTypes = async () => {
     try {
       const response = await leaveService.getLeaves();
-      console.log('✅ Leave Types Response:', response);
 
       let data = [];
 
@@ -69,7 +68,6 @@ function HRLeaverequests() {
   const fetchLeaveRequests = async () => {
     try {
       const response = await leaveRequestService.getMyLeaveRequests();
-      console.log('✅ Full API Response:', response);
 
       // 🟢 Handle all possible formats
       const data = Array.isArray(response)
@@ -79,8 +77,6 @@ function HRLeaverequests() {
           : Array.isArray(response?.data?.data)
             ? response.data.data
             : [];
-
-      console.log('✅ Final Parsed Leave Requests:', data);
 
       setLeaveRequests(data);
     } catch (err) {

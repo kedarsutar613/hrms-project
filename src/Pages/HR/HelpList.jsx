@@ -21,8 +21,7 @@ function HelpList() {
   const [severity, setSeverity] = useState('');
   const [proof, setProof] = useState(null);
   const fetchData = async () => {
-    const res = await helpService.getHelpList(); // wrapper we added
-    console.log('Help List:', res);
+    const res = await helpService.getHelpList();
     setQueries(res.data || []);
   };
 
@@ -45,7 +44,6 @@ function HelpList() {
 
     try {
       const res = await helpService.addHelpQuery(formData);
-      console.log('Submit Response:', res);
       toast.success(res.message || 'Help Query Submitted!');
 
       // Reset

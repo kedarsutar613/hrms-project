@@ -26,7 +26,6 @@ function Timesheetreort() {
     try {
       setLoading(true);
       const response = await timesheetService.gettimesheetall();
-      console.log('✅ RAW Timesheet API:', response);
 
       const timesheetArray = Array.isArray(response)
         ? response
@@ -35,8 +34,6 @@ function Timesheetreort() {
           : Array.isArray(response?.data?.data)
             ? response.data.data
             : [];
-
-      console.log('✅ FINAL Timesheet Array:', timesheetArray);
       setTimesheets(timesheetArray);
     } catch (err) {
       console.error('❌ Error fetching timesheets:', err);

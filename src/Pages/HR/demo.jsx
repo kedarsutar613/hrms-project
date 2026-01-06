@@ -91,7 +91,6 @@ const Assets = () => {
 
       const data = response;
       if (Array.isArray(data)) {
-        console.log('Employees loaded:', data);
         setEmployees(data);
       } else if (data && typeof data === 'object') {
         setEmployees([data]);
@@ -144,8 +143,6 @@ const Assets = () => {
       warrantyExpiry: assetData.warrantyExpiry || '',
       force: assetData.force,
     };
-
-    console.log('Sending payload:', payload);
 
     try {
       if (editId) {
@@ -239,12 +236,10 @@ const Assets = () => {
   };
 
   const handleView = (asset) => {
-    console.log('View clicked for asset:', asset);
     setSelectedAsset(asset);
   };
 
   const handleClose = () => {
-    console.log('Closing dialog');
     setSelectedAsset(null);
   };
 

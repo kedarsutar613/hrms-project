@@ -84,10 +84,8 @@ const FirmMasterPage = () => {
   const fetchFirms = async () => {
     try {
       const response = await firmService.getFirm();
-      console.log('Full response:', response);
 
       const data = response?.data || response;
-      console.log('Data to set in state:', data);
 
       setFirms(Array.isArray(data) ? data : [data]);
     } catch (err) {
@@ -183,8 +181,6 @@ const FirmMasterPage = () => {
         email: firmData.email,
         status: firmData.status,
       };
-
-      console.log('Payload to send:', payload);
 
       if (editId) {
         await firmService.updateFirm(editId, payload);

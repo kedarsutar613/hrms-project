@@ -28,7 +28,6 @@ function EmpHelpDetails() {
 
   const fetchDetails = async () => {
     const res = await helpService.getQueryDetails(id);
-    console.log('Query Details:', res.data);
     setQuery(res.data);
   };
 

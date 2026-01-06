@@ -212,12 +212,6 @@ export default function DocumentVerification() {
     try {
       const employeeId = row.employeeId;
       const documentTypeId = row.documentTypeId; // ✅ already ID
-      console.log(
-        'Deleting doc for emp:',
-        employeeId,
-        'doc type:',
-        documentTypeId
-      );
       if (!employeeId || !documentTypeId) {
         toast.error('Invalid document data');
         return;
@@ -236,8 +230,6 @@ export default function DocumentVerification() {
   const handleViewRow = async (row) => {
     try {
       const payload = await service.getDocumentsByEmployeeId(row.employeeId);
-
-      console.log('View Payload:', payload);
 
       if (payload && payload.employeeId) {
         setSelectedDoc({

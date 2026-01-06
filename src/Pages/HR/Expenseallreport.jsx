@@ -26,7 +26,6 @@ function Expenseallreport() {
     try {
       setLoading(true);
       const response = await claimsService.getClaims();
-      console.log('✅ RAW Claims API:', response);
 
       const claimArray = Array.isArray(response)
         ? response
@@ -35,8 +34,6 @@ function Expenseallreport() {
           : Array.isArray(response?.data?.data)
             ? response.data.data
             : [];
-
-      console.log('✅ FINAL Claims Array:', claimArray);
       setClaims(claimArray);
     } catch (err) {
       console.error('❌ Error fetching claims:', err);

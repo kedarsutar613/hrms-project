@@ -60,7 +60,6 @@ function Application() {
       setLoading(true);
 
       const response = await recruitmentService.getcndidate();
-      console.log('📌 Jobs API Response:', response);
 
       setJobs(response?.data || []); // contains roleName, jobId, etc.
     } catch (error) {

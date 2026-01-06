@@ -35,7 +35,6 @@ function HrAdvancerequest() {
     try {
       setLoading(true);
       const response = await advancesService.getAdvancesteam();
-      console.log('📦 Raw API Response:', response);
 
       const data = Array.isArray(response)
         ? response
@@ -45,7 +44,6 @@ function HrAdvancerequest() {
             ? response.data.data
             : [];
 
-      console.log('✅ Final Parsed Data:', data);
       setAdvanceList(data);
     } catch (err) {
       console.error('❌ Error fetching advance requests:', err);
@@ -67,8 +65,6 @@ function HrAdvancerequest() {
         selectedId,
         payload
       );
-
-      console.log('✅ Status updated:', response);
       toast.success('Advance rejected successfully!');
 
       setRejectDialogOpen(false);

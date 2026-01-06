@@ -60,7 +60,6 @@ function Payrolladvance() {
       };
 
       const response = await advancesService.addAdvance(payload);
-      console.log('✅ Advance Saved:', response);
 
       toast.success('Advance request submitted successfully!');
 
@@ -82,7 +81,6 @@ function Payrolladvance() {
     try {
       setLoadingList(true);
       const response = await advancesService.getAdvances();
-      console.log('✅ Advance API Response:', response);
 
       // Normalize response shape
       const data = Array.isArray(response)

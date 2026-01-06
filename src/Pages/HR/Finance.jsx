@@ -82,7 +82,6 @@ function Finance({ editData: initialEditData }) {
   const fetchClaims = async () => {
     try {
       const response = await claimsService.getMyClaims();
-      console.log('res', response);
       const data = response?.data || response;
 
       setClaims(Array.isArray(data) ? data : [data]);

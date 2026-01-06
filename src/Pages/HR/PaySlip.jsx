@@ -38,7 +38,6 @@ function PaySlip() {
   const fetchPaySlips = async () => {
     try {
       const data = await paySlipService.getAllPayrolls();
-      console.log('Fetched PaySlips:', data);
       setPaySlips(data);
     } catch (err) {
       console.error('Error fetching pay slips:', err);

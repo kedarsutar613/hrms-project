@@ -95,7 +95,6 @@ const InvoiceMasterPage = () => {
   const fetchFirms = async () => {
     try {
       const response = await firmService.getFirm();
-      console.log('Full response:', response);
 
       const data = response?.data || response;
 
@@ -109,7 +108,6 @@ const InvoiceMasterPage = () => {
     try {
       const response = await invoiceService.getInvoice();
       const data = response?.data || response;
-      console.log('invoice', data);
       setInvoices(Array.isArray(data) ? data : [data]);
     } catch (err) {
       console.error(

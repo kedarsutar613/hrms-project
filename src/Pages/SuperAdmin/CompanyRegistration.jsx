@@ -182,7 +182,6 @@ const CompanyManagement = () => {
   const fetchLocations = async () => {
     try {
       const response = await locationService.getStates();
-      console.log(response?.data);
       setStates(response?.data || []);
     } catch (err) {
       console.error('Error fetching locations:', err.message);
@@ -205,19 +204,16 @@ const CompanyManagement = () => {
 
       setCountrycode(response?.data || []);
     } catch (err) {
-      console.log('Error fetching contrtrycode:', err.message);
+      console.error('Error fetching contrtrycode:', err.message);
     }
   };
   const fetchCompanies = async () => {
     try {
       const response = await companyService.getCompanies();
-      console.log('Fetched Companies Response:', response);
 
       if (response?.data) {
-        console.log('Companies List:', response.data);
         setCompanies(response.data);
       } else {
-        console.log('No companies found in response');
         setCompanies([]);
       }
     } catch (err) {
@@ -256,11 +252,6 @@ const CompanyManagement = () => {
       `${companyData.authPersonCountryCode || ''}${companyData.authPersonPhone || ''}`
     );
 
-    console.log('Payload before submit:');
-    for (let pair of formData.entries()) {
-      console.log(pair[0], pair[1]);
-    }
-
     try {
       if (editId) {
         await companyService.updateCompany(editId, formData);
@@ -275,8 +266,6 @@ const CompanyManagement = () => {
   };
   const handleEdit = (company) => {
     const formatDate = (d) => (d ? d.split('T')[0] : '');
-
-    console.log('Company Edit Data →', company);
 
     setCompanyData({
       // ===== BASIC COMPANY =====

@@ -1,213 +1,274 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
-  Box,
-  Paper,
-  Typography,
-  Grid,
   Button,
   Dialog,
-  DialogActions,
-  DialogContent,
   DialogTitle,
-  Divider,
+  DialogContent,
+  DialogActions,
+  Typography,
 } from '@mui/material';
 import { PieChart, BarChart } from '@mui/x-charts';
-import { AttendenceService } from '../../API/Employee/Attendance.service';
-import { DashbordEmpService } from '../../API/Employee/DashbordEmp.service';
-import { toast } from 'react-toastify';
-
-const attendanceService = new AttendenceService();
-const dashbordEmpService = new DashbordEmpService();
+import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
+import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
+import EventAvailableIcon from '@mui/icons-material/EventAvailable';
+import useEmployeeDashboard from '../../hooks/Employee/useEmployeeDashboard';
+import EmployeeDashboardCard from '../Common/Employee/EmployeeDashboardCard';
+import EmployeeStatsCard from '../Common/Employee/EmployeeStatsCard';
+import {
+  DashboardContainer,
+  DashboardHeader,
+  DashboardStatsRow,
+  AttendanceChartsRow,
+  TimesheetChartsRow,
+  AttendanceOverviewItem,
+  LeaveBalanceItem,
+  TimesheetSummaryItem,
+  TodayStatusItem,
+  StatsCardItem,
+  ClockInOutCardItem,
+  ClockInOutCard,
+  HeaderTitleBox,
+} from '../Common/Employee/EmployeeDashboardLayout';
 
 const num = (v) => v ?? 0;
+const arr = (a) => (Array.isArray(a) ? a : []);
 
 export default function EmployeeDashboard() {
-  const [attendanceData, setAttendanceData] = useState({});
-  const [leaveData, setLeaveData] = useState({});
-  const [timesheetData, setTimesheetData] = useState({});
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [actionType, setActionType] = useState('');
-  const [attendanceId, setAttendanceId] = useState(null);
-  const [isPunchedIn, setIsPunchedIn] = useState(false);
+  const {
+    data,
+    isLoading,
+    handlePunchIn,
+    handlePunchOut,
+    handleRefresh,
+    isPunchedIn,
+    confirmOpen,
+    setConfirmOpen,
+    actionType,
+    setActionType,
+    isRefreshing,
+  } = useEmployeeDashboard();
 
-  useEffect(() => {
-    fetchDashboard();
-  }, []);
+  // ==================== CHART DATA ====================
+  const chartData = useMemo(() => {
+    const { attendance, leave, timesheet } = data;
 
-  const fetchDashboard = async () => {
-    try {
-      setAttendanceData(await dashbordEmpService.getAttendance());
-      setLeaveData(await dashbordEmpService.getLeave());
-      setTimesheetData(await dashbordEmpService.getTimesheet());
-    } catch (err) {
-      console.error(err);
-    }
-  };
+    return {
+      attendancePie: attendance?.monthSummary
+        ? [
+            {
+              id: 0,
+              value: num(attendance.monthSummary.present),
+              label: 'Present',
+              color: '#16a34a',
+            },
+            {
+              id: 1,
+              value: num(attendance.monthSummary.absent),
+              label: 'Absent',
+              color: '#dc2626',
+            },
+            {
+              id: 2,
+              value: num(attendance.monthSummary.leave),
+              label: 'Leave',
+              color: '#f59e0b',
+            },
+          ]
+        : [],
+      leavePie: arr(leave?.balances).map((b, i) => ({
+        id: i,
+        value: b.remaining,
+        label: b.leaveType,
+      })),
+      timesheetBarX: ['Submitted', 'Draft'],
+      timesheetBarY: [
+        num(timesheet?.month?.submittedEntries),
+        num(timesheet?.month?.draftEntries),
+      ],
+    };
+  }, [data]);
 
-  /* ------------------ PUNCH ------------------ */
-  const handlePunchIn = async () => {
-    const res = await attendanceService.addAttendance({
-      date: new Date().toISOString().split('T')[0],
-      punchIn: new Date().toISOString(),
-    });
-    setAttendanceId(res?.data?._id);
-    setIsPunchedIn(true);
-    toast.success('Punched In');
-  };
-
-  const handlePunchOut = async () => {
-    await attendanceService.updateAttendance(attendanceId, {
-      punchOut: new Date().toISOString(),
-    });
-    setIsPunchedIn(false);
-    toast.success('Punched Out');
-  };
-
-  /* ------------------ GRAPH DATA ------------------ */
-  const attendancePie = attendanceData?.monthSummary
-    ? [
-        {
-          id: 0,
-          value: num(attendanceData.monthSummary.present),
-          label: 'Present',
-        },
-        {
-          id: 1,
-          value: num(attendanceData.monthSummary.absent),
-          label: 'Absent',
-        },
-        {
-          id: 2,
-          value: num(attendanceData.monthSummary.leave),
-          label: 'Leave',
-        },
-      ]
-    : [];
-
-  const leavePie =
-    leaveData?.balances?.map((b, i) => ({
-      id: i,
-      value: b.remaining,
-      label: b.leaveType,
-    })) || [];
-
-  const timesheetBarX = ['Submitted', 'Draft'];
-  const timesheetBarY = [
-    num(timesheetData?.month?.submittedEntries),
-    num(timesheetData?.month?.draftEntries),
+  // ==================== STATS CONFIG ====================
+  const statsConfig = [
+    {
+      title: 'Present Days',
+      value: num(data.attendance?.monthSummary?.present),
+      icon: HistoryRoundedIcon,
+      color: '#16a34a',
+    },
+    {
+      title: 'Leave Balance',
+      value: num(data.leave?.totalRemaining),
+      icon: EventAvailableIcon,
+      color: '#0a3672',
+    },
+    {
+      title: 'Hours This Month',
+      value: num(data.timesheet?.month?.totalHours),
+      icon: AccessTimeFilledIcon,
+      color: '#f59e0b',
+    },
   ];
 
   return (
-    <Box
-      sx={{
-        height: 'calc(100vh - 70px)', // ✅ header safe
-        background: '#f5f6fa',
-        px: 2,
-        py: 1.5,
-        overflow: 'hidden', // ✅ no scroll
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 1.5,
-      }}
-    >
-      {/* ================= TOP KPIs ================= */}
-      <Grid container spacing={1.5}>
-        <SummaryCard
-          title="Present Days"
-          value={attendanceData?.monthSummary?.present}
-        />
-        <SummaryCard title="Leave Balance" value={leaveData?.totalRemaining} />
-        <SummaryCard
-          title="Hours This Month"
-          value={timesheetData?.month?.totalHours}
-        />
+    <DashboardContainer>
 
-        {/* Punch Button */}
-        <Grid item xs={12} sm={6} md={3}>
-          <Paper
-            sx={{
-              ...card,
-              height: 90,
-              display: 'flex',
-              justifyContent: 'center',
+      {/* Header with Title */}
+      <DashboardHeader>
+        <HeaderTitleBox>
+          <Typography sx={{ fontSize: { xs: 22, md: 28 }, fontWeight: 800, color: '#0a3672' }}>
+            Dashboard
+          </Typography>
+          <Typography sx={{ fontSize: 13, color: 'rgba(0,0,0,0.6)', mt: 0.5 }}>
+            Welcome back! Here's your attendance overview.
+          </Typography>
+        </HeaderTitleBox>
+      </DashboardHeader>
+
+      {/* Stats Row */}
+      <DashboardStatsRow>
+        {statsConfig.map((stat, idx) => (
+          <StatsCardItem key={idx}>
+            <EmployeeStatsCard
+              title={stat.title}
+              value={stat.value}
+              icon={stat.icon}
+              color={stat.color}
+              isLoading={isLoading}
+            />
+          </StatsCardItem>
+        ))}
+
+        {/* Clock In/Out Card */}
+        <ClockInOutCardItem>
+          <ClockInOutCard
+            isPunchedIn={isPunchedIn}
+            onActionClick={() => {
+              setActionType(isPunchedIn ? 'out' : 'in');
+              setConfirmOpen(true);
             }}
+          />
+        </ClockInOutCardItem>
+      </DashboardStatsRow>
+
+      {/* Attendance Charts Row */}
+      <AttendanceChartsRow>
+        <AttendanceOverviewItem>
+          <EmployeeDashboardCard
+            title="Attendance Overview"
+            isLoading={isLoading}
           >
-            <Button
-              onClick={() => {
-                setActionType(isPunchedIn ? 'out' : 'in');
-                setConfirmOpen(true);
+            <PieChart
+              series={[
+                {
+                  data: chartData.attendancePie,
+                  innerRadius: 50,
+                  cornerRadius: 5,
+                  paddingAngle: 2,
+                },
+              ]}
+              slotProps={{
+                legend: {
+                  hidden: true,
+                },
               }}
-              sx={{
-                width: 80,
-                height: 80,
-                borderRadius: '50%',
-                fontWeight: 700,
-                color: '#fff',
-                backgroundColor: isPunchedIn ? '#dc2626' : '#16a34a',
+              // height={180}
+            />
+          </EmployeeDashboardCard>
+        </AttendanceOverviewItem>
+
+        <LeaveBalanceItem>
+          <EmployeeDashboardCard
+            title="Leave Balance"
+            isLoading={isLoading}
+          >
+            <PieChart
+              series={[
+                {
+                  data: chartData.leavePie,
+                  innerRadius: 50,
+                  cornerRadius: 5,
+                  paddingAngle: 2,
+                },
+              ]}
+              slotProps={{
+                legend: {
+                  hidden: true,
+                },
               }}
-            >
-              {isPunchedIn ? 'OUT' : 'IN'}
-            </Button>
-          </Paper>
-        </Grid>
-      </Grid>
+              // height={180}
+            />
+          </EmployeeDashboardCard>
+        </LeaveBalanceItem>
+      </AttendanceChartsRow>
 
-      {/* ================= CHARTS ROW ================= */}
-      <Grid container spacing={1.5} sx={{ flex: 1 }}>
-        <DashboardCard title="Attendance Overview">
-          <PieChart
-            series={[{ data: attendancePie, innerRadius: 55 }]}
-            height={170}
-          />
-        </DashboardCard>
+      {/* Timesheet Row */}
+      <TimesheetChartsRow>
+        <TimesheetSummaryItem>
+          <EmployeeDashboardCard
+            title="Timesheet Summary"
+            isLoading={isLoading}
+          >
+            <BarChart
+              xAxis={[{ scaleType: 'band', data: chartData.timesheetBarX }]}
+              series={[
+                {
+                  data: chartData.timesheetBarY,
+                  color: '#0a3672',
+                },
+              ]}
+              slotProps={{
+                legend: {
+                  hidden: true,
+                },
+              }}
+              margin={{ left: 40, right: 10, top: 10, bottom: 30 }}
+              height={180}
+            />
+          </EmployeeDashboardCard>
+        </TimesheetSummaryItem>
 
-        <DashboardCard title="Leave Balance">
-          <PieChart
-            series={[{ data: leavePie, innerRadius: 55 }]}
-            height={170}
-          />
-        </DashboardCard>
-      </Grid>
+        <TodayStatusItem>
+          <EmployeeDashboardCard
+            title="Today Status"
+            isLoading={isLoading}
+          >
+            <Typography sx={{ fontSize: 13, mb: 1 }}>
+              <strong>Status:</strong> {data.attendance?.today?.status || '-'}
+            </Typography>
+            <Typography sx={{ fontSize: 13, mb: 1 }}>
+              <strong>Punch In:</strong>{' '}
+              {data.attendance?.today?.punchIn
+                ? new Date(data.attendance.today.punchIn).toLocaleTimeString()
+                : '-'}
+            </Typography>
+            <Typography sx={{ fontSize: 13 }}>
+              <strong>Working Hours:</strong> {data.attendance?.today?.workingHours?.toFixed(2) || 0} hrs
+            </Typography>
+          </EmployeeDashboardCard>
+        </TodayStatusItem>
+      </TimesheetChartsRow>
 
-      {/* ================= TIMESHEET ================= */}
-      <Grid container spacing={1.5} sx={{ flex: 1 }}>
-        <DashboardCard title="Timesheet Summary">
-          <BarChart
-            xAxis={[{ scaleType: 'band', data: timesheetBarX }]}
-            series={[{ data: timesheetBarY }]}
-            height={170}
-          />
-        </DashboardCard>
-
-        <DashboardCard title="Today Status">
-          <Typography fontSize={13}>
-            Status: {attendanceData?.today?.status}
-          </Typography>
-          <Typography fontSize={13}>
-            Punch In:{' '}
-            {attendanceData?.today?.punchIn
-              ? new Date(attendanceData.today.punchIn).toLocaleTimeString()
-              : '-'}
-          </Typography>
-          <Typography fontSize={13}>
-            Working Hours:{' '}
-            {attendanceData?.today?.workingHours?.toFixed(2) || 0} hrs
-          </Typography>
-        </DashboardCard>
-      </Grid>
-
-      {/* ================= CONFIRM ================= */}
+      {/* Confirmation Dialog */}
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-        <DialogTitle>Confirm</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, color: '#0a3672' }}>
+          Confirm Punch {actionType?.toUpperCase()}
+        </DialogTitle>
         <DialogContent>
-          Are you sure you want to punch {actionType}?
+          Are you sure you want to punch <strong>{actionType}</strong>?
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
+          <Button onClick={() => setConfirmOpen(false)} color="inherit">
+            Cancel
+          </Button>
           <Button
             variant="contained"
+            sx={{
+              background: 'linear-gradient(135deg, #0a3672 0%, #1a5490 100%)',
+              textTransform: 'none',
+              fontWeight: 700,
+            }}
             onClick={() => {
-              setConfirmOpen(false);
               actionType === 'in' ? handlePunchIn() : handlePunchOut();
             }}
           >
@@ -215,54 +276,6 @@ export default function EmployeeDashboard() {
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </DashboardContainer>
   );
 }
-
-/* ================= COMPONENTS ================= */
-
-const SummaryCard = ({ title, value }) => (
-  <Grid item xs={12} sm={6} md={3}>
-    <Paper
-      sx={{
-        p: 1.5,
-        height: 90,
-        borderRadius: 2,
-        backgroundColor: '#fff',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-      }}
-    >
-      <Typography fontSize={12} color="text.secondary" fontWeight={600}>
-        {title}
-      </Typography>
-      <Typography fontSize={20} fontWeight={700}>
-        {value ?? 0}
-      </Typography>
-    </Paper>
-  </Grid>
-);
-
-const DashboardCard = ({ title, children }) => (
-  <Grid item xs={12} md={6}>
-    <Paper sx={card}>
-      <Typography fontWeight={600} fontSize={14} mb={0.5}>
-        {title}
-      </Typography>
-      <Divider sx={{ mb: 0.5 }} />
-      {children}
-    </Paper>
-  </Grid>
-);
-
-/* ================= STYLES ================= */
-
-const card = {
-  p: 1.5,
-  borderRadius: 2,
-  height: '100%',
-  backgroundColor: '#fff',
-  boxShadow: '0 4px 14px rgba(0,0,0,0.06)',
-};

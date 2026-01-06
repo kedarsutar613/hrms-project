@@ -25,7 +25,6 @@ function Bulkupload() {
     try {
       setLoading(true);
       const response = await bulkService.getBulk();
-      console.log('Templates response:', response);
 
       if (response?.data && Array.isArray(response.data)) {
         setTemplates(response.data);
@@ -97,8 +96,6 @@ function Bulkupload() {
       try {
         companyId = JSON.parse(companyId);
       } catch {}
-
-      console.log('Retrieved company ID:', companyId);
 
       if (!companyId) {
         return setError('Company ID not found. Please log in again.');

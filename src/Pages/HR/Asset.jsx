@@ -72,7 +72,6 @@ const Assets = () => {
   const fetchAssets = async () => {
     try {
       const response = await assetService.getAssets();
-      console.log('Assets →', response);
       const data = response?.data;
       if (Array.isArray(data)) setAssets(data);
       else if (data && typeof data === 'object') setAssets([data]);
@@ -86,7 +85,6 @@ const Assets = () => {
   const fetchCategories = async () => {
     try {
       const resp = await assetService.getAssetsCategories();
-      console.log('Categories →', resp);
 
       setCategoryOptions(resp?.data || []); // ⬅️ Full objects saved!
     } catch (err) {
@@ -178,8 +176,6 @@ const Assets = () => {
       await fetchAssets();
       setView('list');
     } catch (err) {
-      console.log('Full error:', err);
-      console.log('Error response:', err.response);
 
       // Duplicate asset allocation (409)
       if (

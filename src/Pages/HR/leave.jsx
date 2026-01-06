@@ -94,7 +94,6 @@ const Leave = () => {
     try {
       setLoading(true);
       const response = await leaveService.getLeaves();
-      console.log('✅ Full API Response:', response);
 
       const data = Array.isArray(response?.data?.data)
         ? response.data.data
@@ -104,7 +103,6 @@ const Leave = () => {
             ? response
             : [];
 
-      console.log('✅ Final Parsed Leaves:', data);
       setLeaves(data);
     } catch (err) {
       console.error('❌ Error fetching leaves:', err);

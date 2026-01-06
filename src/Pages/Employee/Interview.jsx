@@ -39,7 +39,6 @@ function Interview() {
       setLoading(true);
 
       const res = await interviewService.getMyAssignments();
-      console.log('📌 My Assignments Response:', res);
 
       setAssignments(res?.data || []);
     } catch (err) {

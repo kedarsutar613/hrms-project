@@ -50,7 +50,6 @@ function Leaverequests() {
   const fetchLeaveTypes = async () => {
     try {
       const response = await leaveService.getLeaves();
-      console.log('✅ Leave Types Response:', response);
 
       let data = [];
 
@@ -72,7 +71,6 @@ function Leaverequests() {
   const fetchLeaveRequests = async () => {
     try {
       const response = await leaveRequestService.getMyLeaveRequests();
-      console.log('✅ Full API Response:', response);
 
       const data = Array.isArray(response)
         ? response
@@ -94,8 +92,6 @@ function Leaverequests() {
     try {
       const response =
         await leaveRequestService.getMyLeaveRequestsById(leaveTypeId);
-
-      console.log('📌 API Leave Balance:', response);
 
       // store as object, no array
       const data = response?.data || response || {};

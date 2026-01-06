@@ -25,7 +25,6 @@ function Attendanceall() {
     try {
       setLoading(true);
       const res = await attendanceService.getAttendanceall();
-      console.log('Attendance all response:', res);
       const data = Array.isArray(res)
         ? res
         : Array.isArray(res?.data)

@@ -607,7 +607,6 @@ const Employee = () => {
   const fetchConfigurations = async () => {
     try {
       const response = await service.getconfigurations();
-      console.log('📦 Configurations:', response);
       setConfig(response?.data); // assuming your API response structure
     } catch (err) {
       console.error('Error fetching configurations:', err.message);
@@ -626,7 +625,6 @@ const Employee = () => {
   const fetchLocations = async () => {
     try {
       const response = await locationService.getStates();
-      // console.log(response?.data)
       setStates(response?.data || []);
     } catch (err) {
       console.error('Error fetching locations:', err.message);
@@ -636,7 +634,6 @@ const Employee = () => {
   const fetchDistricts = async (stateCode) => {
     try {
       const response = await locationService.getDistricts(stateCode);
-      console.log('Districts :', response?.data);
       setDistricts(response?.data || []);
     } catch (err) {
       console.error('Error fetching districts:', err.message);
@@ -646,10 +643,9 @@ const Employee = () => {
   const fetchCountrycode = async () => {
     try {
       const response = await locationService.getCountrycode();
-      // console.log("kkpp", response)
       setCountrycode(response?.data || []);
     } catch (err) {
-      console.log('Error fetching contrtrycode:', err.message);
+      console.error(err.message);
     }
   };
   const fetchDepartments = async () => {
@@ -663,7 +659,6 @@ const Employee = () => {
   const fetchDesignations = async () => {
     try {
       const res = await desigService.getDesignations();
-      console.log('dd', res);
       setDesignations(res?.data || []);
     } catch (err) {
       console.error('Error fetching designations:', err.message);
@@ -679,7 +674,6 @@ const Employee = () => {
 
       const res =
         await salaryTemplateService.getTemplatesByDesignation(designationId);
-      console.log('📦 Fetched Templates for designation:', designationId, res);
 
       // Handle both array or object structure
       const list = Array.isArray(res) ? res : res?.data || [];
@@ -704,7 +698,6 @@ const Employee = () => {
       }
 
       const res = await salaryTemplateService.getSalaryTemplateById(templateId);
-      console.log('✅ Salary template fetched:', res);
 
       const data = res.data || [];
       setSelectedTemplate(data);
@@ -717,7 +710,6 @@ const Employee = () => {
   const fetchCompanies = async () => {
     try {
       const response = await employeService.getEmploye();
-      console.log('Employees all:', response);
       setCompanies(response || []);
     } catch (err) {
       console.error('Error fetching employees:', err.message);
@@ -1140,7 +1132,6 @@ const Employee = () => {
       formData.forEach((v, k) => {
         dbg[k] = v instanceof File ? `(File: ${v.name})` : v;
       });
-      console.log('🧾 Final Employee FormData', dbg);
     } catch {}
 
     try {
@@ -1148,7 +1139,6 @@ const Employee = () => {
         toast.error('Please select a Salary Template in Finance section');
         return;
       }
-      console.log({ core });
       if (editId) {
         await employeService.updateEmploye(editId, formData);
         toast.success('Employee updated successfully!');
@@ -1520,7 +1510,6 @@ const Employee = () => {
   const handleView = async (row) => {
     try {
       const full = await employeService.getEmployeById(row._id);
-      console.log('ed', full);
 
       const salaryTemplateId = full?.financeDetails?.salaryTemplate;
       if (salaryTemplateId && typeof salaryTemplateId === 'string') {
@@ -1655,7 +1644,6 @@ const Employee = () => {
               setEmployData((prev) => ({ ...prev, permAreaLocation: value }))
             }
             onAddressSelect={(addressDetails) => {
-              console.log({ addressDetails });
               setEmployData((prev) => ({
                 ...prev,
                 permPremiseOrBuilding:
@@ -1789,7 +1777,6 @@ const Employee = () => {
                   setEmployData((prev) => ({ ...prev, area: value }))
                 }
                 onAddressSelect={(addressDetails) => {
-                  console.log({ addressDetails });
                   setEmployData((prev) => ({
                     ...prev,
                     permAreaLocation: addressDetails.area || '',

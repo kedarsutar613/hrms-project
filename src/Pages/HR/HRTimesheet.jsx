@@ -150,8 +150,6 @@ const HRTimesheet = () => {
       },
     ];
 
-    console.log('📤 Submitting payload:', payload);
-
     setLoading(true);
     try {
       await timesheetService.submitTasks(payload);

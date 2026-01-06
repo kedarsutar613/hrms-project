@@ -22,7 +22,6 @@ function AdminHelpList() {
   const [proof, setProof] = useState(null);
   const fetchData = async () => {
     const res = await helpService.getHelpList(); // wrapper we added
-    console.log('Help List:', res);
     setQueries(res.data || []);
   };
 

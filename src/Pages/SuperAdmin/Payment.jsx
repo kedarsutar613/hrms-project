@@ -52,8 +52,6 @@ export default function Payment() {
         refId: paymentData.refId,
       };
 
-      console.log('Final Payload:', payload);
-
       const response = await paymentsService.addPayment(payload);
       alert('Payment saved successfully!');
       handleReset();
@@ -77,7 +75,6 @@ export default function Payment() {
     try {
       const response = await invoiceService.getInvoice();
       const data = response?.data || response;
-      console.log('invoice', data);
       setFirms(Array.isArray(data) ? data : [data]);
     } catch (err) {
       console.error(
@@ -88,10 +85,7 @@ export default function Payment() {
   };
 
   const fetchInvoicesById = async (invoiceId) => {
-    console.log('fetchInvoicesById CALLED with:', invoiceId);
-
-    try {
-      const response = await paymentsService.getPayments(invoiceId);
+  const response = await paymentsService.getPayments(invoiceId);
       const invoice = response?.data;
       if (!invoice) return;
       const row = {

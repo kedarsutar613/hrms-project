@@ -72,7 +72,6 @@ const PlanSubscription = () => {
       if (editId) {
         await planService.updatePlan(editId, payload);
         setEditId(null);
-        console.log('Plan updated successfully');
       } else {
         await planService.addPlan(payload);
       }

@@ -33,7 +33,6 @@ function Repairasset() {
     try {
       setLoading(true);
       const response = await assetService.getAssets();
-      console.log('✅ RAW Assets API Response:', response);
       const data = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)

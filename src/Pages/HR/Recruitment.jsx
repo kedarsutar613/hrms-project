@@ -85,7 +85,6 @@ function Recruitment() {
     try {
       setLoading(true);
       const response = await recruitmentService.getcndidate();
-      console.log('📌 Jobs API Response:', response);
       setJobs(response?.data || []);
     } catch (error) {
       console.error('❌ Failed to load jobs:', error);

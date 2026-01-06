@@ -36,7 +36,6 @@ function Manageleave() {
     try {
       setLoading(true);
       const response = await manageLeaveService.getTeamrequest();
-      console.log('✅ Team Requests API Response:', response);
 
       // ✅ Fix data extraction
       const data = Array.isArray(response)
@@ -44,8 +43,7 @@ function Manageleave() {
         : Array.isArray(response?.data)
           ? response.data
           : response?.data?.data || [];
-
-      console.log('✅ Extracted Data:', data);
+          
       setTeamRequests(data);
     } catch (err) {
       console.error('❌ Error fetching team requests:', err);

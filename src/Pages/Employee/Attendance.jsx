@@ -52,7 +52,6 @@ function Attendance() {
             ? response.data.data
             : [];
 
-      console.log('🧩 Final Parsed Data:', data);
       setAttendanceList(data);
     } catch (err) {
       console.error('❌ Error fetching attendance:', err);
@@ -83,7 +82,6 @@ function Attendance() {
         punchIn: new Date().toISOString(),
       };
       const res = await attendanceService.addAttendance(payload);
-      console.log('✅ Punch In Response:', res);
 
       if (res?.data?._id) {
         setAttendanceId(res.data._id);
@@ -109,7 +107,6 @@ function Attendance() {
         attendanceId,
         payload
       );
-      console.log('✅ Punch Out Response:', res);
 
       toast.success('Punched out successfully!');
       setIsPunchedIn(false);
