@@ -3,24 +3,22 @@ import { BaseService } from './base.service';
 class DashboardAPI extends BaseService {
   constructor() {
     super();
-    this.baseURL = import.meta.env.VITE_API_BASE_URL || '';
   }
-
   // Employee Dashboard APIs
   getEmployeeData() {
-    return this.callApi(`${this.baseURL}/employees/dashboard`);
+    return this.callApi(`${this.resourceUrl}/employees/dashboard`);
   }
 
   getAttendanceStats() {
-    return this.callApi(`${this.baseURL}/attendance/analytics`);
+    return this.callApi(`${this.resourceUrl}/attendance/analytics`);
   }
 
   getLeaveAnalytics() {
-    return this.callApi(`${this.baseURL}/leave-request/analytics`);
+    return this.callApi(`${this.resourceUrl}/leave-request/analytics`);
   }
 
   getDepartmentAnalytics() {
-    return this.callApi(`${this.baseURL}/departments/analytics`);
+    return this.callApi(`${this.resourceUrl}/departments/analytics`);
   }
 
   getPayrollData() {
@@ -28,7 +26,7 @@ class DashboardAPI extends BaseService {
     const currentMonth = date.getMonth() + 1;
     const currentYear = date.getFullYear();
     return this.callApi(
-      `${this.baseURL}/generate-payroll/analytics?month=${currentMonth}&year=${currentYear}`
+      `${this.resourceUrl}/generate-payroll/analytics?month=${currentMonth}&year=${currentYear}`
     );
   }
 }

@@ -2,13 +2,18 @@ import axios from 'axios';
 
 export class BaseService {
   constructor() {
-    // ✅ Load token automatically
-    const token = localStorage.getItem('token')?.replace(/"/g, '');
+    this.resourceUrl =
+      import.meta.env.VITE_API_BASE_URL ||
+      process.env.REACT_APP_API_BASE_URL ||
+      '';
+  }
 
-    this.defaultHeaders = {
+  getAuthHeaders = () => {
+    const token = localStorage.getItem('token')?.replace(/"/g, '');
+    return {
       Authorization: token ? `Bearer ${token}` : '',
     };
-  }
+  };
 
   async callApi(
     url,
@@ -21,9 +26,12 @@ export class BaseService {
     extractKey = null
   ) {
     try {
-      // ✅ Merge default + custom headers
+      // ✅ CRITICAL: Get fresh auth headers on every call
+      const freshAuthHeaders = this.getAuthHeaders();
+
+      // Merge: fresh auth → custom headers → defaults
       const mergedHeaders = {
-        ...this.defaultHeaders,
+        ...freshAuthHeaders,
         ...headers,
       };
 
@@ -44,7 +52,7 @@ export class BaseService {
           config.headers['Content-Type'] || 'application/json';
       }
 
-      // ✅ Make request
+      // ✅ Make request with fresh token
       const response = await axios(config);
 
       // ✅ Return options
@@ -58,6 +66,7 @@ export class BaseService {
         url,
         method,
         message: error.message,
+        status: error.response?.status,
         response: error.response?.data || error.response,
       });
 
