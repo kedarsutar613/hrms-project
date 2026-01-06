@@ -10,6 +10,7 @@ export class BaseService {
 
   getAuthHeaders = () => {
     const token = localStorage.getItem('token')?.replace(/"/g, '');
+    console.log({token});
     return {
       Authorization: token ? `Bearer ${token}` : '',
     };
@@ -26,13 +27,13 @@ export class BaseService {
     extractKey = null
   ) {
     try {
-      // ✅ CRITICAL: Get fresh auth headers on every call
+      // ✅ Always read the latest token
       const freshAuthHeaders = this.getAuthHeaders();
 
-      // Merge: fresh auth → custom headers → defaults
+      // ✅ Let caller-specified headers be merged, but ensure fresh auth wins
       const mergedHeaders = {
-        ...freshAuthHeaders,
         ...headers,
+        ...freshAuthHeaders,
       };
 
       const config = {
