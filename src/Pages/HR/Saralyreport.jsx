@@ -24,7 +24,7 @@ function Salaryreport() {
   const fetchSalarySlips = async () => {
     try {
       setLoading(true);
-      const response = await generatePayrollService.getallsalaryslip()
+      const response = await generatePayrollService.getallsalaryslip();
 
       // ✅ FORCE ARRAY
       const salaryArray = Array.isArray(response)

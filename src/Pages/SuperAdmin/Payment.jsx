@@ -85,7 +85,8 @@ export default function Payment() {
   };
 
   const fetchInvoicesById = async (invoiceId) => {
-  const response = await paymentsService.getPayments(invoiceId);
+    try {
+      const response = await paymentsService.getPayments(invoiceId);
       const invoice = response?.data;
       if (!invoice) return;
       const row = {

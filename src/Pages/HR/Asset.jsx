@@ -176,7 +176,6 @@ const Assets = () => {
       await fetchAssets();
       setView('list');
     } catch (err) {
-
       // Duplicate asset allocation (409)
       if (
         err.response?.status === 409 &&

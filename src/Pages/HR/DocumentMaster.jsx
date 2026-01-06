@@ -77,7 +77,6 @@ function DocumentMaster() {
   };
 
   const handleDelete = async (id) => {
-
     try {
       await documentService.deleteDesignations(id);
       toast.success('Deleted successfully!');

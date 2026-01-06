@@ -20,9 +20,21 @@ const PFESICFields = ({ values, onChange }) => {
     {
       title: 'PF Contributions',
       fields: [
-        { key: 'pfContributionPercentage', label: 'PF Contribution %', type: 'number' },
-        { key: 'employeePensionContribution', label: 'Employee Pension Contribution %', type: 'number' },
-        { key: 'employerPensionContribution', label: 'Employer Pension Contribution %', type: 'number' },
+        {
+          key: 'pfContributionPercentage',
+          label: 'PF Contribution %',
+          type: 'number',
+        },
+        {
+          key: 'employeePensionContribution',
+          label: 'Employee Pension Contribution %',
+          type: 'number',
+        },
+        {
+          key: 'employerPensionContribution',
+          label: 'Employer Pension Contribution %',
+          type: 'number',
+        },
         { key: 'account2', label: 'Account 2', type: 'number' },
         { key: 'account10', label: 'Account 10', type: 'number' },
         { key: 'account21', label: 'Account 21', type: 'number' },
@@ -34,14 +46,26 @@ const PFESICFields = ({ values, onChange }) => {
       title: 'Retirement & Pensions',
       fields: [
         { key: 'retirementAge', label: 'Retirement Age', type: 'number' },
-        { key: 'pensionSalaryLimit', label: 'Pension Salary Limit', type: 'number' },
+        {
+          key: 'pensionSalaryLimit',
+          label: 'Pension Salary Limit',
+          type: 'number',
+        },
       ],
     },
     {
       title: 'ESIC Contributions',
       fields: [
-        { key: 'employeeESICContribution', label: 'Employee ESIC Contribution %', type: 'number' },
-        { key: 'employerESICContribution', label: 'Employer ESIC Contribution %', type: 'number' },
+        {
+          key: 'employeeESICContribution',
+          label: 'Employee ESIC Contribution %',
+          type: 'number',
+        },
+        {
+          key: 'employerESICContribution',
+          label: 'Employer ESIC Contribution %',
+          type: 'number',
+        },
         { key: 'esicSalaryLimit', label: 'ESIC Salary Limit', type: 'number' },
       ],
     },

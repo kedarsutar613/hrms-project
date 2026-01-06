@@ -64,8 +64,8 @@ function Advancerequest() {
       const response = await advancesService.updateAdvanceStatus(
         selectedId,
         payload
-      )
-      
+      );
+
       toast.success('Advance rejected successfully!');
 
       setRejectDialogOpen(false);

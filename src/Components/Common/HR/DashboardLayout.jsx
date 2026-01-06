@@ -27,10 +27,10 @@ export const DashboardContainer = ({ children, ...props }) => (
  * DashboardHeader - Header section with title and actions
  */
 export const DashboardHeader = ({ children, ...props }) => (
-  <Box 
-    sx={{ 
-      display: 'flex', 
-      justifyContent: 'space-between', 
+  <Box
+    sx={{
+      display: 'flex',
+      justifyContent: 'space-between',
       alignItems: 'flex-start',
       flexWrap: 'wrap',
       gap: 2,
@@ -46,11 +46,7 @@ export const DashboardHeader = ({ children, ...props }) => (
  * DashboardStatsRow - Grid container for stats and action cards
  */
 export const DashboardStatsRow = ({ children, ...props }) => (
-  <Grid 
-    container 
-    spacing={{ xs: 2, md: 3.5 }}
-    {...props}
-  >
+  <Grid container spacing={{ xs: 2, md: 3.5 }} {...props}>
     {children}
   </Grid>
 );
@@ -59,9 +55,9 @@ export const DashboardStatsRow = ({ children, ...props }) => (
  * DashboardChartsRow - Grid container for chart sections
  */
 export const DashboardChartsRow = ({ children, ...props }) => (
-  <Grid 
-    container 
-    spacing={{ xs: 2, md: 2.5}} 
+  <Grid
+    container
+    spacing={{ xs: 2, md: 2.5 }}
     sx={{ flex: 1, ...props?.sx }}
     {...props}
   >
@@ -72,15 +68,15 @@ export const DashboardChartsRow = ({ children, ...props }) => (
 /**
  * DashboardChartItem - Grid item for individual charts
  */
-export const DashboardChartItem = ({ xs = 12, sm = 6, md = 6, lg = 4, children, ...props }) => (
-  <Grid 
-    item 
-    xs={xs} 
-    sm={sm} 
-    md={md} 
-    lg={lg}
-    {...props}
-  >
+export const DashboardChartItem = ({
+  xs = 12,
+  sm = 6,
+  md = 6,
+  lg = 4,
+  children,
+  ...props
+}) => (
+  <Grid item xs={xs} sm={sm} md={md} lg={lg} {...props}>
     {children}
   </Grid>
 );
@@ -89,27 +85,21 @@ export const DashboardChartItem = ({ xs = 12, sm = 6, md = 6, lg = 4, children, 
  * HeaderTitleBox - Title and subtitle container
  */
 export const HeaderTitleBox = ({ children, ...props }) => (
-  <Box {...props}>
-    {children}
-  </Box>
+  <Box {...props}>{children}</Box>
 );
 
 /**
  * PrimaryChartsRow - Primary charts section (Employee & Attendance)
  */
 export const PrimaryChartsRow = ({ children, ...props }) => (
-  <DashboardChartsRow {...props}>
-    {children}
-  </DashboardChartsRow>
+  <DashboardChartsRow {...props}>{children}</DashboardChartsRow>
 );
 
 /**
  * SecondaryChartsRow - Secondary charts section (Leave, Department, Payroll)
  */
 export const SecondaryChartsRow = ({ children, ...props }) => (
-  <DashboardChartsRow {...props}>
-    {children}
-  </DashboardChartsRow>
+  <DashboardChartsRow {...props}>{children}</DashboardChartsRow>
 );
 
 /**
@@ -160,10 +150,7 @@ export const PayrollOverviewItem = ({ children, ...props }) => (
 /**
  * ClockInOutCard - Clock in/out action card with glassmorphic design
  */
-export const ClockInOutCard = ({ 
-  isPunchedIn, 
-  onActionClick 
-}) => (
+export const ClockInOutCard = ({ isPunchedIn, onActionClick }) => (
   <Paper
     onClick={onActionClick}
     sx={{
@@ -190,7 +177,8 @@ export const ClockInOutCard = ({
         left: 0,
         right: 0,
         bottom: 0,
-        background: 'radial-gradient(circle at 30% 50%, rgba(255,255,255,0.1), transparent)',
+        background:
+          'radial-gradient(circle at 30% 50%, rgba(255,255,255,0.1), transparent)',
         pointerEvents: 'none',
       },
       '&:hover': {
@@ -255,13 +243,7 @@ export const ClockInOutCard = ({
  * StatsCardItem - Stats card grid item (3 cols on md, 6 cols on sm)
  */
 export const StatsCardItem = ({ children, ...props }) => (
-  <Grid 
-    item 
-    xs={12} 
-    sm={6} 
-    md={3}
-    {...props}
-  >
+  <Grid item xs={12} sm={6} md={3} {...props}>
     {children}
   </Grid>
 );
@@ -270,13 +252,7 @@ export const StatsCardItem = ({ children, ...props }) => (
  * ClockInOutCardItem - Clock in/out button grid item (3 cols on md, 6 cols on sm)
  */
 export const ClockInOutCardItem = ({ children, ...props }) => (
-  <Grid 
-    item 
-    xs={12} 
-    sm={6} 
-    md={3}
-    {...props}
-  >
+  <Grid item xs={12} sm={6} md={3} {...props}>
     {children}
   </Grid>
 );

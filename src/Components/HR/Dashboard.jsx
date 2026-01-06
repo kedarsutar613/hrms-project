@@ -53,13 +53,23 @@ export default function Dashboard() {
   // Memoize chart data to prevent unnecessary recalculations
   const chartData = useMemo(() => {
     const { employees, attendance, leave, departments, payroll } = data;
-    
+
     return {
       employeeX: arr(employees.departmentHeadcount).map((d) => d.department),
       employeeY: arr(employees.departmentHeadcount).map((d) => d.count),
       attendancePie: [
-        { id: 0, value: num(attendance.todayStats?.present), label: 'Present', color: '#16a34a' },
-        { id: 1, value: num(attendance.todayStats?.absent), label: 'Absent', color: '#dc2626' },
+        {
+          id: 0,
+          value: num(attendance.todayStats?.present),
+          label: 'Present',
+          color: '#16a34a',
+        },
+        {
+          id: 1,
+          value: num(attendance.todayStats?.absent),
+          label: 'Absent',
+          color: '#dc2626',
+        },
       ],
       leavePie: arr(leave.statusBreakdown).map((s, i) => ({
         id: i,
@@ -69,9 +79,24 @@ export default function Dashboard() {
       deptX: arr(departments.departmentStats).map((d) => d.name),
       deptY: arr(departments.departmentStats).map((d) => d.employeeCount),
       payrollPie: [
-        { id: 0, value: num(payroll.summary?.totalGrossSalary), label: 'Gross', color: '#1976d2' },
-        { id: 1, value: num(payroll.summary?.totalNetSalary), label: 'Net', color: '#16a34a' },
-        { id: 2, value: num(payroll.summary?.totalTDS), label: 'TDS', color: '#f59e0b' },
+        {
+          id: 0,
+          value: num(payroll.summary?.totalGrossSalary),
+          label: 'Gross',
+          color: '#1976d2',
+        },
+        {
+          id: 1,
+          value: num(payroll.summary?.totalNetSalary),
+          label: 'Net',
+          color: '#16a34a',
+        },
+        {
+          id: 2,
+          value: num(payroll.summary?.totalTDS),
+          label: 'TDS',
+          color: '#f59e0b',
+        },
       ],
     };
   }, [data]);
@@ -230,12 +255,14 @@ export default function Dashboard() {
             <PieChart
               // width={320}
               // height={320}
-              series={[{ 
-                data: chartData.attendancePie, 
-                innerRadius: 50,
-                paddingAngle: 1,
-                cornerRadius: 5,
-              }]}
+              series={[
+                {
+                  data: chartData.attendancePie,
+                  innerRadius: 50,
+                  paddingAngle: 1,
+                  cornerRadius: 5,
+                },
+              ]}
               margin={{ left: 20, right: 20, top: 20, bottom: 20 }}
               slotProps={{
                 legend: { position: 'bottom', direction: 'row', hidden: false },
@@ -260,12 +287,14 @@ export default function Dashboard() {
             <PieChart
               // width={300}
               // height={300}
-              series={[{ 
-                data: chartData.leavePie, 
-                innerRadius: 45,
-                paddingAngle: 1,
-                cornerRadius: 5,
-              }]}
+              series={[
+                {
+                  data: chartData.leavePie,
+                  innerRadius: 45,
+                  paddingAngle: 1,
+                  cornerRadius: 5,
+                },
+              ]}
               margin={{ left: 10, right: 10, top: 10, bottom: 10 }}
               slotProps={{
                 legend: { position: 'bottom', direction: 'row', hidden: false },
@@ -288,11 +317,13 @@ export default function Dashboard() {
               // width={300}
               // height={300}
               xAxis={[{ scaleType: 'band', data: chartData.deptX }]}
-              series={[{ 
-                data: chartData.deptY, 
-                color: '#0a3672',
-                borderRadius: [4, 4, 0, 0],
-              }]}
+              series={[
+                {
+                  data: chartData.deptY,
+                  color: '#0a3672',
+                  borderRadius: [4, 4, 0, 0],
+                },
+              ]}
               margin={{ left: 50, right: 15, top: 15, bottom: 60 }}
               slotProps={{
                 legend: { hidden: true },
@@ -314,12 +345,14 @@ export default function Dashboard() {
             <PieChart
               // width={300}
               // height={300}
-              series={[{ 
-                data: chartData.payrollPie, 
-                innerRadius: 45,
-                paddingAngle: 1,
-                cornerRadius: 5,
-              }]}
+              series={[
+                {
+                  data: chartData.payrollPie,
+                  innerRadius: 45,
+                  paddingAngle: 1,
+                  cornerRadius: 5,
+                },
+              ]}
               margin={{ left: 10, right: 10, top: 10, bottom: 10 }}
               slotProps={{
                 legend: { position: 'bottom', direction: 'row', hidden: false },
@@ -358,25 +391,28 @@ export default function Dashboard() {
             fontSize: 15,
           }}
         >
-          Are you sure you want to {actionType === 'in' ? 'clock in' : 'clock out'}?
+          Are you sure you want to{' '}
+          {actionType === 'in' ? 'clock in' : 'clock out'}?
           <br />
-          <Typography 
-            sx={{ 
-              mt: 1.5, 
-              fontWeight: 600, 
+          <Typography
+            sx={{
+              mt: 1.5,
+              fontWeight: 600,
               color: '#0a3672',
               fontSize: 15,
             }}
           >
-            {new Date().toLocaleTimeString('en-US', { 
-              hour: '2-digit', 
-              minute: '2-digit', 
+            {new Date().toLocaleTimeString('en-US', {
+              hour: '2-digit',
+              minute: '2-digit',
               second: '2-digit',
-              hour12: true 
+              hour12: true,
             })}
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ p: 2.5, gap: 1.5, borderTop: '1px solid #e2e8f0' }}>
+        <DialogActions
+          sx={{ p: 2.5, gap: 1.5, borderTop: '1px solid #e2e8f0' }}
+        >
           <Button
             onClick={() => setConfirmOpen(false)}
             sx={{
@@ -404,14 +440,16 @@ export default function Dashboard() {
               borderRadius: 2,
               px: 3,
               fontWeight: 600,
-              boxShadow: actionType === 'in' 
-                ? '0 4px 12px rgba(16, 185, 129, 0.3)'
-                : '0 4px 12px rgba(220, 38, 38, 0.3)',
+              boxShadow:
+                actionType === 'in'
+                  ? '0 4px 12px rgba(16, 185, 129, 0.3)'
+                  : '0 4px 12px rgba(220, 38, 38, 0.3)',
               '&:hover': {
                 background: actionType === 'in' ? '#059669' : '#b91c1c',
-                boxShadow: actionType === 'in' 
-                  ? '0 8px 20px rgba(16, 185, 129, 0.4)'
-                  : '0 8px 20px rgba(220, 38, 38, 0.4)',
+                boxShadow:
+                  actionType === 'in'
+                    ? '0 8px 20px rgba(16, 185, 129, 0.4)'
+                    : '0 8px 20px rgba(220, 38, 38, 0.4)',
               },
             }}
           >

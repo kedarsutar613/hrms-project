@@ -24,29 +24,19 @@ const StepperButtons = ({
     >
       {/* Back Button */}
       {canGoPrevious && (
-        <Button
-          onClick={onPrevious}
-          variant="outlined"
-        >
+        <Button onClick={onPrevious} variant="outlined">
           Back
         </Button>
       )}
 
       {/* Next or Submit Button */}
       {isLastStep ? (
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={onSubmit}
-        >
+        <Button variant="contained" color="primary" onClick={onSubmit}>
           Submit
         </Button>
       ) : (
         canGoNext && (
-          <Button
-            variant="contained"
-            onClick={onNext}
-          >
+          <Button variant="contained" onClick={onNext}>
             Next
           </Button>
         )

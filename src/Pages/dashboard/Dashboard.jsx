@@ -30,13 +30,7 @@ const num = (v) => v ?? 0;
 const arr = (a) => (Array.isArray(a) ? a : []);
 
 export default function AdminDashboard() {
-  const {
-    data,
-    isLoading,
-    isRefreshing,
-    handleRefresh,
-  } = useAdminDashboard();
-
+  const { data, isLoading, isRefreshing, handleRefresh } = useAdminDashboard();
 
   // ==================== CHART DATA ====================
   const chartData = useMemo(() => {
@@ -117,7 +111,13 @@ export default function AdminDashboard() {
       {/* Header with Title and Refresh Button */}
       <DashboardHeader>
         <HeaderTitleBox>
-          <Typography sx={{ fontSize: { xs: 22, md: 28 }, fontWeight: 800, color: '#0a3672' }}>
+          <Typography
+            sx={{
+              fontSize: { xs: 22, md: 28 },
+              fontWeight: 800,
+              color: '#0a3672',
+            }}
+          >
             Dashboard
           </Typography>
           <Typography sx={{ fontSize: 13, color: 'rgba(0,0,0,0.6)', mt: 0.5 }}>
@@ -143,7 +143,12 @@ export default function AdminDashboard() {
             transition: 'all 0.3s ease',
           }}
         >
-          <RefreshOutlinedIcon sx={{ fontSize: 16, animation: isRefreshing ? 'spin 1s linear infinite' : 'none' }} />
+          <RefreshOutlinedIcon
+            sx={{
+              fontSize: 16,
+              animation: isRefreshing ? 'spin 1s linear infinite' : 'none',
+            }}
+          />
           {isRefreshing ? 'Refreshing...' : 'Refresh'}
         </button>
       </DashboardHeader>
@@ -166,10 +171,7 @@ export default function AdminDashboard() {
       {/* First Charts Row - Invoice & Quotation */}
       <FirstChartsRow>
         <InvoiceChartItem>
-          <AdminDashboardCard
-            title="Invoice Overview"
-            isLoading={isLoading}
-          >
+          <AdminDashboardCard title="Invoice Overview" isLoading={isLoading}>
             <PieChart
               series={[
                 {
@@ -191,10 +193,7 @@ export default function AdminDashboard() {
         </InvoiceChartItem>
 
         <QuotationChartItem>
-          <AdminDashboardCard
-            title="Quotation Overview"
-            isLoading={isLoading}
-          >
+          <AdminDashboardCard title="Quotation Overview" isLoading={isLoading}>
             <PieChart
               series={[
                 {
@@ -219,10 +218,7 @@ export default function AdminDashboard() {
       {/* Second Charts Row - Client & Payment */}
       <SecondChartsRow>
         <ClientChartItem>
-          <AdminDashboardCard
-            title="Client Overview"
-            isLoading={isLoading}
-          >
+          <AdminDashboardCard title="Client Overview" isLoading={isLoading}>
             <PieChart
               series={[
                 {
@@ -244,10 +240,7 @@ export default function AdminDashboard() {
         </ClientChartItem>
 
         <PaymentChartItem>
-          <AdminDashboardCard
-            title="Payment Modes"
-            isLoading={isLoading}
-          >
+          <AdminDashboardCard title="Payment Modes" isLoading={isLoading}>
             <BarChart
               xAxis={[{ scaleType: 'band', data: chartData.paymentBarX }]}
               series={[

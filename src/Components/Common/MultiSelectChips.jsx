@@ -42,12 +42,9 @@ const MultiSelectChips = ({
   const id = open ? 'multi-select-popper' : undefined;
 
   // Filter items based on search term
-  const filteredItems = items.filter(item =>
-  (item[itemLabelKey] ?? "")
-    .toLowerCase()
-    .includes(searchTerm.toLowerCase())
-);
-
+  const filteredItems = items.filter((item) =>
+    (item[itemLabelKey] ?? '').toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   // Get selected item labels for display
   const selectedItems = items.filter((item) => selectedIds.includes(item._id));

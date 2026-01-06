@@ -193,8 +193,7 @@ function Configuration() {
       });
 
       setTimesheetDepts(data.timesheetMandatoryForDepts || []);
-    } catch (err) {
-    }
+    } catch (err) {}
   };
 
   const fetchDepartments = async () => {
@@ -375,8 +374,10 @@ function Configuration() {
               <Table>
                 <TableHead>
                   <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
-                    <TableCell sx={{ fontWeight: 600 }}>Deduction Type</TableCell>
-            
+                    <TableCell sx={{ fontWeight: 600 }}>
+                      Deduction Type
+                    </TableCell>
+
                     <TableCell align="center" sx={{ fontWeight: 600 }}>
                       Add to CTC
                     </TableCell>
@@ -385,14 +386,20 @@ function Configuration() {
                 <TableBody>
                   {configItems.map((item, index) => (
                     <TableRow key={index}>
-                      <TableCell sx={{ fontWeight: 500 }}>{item.name}</TableCell>
+                      <TableCell sx={{ fontWeight: 500 }}>
+                        {item.name}
+                      </TableCell>
                       <TableCell align="center">
                         <FormControlLabel
                           control={
                             <Checkbox
                               checked={item.addToCTC}
                               onChange={(e) =>
-                                handleChange(index, 'addToCTC', e.target.checked)
+                                handleChange(
+                                  index,
+                                  'addToCTC',
+                                  e.target.checked
+                                )
                               }
                             />
                           }
@@ -581,7 +588,14 @@ function Configuration() {
                 />
               </FormGroup>
 
-              <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1 }}>
+              <Box
+                sx={{
+                  mt: 2,
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, 1fr)',
+                  gap: 1,
+                }}
+              >
                 {daysOfWeek.map((day) => (
                   <FormControlLabel
                     key={day}
@@ -594,9 +608,13 @@ function Configuration() {
                     label={day}
                     sx={{
                       p: 1,
-                      border: selectedDays.includes(day) ? '2px solid #1976d2' : '1px solid #e0e0e0',
+                      border: selectedDays.includes(day)
+                        ? '2px solid #1976d2'
+                        : '1px solid #e0e0e0',
                       borderRadius: 1,
-                      backgroundColor: selectedDays.includes(day) ? '#e3f2fd' : '#fff',
+                      backgroundColor: selectedDays.includes(day)
+                        ? '#e3f2fd'
+                        : '#fff',
                       transition: 'all 0.2s',
                     }}
                   />
@@ -659,7 +677,16 @@ function Configuration() {
               />
 
               {otApplicable && (
-                <Box sx={{ mt: 2, ml: 4, p: 2, backgroundColor: '#fff', borderRadius: 1, border: '1px solid #e0e0e0' }}>
+                <Box
+                  sx={{
+                    mt: 2,
+                    ml: 4,
+                    p: 2,
+                    backgroundColor: '#fff',
+                    borderRadius: 1,
+                    border: '1px solid #e0e0e0',
+                  }}
+                >
                   <Typography sx={{ fontWeight: 500, mb: 2 }}>
                     Calculate OT Based On:
                   </Typography>
@@ -671,7 +698,9 @@ function Configuration() {
                     sx={{ width: 200 }}
                     fullWidth
                   >
-                    <MenuItem value="">-- Select Calculation Method --</MenuItem>
+                    <MenuItem value="">
+                      -- Select Calculation Method --
+                    </MenuItem>
                     {basedOnOptions.map((option, i) => (
                       <MenuItem key={i} value={option}>
                         {option}
@@ -739,7 +768,10 @@ function Configuration() {
                   label="Company Prefix"
                   value={pfFields.companyInitials}
                   onChange={(e) =>
-                    setPfFields({ ...pfFields, companyInitials: e.target.value })
+                    setPfFields({
+                      ...pfFields,
+                      companyInitials: e.target.value,
+                    })
                   }
                   sx={{ width: 230 }}
                   placeholder="e.g., ABC, XYZ"
@@ -806,7 +838,9 @@ function Configuration() {
                   setAdvanceEmployee([...advanceEmployee, empId]);
                 }
               }}
-              onReportingPersonChange={(checked) => setAdvanceReporting(checked)}
+              onReportingPersonChange={(checked) =>
+                setAdvanceReporting(checked)
+              }
             />
 
             <StepperButtons
@@ -826,10 +860,7 @@ function Configuration() {
               PF & ESIC Information
             </Typography>
 
-            <PFESICFields
-              values={pfFields}
-              onChange={setPfFields}
-            />
+            <PFESICFields values={pfFields} onChange={setPfFields} />
 
             <StepperButtons
               canGoPrevious={true}

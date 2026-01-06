@@ -88,9 +88,12 @@ export default function useEmployeeDashboard() {
 
   // ==================== LOADING STATE ====================
   const isLoading =
-    attendanceQuery.isLoading || leaveQuery.isLoading || timesheetQuery.isLoading;
+    attendanceQuery.isLoading ||
+    leaveQuery.isLoading ||
+    timesheetQuery.isLoading;
 
-  const error = attendanceQuery.error || leaveQuery.error || timesheetQuery.error;
+  const error =
+    attendanceQuery.error || leaveQuery.error || timesheetQuery.error;
 
   // ==================== RETURN ====================
   return {

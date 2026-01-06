@@ -24,9 +24,7 @@ const CheckboxList = ({
         overflowY: 'auto',
       }}
     >
-      <Typography sx={{ fontWeight: 500, mb: 1 }}>
-        {title}
-      </Typography>
+      <Typography sx={{ fontWeight: 500, mb: 1 }}>{title}</Typography>
 
       {items.map((item) => (
         <FormControlLabel

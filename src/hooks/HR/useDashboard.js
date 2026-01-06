@@ -72,7 +72,7 @@ export const useDashboard = (options = {}) => {
   });
 
   // Consolidated loading state
-  const isLoading = 
+  const isLoading =
     employeeQuery.isLoading ||
     attendanceQuery.isLoading ||
     leaveQuery.isLoading ||

@@ -43,7 +43,7 @@ function Manageleave() {
         : Array.isArray(response?.data)
           ? response.data
           : response?.data?.data || [];
-          
+
       setTeamRequests(data);
     } catch (err) {
       console.error('❌ Error fetching team requests:', err);

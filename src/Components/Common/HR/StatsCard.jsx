@@ -28,7 +28,13 @@ export default function StatsCard({
         },
       }}
     >
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+        }}
+      >
         {/* Left Content */}
         <Box sx={{ flex: 1 }}>
           <Typography
@@ -70,7 +76,8 @@ export default function StatsCard({
                       fontWeight: 600,
                     }}
                   >
-                    {trend > 0 ? '+' : ''}{trend}%
+                    {trend > 0 ? '+' : ''}
+                    {trend}%
                   </Typography>
                   {trendLabel && (
                     <Typography

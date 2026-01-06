@@ -112,11 +112,16 @@ export default function EmployeeDashboard() {
 
   return (
     <DashboardContainer>
-
       {/* Header with Title */}
       <DashboardHeader>
         <HeaderTitleBox>
-          <Typography sx={{ fontSize: { xs: 22, md: 28 }, fontWeight: 800, color: '#0a3672' }}>
+          <Typography
+            sx={{
+              fontSize: { xs: 22, md: 28 },
+              fontWeight: 800,
+              color: '#0a3672',
+            }}
+          >
             Dashboard
           </Typography>
           <Typography sx={{ fontSize: 13, color: 'rgba(0,0,0,0.6)', mt: 0.5 }}>
@@ -178,10 +183,7 @@ export default function EmployeeDashboard() {
         </AttendanceOverviewItem>
 
         <LeaveBalanceItem>
-          <EmployeeDashboardCard
-            title="Leave Balance"
-            isLoading={isLoading}
-          >
+          <EmployeeDashboardCard title="Leave Balance" isLoading={isLoading}>
             <PieChart
               series={[
                 {
@@ -229,10 +231,7 @@ export default function EmployeeDashboard() {
         </TimesheetSummaryItem>
 
         <TodayStatusItem>
-          <EmployeeDashboardCard
-            title="Today Status"
-            isLoading={isLoading}
-          >
+          <EmployeeDashboardCard title="Today Status" isLoading={isLoading}>
             <Typography sx={{ fontSize: 13, mb: 1 }}>
               <strong>Status:</strong> {data.attendance?.today?.status || '-'}
             </Typography>
@@ -243,7 +242,8 @@ export default function EmployeeDashboard() {
                 : '-'}
             </Typography>
             <Typography sx={{ fontSize: 13 }}>
-              <strong>Working Hours:</strong> {data.attendance?.today?.workingHours?.toFixed(2) || 0} hrs
+              <strong>Working Hours:</strong>{' '}
+              {data.attendance?.today?.workingHours?.toFixed(2) || 0} hrs
             </Typography>
           </EmployeeDashboardCard>
         </TodayStatusItem>

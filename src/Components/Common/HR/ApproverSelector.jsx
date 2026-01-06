@@ -1,5 +1,12 @@
 import React from 'react';
-import { Box, TextField, MenuItem, FormControlLabel, Checkbox, Typography } from '@mui/material';
+import {
+  Box,
+  TextField,
+  MenuItem,
+  FormControlLabel,
+  Checkbox,
+  Typography,
+} from '@mui/material';
 import MultiSelectChips from '../MultiSelectChips';
 
 /**

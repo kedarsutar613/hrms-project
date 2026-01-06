@@ -25,10 +25,10 @@ export const DashboardContainer = ({ children, ...props }) => (
  * DashboardHeader - Header section with title and actions
  */
 export const DashboardHeader = ({ children, ...props }) => (
-  <Box 
-    sx={{ 
-      display: 'flex', 
-      justifyContent: 'space-between', 
+  <Box
+    sx={{
+      display: 'flex',
+      justifyContent: 'space-between',
       alignItems: 'flex-start',
       flexWrap: 'wrap',
       gap: 2,
@@ -44,20 +44,14 @@ export const DashboardHeader = ({ children, ...props }) => (
  * HeaderTitleBox - Title and subtitle container
  */
 export const HeaderTitleBox = ({ children, ...props }) => (
-  <Box {...props}>
-    {children}
-  </Box>
+  <Box {...props}>{children}</Box>
 );
 
 /**
  * DashboardStatsRow - Grid container for stats cards
  */
 export const DashboardStatsRow = ({ children, ...props }) => (
-  <Grid 
-    container 
-    spacing={{ xs: 1.5, md: 2 }}
-    {...props}
-  >
+  <Grid container spacing={{ xs: 1.5, md: 2 }} {...props}>
     {children}
   </Grid>
 );
@@ -66,9 +60,9 @@ export const DashboardStatsRow = ({ children, ...props }) => (
  * DashboardChartsRow - Grid container for chart sections
  */
 export const DashboardChartsRow = ({ children, ...props }) => (
-  <Grid 
-    container 
-    spacing={{ xs: 2, md: 2.5 }} 
+  <Grid
+    container
+    spacing={{ xs: 2, md: 2.5 }}
     sx={{ flex: 1, ...props?.sx }}
     {...props}
   >
@@ -79,15 +73,15 @@ export const DashboardChartsRow = ({ children, ...props }) => (
 /**
  * DashboardChartItem - Grid item for individual charts
  */
-export const DashboardChartItem = ({ xs = 12, sm = 6, md = 6, lg = 6, children, ...props }) => (
-  <Grid 
-    item 
-    xs={xs} 
-    sm={sm} 
-    md={md} 
-    lg={lg}
-    {...props}
-  >
+export const DashboardChartItem = ({
+  xs = 12,
+  sm = 6,
+  md = 6,
+  lg = 6,
+  children,
+  ...props
+}) => (
+  <Grid item xs={xs} sm={sm} md={md} lg={lg} {...props}>
     {children}
   </Grid>
 );
@@ -96,27 +90,21 @@ export const DashboardChartItem = ({ xs = 12, sm = 6, md = 6, lg = 6, children, 
  * FirstChartsRow - First row of charts (Invoice + Quotation)
  */
 export const FirstChartsRow = ({ children, ...props }) => (
-  <DashboardChartsRow {...props}>
-    {children}
-  </DashboardChartsRow>
+  <DashboardChartsRow {...props}>{children}</DashboardChartsRow>
 );
 
 /**
  * SecondChartsRow - Second row of charts (Client + Payment)
  */
 export const SecondChartsRow = ({ children, ...props }) => (
-  <DashboardChartsRow {...props}>
-    {children}
-  </DashboardChartsRow>
+  <DashboardChartsRow {...props}>{children}</DashboardChartsRow>
 );
 
 /**
  * PayrollChartsRow - Payroll section
  */
 export const PayrollChartsRow = ({ children, ...props }) => (
-  <DashboardChartsRow {...props}>
-    {children}
-  </DashboardChartsRow>
+  <DashboardChartsRow {...props}>{children}</DashboardChartsRow>
 );
 
 /**
@@ -168,13 +156,7 @@ export const PayrollChartItem = ({ children, ...props }) => (
  * StatsCardItem - Stats card grid item (responsive: xs=6, sm=4, md=2.4)
  */
 export const StatsCardItem = ({ children, ...props }) => (
-  <Grid 
-    item 
-    xs={6}
-    sm={4}
-    md={2.4}
-    {...props}
-  >
+  <Grid item xs={6} sm={4} md={2.4} {...props}>
     {children}
   </Grid>
 );
