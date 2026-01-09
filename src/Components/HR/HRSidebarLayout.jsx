@@ -142,13 +142,23 @@ export default function HRSidebarLayout() {
               <ListItemIcon sx={{ minWidth: 35, color: '#666' }}>
                 <SettingsSuggestIcon />
               </ListItemIcon>
-              <ListItemText primary="Configurations" />
+              <ListItemText primary="Masters" />
               {openMenu === 'org' ? <ExpandLess /> : <ExpandMore />}
             </ListItemButton>
 
             <Collapse in={openMenu === 'org'} timeout="auto" unmountOnExit>
               <List component="div" disablePadding>
                 {[
+                  {
+                    name: 'Department',
+                    path: '/department',
+                    icon: <AccountTreeIcon />,
+                  },
+                  {
+                    name: 'Designations',
+                    path: '/designations',
+                    icon: <WorkIcon />,
+                  },
                   { name: 'Employee', path: '/employe', icon: <GroupIcon /> },
                   {
                     name: 'Timesheet',
@@ -164,16 +174,6 @@ export default function HRSidebarLayout() {
                     name: 'Repair Assets',
                     path: '/repair-asset',
                     icon: <BuildIcon />,
-                  },
-                  {
-                    name: 'Designations',
-                    path: '/designations',
-                    icon: <WorkIcon />,
-                  },
-                  {
-                    name: 'Department',
-                    path: '/department',
-                    icon: <AccountTreeIcon />,
                   },
                   {
                     name: 'Configurations',

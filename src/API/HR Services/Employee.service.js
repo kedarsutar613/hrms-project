@@ -47,9 +47,9 @@ export class EmployeService extends BaseService {
     );
   };
 
-  getEmployeesByDesignation = async (designationId) => {
+  getEmployeesByDepartment = async (departmentId) => {
     return this.callApi(
-      `${this.resourceUrl}/employees/designation/${designationId}`,
+      `${this.resourceUrl}/employees/department/${departmentId}`,
       'GET',
       this.headers
     );

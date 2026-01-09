@@ -20,6 +20,16 @@ export class DepartmentService extends BaseService {
     return this.callApi(`${this.resourceUrl}/departments`, 'GET', this.headers);
   };
 
+  // Search departments by name
+  searchDepartments = async (name) => {
+    const query = name ? `?name=${encodeURIComponent(name)}` : '';
+    return this.callApi(
+      `${this.resourceUrl}/departments/search${query}`,
+      'GET',
+      this.headers
+    );
+  };
+
   // Get department by id
   getDepartmentById = async (id) => {
     return this.callApi(

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Grid,
@@ -17,17 +17,20 @@ import {
   DialogContent,
   IconButton,
   MenuItem,
+  CircularProgress,
+  Card,
+  CardContent,
 } from '@mui/material';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloseIcon from '@mui/icons-material/Close';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { DocumentVerificationService } from '../../API/HR Services/DocumnetVerification.service';
-import { EmployeService } from '../../API/HR Services/Employee.service';
-import { DocumentmasterService } from '../../API/HR Services/Document.service';
+import { useDocumentVerification } from '../../hooks/HR/useDocumentVerification';
+
 const initialDocuments = {
   aadhaarCard: null,
   marksheet10th: null,
@@ -59,194 +62,98 @@ const documentOptions = [
 ];
 
 export default function DocumentVerification() {
-  const service = new DocumentVerificationService();
-  const employeService = new EmployeService();
-  const documentService = new DocumentmasterService();
-  const [documents, setDocuments] = useState([]);
-  const [employeeDocuments, setEmployeeDocuments] = useState(initialDocuments);
-  const [documentMasters, setDocumentMasters] = useState([]);
+  const {
+    useEmployees,
+    useDocumentMasters,
+    useDocumentsByEmployee,
+    useAllDocuments,
+    useUploadDocuments,
+    useDeleteDocument,
+  } = useDocumentVerification();
 
   const [employeeId, setEmployeeId] = useState('');
-  const [selectedDocType, setSelectedDocType] = useState('');
-  const [file, setFile] = useState(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadFiles, setUploadFiles] = useState({});
   const [view, setView] = useState('form');
-  const [rows, setRows] = useState([]);
   const [selectedDoc, setSelectedDoc] = useState(null);
-  const [employees, setEmployees] = useState([]);
 
-  // Fetch employee list on mount
-  useEffect(() => {
-    (async () => {
-      try {
-        const list = await employeService.getEmploye();
-        setEmployees(Array.isArray(list) ? list : list?.data || []);
-      } catch {
-        setEmployees([]);
-      }
-    })();
-  }, []);
+  // Queries
+  const { data: employees = [], isLoading: employeesLoading } = useEmployees();
+  const { data: documentMasters = [] } = useDocumentMasters();
+  const { data: employeeDocuments } = useDocumentsByEmployee(employeeId);
+  const { data: allDocumentsData = [] } = useAllDocuments(view === 'list');
 
-  // Fetch documents by employee ID
-  const fetchDocuments = async (idOverride) => {
-    const id = idOverride || employeeId;
-    if (!id) return toast.error('Please select Employee');
-    try {
-      const payload = await service.getDocumentsByEmployeeId(id);
-      if (payload && payload.employeeId) {
-        setDocuments({ ...initialDocuments, ...payload });
-        toast.success('Documents loaded');
-      } else {
-        setDocuments(initialDocuments);
-      }
-    } catch (err) {
-      setDocuments(initialDocuments);
-      toast.error(err?.response?.data?.message || 'Failed to fetch documents');
-    }
+  // Mutations
+  const uploadMutation = useUploadDocuments();
+  const deleteMutation = useDeleteDocument();
+
+  // Handle file selection for each document type
+  const handleFileChange = (docKey, file) => {
+    setUploadFiles((prev) => ({
+      ...prev,
+      [docKey]: file,
+    }));
   };
 
-  const buildFormData = () => {
-    const fd = new FormData();
-    fd.append('employeeId', employeeId);
-    if (file && selectedDocType) fd.append(selectedDocType, file);
-    return fd;
-  };
-
-  // Submit handler
-  const handleSubmitDocs = async (e) => {
+  // Handle submit all documents
+  const handleSubmitAllDocs = async (e) => {
     e.preventDefault();
-    if (!employeeId) return toast.error('Please select Employee');
-    if (!selectedDocType) return toast.error('Please select Document Type');
-    if (!file) return toast.error('Please upload a file');
+    
+    if (!employeeId) {
+      toast.error('Please select Employee');
+      return;
+    }
+
+    const hasFiles = Object.values(uploadFiles).some((file) => file !== null);
+    if (!hasFiles) {
+      toast.error('Please upload at least one document');
+      return;
+    }
 
     try {
-      setIsSubmitting(true);
-      const fd = buildFormData();
-
-      // Check if already exists → update, else add
-      let existing = null;
-      try {
-        existing = await service.getDocumentsByEmployeeId(employeeId);
-      } catch {}
-      if (existing && existing.employeeId) {
-        await service.updateDocuments(employeeId, fd);
-        toast.success('Document updated successfully');
-      } else {
-        await service.addDocuments(fd);
-        toast.success('Document uploaded successfully');
-      }
-
-      setFile(null);
-      setSelectedDocType('');
-      await fetchDocuments(employeeId);
+      await uploadMutation.mutateAsync({
+        employeeId,
+        files: uploadFiles,
+      });
+      toast.success('All documents uploaded successfully');
+      setUploadFiles({});
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Upload failed');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
-  const fetchDocumentsmaster = async () => {
-    try {
-      const response = await documentService.getDocumentmaster();
-
-      const data = Array.isArray(response?.data)
-        ? response.data
-        : Array.isArray(response)
-          ? response
-          : [];
-
-      setDocumentMasters(data); // FIXED
-    } catch (error) {
-      console.error('Fetch Error:', error);
-      toast.error('Failed to fetch documents');
-    }
-  };
-
-  // List View Data Fetch
-  const fetchAllDocuments = async () => {
-    try {
-      setRows([]);
-      const employees = await employeService.getEmploye();
-      const list = await Promise.all(
-        employees.map(async (emp) => {
-          try {
-            const doc = await service.getDocumentsByEmployeeId(
-              emp._id || emp.id
-            );
-            if (doc && doc.employeeId) {
-              return {
-                _id: doc._id,
-                employeeId: doc.employeeId,
-                name: emp.name || emp.fullName || '',
-
-                code: emp.code || '',
-                aadhaarCard: doc.aadhaarCard,
-                panCard: doc.panCard,
-                createdAt: doc.createdAt,
-              };
-            }
-            return null;
-          } catch {
-            return null;
-          }
-        })
-      );
-      setRows(list.filter(Boolean));
-    } catch {
-      toast.error('Failed to load document list');
-    }
-  };
-
-  const handleEditRow = async (row) => {
-    const doc = await service.getDocumentsByEmployeeId(row.employeeId);
-    if (doc && doc.employeeId) {
-      setDocuments({ ...initialDocuments, ...doc });
-      setEmployeeId(String(row.employeeId));
-      setView('form');
-      toast.info('Loaded documents for editing');
-    }
-  };
-
+  // Handle delete
   const handleDeleteRow = async (row) => {
     try {
-      const employeeId = row.employeeId;
-      const documentTypeId = row.documentTypeId; // ✅ already ID
-      if (!employeeId || !documentTypeId) {
-        toast.error('Invalid document data');
-        return;
-      }
-
-      await service.deleteDocuments(employeeId, documentTypeId);
-
+      await deleteMutation.mutateAsync({
+        employeeId: row.employeeId,
+        documentTypeId: row.documentTypeId,
+      });
       toast.success('Document deleted successfully');
-      fetchAllDocuments();
     } catch (error) {
-      console.error('Delete failed:', error);
-      toast.error(error?.response?.data?.message || 'Delete failed');
+      toast.error(error?.message || 'Delete failed');
     }
   };
 
+  // Handle view
   const handleViewRow = async (row) => {
     try {
-      const payload = await service.getDocumentsByEmployeeId(row.employeeId);
-
-      if (payload && payload.employeeId) {
-        setSelectedDoc({
-          employeeName: row.name,
-          employeeCode: row.code,
-          documents: payload.documents || [], // ✅ array
-        });
-      }
+      setSelectedDoc({
+        employeeName: row.name,
+        employeeCode: row.code,
+        documents: row.documents || [],
+      });
     } catch (err) {
-      console.error(err);
       toast.error('Failed to load document details');
     }
   };
 
-  useEffect(() => {
-    fetchDocumentsmaster();
-  }, []);
+  // Handle edit - load employee for editing
+  const handleEditRow = async (row) => {
+    setEmployeeId(String(row.employeeId));
+    setView('form');
+    toast.info('Loaded documents for editing');
+  };
+
 
   // List View
   if (view === 'list') {
@@ -263,7 +170,10 @@ export default function DocumentVerification() {
             <Button variant="outlined" onClick={() => setView('form')}>
               Add New Document
             </Button>
-            <Button variant="contained" onClick={fetchAllDocuments}>
+            <Button 
+              variant="contained" 
+              onClick={() => window.location.reload()}
+            >
               <RefreshIcon />
             </Button>
           </Box>
@@ -276,7 +186,6 @@ export default function DocumentVerification() {
                 <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>
                   Employee
                 </TableCell>
-
                 <TableCell sx={{ fontWeight: 'bold', fontSize: '18px' }}>
                   Created
                 </TableCell>
@@ -286,58 +195,62 @@ export default function DocumentVerification() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.map((r) => (
-                <TableRow key={r._id}>
-                  <TableCell>
-                    {r.name} {r.code ? `(${r.code})` : ''}
-                  </TableCell>
-
-                  <TableCell>
-                    {r.createdAt ? String(r.createdAt).split('T')[0] : '-'}
-                  </TableCell>
-                  <TableCell>
-                    <IconButton
-                      onClick={() => handleViewRow(r)}
-                      color="info"
-                      sx={{
-                        border: '1px solid ',
-                        padding: '4px',
-                        borderRadius: '8px',
-                      }}
-                    >
-                      <VisibilityIcon />
-                    </IconButton>
-
-                    <IconButton
-                      onClick={() => handleEditRow(r)}
-                      color="primary"
-                      sx={{
-                        border: '1px solid ',
-                        padding: '4px',
-                        borderRadius: '8px',
-                      }}
-                    >
-                      <EditIcon />
-                    </IconButton>
-
-                    <IconButton
-                      onClick={() => handleDeleteRow(r)}
-                      color="error"
-                      sx={{
-                        border: '1px solid ',
-                        padding: '4px',
-                        borderRadius: '8px',
-                      }}
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {rows.length === 0 && (
+              {allDocumentsData && allDocumentsData.length > 0 ? (
+                allDocumentsData.map((r) => (
+                  <TableRow key={r._id}>
+                    <TableCell>
+                      {r.name} {r.code ? `(${r.code})` : ''}
+                    </TableCell>
+                    <TableCell>
+                      {r.createdAt ? String(r.createdAt).split('T')[0] : '-'}
+                    </TableCell>
+                    <TableCell>
+                      <IconButton
+                        onClick={() => handleViewRow(r)}
+                        color="info"
+                        sx={{
+                          border: '1px solid',
+                          padding: '4px',
+                          borderRadius: '8px',
+                        }}
+                        title="View"
+                      >
+                        <VisibilityIcon />
+                      </IconButton>
+                      <IconButton
+                        onClick={() => handleEditRow(r)}
+                        color="primary"
+                        sx={{
+                          border: '1px solid',
+                          padding: '4px',
+                          borderRadius: '8px',
+                        }}
+                        title="Edit"
+                      >
+                        <EditIcon />
+                      </IconButton>
+                      <IconButton
+                        color="error"
+                        sx={{
+                          border: '1px solid',
+                          padding: '4px',
+                          borderRadius: '8px',
+                        }}
+                        onClick={() => handleDeleteRow(r)}
+                        disabled={deleteMutation.isPending}
+                        title="Delete"
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
                 <TableRow>
-                  <TableCell colSpan={6} align="center">
-                    No documents found
+                  <TableCell colSpan={3} align="center" sx={{ py: 4 }}>
+                    <Typography color="textSecondary">
+                      No documents found
+                    </Typography>
                   </TableCell>
                 </TableRow>
               )}
@@ -368,15 +281,12 @@ export default function DocumentVerification() {
             {selectedDoc && (
               <Table size="small">
                 <TableBody>
-                  {/* Employee Info */}
                   <TableRow>
                     <TableCell sx={{ fontWeight: 600 }}>Employee</TableCell>
                     <TableCell>
                       {selectedDoc.employeeName} ({selectedDoc.employeeCode})
                     </TableCell>
                   </TableRow>
-
-                  {/* Documents List */}
                   {selectedDoc.documents.length > 0 ? (
                     selectedDoc.documents.map((doc, index) => (
                       <TableRow key={index}>
@@ -418,7 +328,7 @@ export default function DocumentVerification() {
     );
   }
 
-  // Form View
+  // Form View - Show all documents at once in flex layout
   return (
     <Box p={3} sx={{ maxWidth: 1200, mx: 'auto', mt: -3, mr: -4, ml: -4 }}>
       <Box
@@ -428,92 +338,154 @@ export default function DocumentVerification() {
         mb={2}
       >
         <Typography variant="h4" fontWeight="bold">
-          Upload Employee Document
+          Upload Employee Documents
         </Typography>
         <Button
           variant="outlined"
-          onClick={() => {
-            setView('list');
-            fetchAllDocuments();
-          }}
+          onClick={() => setView('list')}
         >
           View All List
         </Button>
       </Box>
 
-      <Paper
-        elevation={0}
-        sx={{ p: 3, border: '1px solid #eee', borderRadius: 1 }}
-      >
-        <form onSubmit={handleSubmitDocs}>
-          {/* Employee Dropdown */}
-          <Grid container spacing={3} mb={2}>
-            <Grid item>
-              <label style={{ marginBottom: 8, display: 'block' }}>
-                Employee
-              </label>
-              <TextField
-                select
-                value={employeeId}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setEmployeeId(val);
-                  fetchDocuments(val);
+      <Paper elevation={0} sx={{ p: 3, border: '1px solid #eee', borderRadius: 1 }}>
+        <form onSubmit={handleSubmitAllDocs}>
+          {/* Employee Selection */}
+          <Box mb={3}>
+            <Typography variant="subtitle1" fontWeight="bold" mb={1}>
+              Select Employee
+            </Typography>
+            <TextField
+              select
+              value={employeeId}
+              onChange={(e) => setEmployeeId(e.target.value)}
+              sx={{ width: 330 }}
+              disabled={employeesLoading}
+            >
+              <MenuItem value="">Choose an employee</MenuItem>
+              {employees.map((emp) => (
+                <MenuItem key={emp._id || emp.id} value={emp._id || emp.id}>
+                  {emp.name} ({emp.code})
+                </MenuItem>
+              ))}
+            </TextField>
+          </Box>
+
+          {/* Documents Grid - Show all when employee selected */}
+          {employeeId && (
+            <>
+              <Typography variant="subtitle1" fontWeight="bold" mb={2}>
+                Upload Documents
+              </Typography>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 2,
+                  mb: 3,
                 }}
-                sx={{ width: 330 }}
               >
-                {employees.map((emp) => (
-                  <MenuItem key={emp._id || emp.id} value={emp._id || emp.id}>
-                    {emp.name} ({emp.code})
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
-          </Grid>
+                {documentMasters.map((docMaster) => {
+                  const docKey = docMaster.value || docMaster._id;
+                  const selectedFile = uploadFiles[docKey];
+                  const docLabel =
+                    documentOptions.find((d) => d.value === docKey)?.label ||
+                    docMaster.title ||
+                    docMaster.name;
 
-          {/* Document Type Dropdown */}
-          <Grid container spacing={3} mb={2}>
-            <Grid item>
-              <label style={{ marginBottom: 8, display: 'block' }}>
-                Document Type
-              </label>
-              <TextField
-                select
-                value={selectedDocType}
-                onChange={(e) => setSelectedDocType(e.target.value)}
-                sx={{ width: 330 }}
-              >
-                {documentMasters.map((docm) => (
-                  <MenuItem
-                    key={docm.value || docm._id}
-                    value={docm.value || docm._id}
-                  >
-                    {docm.title || docm.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
-          </Grid>
+                  return (
+                    <Card
+                      key={docKey}
+                      sx={{
+                        flex: '0 1 calc(25% - 8px)',
+                        minWidth: 250,
+                        border: selectedFile ? '2px solid #4caf50' : '1px solid #e0e0e0',
+                        transition: 'all 0.3s',
+                        cursor: 'pointer',
+                        '&:hover': {
+                          boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+                        },
+                      }}
+                    >
+                      <CardContent sx={{ pb: 2 }}>
+                        <Typography
+                          variant="subtitle2"
+                          fontWeight="600"
+                          mb={1.5}
+                          sx={{
+                            color: selectedFile ? '#4caf50' : '#333',
+                          }}
+                        >
+                          {docLabel}
+                        </Typography>
 
-          {/* File Upload */}
-          {selectedDocType && (
-            <Grid container spacing={3} mb={3}>
-              <Grid item>
-                <label style={{ marginBottom: 8, display: 'block' }}>
-                  Upload{' '}
-                  {
-                    documentOptions.find((d) => d.value === selectedDocType)
-                      ?.label
-                  }
-                </label>
-                <input
-                  type="file"
-                  onChange={(e) => setFile(e.target.files[0])}
-                  accept=".pdf,.jpg,.jpeg,.png"
-                />
-                {file && <Typography mt={1}>{file.name}</Typography>}
-              </Grid>
-            </Grid>
+                        <Box
+                          sx={{
+                            // border: '2px dashed #bdbdbd',
+                            borderRadius: 1,
+                            p: 2,
+                            textAlign: 'center',
+                            // backgroundColor: selectedFile ? '#f0f7f0' : '#fafafa',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s',
+                            // '&:hover': {
+                            //   borderColor: '#1976d2',
+                            //   backgroundColor: '#f5f5f5',
+                            // },
+                          }}
+                          component="label"
+                        >
+                          <input
+                            type="file"
+                            hidden
+                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                            onChange={(e) =>
+                              handleFileChange(docKey, e.target.files?.[0])
+                            }
+                          />
+                          <Box>
+                            <CloudUploadIcon
+                              sx={{
+                                fontSize: 28,
+                                color: selectedFile ? '#4caf50' : '#bdbdbd',
+                                mb: 1,
+                              }}
+                            />
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                color: selectedFile ? '#4caf50' : '#666',
+                                display: 'block',
+                              }}
+                            >
+                              {selectedFile
+                                ? selectedFile.name
+                                : 'Click to upload'}
+                            </Typography>
+                          </Box>
+                        </Box>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </Box>
+            </>
+          )}
+
+          {!employeeId && (
+            <Box
+              sx={{
+                p: 3,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 1,
+                textAlign: 'center',
+                mb: 3,
+              }}
+            >
+              <Typography variant="body2" color="textSecondary">
+                Select an employee to start uploading documents
+              </Typography>
+            </Box>
           )}
 
           {/* Buttons */}
@@ -525,20 +497,23 @@ export default function DocumentVerification() {
             borderTop="1px solid #e0e0e0"
             pt={3}
           >
-            <Button
-              variant="outlined"
-              onClick={() => setView('list')}
-              sx={{ minWidth: 120 }}
-            >
+            <Button variant="outlined" sx={{ minWidth: 120 }}>
               Cancel
             </Button>
             <Button
               type="submit"
               variant="contained"
-              disabled={isSubmitting}
+              disabled={uploadMutation.isPending || !employeeId}
               sx={{ minWidth: 120 }}
             >
-              {isSubmitting ? 'Uploading...' : 'Submit'}
+              {uploadMutation.isPending ? (
+                <>
+                  <CircularProgress size={16} sx={{ mr: 1 }} />
+                  Uploading...
+                </>
+              ) : (
+                'Upload All'
+              )}
             </Button>
           </Box>
         </form>

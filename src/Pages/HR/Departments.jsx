@@ -268,7 +268,7 @@ const Departments = () => {
             {/* Department ID */}
             <Grid item xs={12} sm={6}>
               <Typography variant="body2" sx={{ mb: 1 }}>
-                Department ID<span style={{ color: 'red' }}>*</span>
+                Department ID
               </Typography>
               <TextField
                 fullWidth
@@ -281,7 +281,6 @@ const Departments = () => {
                   '& .MuiInputBase-root': { height: '40px' },
                   '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
-                required
               />
             </Grid>
 
