@@ -20,7 +20,7 @@ export class BaseService {
     url,
     method = 'GET',
     headers = {},
-    data = null,
+    data = undefined,
     params = null,
     responseType = 'json',
     fullResponse = false,
