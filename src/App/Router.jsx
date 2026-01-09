@@ -4,7 +4,7 @@ import Dashboard from '../Pages/dashboard/dashboard';
 import HRDashboard from '../Components/HR/Dashboard';
 import ProtectedRoute from './ProtectedRoute';
 import SidebarLayout from '../Components/SidebarLayout';
-import HRSidebarLayout from '../Components/HR/HRSidebarLayout';
+import HRSidebarLayout from '../Components/HR/Sidebar/HRSidebarLayout';
 import PlanSubscription from '../Pages/SuperAdmin/PlanSubcription';
 import CompanyRegistration from '../Pages/SuperAdmin/CompanyRegistration';
 import FirmMasterPage from '../Pages/SuperAdmin/Firm';
