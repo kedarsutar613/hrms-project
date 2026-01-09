@@ -317,7 +317,7 @@ const Assets = () => {
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             {/* Category */}
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Category
               </Typography>
@@ -328,15 +328,10 @@ const Assets = () => {
                 value={assetData.category || ''}
                 onChange={handleChange}
                 variant="outlined"
-                sx={{
-                  width: '200px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
+                size="small"
                 required
               >
                 <MenuItem value="">Select Category</MenuItem>
-
                 {categoryOptions.map((option) => (
                   <MenuItem key={option._id} value={option._id}>
                     {option.category}
@@ -346,7 +341,7 @@ const Assets = () => {
             </Grid>
 
             {/* Model Name */}
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Model Name
               </Typography>
@@ -356,17 +351,13 @@ const Assets = () => {
                 value={assetData.modelName}
                 onChange={handleChange}
                 variant="outlined"
-                sx={{
-                  width: '150px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
+                size="small"
                 required
               />
             </Grid>
 
             {/* Manufacturer */}
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Manufacturer
               </Typography>
@@ -376,17 +367,13 @@ const Assets = () => {
                 value={assetData.manufacturer}
                 onChange={handleChange}
                 variant="outlined"
-                sx={{
-                  width: '230px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
+                size="small"
                 required
               />
             </Grid>
 
             {/* Serial Number */}
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Serial Number
               </Typography>
@@ -396,16 +383,12 @@ const Assets = () => {
                 value={assetData.serialNumber}
                 onChange={handleChange}
                 variant="outlined"
-                sx={{
-                  width: '150px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
+                size="small"
               />
             </Grid>
 
             {/* Allocated To */}
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Allocated To
               </Typography>
@@ -416,11 +399,7 @@ const Assets = () => {
                 value={assetData.allocatedTo}
                 onChange={handleChange}
                 variant="outlined"
-                sx={{
-                  width: '150px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
+                size="small"
                 required
               >
                 <MenuItem value="">Select Employee</MenuItem>
@@ -434,7 +413,7 @@ const Assets = () => {
             </Grid>
 
             {/* Purchase Cost */}
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Purchase Cost
               </Typography>
@@ -445,16 +424,12 @@ const Assets = () => {
                 onChange={handleChange}
                 variant="outlined"
                 type="number"
-                sx={{
-                  width: '150px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
+                size="small"
               />
             </Grid>
 
             {/* Vendor Name */}
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Vendor Name
               </Typography>
@@ -464,16 +439,12 @@ const Assets = () => {
                 value={assetData.vendorName}
                 onChange={handleChange}
                 variant="outlined"
-                sx={{
-                  width: '200px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
+                size="small"
               />
             </Grid>
 
             {/* Allocation Date */}
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Allocation Date
               </Typography>
@@ -484,17 +455,13 @@ const Assets = () => {
                 value={assetData.allocationDate}
                 onChange={handleChange}
                 variant="outlined"
+                size="small"
                 InputLabelProps={{ shrink: true }}
-                sx={{
-                  width: '150px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
               />
             </Grid>
 
             {/* Warranty Expiry */}
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Warranty Expiry
               </Typography>
@@ -505,24 +472,17 @@ const Assets = () => {
                 value={assetData.warrantyExpiry}
                 onChange={handleChange}
                 variant="outlined"
+                size="small"
                 InputLabelProps={{ shrink: true }}
-                sx={{
-                  width: '150px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
               />
             </Grid>
+
             {/* Front Photo */}
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Front Photo
               </Typography>
-              <Button
-                variant="contained"
-                component="label"
-                sx={{ width: '150px', height: '40px' }}
-              >
+              <Button variant="contained" component="label" fullWidth size="small">
                 Upload
                 <input
                   type="file"
@@ -533,26 +493,18 @@ const Assets = () => {
                 />
               </Button>
               {assetData.assetPhoto1 && (
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ mt: 1 }}
-                >
+                <Typography variant="body2" sx={{ mt: 1 }}>
                   {assetData.assetPhoto1.name}
                 </Typography>
               )}
             </Grid>
 
             {/* Back Photo */}
-            <Grid item xs={12} sm={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Back Photo
               </Typography>
-              <Button
-                variant="contained"
-                component="label"
-                sx={{ width: '150px', height: '40px' }}
-              >
+              <Button variant="contained" component="label" fullWidth size="small">
                 Upload
                 <input
                   type="file"
@@ -563,28 +515,27 @@ const Assets = () => {
                 />
               </Button>
               {assetData.assetPhoto2 && (
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ mt: 1 }}
-                >
+                <Typography variant="body2" sx={{ mt: 1 }}>
                   {assetData.assetPhoto2.name}
                 </Typography>
               )}
             </Grid>
-          </Grid>
 
-          <Box display="flex" justifyContent="flex-end" mt={3}>
-            <Button
-              type="submit"
-              variant="contained"
-              color="primary"
-              sx={{ mt: 0, width: '150px', height: '40px', ml: 120 }}
-            >
-              {editId ? 'Update' : 'Save'}
-            </Button>
-          </Box>
+            {/* Submit Button */}
+            <Grid item xs={12}>
+              <Box display="flex" justifyContent="flex-end" mt={2}>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  sx={{ px: 5, height: 40 }}
+                >
+                  {editId ? 'Update' : 'Save'}
+                </Button>
+              </Box>
+            </Grid>
+          </Grid>
         </form>
+
         <DialogTitle>
           All Assets
           <IconButton

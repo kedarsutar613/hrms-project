@@ -1223,7 +1223,6 @@ const Employee = () => {
         // code: full.code || '',
         email: full.email || '',
         phone: full.phone || '',
-        company: full.company || '',
 
         photo: full.photo || '',
         familyPhoto: full.familyPhoto || '',
@@ -1254,8 +1253,6 @@ const Employee = () => {
         department: full.department?._id ?? '',
 
         designation: full.designation?._id ?? '',
-
-        manager: full.manager?._id ?? '',
 
         manager: full.manager?._id || full.manager || '',
         isActive: full.isActive === true,

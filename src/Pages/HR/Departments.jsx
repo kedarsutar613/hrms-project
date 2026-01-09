@@ -189,13 +189,15 @@ const Departments = () => {
       sortable: false,
       renderCell: (params) => (
         <>
-          <IconButton
+          <Grid sx={{display: 'flex', justifyContent: 'start', alignItems: 'center'}}>
+            <IconButton
             color="primary"
             onClick={() => handleEdit(params.row)}
             sx={{
               border: '1px solid ',
               padding: '4px',
               borderRadius: '8px',
+              marginRight: '3px'
             }}
           >
             <EditIcon />
@@ -212,6 +214,7 @@ const Departments = () => {
           >
             <DeleteIcon />
           </IconButton>
+          </Grid>
         </>
       ),
       headerClassName: 'header-style',
@@ -231,24 +234,14 @@ const Departments = () => {
         <Typography variant="h4" fontWeight="bold">
           {editId ? 'Update Department' : 'Add Department'}
         </Typography>
-        {/* <Button
-          variant="outlined"
-          onClick={() => {
-            setOpenListModal(true);
-            fetchDepartments();
-          }}
-        >
-          View All Department
-        </Button> */}
       </Box>
 
       <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}>
         <form onSubmit={handleSubmit}>
-          <Grid container spacing={2} alignItems="center">
-            {/* Name */}
-            <Grid item xs={12} sm={6}>
+          <Grid container spacing={2} alignItems="flex-start">
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
-                Department Name<span style={{ color: 'red' }}>*</span>
+                Department Name <span style={{ color: 'red' }}>*</span>
               </Typography>
               <TextField
                 fullWidth
@@ -256,17 +249,13 @@ const Departments = () => {
                 value={departmentData.name || ''}
                 onChange={handleChange}
                 variant="outlined"
-                sx={{
-                  width: '230px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
+                size="small"
                 required
               />
             </Grid>
 
             {/* Department ID */}
-            <Grid item xs={12} sm={6}>
+            <Grid item xs={12} sm={6} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Department ID
               </Typography>
@@ -276,15 +265,12 @@ const Departments = () => {
                 value={departmentData.departmentId || ''}
                 onChange={handleChange}
                 variant="outlined"
-                sx={{
-                  width: '130px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
+                size="small"
               />
             </Grid>
 
-            <Grid item xs={12} sm={4}>
+            {/* Description */}
+            <Grid item xs={12} sm={12} md={4}>
               <Typography variant="body2" sx={{ mb: 1 }}>
                 Description
               </Typography>
@@ -294,26 +280,25 @@ const Departments = () => {
                 value={departmentData.description || ''}
                 onChange={handleChange}
                 variant="outlined"
-                multiline
-                sx={{
-                  width: '330px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
+                size="small"
               />
+            </Grid>
+
+            {/* Submit Button - New Row */}
+            <Grid item xs={12}  sm={12}  md={12} sx={{marginTop: 2.5}}> 
+              <Box display="flex" justifyContent="flex-end" mt={1}>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  sx={{ px: 6, py: 1 }}
+                >
+                  {editId ? 'Update' : 'Save'}
+                </Button>
+              </Box>
             </Grid>
           </Grid>
 
-          <Box display="flex" justifyContent="flex-end" mt={3}>
-            <Button
-              type="submit"
-              variant="contained"
-              color="primary"
-              sx={{ mt: -3, px: 8, py: 1 }}
-            >
-              {editId ? 'Update' : 'Save'}
-            </Button>
-          </Box>
+
         </form>
         <DialogTitle>All Departments</DialogTitle>
 
@@ -362,90 +347,7 @@ const Departments = () => {
           </div>
         </DialogContent>
 
-        <Box display="flex" justifyContent="flex-end" p={2}>
-          <Button onClick={() => setOpenListModal(false)} variant="contained">
-            Close
-          </Button>
-        </Box>
-      </Dialog>
-
-      <Dialog
-        open={!!selectedDepartment}
-        onClose={handleClose}
-        maxWidth="md"
-        fullWidth
-      >
-        <DialogTitle>
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            alignItems="center"
-          >
-            <Typography variant="h6">Department Details</Typography>
-            <IconButton onClick={handleClose} size="small">
-              <CloseIcon />
-            </IconButton>
-          </Box>
-        </DialogTitle>
-        <DialogContent>
-          {selectedDepartment && (
-            <Box sx={{ mt: 2 }}>
-              <Card variant="outlined" sx={{ mb: 2, p: 2 }}>
-                <Typography variant="h6" gutterBottom>
-                  Department Information
-                </Typography>
-                <TableContainer>
-                  <Table>
-                    <TableBody>
-                      {[
-                        {
-                          label: 'Department Name',
-                          value: selectedDepartment.name,
-                        },
-                        {
-                          label: 'Department ID',
-                          value: selectedDepartment.departmentId,
-                        },
-                        {
-                          label: 'Description',
-                          value: selectedDepartment.description,
-                        },
-                        {
-                          label: 'Created At',
-                          value: selectedDepartment.createdAt
-                            ? new Date(
-                                selectedDepartment.createdAt
-                              ).toLocaleDateString()
-                            : '-',
-                        },
-                        {
-                          label: 'Updated At',
-                          value: selectedDepartment.updatedAt
-                            ? new Date(
-                                selectedDepartment.updatedAt
-                              ).toLocaleDateString()
-                            : '-',
-                        },
-                      ].map((field, index) => (
-                        <TableRow key={index}>
-                          <TableCell sx={{ fontWeight: 600, width: '40%' }}>
-                            {field.label}
-                          </TableCell>
-                          <TableCell>{field.value || '-'}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              </Card>
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClose} variant="contained" color="primary">
-            Close
-          </Button>
-        </DialogActions>
+        
       </Dialog>
 
       <ToastContainer position="top-right" autoClose={3000} />

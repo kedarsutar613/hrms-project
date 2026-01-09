@@ -14,7 +14,7 @@ import { TimesheetService } from '../../API/HR Services/TimesheetService';
 
 const timesheetService = new TimesheetService();
 
-function Timesheetreort() {
+function TimesheetReport() {
   const [timesheets, setTimesheets] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -221,4 +221,4 @@ function Timesheetreort() {
   );
 }
 
-export default Timesheetreort;
+export default TimesheetReport;

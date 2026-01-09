@@ -51,7 +51,7 @@ import Leavereport from '../Pages/HR/Leavereport';
 import Saralyreport from '../Pages/HR/Saralyreport';
 import Attendanceall from '../Pages/HR/Attendanceall';
 import Expenseallreport from '../Pages/HR/Expenseallreport';
-import Timesheetreort from '../Pages/HR/Timesheetreort';
+import TimesheetReport from '../Pages/HR/TimesheetReport';
 import Repairasset from '../Pages/HR/Repairasset';
 import Assetreport from '../Pages/HR/Assetreport';
 import Recruitment from '../Pages/HR/Recruitment';
@@ -132,7 +132,7 @@ export default function AppRouter() {
               path="/expensereport-report"
               element={<Expenseallreport />}
             />
-            <Route path="/timesheet-report" element={<Timesheetreort />} />
+            <Route path="/timesheet-report" element={<TimesheetReport />} />
             <Route path="/repair-asset" element={<Repairasset />} />
             <Route path="/asset-report" element={<Assetreport />} />
             <Route path="/recruitment" element={<Recruitment />} />

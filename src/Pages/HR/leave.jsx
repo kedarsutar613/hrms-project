@@ -204,7 +204,7 @@ const Leave = () => {
 
   return (
     <Box
-      sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -3, mt: -3, mr: -4, ml: -4 }}
+      sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -3, mr: -4, ml: -4 }}
     >
       {/* Header + Button */}
       <Box

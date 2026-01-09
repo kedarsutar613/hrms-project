@@ -218,173 +218,131 @@ const Designations = () => {
         >
           {editId ? 'Update Designation' : 'Add Designation'}
         </Typography>
-        {/* <Button
-          variant="contained"
-          onClick={() => setOpenListModal(true)}
-          sx={{
-            textTransform: "none",
-            backgroundColor: "#0a3672",
-            color: "white",
-            fontFamily: "Montserrat",
-            fontSize: "15px",
-            fontWeight: 500,
-            px: 3,
-
-          }}
-        >
-          View All Designations
-        </Button> */}
       </Box>
 
       {/* Form */}
       <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
         <form onSubmit={handleSubmit}>
-          <Grid container spacing={2}>
-            {/* Designation ID */}
-            {/* <Grid item xs={12} sm={4}>
-              <Typography fontWeight={500} sx={{ mb: 1, fontFamily: "Montserrat" }}>
-                Designation ID
-              </Typography>
-              <TextField
-                fullWidth
-                name="designationId"
-                value={designationData.designationId}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{ "& .MuiOutlinedInput-input": { fontFamily: "Montserrat", py: 1 } }}
-              />
-            </Grid> */}
-
-            {/* Department */}
-            <Grid item xs={12} sm={4}>
-              <Typography
-                fontWeight={500}
-                sx={{ mb: 1, fontFamily: 'Montserrat' }}
-              >
-                Department
-              </Typography>
-              <TextField
-                select
-                fullWidth
-                name="department"
-                value={designationData.department}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{
-                  '& .MuiOutlinedInput-input': {
-                    fontFamily: 'Montserrat',
-                    py: 1,
-                  },
-                }}
-                required
-              >
-                {departments.map((department) => (
-                  <MenuItem key={department._id} value={department._id}>
-                    {department.name}{' '}
-                    {department.departmentId
-                      ? `(${department.departmentId})`
-                      : ''}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
-
-            <Grid item xs={12} sm={4}>
-              <Typography
-                fontWeight={500}
-                sx={{ mb: 1, fontFamily: 'Montserrat' }}
-              >
-                Name
-              </Typography>
-              <TextField
-                fullWidth
-                name="name"
-                value={designationData.name}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{
-                  '& .MuiOutlinedInput-input': {
-                    fontFamily: 'Montserrat',
-                    py: 1,
-                  },
-                }}
-                required
-              />
-            </Grid>
-
-            {/* Description */}
-            <Grid item xs={12} sm={4}>
-              <Typography
-                fontWeight={500}
-                sx={{ mb: 1, fontFamily: 'Montserrat' }}
-              >
-                Description
-              </Typography>
-              <TextField
-                fullWidth
-                name="description"
-                value={designationData.description}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{
-                  '& .MuiOutlinedInput-input': {
-                    fontFamily: 'Montserrat',
-                    py: 1,
-                  },
-                }}
-              />
-            </Grid>
-
-            {/* Checkbox */}
-            <Grid item xs={12} sm={4} sx={{ mt: 3 }}>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={Boolean(designationData.isReportingPerson)}
-                    onChange={(e) =>
-                      setDesignationData((prev) => ({
-                        ...prev,
-                        isReportingPerson: e.target.checked,
-                      }))
-                    }
-                    color="primary"
-                  />
-                }
-                label={
-                  <Typography
-                    sx={{ fontFamily: 'Montserrat', fontSize: '14px' }}
-                  >
-                    Is Reporting Person
-                  </Typography>
-                }
-              />
-            </Grid>
-
-            {/* Submit Button */}
-            <Grid
-              item
-              xs={12}
-              sx={{ display: 'flex', justifyContent: 'flex-end' }}
+         <Grid container spacing={2} alignItems="flex-start">
+          <Grid item xs={12} sm={6} md={4}>
+            <Typography fontWeight={500} sx={{ mb: 1, fontFamily: 'Montserrat' }}>
+              Department
+            </Typography>
+            <TextField
+              select
+              fullWidth
+              name="department"
+              value={designationData.department}
+              onChange={handleChange}
+              variant="outlined"
+              required
+              sx={{
+                '& .MuiOutlinedInput-input': {
+                  fontFamily: 'Montserrat',
+                  py: 1,
+                },
+              }}
             >
+              {departments.map((department) => (
+                <MenuItem key={department._id} value={department._id}>
+                  {department.name}
+                  {department.departmentId
+                    ? ` (${department.departmentId})`
+                    : ''}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Grid>
+
+          {/* Name */}
+          <Grid item xs={12} sm={6} md={4}>
+            <Typography fontWeight={500} sx={{ mb: 1, fontFamily: 'Montserrat' }}>
+              Name
+            </Typography>
+            <TextField
+              fullWidth
+              name="name"
+              value={designationData.name}
+              onChange={handleChange}
+              variant="outlined"
+              required
+              sx={{
+                '& .MuiOutlinedInput-input': {
+                  fontFamily: 'Montserrat',
+                  py: 1,
+                },
+              }}
+            />
+          </Grid>
+
+          {/* Description */}
+          <Grid item xs={12} sm={12} md={4}>
+            <Typography fontWeight={500} sx={{ mb: 1, fontFamily: 'Montserrat' }}>
+              Description
+            </Typography>
+            <TextField
+              fullWidth
+              name="description"
+              value={designationData.description}
+              onChange={handleChange}
+              variant="outlined"
+              sx={{
+                '& .MuiOutlinedInput-input': {
+                  fontFamily: 'Montserrat',
+                  py: 1,
+                },
+              }}
+            />
+          </Grid>
+
+          {/* Checkbox */}
+          <Grid item xs={12} sm={6} md={4} sx={{mt:  2.7}}>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={Boolean(designationData.isReportingPerson)}
+                  onChange={(e) =>
+                    setDesignationData((prev) => ({
+                      ...prev,
+                      isReportingPerson: e.target.checked,
+                    }))
+                  }
+                  color="primary"
+                />
+              }
+              label={
+                <Typography sx={{ fontFamily: 'Montserrat', fontSize: 14 }}>
+                  Is Reporting Person
+                </Typography>
+              }
+            />
+          </Grid>
+
+          {/* Submit Button */}
+          <Grid item xs={12} sx={{mt: 1.5}}>
+            <Box display="flex" justifyContent="flex-end">
               <Button
                 type="submit"
                 variant="contained"
                 disabled={loading}
                 sx={{
                   mt: 2,
-                  ml: 120,
-                  width: '110px',
-                  height: '40px',
-                  color: 'white',
+                  px: 5,
+                  height: 40,
                   backgroundColor: '#0a3672',
                   fontFamily: 'Montserrat',
                   fontWeight: 600,
+                  '&:hover': {
+                    backgroundColor: '#062854',
+                  },
                 }}
               >
                 {loading ? 'Saving...' : editId ? 'Update' : 'Save'}
               </Button>
-            </Grid>
+            </Box>
           </Grid>
+        </Grid>
+
 
           <DialogTitle
             sx={{
@@ -405,7 +363,7 @@ const Designations = () => {
           </DialogTitle>
 
           <DialogContent dividers>
-            <Box
+            <Grid
               sx={{ mb: 2, display: 'flex', justifyContent: 'space-between' }}
             >
               <TextField
@@ -436,9 +394,9 @@ const Designations = () => {
               >
                 Export Excel
               </Button>
-            </Box>
+            </Grid>
 
-            <Box sx={{ height: 400, width: '100%' }}>
+            <Grid sx={{ height: 400, width: '100%' }}>
               <DataGrid
                 rows={filteredDesignations.map((d, index) => ({
                   id: d._id || index,
@@ -476,6 +434,7 @@ const Designations = () => {
                             border: '1px solid green',
                             padding: '4px',
                             borderRadius: '8px',
+                            marginRight: '1.5px'
                           }}
                         >
                           <EditIcon fontSize="small" />
@@ -517,7 +476,7 @@ const Designations = () => {
                   },
                 }}
               />
-            </Box>
+            </Grid>
           </DialogContent>
         </form>
       </Paper>

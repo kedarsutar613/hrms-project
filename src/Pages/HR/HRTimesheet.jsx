@@ -313,6 +313,7 @@ const HRTimesheet = () => {
                           border: '1px solid ',
                           padding: '4px',
                           borderRadius: '8px',
+                          marginRight: '1.5px'
                         }}
                       >
                         <EditIcon />
@@ -448,7 +449,7 @@ const HRTimesheet = () => {
             </Grid>
           </Grid>
 
-          <Box mt={3} display="flex" justifyContent="flex-end" gap={2}>
+          <Box mt={3} display="flex" gap={2}>
             <Button
               variant="contained"
               color="primary"
