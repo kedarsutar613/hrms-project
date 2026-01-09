@@ -33,6 +33,8 @@ import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
 import GroupsIcon from '@mui/icons-material/Groups';
 import PostAddIcon from '@mui/icons-material/PostAdd';
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
+import EventIcon from '@mui/icons-material/Event';
+
 
 export const menuItems = {
   dashboard: {
@@ -111,6 +113,11 @@ export const menuItems = {
         name: 'Asset Master',
         path: '/asset-categories',
         icon: <Inventory2Icon />,
+      },
+       {
+        name: 'Holidays Master',
+        path: '/holidays',
+         icon: <EventIcon />,
       },
       {
         name: 'Document',
