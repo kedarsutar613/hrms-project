@@ -345,6 +345,7 @@ const Employee = () => {
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
+  const [leaveDesignations, setLeaveDesignations] = useState([]);
 
   const [educationalDetails, setEducationalDetails] = useState([]);
   // Helpers to map state codes <-> names
@@ -575,6 +576,7 @@ const Employee = () => {
     fetchCompanySettings();
     fetchConfigurations();
     fetchgetSalaryTemplatesByDesignationId();
+    fetchDesignationsByDepartment();
   }, []);
 
   // Auto-apply placeholders to inputs and textareas using preceding <label> text
@@ -649,15 +651,35 @@ const Employee = () => {
       console.error(err.message);
     }
   };
-  const fetchDepartments = async () => {
+
+  
+ const fetchDepartments = async () => {
     try {
       const res = await deptService.getDepartments();
-      setDepartments(res?.data || []);
+      const data = res?.data;
+      setDepartments(Array.isArray(data) ? data : data ? [data] : []);
     } catch (err) {
-      console.error('Error fetching departments:', err.message);
+      setDepartments([]);
     }
   };
 
+  const fetchDesignationsByDepartment = async (
+    departmentId,
+    isLeave = false
+  ) => {
+    try {
+      const res =
+        await desigService.getDesignationsByDepartment(departmentId);
+      const data = res?.data;
+      const formatted = Array.isArray(data) ? data : data ? [data] : [];
+
+      if (isLeave) setLeaveDesignations(formatted);
+      else setDesignations(formatted);
+    } catch (err) {
+      if (isLeave) setLeaveDesignations([]);
+      else setDesignations([]);
+    }
+  };
   const handleCreateDepartment = async (departmentName) => {
     try {
       // Generate a unique departmentId (slugified name + timestamp)
@@ -683,6 +705,7 @@ const Employee = () => {
         return departments;
       }
       const response = await deptService.searchDepartments(searchTerm);
+      console.log('Search response. dep:', response);
       return response?.data || [];
     } catch (err) {
       console.error('Error searching departments:', err);
@@ -1889,32 +1912,31 @@ const Employee = () => {
         </FormField>
 
         <FormField label="Department" required xs={12} sm={6} md={4}>
-          <InlineSearchAdditionInput
-            value={employData.department || ''}
-            onChange={(selectedDept) =>
-              setEmployData((prev) => ({
-                ...prev,
-                department: selectedDept._id,
-              }))
-            }
-            onAddItem={handleCreateDepartment}
-            searchFunction={handleDepartmentSearch}
-            options={departments}
-            labelKey="name"
-            valueKey="_id"
-            placeholder="Search or add department"
-            required={false}
-            fullWidth={true}
-            size="small"
-            onToast={(message, type) => {
-              if (type === 'success') {
-                console.log(message)
-                toast.success(message);
-              } else {
-                toast.error(message);
-              }
-            }}
-          />
+        <InlineSearchAdditionInput
+  value={employData.department || ''}
+  onChange={(selectedDept) => {
+    setEmployData((prev) => ({
+      ...prev,
+      department: selectedDept._id,
+      designation: '', // reset designation when department changes
+    }));
+
+    // 🔥 THIS IS THE MAIN FIX
+    fetchDesignationsByDepartment(selectedDept._id);
+  }}
+  onAddItem={handleCreateDepartment}
+  searchFunction={handleDepartmentSearch}
+  options={departments}
+  labelKey="name"
+  valueKey="_id"
+  placeholder="Search or add department"
+  fullWidth
+  size="small"
+  onToast={(message, type) => {
+    type === 'success' ? toast.success(message) : toast.error(message);
+  }}
+/>
+
         </FormField>
 
         <FormField label="Designation" required xs={12} sm={6} md={4}>
