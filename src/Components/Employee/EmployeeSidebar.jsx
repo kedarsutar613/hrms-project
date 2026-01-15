@@ -16,6 +16,18 @@ import AssessmentIcon from '@mui/icons-material/Assessment';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import AppHeader from './EmployeeHeader';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
+import RequestQuoteIcon from '@mui/icons-material/RequestQuote';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import NoteAddIcon from '@mui/icons-material/NoteAdd';
+import EventAvailableIcon from '@mui/icons-material/EventAvailable';
+import EventNoteIcon from '@mui/icons-material/EventNote';
+import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import PersonSearchIcon from '@mui/icons-material/PersonSearch';
+import HowToRegIcon from '@mui/icons-material/HowToReg';
+
 
 const drawerWidth = 240;
 
@@ -90,7 +102,7 @@ export default function EmployeeSidebar() {
             selected={location.pathname === '/employee-dashboard'}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
-              <WidgetsIcon />
+               <AccountCircleIcon />
             </ListItemIcon>
             <ListItemText primary="Dashboard" />
           </ListItemButton>
@@ -102,7 +114,7 @@ export default function EmployeeSidebar() {
             selected={location.pathname === '/timesheet'}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
+              <AccessTimeFilledIcon />
             </ListItemIcon>
             <ListItemText primary="Timesheet" />
           </ListItemButton>
@@ -110,7 +122,7 @@ export default function EmployeeSidebar() {
           {/* CLAIM section (collapsible). click header -> toggleMenu('claim') */}
           <ListItemButton onClick={() => toggleMenu('claim')}>
             <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
+                <RequestQuoteIcon />
             </ListItemIcon>
             <ListItemText primary="Claim" />
             {openMenu === 'claim' ? <ExpandLess /> : <ExpandMore />}
@@ -125,7 +137,7 @@ export default function EmployeeSidebar() {
                 selected={location.pathname === '/finance'}
               >
                 <ListItemIcon sx={{ minWidth: 30 }}>
-                  <AssessmentIcon fontSize="small" />
+                   <ReceiptLongIcon fontSize="small" />
                 </ListItemIcon>
                 <ListItemText primary="Claim" />
               </ListItemButton>
@@ -138,7 +150,7 @@ export default function EmployeeSidebar() {
                   selected={location.pathname === '/claim-request'}
                 >
                   <ListItemIcon sx={{ minWidth: 30 }}>
-                    <AssessmentIcon fontSize="small" />
+                    <NoteAddIcon fontSize="small" />
                   </ListItemIcon>
                   <ListItemText primary="Claim Request" />
                 </ListItemButton>
@@ -149,7 +161,7 @@ export default function EmployeeSidebar() {
           {/* LEAVE section (collapsible). click header -> toggleMenu('leave') */}
           <ListItemButton onClick={() => toggleMenu('leave')}>
             <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
+              <EventAvailableIcon />
             </ListItemIcon>
             <ListItemText primary="Leave" />
             {openMenu === 'leave' ? <ExpandLess /> : <ExpandMore />}
@@ -163,7 +175,7 @@ export default function EmployeeSidebar() {
                 selected={location.pathname === '/leave-request'}
               >
                 <ListItemIcon sx={{ minWidth: 30 }}>
-                  <AssessmentIcon fontSize="small" />
+                   <EventNoteIcon fontSize="small" />
                 </ListItemIcon>
                 <ListItemText primary="Leave Request" />
               </ListItemButton>
@@ -190,7 +202,7 @@ export default function EmployeeSidebar() {
             selected={location.pathname === '/payrolladvance'}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
+               <CurrencyRupeeIcon />
             </ListItemIcon>
             <ListItemText primary="Advance Request" />
           </ListItemButton>
@@ -202,7 +214,7 @@ export default function EmployeeSidebar() {
             selected={location.pathname === '/advancerequest'}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
+              <CheckCircleIcon />
             </ListItemIcon>
             <ListItemText primary="Advance Approve" />
           </ListItemButton>
@@ -213,7 +225,8 @@ export default function EmployeeSidebar() {
             selected={location.pathname === '/interview'}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
+             <PersonSearchIcon />
+
             </ListItemIcon>
             <ListItemText primary="Interview Request" />
           </ListItemButton>
@@ -224,7 +237,7 @@ export default function EmployeeSidebar() {
             selected={location.pathname === '/attendence-my'}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
-              <AssessmentIcon />
+               <HowToRegIcon />
             </ListItemIcon>
             <ListItemText primary="My Attendance" />
           </ListItemButton>

@@ -18,8 +18,17 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import PeopleIcon from '@mui/icons-material/People';
-
 import AppHeader from '../Components/AppHeader';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import ShieldIcon from '@mui/icons-material/Shield';  
+import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium'; // Plans
+import DomainIcon from '@mui/icons-material/Domain';   
+import PaymentsIcon from '@mui/icons-material/Payments';
+import BusinessIcon from '@mui/icons-material/Business';                 // Firm
+import RequestQuoteIcon from '@mui/icons-material/RequestQuote';         // Quotation
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';           // Invoices
+import MoneyOffIcon from '@mui/icons-material/MoneyOff';                 // Expenses
+import CreditCardIcon from '@mui/icons-material/CreditCard';
 
 const drawerWidth = 240;
 
@@ -71,7 +80,7 @@ export default function SidebarLayout() {
             selected={location.pathname === '/dashboard'}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
-              <DashboardIcon />
+              <AdminPanelSettingsIcon/>
             </ListItemIcon>
             <ListItemText primary="Dashboard" />
           </ListItemButton>
@@ -95,7 +104,7 @@ export default function SidebarLayout() {
                     onClick={() => navigate('/role')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                      <AssessmentIcon fontSize="small" />
+                   <ShieldIcon fontSize="small" />
                     </ListItemIcon>
                     <ListItemText primary="Role" />
                   </ListItemButton>
@@ -106,7 +115,7 @@ export default function SidebarLayout() {
                     onClick={() => navigate('/plan-subscription')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                      <BarChartIcon fontSize="small" />
+                       <WorkspacePremiumIcon fontSize="small" />
                     </ListItemIcon>
                     <ListItemText primary="Plans / Subscription" />
                   </ListItemButton>
@@ -117,7 +126,7 @@ export default function SidebarLayout() {
                     onClick={() => navigate('/company')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                      <BarChartIcon fontSize="small" />
+                      <DomainIcon fontSize="small" />
                     </ListItemIcon>
                     <ListItemText primary="Company" />
                   </ListItemButton>
@@ -131,7 +140,7 @@ export default function SidebarLayout() {
             <>
               <ListItemButton onClick={() => toggleMenu('billing')}>
                 <ListItemIcon sx={{ minWidth: 35 }}>
-                  <DashboardIcon />
+                 <PaymentsIcon />
                 </ListItemIcon>
                 <ListItemText primary="Billing" />
                 {openMenu === 'billing' ? <ExpandLess /> : <ExpandMore />}
@@ -149,7 +158,7 @@ export default function SidebarLayout() {
                     onClick={() => navigate('/firm')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                      <AssessmentIcon fontSize="small" />
+                       <BusinessIcon fontSize="small" />
                     </ListItemIcon>
                     <ListItemText primary="Firm" />
                   </ListItemButton>
@@ -160,7 +169,7 @@ export default function SidebarLayout() {
                     onClick={() => navigate('/quotation')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                      <AssessmentIcon fontSize="small" />
+                      <RequestQuoteIcon fontSize="small" />
                     </ListItemIcon>
                     <ListItemText primary="Quotation" />
                   </ListItemButton>
@@ -173,7 +182,7 @@ export default function SidebarLayout() {
                     onClick={() => navigate('/invoicemasterpage')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                      <AssessmentIcon fontSize="small" />
+                       <ReceiptLongIcon fontSize="small" />
                     </ListItemIcon>
                     <ListItemText primary="Invoices" />
                   </ListItemButton>
@@ -184,7 +193,7 @@ export default function SidebarLayout() {
                     onClick={() => navigate('/expenses')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                      <AssessmentIcon fontSize="small" />
+                     <MoneyOffIcon fontSize="small" />
                     </ListItemIcon>
                     <ListItemText primary="Expenses" />
                   </ListItemButton>
@@ -195,7 +204,7 @@ export default function SidebarLayout() {
                     onClick={() => navigate('/payment')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                      <AssessmentIcon fontSize="small" />
+                      <CreditCardIcon fontSize="small" />
                     </ListItemIcon>
                     <ListItemText primary="Payment" />
                   </ListItemButton>
@@ -210,7 +219,7 @@ export default function SidebarLayout() {
             selected={location.pathname === '/report'}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
-              <PeopleIcon />
+               <AssessmentIcon />
             </ListItemIcon>
             <ListItemText primary="Reports" />
           </ListItemButton>

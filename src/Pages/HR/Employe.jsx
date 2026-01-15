@@ -682,7 +682,7 @@ const Employee = () => {
   };
   const handleCreateDepartment = async (departmentName) => {
     try {
-      // Generate a unique departmentId (slugified name + timestamp)
+   
       const departmentId = `DEPT-${departmentName.replace(/\s+/g, '-').toUpperCase()}-${Date.now()}`;
       
       const response = await deptService.addDepartment({
