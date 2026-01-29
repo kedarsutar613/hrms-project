@@ -247,6 +247,7 @@ export const useCompany = () => {
     queryKey: ['companies'],
     queryFn: async () => {
       const response = await companyService.getCompanies();
+      console.log(response);
       return response?.data || [];
     },
   });
@@ -272,23 +273,38 @@ export const useCompany = () => {
     return formData;
   }, []);
 
-  const saveCompanyMutation = useMutation({
-    mutationFn: async (payload) => {
-      if (editId) {
-        return companyService.updateCompany(editId, payload);
-      }
-      return companyService.addCompany(payload);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['companies'] });
-      toast.success(`Company ${editId ? 'updated' : 'created'} successfully`);
-      setEditId(null);
-      setCompanyData(initialCompanyData);
-    },
-    onError: (err) => {
-      toast.error(err.response?.data?.message || 'Failed to save company');
-    },
-  });
+ const saveCompanyMutation = useMutation({
+  mutationFn: async (payload) => {
+    if (editId) {
+      return companyService.updateCompany(editId, payload);
+    }
+    return companyService.addCompany(payload);
+  },
+
+  onSuccess: (response) => {
+    queryClient.invalidateQueries({ queryKey: ['companies'] });
+
+    const savedCompany = response?.data || response?.company;
+
+    // ✅ SHOW GENERATED CODE AFTER CREATE
+    if (!editId && savedCompany?.code) {
+      setCompanyData((prev) => ({
+        ...prev,
+        code: savedCompany.code
+      }));
+    }
+
+    toast.success(`Company ${editId ? 'updated' : 'created'} successfully`);
+
+    // ✅ DO NOT CLEAR FORM IMMEDIATELY
+    setEditId(null);
+  },
+
+  onError: (err) => {
+    toast.error(err.response?.data?.message || 'Failed to save company');
+  },
+});
+
 
   const deleteCompanyMutation = useMutation({
     mutationFn: async (id) => companyService.deleteCompany(`${id}?force=true`),
@@ -300,6 +316,25 @@ export const useCompany = () => {
       toast.error(err.response?.data?.message || 'Failed to delete company');
     },
   });
+
+  const toggleCompanyStatusMutation = useMutation({
+  mutationFn: async (id) => companyService.toggleCompanyStatus(id),
+  
+  onSuccess: (data) => {
+    queryClient.invalidateQueries({ queryKey: ['companies'] });
+
+    toast.success(
+      data?.message || 'Company status updated successfully'
+    );
+  },
+
+  onError: (err) => {
+    toast.error(
+      err.response?.data?.message || 'Failed to update company status'
+    );
+  },
+});
+
 
   const handleChange = useCallback((e) => {
     const { name, value, type, files } = e.target;
@@ -361,6 +396,8 @@ export const useCompany = () => {
     handleEdit,
     resetForm,
     deleteCompany,
+     toggleCompanyStatus: (id) =>
+    toggleCompanyStatusMutation.mutate(id),
     queries,
     loading: {
       isSaving: saveCompanyMutation.isPending,

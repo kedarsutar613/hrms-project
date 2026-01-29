@@ -55,7 +55,7 @@ export default function useAdminDashboard() {
         paymentQuery.refetch(),
         payrollQuery.refetch(),
       ]);
-      toast.success('✅ Data refreshed');
+      // toast.success('✅ Data refreshed');
     } catch (err) {
       toast.error('Failed to refresh data');
       console.error(err);

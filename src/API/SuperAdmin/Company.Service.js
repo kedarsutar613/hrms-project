@@ -29,6 +29,16 @@ export class CompanyService extends BaseService {
       this.headers
     );
   };
+toggleCompanyStatus = async (id) => {
+  return this.callApi(
+    `${this.resourceUrl}/companies/toggle-status/${id}`,
+    'PATCH'
+  );
+};
+
+
+
+
 
   updateCompany = async (id, companyData) => {
     return axios.put(`${this.resourceUrl}/companies/${id}`, companyData, {

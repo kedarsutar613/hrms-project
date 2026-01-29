@@ -767,6 +767,7 @@ const Employee = () => {
   const fetchCompanies = async () => {
     try {
       const response = await employeService.getEmploye();
+      console.log('Employees fetched:', response);
       setCompanies(response || []);
     } catch (err) {
       console.error('Error fetching employees:', err.message);
@@ -1539,7 +1540,7 @@ const Employee = () => {
   const handleView = async (row) => {
     try {
       const full = await employeService.getEmployeById(row._id);
-
+ console.log({full});
       const salaryTemplateId = full?.financeDetails?.salaryTemplate;
       if (salaryTemplateId && typeof salaryTemplateId === 'string') {
         try {
@@ -1574,18 +1575,45 @@ const Employee = () => {
 
       <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
         <FormField label="Aadhaar Number" required xs={12} sm={6} md={4}>
-          <TextField
-            name="aadhaarNumber"
-            value={employData.aadhaarNumber}
-            onChange={handleChange}
-            variant="outlined"
-            size="small"
-            fullWidth
-            sx={{
-              '& .MuiOutlinedInput-root': { height: '40px' },
-              '& .MuiOutlinedInput-input': { padding: '8px 12px' },
-            }}
-          />
+         <TextField
+  name="aadhaarNumber"
+  value={employData.aadhaarNumber}
+  onChange={(e) => {
+    const value = e.target.value.replace(/\D/g, ""); // only digits
+
+    if (value.length <= 12) {
+      handleChange({
+        target: {
+          name: "aadhaarNumber",
+          value: value
+        }
+      });
+    }
+  }}
+  error={
+    employData.aadhaarNumber.length > 0 &&
+    !/^[2-9]\d{11}$/.test(employData.aadhaarNumber)
+  }
+  helperText={
+    employData.aadhaarNumber.length > 0 &&
+    !/^[2-9]\d{11}$/.test(employData.aadhaarNumber)
+      ? "Enter valid 12-digit Aadhaar number"
+      : ""
+  }
+  inputProps={{
+    maxLength: 12,
+    inputMode: "numeric",
+    pattern: "[0-9]*"
+  }}
+  variant="outlined"
+  size="small"
+  fullWidth
+  sx={{
+    '& .MuiOutlinedInput-root': { height: '40px' },
+    '& .MuiOutlinedInput-input': { padding: '8px 12px' },
+  }}
+/>
+
         </FormField>
 
         {/* <FormField label="Employee Code" required xs={12} sm={6} md={4}>
@@ -1632,22 +1660,21 @@ const Employee = () => {
           />
         </FormField>
 
-        <FormField label="Nationality" xs={12} sm={12} md={4}>
-          <TextField
-            select
-            id="nationality"
-            name="nationality"
-            value={employData.nationality || ''}
-            onChange={handleChange}
-            variant="outlined"
-            size="small"
-            fullWidth
-          >
-            <MenuItem value="">Select Nationality</MenuItem>
-            <MenuItem value="Indian">Indian</MenuItem>
-            <MenuItem value="Non-Indian">Non-Indian</MenuItem>
-          </TextField>
-        </FormField>
+      <FormField label="Nationality" xs={12} sm={12} md={4}>
+  <TextField
+    select
+    name="nationality"
+    value={employData.nationality || "Indian"}
+    onChange={handleChange}
+    variant="outlined"
+    size="small"
+    fullWidth
+  >
+    <MenuItem value="Indian">Indian</MenuItem>
+    <MenuItem value="Non-Indian">Non-Indian</MenuItem>
+  </TextField>
+</FormField>
+
       </Grid>
 
       {/* SECTION 2: Permanent Address */}
@@ -1781,7 +1808,7 @@ const Employee = () => {
           />
         </FormField>
 
-        {!employData.resSameAsPerm && (
+        { (
           <>
             <FormField label="Flat/Building Name" xs={12} sm={6} md={3}>
               <TextField
@@ -1888,27 +1915,65 @@ const Employee = () => {
 
       <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
         <FormField label="Email" required xs={12} sm={6} md={4}>
-          <TextField
-            name="email"
-            value={employData.email || ''}
-            onChange={handleChange}
-            variant="outlined"
-            size="small"
-            fullWidth
-            type="email"
-          />
+         <TextField
+  name="email"
+  value={employData.email || ''}
+  onChange={handleChange}
+  variant="outlined"
+  size="small"
+  fullWidth
+  type="email"
+  error={
+    employData.email?.length > 0 &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(employData.email)
+  }
+  helperText={
+    employData.email?.length > 0 &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(employData.email)
+      ? "Enter valid email address"
+      : ""
+  }
+/>
+
         </FormField>
 
         <FormField label="Phone Number" required xs={12} sm={6} md={4}>
-          <TextField
-            name="phone"
-            value={employData.phone || ''}
-            onChange={handleChange}
-            variant="outlined"
-            size="small"
-            fullWidth
-            type="tel"
-          />
+         <TextField
+  name="phone"
+  value={employData.phone || ''}
+  onChange={(e) => {
+    const value = e.target.value.replace(/\D/g, ""); // only digits
+
+    if (value.length <= 10) {
+      handleChange({
+        target: {
+          name: "phone",
+          value
+        }
+      });
+    }
+  }}
+  variant="outlined"
+  size="small"
+  fullWidth
+  type="tel"
+  inputProps={{
+    maxLength: 10,
+    inputMode: "numeric",
+    pattern: "[0-9]*"
+  }}
+  error={
+    employData.phone?.length > 0 &&
+    !/^[6-9]\d{9}$/.test(employData.phone)
+  }
+  helperText={
+    employData.phone?.length > 0 &&
+    !/^[6-9]\d{9}$/.test(employData.phone)
+      ? "Enter valid 10-digit mobile number"
+      : ""
+  }
+/>
+
         </FormField>
 
         <FormField label="Department" required xs={12} sm={6} md={4}>
@@ -1991,25 +2056,79 @@ const Employee = () => {
         </FormField>
 
         <FormField label="PAN Number" xs={12} sm={6} md={4}>
-          <TextField
-            name="pan"
-            value={employData.pan || ''}
-            onChange={handleChange}
-            variant="outlined"
-            size="small"
-            fullWidth
-          />
+         <TextField
+  name="pan"
+  value={employData.pan || ''}
+  onChange={(e) => {
+    const value = e.target.value
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, ""); // allow only A-Z and 0-9
+
+    if (value.length <= 10) {
+      handleChange({
+        target: {
+          name: "pan",
+          value
+        }
+      });
+    }
+  }}
+  variant="outlined"
+  size="small"
+  fullWidth
+  inputProps={{
+    maxLength: 10
+  }}
+  error={
+    employData.pan?.length > 0 &&
+    !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(employData.pan)
+  }
+  helperText={
+    employData.pan?.length > 0 &&
+    !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(employData.pan)
+      ? "Enter valid PAN (ABCDE1234F)"
+      : ""
+  }
+/>
+
         </FormField>
 
         <FormField label="NASSCOM Reg Number" xs={12} sm={6} md={4}>
-          <TextField
-            name="nasscomRegNo"
-            value={employData.nasscomRegNo || ''}
-            onChange={handleChange}
-            variant="outlined"
-            size="small"
-            fullWidth
-          />
+         <TextField
+  name="nasscomRegNo"
+  value={employData.nasscomRegNo || ''}
+  onChange={(e) => {
+    const value = e.target.value
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, ""); // allow only alphanumeric
+
+    if (value.length <= 20) {
+      handleChange({
+        target: {
+          name: "nasscomRegNo",
+          value
+        }
+      });
+    }
+  }}
+  variant="outlined"
+  size="small"
+  fullWidth
+  inputProps={{
+    maxLength: 20
+  }}
+  error={
+    employData.nasscomRegNo?.length > 0 &&
+    !/^[A-Z0-9]{6,20}$/.test(employData.nasscomRegNo)
+  }
+  helperText={
+    employData.nasscomRegNo?.length > 0 &&
+    !/^[A-Z0-9]{6,20}$/.test(employData.nasscomRegNo)
+      ? "Enter valid NASSCOM registration number"
+      : ""
+  }
+/>
+
         </FormField>
 
         <FormField label="Joining Date" required xs={12} sm={6} md={4}>

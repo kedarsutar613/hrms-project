@@ -35,7 +35,7 @@ function HrAdvancerequest() {
     try {
       setLoading(true);
       const response = await advancesService.getAdvancesteam();
-
+     console.log('💡 Fetched advance requests response:', response);
       const data = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
@@ -118,7 +118,12 @@ function HrAdvancerequest() {
             <TableBody>
               {advanceList.map((item) => (
                 <TableRow key={item._id}>
-                  <TableCell>{item.employeeId?.name || 'N/A'}</TableCell>
+             <TableCell>
+  {item.employeeId
+    ? `${item.employeeId.firstName} ${item.employeeId.lastName}`
+    : 'N/A'}
+</TableCell>
+
                   <TableCell>₹{item.amount}</TableCell>
                   <TableCell>{item.reason}</TableCell>
                   <TableCell>{item.status}</TableCell>

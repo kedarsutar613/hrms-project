@@ -26,7 +26,7 @@ function Expenseallreport() {
     try {
       setLoading(true);
       const response = await claimsService.getClaims();
-
+  console.log('💡 Fetched claims response:', response);
       const claimArray = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
@@ -103,7 +103,8 @@ function Expenseallreport() {
   // ✅ DATAGRID ROWS
   const rows = filteredClaims.map((claim, index) => ({
     id: claim._id || index,
-    employeeName: claim.employeeId?.name || '—',
+    employeeName: claim.employeeName
+ || '—',
     email: claim.employeeId?.email || '—',
     amount: claim.amount || 0,
     description: claim.description || '—',

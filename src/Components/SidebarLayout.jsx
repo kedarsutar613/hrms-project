@@ -44,13 +44,18 @@ export default function SidebarLayout() {
     setOpenMenu((prev) => (prev === menuName ? null : menuName));
   };
 
-  let role;
-  try {
-    const userStr = localStorage.getItem('user');
-    role = userStr ? JSON.parse(userStr)?.role : undefined;
-  } catch {
-    role = undefined;
-  }
+ let user = null;
+let role;
+
+try {
+  const userStr = localStorage.getItem('user');
+  user = userStr ? JSON.parse(userStr) : null;
+  role = user?.role;
+} catch {
+  user = null;
+  role = undefined;
+}
+
 
   return (
     <Box sx={{ display: 'flex' }}>
@@ -71,6 +76,16 @@ export default function SidebarLayout() {
         }}
       >
         <Toolbar />
+
+         <Box sx={{ px: 2, py: 1 }}>
+    <Typography variant="subtitle1" fontWeight="bold">
+      {user?.name}
+    </Typography>
+
+    <Typography variant="caption" color="text.secondary">
+      Code: {user?.userCode}
+    </Typography>
+  </Box>
 
         {/* Navigation List */}
         <Box sx={{ px: 2, py: 1 }}>

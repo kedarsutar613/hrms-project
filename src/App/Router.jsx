@@ -71,6 +71,7 @@ import HRTimesheet from '../Pages/HR/HRTimesheet';
 import MyAttendance from '../Pages/Employee/MyAttendance';
 import Payrollreport from '../Pages/HR/Payrollreport';
 import Holidaysmaster from '../Pages/HR/Holidaysmaster';
+import Companliance from '../Pages/HR/Compliance';
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -112,7 +113,7 @@ export default function AppRouter() {
             <Route path="/department" element={<Departments />} />
             <Route path="/genrate-payroll" element={<GeneratePayroll />} />
             <Route path="/payslip" element={<PaySlip />} />
-
+            <Route path="/complience" element={<Companliance />} />
             <Route
               path="/document-verification"
               element={<DocumentVerifiction />}

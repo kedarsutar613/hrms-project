@@ -7,7 +7,7 @@ import {
   Card,
   CardContent,
   Grid,
-  IconButton,
+  IconButton, Paper
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -111,87 +111,159 @@ const PlanSubscription = () => {
   };
 
   return (
-    <Box p={3} sx={{ backgroundColor: '#f5f5f5', minHeight: '100vh' }}>
-      <Typography variant="h5" mb={3} sx={{ fontWeight: 700, color: '#333' }}>
+    <Box p={3} sx={{ maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
+      <Typography variant="h4" mb={3} sx={{ fontWeight: 700, color: '#333' }}>
         {editId ? 'Update Plan' : 'Add Plan'}
       </Typography>
+      <Paper elevation={3} sx={{ p: 3, mt: -2 }}>
+        <form onSubmit={handleSubmit}>
+          <Grid container spacing={2} mb={3}>
+            <Grid item xs={12} sm={4}>
+              <label
+                htmlFor="firmName"
+                style={{
+                  marginBottom: '8px',
+                  display: 'block',
+                  fontWeight: 500,
+                  fontSize: '14px',
+                  color: '#333',
+                }}
+              >
+                Plan Name
+              </label>
+              <TextField
+                sx={{ width: "300px" }}
+                name="planName"
+                value={formData.planName}
+                onChange={handleChange}
+                fullWidth
+                required
+                variant="outlined"
+                InputProps={{
+                  sx: {
+                    height: "40px"
+                  }
+                }}
+              />
 
-      <form onSubmit={handleSubmit}>
-        <Grid container spacing={2} mb={3}>
-          <Grid item xs={12} sm={4}>
-            <TextField
-              label="Plan Name"
-              name="planName"
-              value={formData.planName}
-              onChange={handleChange}
-              fullWidth
-              required
-              variant="outlined"
-            />
+            </Grid>
+
+            <Grid item xs={12} sm={4}>
+              <label
+                htmlFor="firmName"
+                style={{
+                  marginBottom: '8px',
+                  display: 'block',
+                  fontWeight: 500,
+                  fontSize: '14px',
+                  color: '#333',
+
+                }}
+              >
+                Validity (in days)
+              </label>
+              <TextField
+                sx={{ width: "200px" }}
+                name="validity"
+                type="number"
+                value={formData.validity}
+                onChange={handleChange}
+                fullWidth
+                required
+                variant="outlined"
+                InputProps={{
+                  sx: {
+                    height: "40px"
+                  }
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={4}>
+              <label
+                htmlFor="firmName"
+                style={{
+                  marginBottom: '8px',
+                  display: 'block',
+                  fontWeight: 500,
+                  fontSize: '14px',
+                  color: '#333',
+
+                }}
+              >
+                Amount
+              </label>
+              <TextField
+                sx={{ width: "200px" }}
+                name="amount"
+                type="number"
+                value={formData.amount}
+                onChange={handleChange}
+                fullWidth
+                required
+                variant="outlined"
+                InputProps={{
+                  sx: {
+                    height: "40px"
+                  }
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12}>
+              <label
+                htmlFor="firmName"
+                style={{
+                  marginBottom: '8px',
+                  display: 'block',
+                  fontWeight: 500,
+                  fontSize: '14px',
+                  color: '#333',
+
+                }}
+              >
+                Features (comma separated)
+              </label>
+              <TextField
+                sx={{ width: "200px" }}
+                name="features"
+                value={formData.features}
+                onChange={handleChange}
+                fullWidth
+
+                rows={3}
+                required
+                variant="outlined"
+                InputProps={{
+                  sx: {
+                    height: "40px"
+                  }
+                }}
+              />
+            </Grid>
           </Grid>
 
-          <Grid item xs={12} sm={4}>
-            <TextField
-              label="Validity (in days)"
-              name="validity"
-              type="number"
-              value={formData.validity}
-              onChange={handleChange}
-              fullWidth
-              required
-              variant="outlined"
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={4}>
-            <TextField
-              label="Amount"
-              name="amount"
-              type="number"
-              value={formData.amount}
-              onChange={handleChange}
-              fullWidth
-              required
-              variant="outlined"
-            />
-          </Grid>
-
-          <Grid item xs={12}>
-            <TextField
-              label="Features (comma separated)"
-              name="features"
-              value={formData.features}
-              onChange={handleChange}
-              fullWidth
-              multiline
-              rows={3}
-              required
-              variant="outlined"
-            />
-          </Grid>
-        </Grid>
-
-        <Button
-          type="submit"
-          variant="contained"
-          color="primary"
-          sx={{
-            px: 4,
-            py: 1.5,
-            fontWeight: 600,
-            textTransform: 'none',
-            borderRadius: 2,
-            boxShadow: '0px 4px 6px rgba(0,0,0,0.1)',
-            '&:hover': {
-              backgroundColor: '#1976d2',
-              boxShadow: '0px 6px 10px rgba(0,0,0,0.15)',
-            },
-          }}
-        >
-          {editId ? 'Update Plan' : 'Add Plan'}
-        </Button>
-      </form>
-
+          <Button
+            type="submit"
+            variant="contained"
+            color="primary"
+            sx={{
+              px: 4,
+              py: 1.5,
+              fontWeight: 600,
+              textTransform: 'none',
+              borderRadius: 2,
+              boxShadow: '0px 4px 6px rgba(0,0,0,0.1)',
+              '&:hover': {
+                backgroundColor: '#1976d2',
+                boxShadow: '0px 6px 10px rgba(0,0,0,0.15)',
+              },
+            }}
+          >
+            {editId ? 'Update Plan' : 'Add Plan'}
+          </Button>
+        </form>
+      </Paper>
       {/* <Box mt={5}>
     <Typography variant="h6" mb={2} sx={{ fontWeight: 700, color: "#555" }}>
       Plan List

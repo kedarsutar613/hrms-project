@@ -17,7 +17,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import CompanyList from '../../components/SuperAdmin/CompanyList';
 import { useCompany } from '../../hooks/SuperAdmin/useCompany';
 
-const steps = ['Company Details', 'Compliance & Documents', 'Authorized Person'];
+const steps = ['Company Details', 'Compliance & Documents', 'Employee Details'];
+
 
 const labelSx = { fontWeight: 600, mb: 0.5, display: 'block' };
 const fieldSx = () => ({
@@ -47,6 +48,7 @@ const CompanyManagement = () => {
     handleEdit,
     resetForm,
     deleteCompany,
+    toggleCompanyStatus, 
     queries: { plans, states, districts, countryCodes, companies },
     loading,
   } = useCompany();
@@ -80,14 +82,15 @@ const CompanyManagement = () => {
 
   const renderCompanyBasics = () => (
     <Grid container spacing={2} rowSpacing={3}>
-      <LabeledField label="Code">
-        <TextField
-          name="code"
-          value={companyData.code}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField>
+     <LabeledField label="Code">
+  <TextField
+    name="code"
+    value={companyData.code || ''}
+    InputProps={{ readOnly: true }}
+  />
+</LabeledField>
+
+
       <LabeledField label="CIN">
         <TextField
           name="cin"
@@ -120,14 +123,14 @@ const CompanyManagement = () => {
           <MenuItem value="LLP">LLP</MenuItem>
         </TextField>
       </LabeledField>
-      <LabeledField label="Registration Year">
+      {/* <LabeledField label="Registration Year">
         <TextField
           name="registrationYear"
           value={companyData.registrationYear}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
+      </LabeledField> */}
       <LabeledField label="Registration No">
         <TextField
           name="registrationNo"
@@ -136,28 +139,35 @@ const CompanyManagement = () => {
           sx={fieldSx()}
         />
       </LabeledField>
-      <LabeledField label="Branch / Division">
+      {/* <LabeledField label="Branch / Division">
         <TextField
           name="branchOrDivision"
           value={companyData.branchOrDivision}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
+      </LabeledField> */}
     </Grid>
   );
 
   const renderAddress = () => (
-    <Grid container spacing={2} rowSpacing={3} sx={{ mt: 1 }}>
-      <LabeledField label="Flat">
+    <Grid container spacing={2} rowSpacing={3} sx={{ mt: -2 }}>
+      <LabeledField label="Address">
         <TextField
           name="flat"
           value={companyData.flat}
           onChange={handleChange}
-          sx={fieldSx()}
+          multiline
+          minRows={1}
+          sx={{
+            ...fieldSx(),
+            width: '300px',
+            '& .MuiInputBase-root': { height: 'auto' }
+          }}
         />
+
       </LabeledField>
-      <LabeledField label="Premise / Building">
+      {/* <LabeledField label="Premise / Building">
         <TextField
           name="premiseOrBuilding"
           value={companyData.premiseOrBuilding}
@@ -180,6 +190,26 @@ const CompanyManagement = () => {
           onChange={handleChange}
           sx={fieldSx()}
         />
+      </LabeledField> */}
+
+      <LabeledField label="State">
+        <TextField
+          select
+          name="state"
+          value={companyData.state}
+          onChange={handleStateChange}
+          sx={fieldSx()}
+        >
+          {states.length ? (
+            states.map((st) => (
+              <MenuItem key={st.stateCode} value={st.stateCode}>
+                {st.stateName}
+              </MenuItem>
+            ))
+          ) : (
+            <MenuItem disabled>Loading states...</MenuItem>
+          )}
+        </TextField>
       </LabeledField>
       <LabeledField label="District">
         <TextField
@@ -200,122 +230,277 @@ const CompanyManagement = () => {
           )}
         </TextField>
       </LabeledField>
-      <LabeledField label="State">
-        <TextField
-          select
-          name="state"
-          value={companyData.state}
-          onChange={handleStateChange}
-          sx={fieldSx()}
-        >
-          {states.length ? (
-            states.map((st) => (
-              <MenuItem key={st.stateCode} value={st.stateCode}>
-                {st.stateName}
-              </MenuItem>
-            ))
-          ) : (
-            <MenuItem disabled>Loading states...</MenuItem>
-          )}
-        </TextField>
-      </LabeledField>
       <LabeledField label="Pincode">
         <TextField
           name="pincode"
           value={companyData.pincode}
-          onChange={handleChange}
-          sx={fieldSx()}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, ""); // Only numbers
+            if (value.length <= 6) {
+              handleChange({
+                target: {
+                  name: "pincode",
+                  value: value
+                }
+              });
+            }
+          }}
+          inputProps={{
+            maxLength: 6,
+            inputMode: "numeric",
+            pattern: "[0-9]*"
+          }}
+          sx={{
+            ...fieldSx(),
+            width: "100px"
+          }}
+          error={
+            companyData.pincode.length > 0 &&
+            companyData.pincode.length !== 6
+          }
+          helperText={
+            companyData.pincode.length > 0 &&
+              companyData.pincode.length !== 6
+              ? "Enter 6 digit pincode"
+              : ""
+          }
         />
       </LabeledField>
-    </Grid>
-  );
 
-  const renderContact = () => (
-    <Grid container spacing={2} rowSpacing={3} sx={{ mt: 1 }}>
-      <LabeledField label="Country Code">
-        <TextField
-          select
-          name="countryCode"
-          value={companyData.countryCode}
-          onChange={handleChange}
-          sx={fieldSx()}
-        >
-          {countryCodes.map((code) => (
-            <MenuItem key={code._id} value={code.dialCode}>
-              +{code.dialCode}
-            </MenuItem>
-          ))}
-        </TextField>
-      </LabeledField>
-      <LabeledField label="Phone">
+      <LabeledField label={
+        <>
+          Phone <span style={{ color: "red" }}>*</span>
+        </>
+      }>
         <TextField
           name="phone"
           value={companyData.phone}
-          onChange={handleChange}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, ""); // Only digits
+            if (value.length <= 10) {
+              handleChange({
+                target: {
+                  name: "phone",
+                  value: value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 10,
+            inputMode: "numeric",
+            pattern: "[0-9]*"
+          }}
+          error={
+            companyData.phone.length > 0 &&
+            companyData.phone.length !== 10
+          }
+          helperText={
+            companyData.phone.length > 0 &&
+              companyData.phone.length !== 10
+              ? "Enter 10 digit mobile number"
+              : ""
+          }
         />
       </LabeledField>
-      <LabeledField label="Email">
+
+
+      <LabeledField label={
+        <>
+          Email <span style={{ color: "red" }}>*</span>
+        </>
+      }>
         <TextField
           name="email"
           value={companyData.email}
           onChange={handleChange}
           sx={fieldSx()}
+          type="email"
+          error={
+            companyData.email.length > 0 &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(companyData.email)
+          }
+          helperText={
+            companyData.email.length > 0 &&
+              !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(companyData.email)
+              ? "Enter valid email address"
+              : ""
+          }
         />
       </LabeledField>
-      <LabeledField label="Website">
-        <TextField
-          name="website"
-          value={companyData.website}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField>
-      <LabeledField label="Bank Name">
-        <TextField
-          name="bankName"
-          value={companyData.bankName}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField>
-      <LabeledField label="Account Number">
-        <TextField
-          name="accountNumber"
-          value={companyData.accountNumber}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField>
+
     </Grid>
   );
 
+  // const renderContact = () => (
+  //   <Grid container spacing={2} rowSpacing={3} sx={{ mt: 1 }}>
+  //     <LabeledField label="Country Code">
+  //       <TextField
+  //         select
+  //         name="countryCode"
+  //         value={companyData.countryCode}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       >
+  //         {countryCodes.map((code) => (
+  //           <MenuItem key={code._id} value={code.dialCode}>
+  //             +{code.dialCode}
+  //           </MenuItem>
+  //         ))}
+  //       </TextField>
+  //     </LabeledField>
+  //     <LabeledField label="Phone">
+  //       <TextField
+  //         name="phone"
+  //         value={companyData.phone}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField>
+  //     <LabeledField label="Email">
+  //       <TextField
+  //         name="email"
+  //         value={companyData.email}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField>
+  //     <LabeledField label="Website">
+  //       <TextField
+  //         name="website"
+  //         value={companyData.website}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField>
+  //     <LabeledField label="Bank Name">
+  //       <TextField
+  //         name="bankName"
+  //         value={companyData.bankName}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField>
+  //     <LabeledField label="Account Number">
+  //       <TextField
+  //         name="accountNumber"
+  //         value={companyData.accountNumber}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField>
+  //   </Grid>
+  // );
+
   const renderTax = () => (
-    <Grid container spacing={2} rowSpacing={3} sx={{ mt: 1 }}>
-      <LabeledField label="PAN">
+    <Grid container spacing={2} rowSpacing={3} sx={{ mt: -2 }}>
+      <LabeledField label={
+        <>
+          PAN <span style={{ color: "red" }}>*</span>
+        </>
+      }>
         <TextField
           name="pan"
           value={companyData.pan}
-          onChange={handleChange}
+          onChange={(e) => {
+            const value = e.target.value.toUpperCase(); // Force uppercase
+            if (value.length <= 10) {
+              handleChange({
+                target: {
+                  name: "pan",
+                  value: value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 10
+          }}
+          error={
+            companyData.pan.length > 0 &&
+            !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(companyData.pan)
+          }
+          helperText={
+            companyData.pan.length > 0 &&
+              !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(companyData.pan)
+              ? "Enter valid PAN (ABCDE1234F)"
+              : ""
+          }
         />
       </LabeledField>
+
       <LabeledField label="TAN">
         <TextField
           name="tan"
           value={companyData.tan}
-          onChange={handleChange}
+          onChange={(e) => {
+            const value = e.target.value
+              .toUpperCase()
+              .replace(/[^A-Z0-9]/g, ""); // Allow only alphanumeric
+
+            if (value.length <= 10) {
+              handleChange({
+                target: {
+                  name: "tan",
+                  value: value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 10
+          }}
+          error={
+            companyData.tan.length > 0 &&
+            !/^[A-Z]{4}[0-9]{5}[A-Z]$/.test(companyData.tan)
+          }
+          helperText={
+            companyData.tan.length > 0 &&
+              !/^[A-Z]{4}[0-9]{5}[A-Z]$/.test(companyData.tan)
+              ? "Enter valid TAN (ABCD12345E)"
+              : ""
+          }
         />
       </LabeledField>
+
       <LabeledField label="GSTIN">
         <TextField
           name="gstin"
           value={companyData.gstin}
-          onChange={handleChange}
+          onChange={(e) => {
+            const value = e.target.value
+              .toUpperCase()
+              .replace(/[^A-Z0-9]/g, ""); // Allow only alphanumeric
+
+            if (value.length <= 15) {
+              handleChange({
+                target: {
+                  name: "gstin",
+                  value: value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 15
+          }}
+          error={
+            companyData.gstin.length > 0 &&
+            !/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(companyData.gstin)
+          }
+          helperText={
+            companyData.gstin.length > 0 &&
+              !/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(companyData.gstin)
+              ? "Enter valid GSTIN (Example: 27ABCDE1234F1Z5)"
+              : ""
+          }
         />
       </LabeledField>
+
       <LabeledField label="Type of Deductor">
         <TextField
           select
@@ -334,18 +519,71 @@ const CompanyManagement = () => {
         <TextField
           name="tdsCircle"
           value={companyData.tdsCircle}
-          onChange={handleChange}
+          onChange={(e) => {
+            const value = e.target.value
+              .toUpperCase()
+              .replace(/[^A-Z0-9-]/g, ""); // Allow only A-Z, 0-9, -
+
+            if (value.length <= 15) {
+              handleChange({
+                target: {
+                  name: "tdsCircle",
+                  value: value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 15
+          }}
+          error={
+            companyData.tdsCircle.length > 0 &&
+            !/^[A-Z0-9-]{3,15}$/.test(companyData.tdsCircle)
+          }
+          helperText={
+            companyData.tdsCircle.length > 0 &&
+              !/^[A-Z0-9-]{3,15}$/.test(companyData.tdsCircle)
+              ? "Enter valid TDS Circle (Ex: MUM-WD-01)"
+              : ""
+          }
         />
       </LabeledField>
       <LabeledField label="AIN of PAO / TO / CDDO">
         <TextField
           name="ainOfPAO_TO_CDDO"
           value={companyData.ainOfPAO_TO_CDDO}
-          onChange={handleChange}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, ""); // Only numbers
+
+            if (value.length <= 7) {
+              handleChange({
+                target: {
+                  name: "ainOfPAO_TO_CDDO",
+                  value: value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 7,
+            inputMode: "numeric",
+            pattern: "[0-9]*"
+          }}
+          error={
+            companyData.ainOfPAO_TO_CDDO.length > 0 &&
+            companyData.ainOfPAO_TO_CDDO.length !== 7
+          }
+          helperText={
+            companyData.ainOfPAO_TO_CDDO.length > 0 &&
+              companyData.ainOfPAO_TO_CDDO.length !== 7
+              ? "Enter valid 7 digit AIN number"
+              : ""
+          }
         />
       </LabeledField>
+
     </Grid>
   );
 
@@ -356,22 +594,22 @@ const CompanyManagement = () => {
       </Typography>
       {renderCompanyBasics()}
       <Divider sx={{ my: 2 }} />
-      <Typography variant="h6" fontWeight={700}>
-        Address
+      <Typography variant="h6" fontWeight={700} sx={{ mt: -4 }}>
+        Address & Contact
       </Typography>
-      {renderAddress()}
+      {/* {renderAddress()}
       <Divider sx={{ my: 2 }} />
       <Typography variant="h6" fontWeight={700}>
         Contact & Banking
-      </Typography>
-      {renderContact()}
+      </Typography> */}
+      {renderAddress()}
       <Divider sx={{ my: 2 }} />
-      <Typography variant="h6" fontWeight={700}>
+      <Typography variant="h6" fontWeight={700} mt={-4}>
         Tax & Registration
       </Typography>
       {renderTax()}
       <Divider sx={{ my: 2 }} />
-      <Grid container spacing={2} rowSpacing={3}>
+      <Grid container spacing={2} rowSpacing={3} sx={{ mt: -2 }}>
         <LabeledField label="Plan">
           <TextField
             select
@@ -437,9 +675,13 @@ const CompanyManagement = () => {
             name="principleEmployerAddress"
             value={companyData.principleEmployerAddress}
             onChange={handleChange}
-            sx={{ ...fieldSx(), '& .MuiInputBase-root': { height: 'auto' } }}
             multiline
-            minRows={3}
+            minRows={1}
+            sx={{
+              ...fieldSx(),
+              width: '250px',
+              '& .MuiInputBase-root': { height: 'auto' }
+            }}
           />
         </LabeledField>
       </Grid>
@@ -456,63 +698,63 @@ const CompanyManagement = () => {
           sx={fieldSx()}
         />
       </LabeledField>
-      <LabeledField label="Region Code">
+      {/* <LabeledField label="Region Code">
         <TextField
           name="regionCode"
           value={companyData.regionCode}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="Office Code">
+      </LabeledField> */}
+      {/* <LabeledField label="Office Code">
         <TextField
           name="officeCode"
           value={companyData.officeCode}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="Extension Code">
+      </LabeledField> */}
+      {/* <LabeledField label="Extension Code">
         <TextField
           name="extensionCode"
           value={companyData.extensionCode}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="EST ID">
+      </LabeledField> */}
+      {/* <LabeledField label="EST ID">
         <TextField
           name="estId"
           value={companyData.estId}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="From Year">
+      </LabeledField> */}
+      {/* <LabeledField label="From Year">
         <TextField
           name="fromYear"
           value={companyData.fromYear}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="To Year">
+      </LabeledField> */}
+      {/* <LabeledField label="To Year">
         <TextField
           name="toYear"
           value={companyData.toYear}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="PF Number">
+      </LabeledField> */}
+      {/* <LabeledField label="PF Number">
         <TextField
           name="pfNumber"
           value={companyData.pfNumber}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="PF Coverage Date">
+      </LabeledField> */}
+      {/* <LabeledField label="PF Coverage Date">
         <TextField
           type="date"
           name="pfCoverageDate"
@@ -521,16 +763,16 @@ const CompanyManagement = () => {
           sx={fieldSx()}
           InputLabelProps={{ shrink: true }}
         />
-      </LabeledField>
-      <LabeledField label="ESIC Number">
+      </LabeledField> */}
+      {/* <LabeledField label="ESIC Number">
         <TextField
           name="esicNumber"
           value={companyData.esicNumber}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="ESIC Coverage Date">
+      </LabeledField> */}
+      {/* <LabeledField label="ESIC Coverage Date">
         <TextField
           type="date"
           name="esicCoverageDate"
@@ -539,90 +781,254 @@ const CompanyManagement = () => {
           sx={fieldSx()}
           InputLabelProps={{ shrink: true }}
         />
-      </LabeledField>
-      <LabeledField label="PT Reg Certificate Number">
+      </LabeledField> */}
+      {/* <LabeledField label="PT Reg Certificate Number">
         <TextField
           name="ptRegCertificateNumber"
           value={companyData.ptRegCertificateNumber}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="PT Enr Certificate Number">
+      </LabeledField> */}
+      {/* <LabeledField label="PT Enr Certificate Number">
         <TextField
           name="ptEnrCertificateNumber"
           value={companyData.ptEnrCertificateNumber}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="LWF Reg Number">
+      </LabeledField> */}
+      {/* <LabeledField label="LWF Reg Number">
         <TextField
           name="lwfRegNumber"
           value={companyData.lwfRegNumber}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="Labour Identification No">
+      </LabeledField> */}
+      {/* <LabeledField label="Labour Identification No">
         <TextField
           name="labourIdentificationNo"
           value={companyData.labourIdentificationNo}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
+      </LabeledField> */}
       <LabeledField label="PF Contribution">
         <TextField
           name="pfContribution"
-          value={companyData.pfContribution}
-          onChange={handleChange}
+          value={companyData.pfContribution || "12.000"}
+          onChange={(e) => {
+            const value = e.target.value.replace(/[^0-9.]/g, "");
+
+            // Allow only one decimal
+            if ((value.match(/\./g) || []).length <= 1) {
+              handleChange({
+                target: {
+                  name: "pfContribution",
+                  value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 6
+          }}
+          InputProps={{
+            endAdornment: <span style={{ marginLeft: 6 }}>%</span>
+          }}
         />
       </LabeledField>
+
       <LabeledField label="Employer %">
         <TextField
-          type="number"
           name="emprPercentage"
-          value={companyData.emprPercentage}
-          onChange={handleChange}
+          value={companyData.emprPercentage || "8.330"}
+          onChange={(e) => {
+            const value = e.target.value.replace(/[^0-9.]/g, "");
+
+            // Allow only one decimal point
+            if ((value.match(/\./g) || []).length <= 1) {
+              handleChange({
+                target: {
+                  name: "emprPercentage",
+                  value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 6
+          }}
+          InputProps={{
+            endAdornment: <span style={{ marginLeft: 6 }}>%</span>
+          }}
         />
       </LabeledField>
       <LabeledField label="Employee %">
         <TextField
-          type="number"
           name="emplPercentage"
-          value={companyData.emplPercentage}
-          onChange={handleChange}
+          value={companyData.emplPercentage || "0.000"}
+          onChange={(e) => {
+            const value = e.target.value.replace(/[^0-9.]/g, "");
+
+            // Allow only one decimal point
+            if ((value.match(/\./g) || []).length <= 1) {
+              handleChange({
+                target: {
+                  name: "emplPercentage",
+                  value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 6
+          }}
+          InputProps={{
+            endAdornment: <span style={{ marginLeft: 6 }}>%</span>
+          }}
         />
       </LabeledField>
       <LabeledField label="A/C 2">
         <TextField
           name="account2"
-          value={companyData.account2}
-          onChange={handleChange}
+          value={companyData.account2 || "0.50"}
+          onChange={(e) => {
+            const value = e.target.value.replace(/[^0-9.]/g, "");
+
+            // Allow only one decimal
+            if ((value.match(/\./g) || []).length <= 1) {
+              handleChange({
+                target: {
+                  name: "account2",
+                  value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 5
+          }}
         />
       </LabeledField>
+
       <LabeledField label="A/C 21">
         <TextField
           name="account21"
-          value={companyData.account21}
-          onChange={handleChange}
+          value={companyData.account21 || "0.500"}
+          onChange={(e) => {
+            const value = e.target.value.replace(/[^0-9.]/g, "");
+
+            // Allow only one decimal
+            if ((value.match(/\./g) || []).length <= 1) {
+              handleChange({
+                target: {
+                  name: "account21",
+                  value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 6
+          }}
         />
       </LabeledField>
+
       <LabeledField label="A/C 22">
         <TextField
           name="account22"
-          value={companyData.account22}
-          onChange={handleChange}
+          value={companyData.account22 || "0.00"}
+          onChange={(e) => {
+            const value = e.target.value.replace(/[^0-9.]/g, "");
+
+            // Allow only one decimal point
+            if ((value.match(/\./g) || []).length <= 1) {
+              handleChange({
+                target: {
+                  name: "account22",
+                  value
+                }
+              });
+            }
+          }}
           sx={fieldSx()}
+          inputProps={{
+            maxLength: 5
+          }}
         />
       </LabeledField>
-      <LabeledField label="Salary Limit">
+      <LabeledField label="Retirement Age">
+        <TextField
+          name="retirementAge"
+          value={companyData.retirementAge || "58"}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, ""); // Only digits
+
+            // Allow typing freely (max 2 digits)
+            if (value.length <= 2) {
+              handleChange({
+                target: {
+                  name: "retirementAge",
+                  value
+                }
+              });
+            }
+          }}
+          onBlur={(e) => {
+            const num = Number(e.target.value);
+
+            // Validate when user leaves input
+            if (num < 18 || num > 70) {
+              handleChange({
+                target: {
+                  name: "retirementAge",
+                  value: "58" // Reset to default if invalid
+                }
+              });
+            }
+          }}
+          sx={fieldSx()}
+          inputProps={{
+            maxLength: 2,
+            inputMode: "numeric",
+            pattern: "[0-9]*"
+          }}
+        />
+      </LabeledField>
+      <LabeledField label="Pension Salary Limit">
+        <TextField
+          name="pensionSalaryLimit"
+          value={companyData.pensionSalaryLimit || "1500"}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, ""); // Only digits
+
+            // Allow editing (max 5 digits)
+            if (value.length <= 5) {
+              handleChange({
+                target: {
+                  name: "pensionSalaryLimit",
+                  value
+                }
+              });
+            }
+          }}
+          sx={fieldSx()}
+          inputProps={{
+            maxLength: 5,
+            inputMode: "numeric",
+            pattern: "[0-9]*"
+          }}
+        />
+      </LabeledField>
+
+      <LabeledField label="Employer PF Salary Limit">
         <TextField
           type="number"
           name="salaryLimit"
@@ -631,7 +1037,7 @@ const CompanyManagement = () => {
           sx={fieldSx()}
         />
       </LabeledField>
-      <LabeledField label="PF Salary Limit">
+      {/* <LabeledField label="PF Salary Limit">
         <TextField
           type="number"
           name="pfSalaryLimit"
@@ -639,25 +1045,9 @@ const CompanyManagement = () => {
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="Pension Salary Limit">
-        <TextField
-          type="number"
-          name="pensionSalaryLimit"
-          value={companyData.pensionSalaryLimit}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField>
-      <LabeledField label="Retirement Age">
-        <TextField
-          type="number"
-          name="retirementAge"
-          value={companyData.retirementAge}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField>
+      </LabeledField> */}
+
+
       <LabeledField label="Group No">
         <TextField
           name="groupNo"
@@ -701,12 +1091,20 @@ const CompanyManagement = () => {
       </LabeledField>
       <LabeledField label="Designation">
         <TextField
+          select
           name="designation"
           value={companyData.designation}
           onChange={handleChange}
           sx={fieldSx()}
-        />
+        >
+          <MenuItem value="">Select Designation</MenuItem>
+          <MenuItem value="Owner">Owner</MenuItem>
+          <MenuItem value="Partner">Partner</MenuItem>
+          <MenuItem value="Director">Director</MenuItem>
+          <MenuItem value="Other">Other</MenuItem>
+        </TextField>
       </LabeledField>
+
       <LabeledField label="Date of Birth">
         <TextField
           type="date"
@@ -730,22 +1128,22 @@ const CompanyManagement = () => {
           <MenuItem value="Other">Other</MenuItem>
         </TextField>
       </LabeledField>
-      <LabeledField label="Authorized Email">
+      {/* <LabeledField label="Authorized Email">
         <TextField
           name="authPersonEmail"
           value={companyData.authPersonEmail}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
-      <LabeledField label="Authorized PAN">
+      </LabeledField> */}
+      {/* <LabeledField label="Authorized PAN">
         <TextField
           name="authPersonPAN"
           value={companyData.authPersonPAN}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField>
+      </LabeledField> */}
       <LabeledField label="Country Code (Authorized)">
         <TextField
           select
@@ -753,6 +1151,7 @@ const CompanyManagement = () => {
           value={companyData.authPersonCountryCode}
           onChange={handleChange}
           sx={fieldSx()}
+
         >
           {countryCodes.map((code) => (
             <MenuItem key={code._id} value={code.dialCode}>
@@ -761,15 +1160,39 @@ const CompanyManagement = () => {
           ))}
         </TextField>
       </LabeledField>
-      <LabeledField label="Authorized Phone">
-        <TextField
-          name="authPersonPhone"
-          value={companyData.authPersonPhone}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField>
-      <LabeledField label="Flat">
+    <LabeledField label="Authorized Phone">
+  <TextField
+    name="authPersonPhone"
+    value={companyData.authPersonPhone}
+    onChange={(e) => {
+      const value = e.target.value.replace(/\D/g, ''); // only digits
+      if (value.length <= 10) {
+        setCompanyData({
+          ...companyData,
+          authPersonPhone: value
+        });
+      }
+    }}
+    error={
+      companyData.authPersonPhone &&
+      !/^[6-9]\d{9}$/.test(companyData.authPersonPhone)
+    }
+    helperText={
+      companyData.authPersonPhone &&
+      !/^[6-9]\d{9}$/.test(companyData.authPersonPhone)
+        ? 'Enter valid 10-digit mobile number'
+        : ''
+    }
+    inputProps={{
+      maxLength: 10,
+      inputMode: 'numeric',
+      pattern: '[0-9]*'
+    }}
+    sx={fieldSx()}
+  />
+</LabeledField>
+
+      {/* <LabeledField label="Flat">
         <TextField
           name="authPersonFlat"
           value={companyData.authPersonFlat}
@@ -808,6 +1231,22 @@ const CompanyManagement = () => {
           onChange={handleChange}
           sx={fieldSx()}
         />
+      </LabeledField> */}
+
+        <LabeledField label="Address">
+        <TextField
+          name="authPersonAreaLocation"
+          value={companyData.authPersonAreaLocation}
+          onChange={handleChange}
+          multiline
+          minRows={1}
+          sx={{
+            ...fieldSx(),
+            width: '300px',
+            '& .MuiInputBase-root': { height: 'auto' }
+          }}
+        />
+
       </LabeledField>
       <LabeledField label="State">
         <TextField
@@ -818,13 +1257,37 @@ const CompanyManagement = () => {
         />
       </LabeledField>
       <LabeledField label="Pincode">
-        <TextField
-          name="authPersonPincode"
-          value={companyData.authPersonPincode}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField>
+  <TextField
+    name="authPersonPincode"
+    value={companyData.authPersonPincode}
+    onChange={(e) => {
+      const value = e.target.value.replace(/\D/g, ''); // only numbers
+      if (value.length <= 6) {
+        setCompanyData({
+          ...companyData,
+          authPersonPincode: value
+        });
+      }
+    }}
+    error={
+      companyData.authPersonPincode &&
+      !/^\d{6}$/.test(companyData.authPersonPincode)
+    }
+    helperText={
+      companyData.authPersonPincode &&
+      !/^\d{6}$/.test(companyData.authPersonPincode)
+        ? 'Enter valid 6-digit pincode'
+        : ''
+    }
+    inputProps={{
+      maxLength: 6,
+      inputMode: 'numeric',
+      pattern: '[0-9]*'
+    }}
+    sx={fieldSx()}
+  />
+</LabeledField>
+
     </Grid>
   );
 
@@ -841,6 +1304,7 @@ const CompanyManagement = () => {
             setView('form');
           }}
           onDelete={deleteCompany}
+          onToggleStatus={toggleCompanyStatus} 
         />
         <ToastContainer position="top-right" autoClose={3000} />
       </>
@@ -855,9 +1319,20 @@ const CompanyManagement = () => {
         alignItems="center"
         mb={2}
       >
-        <Typography variant="h4" fontWeight={700}>
-          {editId ? 'Update Company' : 'Add Company'}
-        </Typography>
+       <Box
+  display="flex"
+  justifyContent="space-between"
+  alignItems="center"
+  mb={2}
+>
+  <Typography variant="h4" fontWeight={700}>
+    {editId ? 'Update Company' : 'Add Company'} - {steps[activeStep]}
+  </Typography>
+
+  
+</Box>
+
+
         <Button variant="outlined" onClick={() => setView('list')}>
           View All Companies
         </Button>

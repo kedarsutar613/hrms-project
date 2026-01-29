@@ -124,7 +124,7 @@ export default function AdminDashboard() {
             Welcome back! Here's your business overview.
           </Typography>
         </HeaderTitleBox>
-        <button
+        {/* <button
           onClick={handleRefresh}
           disabled={isRefreshing}
           style={{
@@ -150,7 +150,7 @@ export default function AdminDashboard() {
             }}
           />
           {isRefreshing ? 'Refreshing...' : 'Refresh'}
-        </button>
+        </button> */}
       </DashboardHeader>
 
       {/* Stats Row */}

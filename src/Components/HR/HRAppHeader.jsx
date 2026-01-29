@@ -10,6 +10,7 @@ import {
   Menu,
   MenuItem,
   Divider,
+  Typography,
 } from '@mui/material';
 
 import SearchIcon from '@mui/icons-material/Search';
@@ -27,6 +28,9 @@ export default function AppHeader() {
 
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
+const storedUser = JSON.parse(localStorage.getItem("user"));
+
+const companyName = storedUser?.company?.name || "Company";
 
   const clearAllStorage = () => {
     localStorage.clear();
@@ -37,6 +41,17 @@ export default function AppHeader() {
         .replace(/=.*/, `=;expires=${new Date().toUTCString()};path=/`);
     });
   };
+
+  const user = JSON.parse(localStorage.getItem("user"));
+
+const companyLogoPath = user?.company?.logo
+  ? user.company.logo.replace('public/', '')
+  : null;
+
+const companyLogo = user?.company?.logo
+  ? `/${user.company.logo.replace('public/', '')}`
+  : null;
+
 
   const handleLogout = async () => {
     try {
@@ -83,6 +98,19 @@ export default function AppHeader() {
             }}
           />
         </Box>
+{companyLogo && (
+  <Box
+    component="img"
+    src={companyLogo}
+    alt="Company Logo"
+    sx={{
+      height: 40,
+      width: 'auto',
+      objectFit: 'contain',
+      mr: 2
+    }}
+  />
+)}
 
         {/* CENTER — SEARCH BAR */}
         <Box
@@ -123,22 +151,40 @@ export default function AppHeader() {
             </Badge>
           </IconButton>
 
-          {/* PROFILE AVATAR */}
-          <IconButton onClick={handleMenuOpen}>
-            <Avatar
-              sx={{
-                width: 35,
-                height: 35,
-                bgcolor: '#0a3672',
-                color: 'white',
-                fontWeight: 'bold',
-                fontSize: '1rem',
-                border: '2px solid #0a3672',
-              }}
-            >
-              R
-            </Avatar>
-          </IconButton>
+        {/* PROFILE SECTION */}
+<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+
+  {/* FULL COMPANY NAME */}
+  <Typography
+    sx={{
+      fontSize: 14,
+      fontWeight: 600,
+      color: '#333',
+      whiteSpace: 'nowrap'
+    }}
+  >
+    {companyName}
+  </Typography>
+
+  {/* PROFILE AVATAR */}
+  <IconButton onClick={handleMenuOpen}>
+    <Avatar
+      sx={{
+        width: 35,
+        height: 35,
+        bgcolor: '#0a3672',
+        color: 'white',
+        fontWeight: 'bold',
+        fontSize: '1rem',
+        border: '2px solid #0a3672',
+      }}
+    >
+      {companyName?.charAt(0).toUpperCase()}
+    </Avatar>
+  </IconButton>
+
+</Box>
+
 
           {/* PROFILE MENU */}
           <Menu

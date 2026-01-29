@@ -157,7 +157,7 @@ export const useDashboard = (options = {}) => {
         departmentQuery.refetch(),
         payrollQuery.refetch(),
       ]);
-      toast.success('Dashboard refreshed');
+      // toast.success('Dashboard refreshed');
     } catch (error) {
       toast.error('Failed to refresh dashboard');
     } finally {

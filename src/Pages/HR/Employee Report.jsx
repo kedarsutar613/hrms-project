@@ -17,6 +17,7 @@ function EmployeeReport() {
     try {
       setLoading(true);
       const response = await employeService.getEmploye();
+      console.log('💡 Fetched employees response:', response);
       setEmployees(response || []);
     } catch (err) {
       console.error('❌ Error fetching employees:', err.message);
@@ -59,7 +60,10 @@ function EmployeeReport() {
   // ✅ DATAGRID ROWS
   const rows = filteredEmployees.map((emp, index) => ({
     id: emp._id || index,
-    name: emp.name || '-',
+  name: emp
+  ? `${emp.firstName} ${emp.lastName}`
+  : '-'
+,
     department: emp.department?.name || '-',
     designation: emp.designation?.name || '-',
     dateOfBirth: formatDate(emp.dateOfBirth),

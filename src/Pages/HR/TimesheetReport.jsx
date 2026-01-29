@@ -26,7 +26,7 @@ function TimesheetReport() {
     try {
       setLoading(true);
       const response = await timesheetService.gettimesheetall();
-
+       console.log("res",response)
       const timesheetArray = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
@@ -102,7 +102,9 @@ function TimesheetReport() {
   const rows = filteredTimesheets.map((ts, index) => ({
     id: ts._id || index,
 
-    employeeName: ts.employeeId?.name || '—',
+  employeeName: ts.employeeId
+  ? `${ts.employeeId.firstName} ${ts.employeeId.lastName}`
+  : '—',
     employeeCode: ts.employeeId?.code || '—',
     email: ts.employeeId?.email || '—',
 

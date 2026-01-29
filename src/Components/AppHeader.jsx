@@ -25,6 +25,9 @@ export default function AppHeader() {
   const navigate = useNavigate();
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
+  const user = JSON.parse(localStorage.getItem("user"));
+  const fullName = user?.name || "Admin";
+  const firstLetter = fullName.charAt(0).toUpperCase();
 
   const clearAllStorage = () => {
     // Clear localStorage
@@ -117,10 +120,21 @@ export default function AppHeader() {
               <NotificationsIcon />
             </Badge>
           </IconButton>
+          <Typography sx={{ mr: -2 }}>
+            {fullName}
+          </Typography>
 
-          {/* Profile Avatar */}
           <IconButton onClick={handleMenuOpen}>
-            <Avatar alt="Profile" sx={{ width: 35, height: 35 }} />
+            <Avatar
+              sx={{
+                width: 35,
+                height: 35,
+                bgcolor: "#1976d2",
+                fontSize: "14px"
+              }}
+            >
+              {firstLetter}
+            </Avatar>
           </IconButton>
 
           {/* Dropdown Menu */}

@@ -34,7 +34,7 @@ import GroupsIcon from '@mui/icons-material/Groups';
 import PostAddIcon from '@mui/icons-material/PostAdd';
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import EventIcon from '@mui/icons-material/Event';
-
+import FactCheckIcon from '@mui/icons-material/FactCheck';
 
 export const menuItems = {
   dashboard: {
@@ -49,6 +49,9 @@ export const menuItems = {
     items: [
       { name: 'Department', path: '/department', icon: <AccountTreeIcon /> },
       { name: 'Designations', path: '/designations', icon: <WorkIcon /> },
+      { name: 'Salary Component', path: '/salary', icon: <MonetizationOnIcon /> },
+      { name: 'Salary Template', path: '/salary-template', icon: <DescriptionIcon /> },
+     { name: 'Compliance & Documents', path: '/complience', icon: <FactCheckIcon /> },
       { name: 'Employee', path: '/employe', icon: <GroupIcon /> },
       {
         name: 'Timesheet',
@@ -70,22 +73,22 @@ export const menuItems = {
     key: 'payroll',
     icon: <PaymentsIcon />,
     items: [
-      {
-        name: 'Master',
-        key: 'master',
-        submenu: [
-          {
-            name: 'Salary Component',
-            path: '/salary',
-            icon: <MonetizationOnIcon />,
-          },
-          {
-            name: 'Salary Template',
-            path: '/salary-template',
-            icon: <DescriptionIcon />,
-          },
-        ],
-      },
+      // {
+      //   name: 'Master',
+      //   key: 'master',
+      //   submenu: [
+      //     {
+      //       name: 'Salary Component',
+      //       path: '/salary',
+      //       icon: <MonetizationOnIcon />,
+      //     },
+      //     {
+      //       name: 'ce',
+      //       path: '/salary-template',
+      //       icon: <DescriptionIcon />,
+      //     },
+      //   ],
+      // },
       {
         name: 'Generate Payroll',
         path: '/genrate-payroll',

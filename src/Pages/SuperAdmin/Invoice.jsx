@@ -335,94 +335,86 @@ const InvoiceMasterPage = () => {
     updatedItems.splice(index, 1);
     setItems(updatedItems);
   };
-  const invoiceColumns = [
-    {
-      field: 'client',
-      headerName: 'Client Name',
-      flex: 1,
-      headerClassName: 'header-style',
-    },
-    {
-      field: 'invoiceDate',
-      headerName: 'Invoice Date',
-      flex: 1,
-      headerClassName: 'header-style',
-      renderCell: (params) => {
-        const date = params.value;
-        if (!date) return '';
-        const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
-        return formattedDate;
-      },
-    },
 
-    {
-      field: 'pdfLink',
-      headerName: 'PDF',
-      flex: 1,
-      sortable: false,
-      renderCell: (params) => (
-        <Button
-          variant="outlined"
-          color="primary"
-          href={params.row.pdfLink}
-          target="_blank"
-          rel="noopener noreferrer"
+ const invoiceColumns = [
+  {
+    field: 'client',
+    headerName: 'Client Name',
+    flex: 1,
+    headerClassName: 'header-style',
+  },
+  {
+    field: 'invoiceDate',
+    headerName: 'Invoice Date',
+    flex: 1,
+    headerClassName: 'header-style',
+    renderCell: (params) => {
+      if (!params.value) return '';
+      return new Date(params.value).toLocaleDateString('en-CA');
+    },
+  },
+  {
+    field: 'pdfLink',
+    headerName: 'PDF',
+    flex: 1,
+    sortable: false,
+    headerClassName: 'header-style',
+    renderCell: (params) => (
+      <Button
+        variant="outlined"
+        size="small"
+        href={params.row.pdfLink}
+        target="_blank"
+      >
+        PDF
+      </Button>
+    ),
+  },
+  {
+    field: 'actions',
+    headerName: 'Actions',
+    flex: 1,
+    sortable: false,
+    headerClassName: 'header-style',
+    renderCell: (params) => (
+      <Box sx={{ display: 'flex', gap: 0.5 }}>
+        
+        <IconButton
+          size="small"
+          color="info"
+          onClick={() => setSelectedInvoice(params.row)}
+          sx={{ border: '1px solid', padding: '4px', borderRadius: '8px', }}
         >
-          Download PDF
-        </Button>
-      ),
-      headerClassName: 'header-style',
-    },
+          <VisibilityIcon fontSize="small" />
+        </IconButton>
 
-    {
-      field: 'actions',
-      headerName: 'Actions',
-      flex: 1,
-      sortable: false,
-      renderCell: (params) => (
-        <>
-          <Button
-            onClick={() => setSelectedInvoice(params.row)}
-            color="info"
-            sx={{
-              border: '1px solid',
-              padding: '4px',
-              borderRadius: '8px',
-            }}
-          >
-            <VisibilityIcon />
-          </Button>
-          <Button
-            onClick={() => {
-              handleEdit(params.row);
-              setOpenListModal(false);
-            }}
-            color="primary"
-            sx={{
-              border: '1px solid',
-              padding: '4px',
-              borderRadius: '8px',
-            }}
-          >
-            <EditIcon />
-          </Button>
+        <IconButton
+          size="small"
+          color="primary"
+          onClick={() => {
+            handleEdit(params.row);
+            setOpenListModal(false);
 
-          <Button
-            onClick={() => handleDelete(params.row._id)}
-            color="error"
-            sx={{
-              border: '1px solid',
-              padding: '4px',
-              borderRadius: '8px',
-            }}
-          >
-            <DeleteIcon />
-          </Button>
-        </>
-      ),
-      headerClassName: 'header-style',
-    },
-  ];
+          }}
+          sx={{ border: '1px solid', padding: '4px', borderRadius: '8px', }}
+        >
+          <EditIcon fontSize="small" />
+        </IconButton>
+
+        <IconButton
+          size="small"
+          color="error"
+          onClick={() => handleDelete(params.row._id)}
+          sx={{ border: '1px solid', padding: '4px', borderRadius: '8px', }}
+        >
+          <DeleteIcon fontSize="small" />
+        </IconButton>
+
+      </Box>
+    ),
+  },
+];
+
 
   return (
     <Box p={3} sx={{ maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>

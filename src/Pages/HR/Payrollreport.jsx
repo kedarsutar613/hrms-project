@@ -17,11 +17,12 @@ function Payrollreport() {
     setYear(now.getFullYear());
   }, []);
 
-  const handleDownload = (fileUrl) => {
-    if (!fileUrl) return;
+const handleDownload = (fileUrl) => {
+  window.location.href = fileUrl;
+};
 
-    window.location.href = fileUrl;
-  };
+
+
 
   const fetchComponents = async () => {
     if (!month || !year) {
@@ -31,6 +32,7 @@ function Payrollreport() {
 
     try {
       const response = await payrollService.getreportPayroll(month, year);
+      console.log('Payroll Report Response:', response);
       const data = response?.data || response;
 
       setRows([
