@@ -4,57 +4,49 @@ export class ComplianceService extends BaseService {
 
   constructor() {
     super();
+    this.baseUrl = import.meta.env.VITE_API_BASE_URL;
 
-    const token = localStorage.getItem('token')?.replace(/"/g, '');
-
-    this.headers = {
-      Authorization: `Bearer ${token}`,
-    };
-
-    this.resourceUrl =
-      import.meta.env.VITE_API_BASE_URL ||
-      process.env.REACT_APP_API_BASE_URL ||
-      '';
+    console.log("API BASE URL =>", this.baseUrl);
   }
 
-  // ✅ CREATE COMPLIANCE
-  addCompliance = async (formData) => {
+  addCompliance(formData) {
     return this.callApi(
-      `${this.resourceUrl}/compliance`,
+      `${this.baseUrl}/compliance`,
       'POST',
-      this.headers,
-      formData,
-      true // multipart flag
-    );
-  };
-
-  // ✅ GET ALL COMPLIANCE
-  getCompliance = async () => {
-    return this.callApi(
-      `${this.resourceUrl}/compliance`,
-      'GET',
-      this.headers
-    );
-  };
-
-  // ✅ UPDATE COMPLIANCE
-  updateCompliance = async (id, formData) => {
-    return this.callApi(
-      `${this.resourceUrl}/compliance/${id}`,
-      'PUT',
-      this.headers,
+      
       formData,
       true
     );
-  };
+  }
 
-  // ✅ DELETE COMPLIANCE
-  deleteCompliance = async (id) => {
+  getCompliance() {
     return this.callApi(
-      `${this.resourceUrl}/compliance/${id}`,
-      'DELETE',
-      this.headers
+      `${this.baseUrl}/compliance`,
+      'GET'
     );
-  };
+  }
 
+  updateCompliance(id, formData) {
+    return this.callApi(
+      `${this.baseUrl}/compliance/${id}`,
+      'PUT',
+      {},
+      formData,
+      true
+    );
+  }
+
+  deleteCompliance(id) {
+    return this.callApi(
+      `${this.baseUrl}/compliance/${id}`,
+      'DELETE'
+    );
+  }
+
+  toggleStatus(id) {
+    return this.callApi(
+      `${this.baseUrl}/compliance/status/${id}`,
+      'PATCH'
+    );
+  }
 }
