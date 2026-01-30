@@ -280,25 +280,26 @@ export const useCompany = () => {
     }
     return companyService.addCompany(payload);
   },
+onSuccess: (response) => {
 
-  onSuccess: (response) => {
-    queryClient.invalidateQueries({ queryKey: ['companies'] });
+  queryClient.invalidateQueries({ queryKey: ['companies'] });
 
-    const savedCompany = response?.data || response?.company;
+  // ✅ CORRECT RESPONSE PATH
+  const savedCompany = response?.data?.data;
 
-    // ✅ SHOW GENERATED CODE AFTER CREATE
-    if (!editId && savedCompany?.code) {
-      setCompanyData((prev) => ({
-        ...prev,
-        code: savedCompany.code
-      }));
-    }
+  // ✅ SHOW GENERATED CODE
+  if (!editId && savedCompany?.code) {
+    setCompanyData((prev) => ({
+      ...prev,
+      code: savedCompany.code
+    }));
+  }
 
-    toast.success(`Company ${editId ? 'updated' : 'created'} successfully`);
+  toast.success(`Company ${editId ? 'updated' : 'created'} successfully`);
 
-    // ✅ DO NOT CLEAR FORM IMMEDIATELY
-    setEditId(null);
-  },
+  // DO NOT RESET FORM
+  setEditId(null);
+},
 
   onError: (err) => {
     toast.error(err.response?.data?.message || 'Failed to save company');
