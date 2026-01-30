@@ -68,7 +68,7 @@ export default function Login() {
 
     try {
       const res = await authService.login(form.email, form.password);
-
+  console.log("sff",res);
       const token = res?.accessToken;
       const user = res?.user;
 

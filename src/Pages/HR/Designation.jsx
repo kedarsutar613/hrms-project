@@ -213,7 +213,7 @@ const Designations = () => {
       >
         <Typography
           variant="h4"
-          fontWeight={600}
+          fontWeight="bold"
           sx={{ color: '#222', fontFamily: 'Montserrat' }}
         >
           {editId ? 'Update Designation' : 'Add Designation'}

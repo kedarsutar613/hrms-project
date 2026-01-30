@@ -17,7 +17,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import CompanyList from '../../components/SuperAdmin/CompanyList';
 import { useCompany } from '../../hooks/SuperAdmin/useCompany';
 
-const steps = ['Company Details', 'Compliance & Documents', 'Employee Details'];
+const steps = ['Company Details', 'Employee Details'];
 
 
 const labelSx = { fontWeight: 600, mb: 0.5, display: 'block' };
@@ -688,398 +688,398 @@ const CompanyManagement = () => {
     </Box>
   );
 
+  // const renderStep2 = () => (
+  //   <Grid container spacing={2} rowSpacing={3}>
+  //     <LabeledField label="Establishment Code">
+  //       <TextField
+  //         name="establishmentCode"
+  //         value={companyData.establishmentCode}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField>
+  //     {/* <LabeledField label="Region Code">
+  //       <TextField
+  //         name="regionCode"
+  //         value={companyData.regionCode}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="Office Code">
+  //       <TextField
+  //         name="officeCode"
+  //         value={companyData.officeCode}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="Extension Code">
+  //       <TextField
+  //         name="extensionCode"
+  //         value={companyData.extensionCode}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="EST ID">
+  //       <TextField
+  //         name="estId"
+  //         value={companyData.estId}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="From Year">
+  //       <TextField
+  //         name="fromYear"
+  //         value={companyData.fromYear}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="To Year">
+  //       <TextField
+  //         name="toYear"
+  //         value={companyData.toYear}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="PF Number">
+  //       <TextField
+  //         name="pfNumber"
+  //         value={companyData.pfNumber}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="PF Coverage Date">
+  //       <TextField
+  //         type="date"
+  //         name="pfCoverageDate"
+  //         value={companyData.pfCoverageDate}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //         InputLabelProps={{ shrink: true }}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="ESIC Number">
+  //       <TextField
+  //         name="esicNumber"
+  //         value={companyData.esicNumber}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="ESIC Coverage Date">
+  //       <TextField
+  //         type="date"
+  //         name="esicCoverageDate"
+  //         value={companyData.esicCoverageDate}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //         InputLabelProps={{ shrink: true }}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="PT Reg Certificate Number">
+  //       <TextField
+  //         name="ptRegCertificateNumber"
+  //         value={companyData.ptRegCertificateNumber}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="PT Enr Certificate Number">
+  //       <TextField
+  //         name="ptEnrCertificateNumber"
+  //         value={companyData.ptEnrCertificateNumber}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="LWF Reg Number">
+  //       <TextField
+  //         name="lwfRegNumber"
+  //         value={companyData.lwfRegNumber}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     {/* <LabeledField label="Labour Identification No">
+  //       <TextField
+  //         name="labourIdentificationNo"
+  //         value={companyData.labourIdentificationNo}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+  //     <LabeledField label="PF Contribution">
+  //       <TextField
+  //         name="pfContribution"
+  //         value={companyData.pfContribution || "12.000"}
+  //         onChange={(e) => {
+  //           const value = e.target.value.replace(/[^0-9.]/g, "");
+
+  //           // Allow only one decimal
+  //           if ((value.match(/\./g) || []).length <= 1) {
+  //             handleChange({
+  //               target: {
+  //                 name: "pfContribution",
+  //                 value
+  //               }
+  //             });
+  //           }
+  //         }}
+  //         sx={fieldSx()}
+  //         inputProps={{
+  //           maxLength: 6
+  //         }}
+  //         InputProps={{
+  //           endAdornment: <span style={{ marginLeft: 6 }}>%</span>
+  //         }}
+  //       />
+  //     </LabeledField>
+
+  //     <LabeledField label="Employer %">
+  //       <TextField
+  //         name="emprPercentage"
+  //         value={companyData.emprPercentage || "8.330"}
+  //         onChange={(e) => {
+  //           const value = e.target.value.replace(/[^0-9.]/g, "");
+
+  //           // Allow only one decimal point
+  //           if ((value.match(/\./g) || []).length <= 1) {
+  //             handleChange({
+  //               target: {
+  //                 name: "emprPercentage",
+  //                 value
+  //               }
+  //             });
+  //           }
+  //         }}
+  //         sx={fieldSx()}
+  //         inputProps={{
+  //           maxLength: 6
+  //         }}
+  //         InputProps={{
+  //           endAdornment: <span style={{ marginLeft: 6 }}>%</span>
+  //         }}
+  //       />
+  //     </LabeledField>
+  //     <LabeledField label="Employee %">
+  //       <TextField
+  //         name="emplPercentage"
+  //         value={companyData.emplPercentage || "0.000"}
+  //         onChange={(e) => {
+  //           const value = e.target.value.replace(/[^0-9.]/g, "");
+
+  //           // Allow only one decimal point
+  //           if ((value.match(/\./g) || []).length <= 1) {
+  //             handleChange({
+  //               target: {
+  //                 name: "emplPercentage",
+  //                 value
+  //               }
+  //             });
+  //           }
+  //         }}
+  //         sx={fieldSx()}
+  //         inputProps={{
+  //           maxLength: 6
+  //         }}
+  //         InputProps={{
+  //           endAdornment: <span style={{ marginLeft: 6 }}>%</span>
+  //         }}
+  //       />
+  //     </LabeledField>
+  //     <LabeledField label="A/C 2">
+  //       <TextField
+  //         name="account2"
+  //         value={companyData.account2 || "0.50"}
+  //         onChange={(e) => {
+  //           const value = e.target.value.replace(/[^0-9.]/g, "");
+
+  //           // Allow only one decimal
+  //           if ((value.match(/\./g) || []).length <= 1) {
+  //             handleChange({
+  //               target: {
+  //                 name: "account2",
+  //                 value
+  //               }
+  //             });
+  //           }
+  //         }}
+  //         sx={fieldSx()}
+  //         inputProps={{
+  //           maxLength: 5
+  //         }}
+  //       />
+  //     </LabeledField>
+
+  //     <LabeledField label="A/C 21">
+  //       <TextField
+  //         name="account21"
+  //         value={companyData.account21 || "0.500"}
+  //         onChange={(e) => {
+  //           const value = e.target.value.replace(/[^0-9.]/g, "");
+
+  //           // Allow only one decimal
+  //           if ((value.match(/\./g) || []).length <= 1) {
+  //             handleChange({
+  //               target: {
+  //                 name: "account21",
+  //                 value
+  //               }
+  //             });
+  //           }
+  //         }}
+  //         sx={fieldSx()}
+  //         inputProps={{
+  //           maxLength: 6
+  //         }}
+  //       />
+  //     </LabeledField>
+
+  //     <LabeledField label="A/C 22">
+  //       <TextField
+  //         name="account22"
+  //         value={companyData.account22 || "0.00"}
+  //         onChange={(e) => {
+  //           const value = e.target.value.replace(/[^0-9.]/g, "");
+
+  //           // Allow only one decimal point
+  //           if ((value.match(/\./g) || []).length <= 1) {
+  //             handleChange({
+  //               target: {
+  //                 name: "account22",
+  //                 value
+  //               }
+  //             });
+  //           }
+  //         }}
+  //         sx={fieldSx()}
+  //         inputProps={{
+  //           maxLength: 5
+  //         }}
+  //       />
+  //     </LabeledField>
+  //     <LabeledField label="Retirement Age">
+  //       <TextField
+  //         name="retirementAge"
+  //         value={companyData.retirementAge || "58"}
+  //         onChange={(e) => {
+  //           const value = e.target.value.replace(/\D/g, ""); // Only digits
+
+  //           // Allow typing freely (max 2 digits)
+  //           if (value.length <= 2) {
+  //             handleChange({
+  //               target: {
+  //                 name: "retirementAge",
+  //                 value
+  //               }
+  //             });
+  //           }
+  //         }}
+  //         onBlur={(e) => {
+  //           const num = Number(e.target.value);
+
+  //           // Validate when user leaves input
+  //           if (num < 18 || num > 70) {
+  //             handleChange({
+  //               target: {
+  //                 name: "retirementAge",
+  //                 value: "58" // Reset to default if invalid
+  //               }
+  //             });
+  //           }
+  //         }}
+  //         sx={fieldSx()}
+  //         inputProps={{
+  //           maxLength: 2,
+  //           inputMode: "numeric",
+  //           pattern: "[0-9]*"
+  //         }}
+  //       />
+  //     </LabeledField>
+  //     <LabeledField label="Pension Salary Limit">
+  //       <TextField
+  //         name="pensionSalaryLimit"
+  //         value={companyData.pensionSalaryLimit || "1500"}
+  //         onChange={(e) => {
+  //           const value = e.target.value.replace(/\D/g, ""); // Only digits
+
+  //           // Allow editing (max 5 digits)
+  //           if (value.length <= 5) {
+  //             handleChange({
+  //               target: {
+  //                 name: "pensionSalaryLimit",
+  //                 value
+  //               }
+  //             });
+  //           }
+  //         }}
+  //         sx={fieldSx()}
+  //         inputProps={{
+  //           maxLength: 5,
+  //           inputMode: "numeric",
+  //           pattern: "[0-9]*"
+  //         }}
+  //       />
+  //     </LabeledField>
+
+  //     <LabeledField label="Employer PF Salary Limit">
+  //       <TextField
+  //         type="number"
+  //         name="salaryLimit"
+  //         value={companyData.salaryLimit}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField>
+  //     {/* <LabeledField label="PF Salary Limit">
+  //       <TextField
+  //         type="number"
+  //         name="pfSalaryLimit"
+  //         value={companyData.pfSalaryLimit}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField> */}
+
+
+  //     <LabeledField label="Group No">
+  //       <TextField
+  //         name="groupNo"
+  //         value={companyData.groupNo}
+  //         onChange={handleChange}
+  //         sx={fieldSx()}
+  //       />
+  //     </LabeledField>
+  //     <LabeledField label="Upload Document">
+  //       <Button
+  //         variant="outlined"
+  //         component="label"
+  //         sx={{ width: 240, height: 44 }}
+  //       >
+  //         Choose File
+  //         <input
+  //           type="file"
+  //           hidden
+  //           name="documentUpload"
+  //           onChange={handleChange}
+  //         />
+  //       </Button>
+  //       {companyData.documentUpload instanceof File && (
+  //         <Typography variant="caption" display="block" mt={0.5}>
+  //           {companyData.documentUpload.name}
+  //         </Typography>
+  //       )}
+  //     </LabeledField>
+  //   </Grid>
+  // );
+
   const renderStep2 = () => (
-    <Grid container spacing={2} rowSpacing={3}>
-      <LabeledField label="Establishment Code">
-        <TextField
-          name="establishmentCode"
-          value={companyData.establishmentCode}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField>
-      {/* <LabeledField label="Region Code">
-        <TextField
-          name="regionCode"
-          value={companyData.regionCode}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="Office Code">
-        <TextField
-          name="officeCode"
-          value={companyData.officeCode}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="Extension Code">
-        <TextField
-          name="extensionCode"
-          value={companyData.extensionCode}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="EST ID">
-        <TextField
-          name="estId"
-          value={companyData.estId}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="From Year">
-        <TextField
-          name="fromYear"
-          value={companyData.fromYear}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="To Year">
-        <TextField
-          name="toYear"
-          value={companyData.toYear}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="PF Number">
-        <TextField
-          name="pfNumber"
-          value={companyData.pfNumber}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="PF Coverage Date">
-        <TextField
-          type="date"
-          name="pfCoverageDate"
-          value={companyData.pfCoverageDate}
-          onChange={handleChange}
-          sx={fieldSx()}
-          InputLabelProps={{ shrink: true }}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="ESIC Number">
-        <TextField
-          name="esicNumber"
-          value={companyData.esicNumber}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="ESIC Coverage Date">
-        <TextField
-          type="date"
-          name="esicCoverageDate"
-          value={companyData.esicCoverageDate}
-          onChange={handleChange}
-          sx={fieldSx()}
-          InputLabelProps={{ shrink: true }}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="PT Reg Certificate Number">
-        <TextField
-          name="ptRegCertificateNumber"
-          value={companyData.ptRegCertificateNumber}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="PT Enr Certificate Number">
-        <TextField
-          name="ptEnrCertificateNumber"
-          value={companyData.ptEnrCertificateNumber}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="LWF Reg Number">
-        <TextField
-          name="lwfRegNumber"
-          value={companyData.lwfRegNumber}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      {/* <LabeledField label="Labour Identification No">
-        <TextField
-          name="labourIdentificationNo"
-          value={companyData.labourIdentificationNo}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-      <LabeledField label="PF Contribution">
-        <TextField
-          name="pfContribution"
-          value={companyData.pfContribution || "12.000"}
-          onChange={(e) => {
-            const value = e.target.value.replace(/[^0-9.]/g, "");
-
-            // Allow only one decimal
-            if ((value.match(/\./g) || []).length <= 1) {
-              handleChange({
-                target: {
-                  name: "pfContribution",
-                  value
-                }
-              });
-            }
-          }}
-          sx={fieldSx()}
-          inputProps={{
-            maxLength: 6
-          }}
-          InputProps={{
-            endAdornment: <span style={{ marginLeft: 6 }}>%</span>
-          }}
-        />
-      </LabeledField>
-
-      <LabeledField label="Employer %">
-        <TextField
-          name="emprPercentage"
-          value={companyData.emprPercentage || "8.330"}
-          onChange={(e) => {
-            const value = e.target.value.replace(/[^0-9.]/g, "");
-
-            // Allow only one decimal point
-            if ((value.match(/\./g) || []).length <= 1) {
-              handleChange({
-                target: {
-                  name: "emprPercentage",
-                  value
-                }
-              });
-            }
-          }}
-          sx={fieldSx()}
-          inputProps={{
-            maxLength: 6
-          }}
-          InputProps={{
-            endAdornment: <span style={{ marginLeft: 6 }}>%</span>
-          }}
-        />
-      </LabeledField>
-      <LabeledField label="Employee %">
-        <TextField
-          name="emplPercentage"
-          value={companyData.emplPercentage || "0.000"}
-          onChange={(e) => {
-            const value = e.target.value.replace(/[^0-9.]/g, "");
-
-            // Allow only one decimal point
-            if ((value.match(/\./g) || []).length <= 1) {
-              handleChange({
-                target: {
-                  name: "emplPercentage",
-                  value
-                }
-              });
-            }
-          }}
-          sx={fieldSx()}
-          inputProps={{
-            maxLength: 6
-          }}
-          InputProps={{
-            endAdornment: <span style={{ marginLeft: 6 }}>%</span>
-          }}
-        />
-      </LabeledField>
-      <LabeledField label="A/C 2">
-        <TextField
-          name="account2"
-          value={companyData.account2 || "0.50"}
-          onChange={(e) => {
-            const value = e.target.value.replace(/[^0-9.]/g, "");
-
-            // Allow only one decimal
-            if ((value.match(/\./g) || []).length <= 1) {
-              handleChange({
-                target: {
-                  name: "account2",
-                  value
-                }
-              });
-            }
-          }}
-          sx={fieldSx()}
-          inputProps={{
-            maxLength: 5
-          }}
-        />
-      </LabeledField>
-
-      <LabeledField label="A/C 21">
-        <TextField
-          name="account21"
-          value={companyData.account21 || "0.500"}
-          onChange={(e) => {
-            const value = e.target.value.replace(/[^0-9.]/g, "");
-
-            // Allow only one decimal
-            if ((value.match(/\./g) || []).length <= 1) {
-              handleChange({
-                target: {
-                  name: "account21",
-                  value
-                }
-              });
-            }
-          }}
-          sx={fieldSx()}
-          inputProps={{
-            maxLength: 6
-          }}
-        />
-      </LabeledField>
-
-      <LabeledField label="A/C 22">
-        <TextField
-          name="account22"
-          value={companyData.account22 || "0.00"}
-          onChange={(e) => {
-            const value = e.target.value.replace(/[^0-9.]/g, "");
-
-            // Allow only one decimal point
-            if ((value.match(/\./g) || []).length <= 1) {
-              handleChange({
-                target: {
-                  name: "account22",
-                  value
-                }
-              });
-            }
-          }}
-          sx={fieldSx()}
-          inputProps={{
-            maxLength: 5
-          }}
-        />
-      </LabeledField>
-      <LabeledField label="Retirement Age">
-        <TextField
-          name="retirementAge"
-          value={companyData.retirementAge || "58"}
-          onChange={(e) => {
-            const value = e.target.value.replace(/\D/g, ""); // Only digits
-
-            // Allow typing freely (max 2 digits)
-            if (value.length <= 2) {
-              handleChange({
-                target: {
-                  name: "retirementAge",
-                  value
-                }
-              });
-            }
-          }}
-          onBlur={(e) => {
-            const num = Number(e.target.value);
-
-            // Validate when user leaves input
-            if (num < 18 || num > 70) {
-              handleChange({
-                target: {
-                  name: "retirementAge",
-                  value: "58" // Reset to default if invalid
-                }
-              });
-            }
-          }}
-          sx={fieldSx()}
-          inputProps={{
-            maxLength: 2,
-            inputMode: "numeric",
-            pattern: "[0-9]*"
-          }}
-        />
-      </LabeledField>
-      <LabeledField label="Pension Salary Limit">
-        <TextField
-          name="pensionSalaryLimit"
-          value={companyData.pensionSalaryLimit || "1500"}
-          onChange={(e) => {
-            const value = e.target.value.replace(/\D/g, ""); // Only digits
-
-            // Allow editing (max 5 digits)
-            if (value.length <= 5) {
-              handleChange({
-                target: {
-                  name: "pensionSalaryLimit",
-                  value
-                }
-              });
-            }
-          }}
-          sx={fieldSx()}
-          inputProps={{
-            maxLength: 5,
-            inputMode: "numeric",
-            pattern: "[0-9]*"
-          }}
-        />
-      </LabeledField>
-
-      <LabeledField label="Employer PF Salary Limit">
-        <TextField
-          type="number"
-          name="salaryLimit"
-          value={companyData.salaryLimit}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField>
-      {/* <LabeledField label="PF Salary Limit">
-        <TextField
-          type="number"
-          name="pfSalaryLimit"
-          value={companyData.pfSalaryLimit}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField> */}
-
-
-      <LabeledField label="Group No">
-        <TextField
-          name="groupNo"
-          value={companyData.groupNo}
-          onChange={handleChange}
-          sx={fieldSx()}
-        />
-      </LabeledField>
-      <LabeledField label="Upload Document">
-        <Button
-          variant="outlined"
-          component="label"
-          sx={{ width: 240, height: 44 }}
-        >
-          Choose File
-          <input
-            type="file"
-            hidden
-            name="documentUpload"
-            onChange={handleChange}
-          />
-        </Button>
-        {companyData.documentUpload instanceof File && (
-          <Typography variant="caption" display="block" mt={0.5}>
-            {companyData.documentUpload.name}
-          </Typography>
-        )}
-      </LabeledField>
-    </Grid>
-  );
-
-  const renderStep3 = () => (
     <Grid container spacing={2} rowSpacing={3}>
       <LabeledField label="Authorized Person Name">
         <TextField
@@ -1353,8 +1353,8 @@ const CompanyManagement = () => {
 
         <form onSubmit={handleFormSubmit} noValidate>
           {activeStep === 0 && renderStep1()}
+          {/* {activeStep === 1 && renderStep2()} */}
           {activeStep === 1 && renderStep2()}
-          {activeStep === 2 && renderStep3()}
 
           <Box mt={4} display="flex" justifyContent="space-between">
             <Button
