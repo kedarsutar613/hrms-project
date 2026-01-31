@@ -10,8 +10,9 @@ import {
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-import CompanyList from '../../components/SuperAdmin/CompanyList';
 import { ComplianceService } from '../../API/HR Services/Compliance.Service';
+
+
 
 
 // ---------------- SERVICE INSTANCE ----------------
@@ -94,6 +95,7 @@ const Compliance = () => {
   const fetchCompliance = async () => {
     try {
       const res = await complianceService.getCompliance();
+      console.log(res.data);
       setCompanies(res.data || []);
     } catch (err) {
       toast.error("Failed to load compliance");
@@ -126,60 +128,50 @@ const Compliance = () => {
 
   };
 
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-  // ---------------- SUBMIT ----------------
+  // ---------- FRONTEND VALIDATION ----------
+  if (!formData.estId.trim()) {
+    toast.error("EST ID is required");
+    return;
+  }
 
-  const handleSubmit = async (e) => {
+  try {
+    setLoading(true);
 
-    e.preventDefault();
+    const submitData = new FormData();
 
-    try {
+    // Append only valid values
+    Object.keys(formData).forEach((key) => {
+      const value = formData[key];
 
-      setLoading(true);
-
-      const submitData = new FormData();
-
-      Object.entries(formData).forEach(([key, value]) => {
-
-        if (key === 'documentUpload') {
-
-          if (value) submitData.append(key, value);
-
-        } else {
-
-          submitData.append(key, value ?? '');
-
-        }
-
-      });
-
-      if (editId) {
-
-        await complianceService.updateCompliance(editId, submitData);
-        toast.success("Compliance Updated");
-
-      } else {
-
-        await complianceService.addCompliance(submitData);
-        toast.success("Compliance Created");
-
+      if (value !== null && value !== undefined && value !== '') {
+        submitData.append(key, value);
       }
+    });
 
-      resetForm();
-      fetchCompliance();
-      setView('list');
+    // DEBUG (TEMP — REMOVE AFTER TESTING)
+    console.log("Sending FormData:", [...submitData.entries()]);
 
-    } catch (err) {
-
-      toast.error(err.message || "Save failed");
-
-    } finally {
-
-      setLoading(false);
-
+    if (editId) {
+      await complianceService.updateCompliance(editId, submitData);
+      toast.success("Compliance Updated");
+    } else {
+      await complianceService.addCompliance(submitData);
+      toast.success("Compliance Created");
     }
 
-  };
+    resetForm();
+    fetchCompliance();
+
+  } catch (err) {
+    console.error(err);
+    toast.error(err?.message || "Save failed");
+  } finally {
+    setLoading(false);
+  }
+};
 
 
   // ---------------- EDIT ----------------
@@ -503,25 +495,6 @@ const Compliance = () => {
   );
 
   // ---------------- LIST ----------------
-
-  if (view === 'list') {
-    return (
-      <>
-        <CompanyList
-          companies={companies}
-          onAddNew={() => setView('form')}
-          onEdit={handleEdit}
-          onDelete={(row) => deleteCompany(row._id)}
-          onToggleStatus={toggleCompanyStatus}
-        />
-
-        <ToastContainer />
-      </>
-    );
-  }
-
-
-  // ---------------- UI ----------------
 
   return (
 

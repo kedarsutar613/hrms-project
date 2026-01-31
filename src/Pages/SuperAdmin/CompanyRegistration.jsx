@@ -83,11 +83,14 @@ const CompanyManagement = () => {
   const renderCompanyBasics = () => (
     <Grid container spacing={2} rowSpacing={3}>
      <LabeledField label="Code">
-  <TextField
-    name="code"
-    value={companyData.code || ''}
-    InputProps={{ readOnly: true }}
-  />
+<TextField
+  name="code"
+  value={companyData.code || ''}
+  InputProps={{ readOnly: true }}
+  placeholder="Auto Generated"
+/>
+
+
 </LabeledField>
 
 

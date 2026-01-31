@@ -13,7 +13,7 @@ export class AuthService extends BaseService {
       `${this.resourceUrl}/admins/login`,
       'POST',
       { 'Content-Type': 'application/json' },
-      { email, password }
+      { email, password: String(password) }  // Ensure password is string
     );
   };
 

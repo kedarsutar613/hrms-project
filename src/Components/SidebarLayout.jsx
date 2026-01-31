@@ -76,7 +76,7 @@ try {
         }}
       >
         <Toolbar />
-
+{/* 
          <Box sx={{ px: 2, py: 1 }}>
     <Typography variant="subtitle1" fontWeight="bold">
       {user?.name}
@@ -85,7 +85,7 @@ try {
     <Typography variant="caption" color="text.secondary">
       Code: {user?.userCode}
     </Typography>
-  </Box>
+  </Box> */}
 
         {/* Navigation List */}
         <Box sx={{ px: 2, py: 1 }}>
