@@ -37,7 +37,7 @@ const NotificationsPage = () => {
     fetchNotifications();
   }, []);
 
-  // ✅ Delete handler (frontend only for now)
+ 
   const handleDelete = (id) => {
     setNotifications((prev) => prev.filter((n) => n._id !== id));
   };

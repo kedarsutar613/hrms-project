@@ -87,7 +87,7 @@ function Repairasset() {
     }
   };
 
-  // ✅ COMPLETE REPAIR API
+
   const handleCompleteSubmit = async () => {
     if (!repairCost || !remarks || !selectedAsset) {
       toast.error('Please fill Repair Cost & Remarks');
@@ -152,7 +152,7 @@ function Repairasset() {
 
       <Paper elevation={3} sx={{ p: 3 }}>
         <Grid container spacing={3}>
-          {/* ✅ ALLOCATED TO DROPDOWN */}
+        
           <Grid item xs={12} sm={3}>
             <label>Allocated To</label>
             <TextField

@@ -804,7 +804,7 @@
 // export default Assets;
 
 
-import React, { useState } from 'react';
+// import React, { useState } from 'react';
 import {
   Box,
   Button,
@@ -1017,7 +1017,7 @@ const CompanyManagement = () => {
           )}
         </TextField>
       </LabeledField>
-      <LabeledField label="District">
+      {/* <LabeledField label="District">
         <TextField
           select
           name="townCityDistrict"
@@ -1035,8 +1035,8 @@ const CompanyManagement = () => {
             <MenuItem disabled>Select a state first</MenuItem>
           )}
         </TextField>
-      </LabeledField>
-      <LabeledField label="Pincode">
+      </LabeledField> */}
+      {/* <LabeledField label="Pincode">
         <TextField
           name="pincode"
           value={companyData.pincode}
@@ -1071,7 +1071,7 @@ const CompanyManagement = () => {
               : ""
           }
         />
-      </LabeledField>
+      </LabeledField> */}
 
       <LabeledField label={
         <>
