@@ -346,6 +346,8 @@ const Employee = () => {
   const [openDelete, setOpenDelete] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [leaveDesignations, setLeaveDesignations] = useState([]);
+const [isEditing, setIsEditing] = useState(false);
+
 
   const [educationalDetails, setEducationalDetails] = useState([]);
   // Helpers to map state codes <-> names
@@ -767,7 +769,7 @@ const Employee = () => {
   const fetchCompanies = async () => {
     try {
       const response = await employeService.getEmploye();
-      console.log('Employees fetched:', response);
+      console.log('Employees fetchedff:', response);
       setCompanies(response || []);
     } catch (err) {
       console.error('Error fetching employees:', err.message);
@@ -1207,7 +1209,7 @@ const Employee = () => {
         await employeService.addEmploye(formData);
         toast.success('Employee added successfully!');
       }
-
+handleCancelEdit();
       await fetchCompanies();
       setView('list');
     } catch (err) {
@@ -1228,10 +1230,12 @@ const Employee = () => {
   };
 
   const handleEdit = async (row) => {
+    setIsEditing(true); 
     const formatDate = (d) => (d ? String(d).split('T')[0] : '');
 
     try {
       const full = await employeService.getEmployeById(row._id);
+      console.log('Full employee data for edit:', full);
       const designationId = full.designation?._id || full.designation;
 
       // ✅ Load salary templates first (important for dropdowns)
@@ -1415,6 +1419,27 @@ const Employee = () => {
       toast.error('Failed to load employee for edit');
     }
   };
+
+
+  const handleCancelEdit = () => {
+
+  setIsEditing(false);
+  setEditId(null);
+
+  // Clear form
+  setEmployData({});
+
+  // Clear sub data
+  setFamilyMembers([]);
+  setNominees([]);
+  setEducationalDetails([]);
+
+  // Go back to list view
+  setView('list');
+
+  // Reset stepper
+  setActiveStep(0);
+};
 
   const [nominees, setNominees] = useState([
     {
@@ -3914,7 +3939,7 @@ const Employee = () => {
 
               <Grid item xs={12} sm={5}>
                 <label style={{ marginBottom: 8, display: "block", marginTop: -7 }}>
-                  Share
+                 % of Share
                 </label>
                 <TextField
                   value={nominee.share ?? ""}
@@ -5141,9 +5166,10 @@ const Employee = () => {
         mb={2}
         mt={-3}
       >
-        <Typography variant="h4" fontWeight="bold">
-          {editId ? 'Update Employee' : 'Add Employee'}
-        </Typography>
+       <Typography variant="h4" fontWeight="bold">
+  {isEditing && editId ? 'Update Employee' : 'Add Employee'}
+</Typography>
+
         <Button variant="outlined" onClick={() => setView('list')}>
           View All Employes
         </Button>
@@ -5208,6 +5234,21 @@ const Employee = () => {
             >
               Back
             </Button>
+              {isEditing && (
+      <Button
+        variant="outlined"
+        color="error"
+        onClick={handleCancelEdit}
+        sx={{
+          width: { xs: '100%', sm: 'auto' },
+          minWidth: '120px',
+          height: '40px',ml: 90
+        }}
+      >
+        Cancel Edit
+      </Button>
+
+             )}
             <Button
               variant="contained"
               color="primary"
@@ -5224,6 +5265,8 @@ const Employee = () => {
                   : 'Submit'
                 : 'Next'}
             </Button>
+
+           
           </Box>
         </form>
       </Paper>

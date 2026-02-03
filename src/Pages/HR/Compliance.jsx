@@ -11,8 +11,9 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 import { ComplianceService } from '../../API/HR Services/Compliance.Service';
+import { LocationService } from '../../API/SuperAdmin/Location.service';
 
-
+import { MenuItem, Select } from '@mui/material';
 
 
 // ---------------- SERVICE INSTANCE ----------------
@@ -45,8 +46,10 @@ const LabeledField = ({ label, children }) => (
 
 
 // ---------------- INITIAL STATE ----------------
-
 const initialState = {
+  state: "",
+  office: "",
+
   establishmentCode: '',
   regionCode: '',
   officeCode: '',
@@ -74,6 +77,7 @@ const initialState = {
 };
 
 
+
 // ---------------- MAIN COMPONENT ----------------
 
 const Compliance = () => {
@@ -83,14 +87,40 @@ const Compliance = () => {
   const [editId, setEditId] = useState(null);
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(false);
-
+   const [states, setStates] = useState([]);
+   const [offices, setOffices] = useState([]);
+const locationService = new LocationService();
 
   // ---------------- LOAD DATA ----------------
 
   useEffect(() => {
     fetchCompliance();
+    fetchLocations();
+  
   }, []);
 
+
+const handleStateChange = (e) => {
+
+  const selectedState = e.target.value;
+
+  setFormData(prev => ({
+    ...prev,
+    state: selectedState,
+    office: "",
+    establishmentCode: "" // reset old code
+  }));
+
+  getofficeCode(selectedState);
+};
+
+useEffect(() => {
+
+  if (formData.state && formData.office) {
+    generateEstablishmentCode();
+  }
+
+}, [formData.state, formData.office]);
 
   const fetchCompliance = async () => {
     try {
@@ -131,8 +161,8 @@ const Compliance = () => {
 const handleSubmit = async (e) => {
   e.preventDefault();
 
-  // ---------- FRONTEND VALIDATION ----------
-  if (!formData.estId.trim()) {
+  // ✅ SAFE VALIDATION
+  if (!formData.estId || String(formData.estId).trim() === '') {
     toast.error("EST ID is required");
     return;
   }
@@ -142,17 +172,28 @@ const handleSubmit = async (e) => {
 
     const submitData = new FormData();
 
-    // Append only valid values
-    Object.keys(formData).forEach((key) => {
-      const value = formData[key];
+    // ✅ ALWAYS APPEND EST ID FIRST (IMPORTANT)
+    submitData.append("estId", String(formData.estId).trim());
 
-      if (value !== null && value !== undefined && value !== '') {
+    // ✅ Append remaining fields
+    Object.entries(formData).forEach(([key, value]) => {
+
+      if (key === "estId") return; // already added
+
+      if (
+        value !== null &&
+        value !== undefined &&
+        value !== ''
+      ) {
         submitData.append(key, value);
       }
     });
 
-    // DEBUG (TEMP — REMOVE AFTER TESTING)
-    console.log("Sending FormData:", [...submitData.entries()]);
+    // ✅ DEBUG — confirm estId is sent
+    console.log("FORM DATA SENT:");
+    for (let pair of submitData.entries()) {
+      console.log(pair[0], pair[1]);
+    }
 
     if (editId) {
       await complianceService.updateCompliance(editId, submitData);
@@ -167,7 +208,7 @@ const handleSubmit = async (e) => {
 
   } catch (err) {
     console.error(err);
-    toast.error(err?.message || "Save failed");
+    toast.error(err?.response?.data?.message || "Save failed");
   } finally {
     setLoading(false);
   }
@@ -240,6 +281,88 @@ const handleSubmit = async (e) => {
 
   };
 
+  const fetchLocations = async () => {
+    try {
+      const response = await locationService.getStates();
+      console.log('States fetched:', response?.data);
+      setStates(response?.data || []);
+    } catch (err) {
+      console.error('Error fetching locations:', err.message);
+    }
+  };
+
+const getofficeCode = async (stateName) => {
+
+  try {
+
+    const response = await locationService.getoffice(stateName);
+
+    console.log("Office API Response:", response.data);
+
+    // ✅ DIRECT ARRAY
+    setOffices(response.data || []);
+
+  } catch (err) {
+
+    console.error("Error fetching offices:", err);
+
+    setOffices([]); // safety fallback
+  }
+};
+
+
+const generateEstablishmentCode = async () => {
+
+  if (!formData.state || !formData.office) {
+    toast.error("Please select State and Office");
+    return;
+  }
+
+  try {
+
+    const res = await locationService.geneartecode({
+      state: formData.state,
+      office: formData.office
+    });
+
+    console.log("Generate Response:", res);
+
+    // ✅ SUPPORT ALL RESPONSE TYPES
+    const generatedCode =
+      res?.establishmentCode ||
+      res?.data?.establishmentCode ||
+      res?.data?.data?.establishmentCode;
+
+    if (!generatedCode) {
+      toast.error("Invalid server response");
+      return;
+    }
+
+    setFormData(prev => ({
+      ...prev,
+      establishmentCode: generatedCode
+    }));
+
+    toast.success("Establishment Code Generated");
+
+  } catch (err) {
+
+    console.error(err);
+    toast.error("Generation failed");
+
+  }
+};
+
+const handleOfficeChange = (e) => {
+
+  const selectedOffice = e.target.value;
+
+  setFormData(prev => ({
+    ...prev,
+    office: selectedOffice,
+    establishmentCode: ""
+  }));
+};
 
   // ---------------- FORM ----------------
 
@@ -248,15 +371,89 @@ const handleSubmit = async (e) => {
     <Grid container spacing={2} rowSpacing={3}>
 
       {/* BASIC DETAILS */}
+      <LabeledField label="State">
 
-      <LabeledField label="Establishment Code">
-        <TextField name="establishmentCode" value={formData.establishmentCode} onChange={handleChange} sx={{
+<Select
+  name="state"
+  value={formData.state}
+  onChange={handleStateChange}   // ✅ CORRECT
+  displayEmpty
+  fullWidth
+  sx={{
           '& .MuiOutlinedInput-input': {
             fontFamily: 'Montserrat',
             py: 1,
           },
-        }} />
-      </LabeledField>
+        }} 
+>
+
+    <MenuItem value="">
+      Select State
+    </MenuItem>
+
+    {states.map((item) => (
+      <MenuItem
+        key={item.stateCode}
+        value={item.stateName}
+      >
+        {item.stateName}
+      </MenuItem>
+    ))}
+
+  </Select>
+
+</LabeledField>
+<LabeledField label="Office">
+
+  <TextField
+    select
+    name="office"
+    value={formData.office}
+   onChange={handleOfficeChange}
+
+    fullWidth
+    disabled={!offices || offices.length === 0}
+    sx={{
+          '& .MuiOutlinedInput-input': {
+            fontFamily: 'Montserrat',
+            py: 1,
+          },
+        }} 
+  >
+
+    <MenuItem value="">Select Office</MenuItem>
+
+    {offices?.map((item) => (
+      <MenuItem key={item.officeCode} value={item.officeName}>
+        {item.officeName}
+      </MenuItem>
+    ))}
+
+  </TextField>
+
+</LabeledField>
+
+
+
+     <LabeledField label="Establishment Code">
+
+  <TextField
+    name="establishmentCode"
+    value={formData.establishmentCode}
+    sx={{
+          '& .MuiOutlinedInput-input': {
+            fontFamily: 'Montserrat',
+            py: 1,
+          },
+        }} 
+    InputProps={{
+      readOnly: true
+    }}
+  />
+
+</LabeledField>
+
+
 
       <LabeledField label="Region Code">
         <TextField name="regionCode" value={formData.regionCode} onChange={handleChange} sx={{

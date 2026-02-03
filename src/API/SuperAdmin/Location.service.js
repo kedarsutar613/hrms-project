@@ -17,6 +17,26 @@ export class LocationService extends BaseService {
     );
   };
 
+ getoffice = async (stateName) => {
+  return this.callApi(
+    `${this.resourceUrl}/epfo/offices/${stateName}`,
+    'GET',
+    this.headers
+  );
+};
+
+geneartecode = async (payload) => {
+  return this.callApi(
+    `${this.resourceUrl}/epfo/generate-code`,
+    'POST',
+    this.headers,
+    payload   // ✅ SEND BODY
+  );
+};
+
+
+
+
   getDistricts = async (stateId) => {
     return this.callApi(
       `${this.resourceUrl}/locations/states/${stateId}/districts`,

@@ -122,22 +122,33 @@ export default function DocumentVerification() {
   };
 
   // Handle delete
-  const handleDeleteRow = async (row) => {
-    try {
-      await deleteMutation.mutateAsync({
-        employeeId: row.employeeId,
-        documentTypeId: row.documentTypeId,
-      });
-      toast.success('Document deleted successfully');
-    } catch (error) {
-      toast.error(error?.message || 'Delete failed');
-    }
-  };
+const handleDeleteRow = async ({ employeeId, documentTypeId }) => {
+
+  if (!employeeId || !documentTypeId) {
+    toast.error("Invalid document selected");
+    return;
+  }
+
+  try {
+    await deleteMutation.mutateAsync({
+      employeeId,
+      documentTypeId,
+    });
+
+    toast.success('Document deleted successfully');
+    setSelectedDoc(null);
+
+  } catch (error) {
+    toast.error(error?.response?.data?.message || 'Delete failed');
+  }
+};
+
 
   // Handle view
   const handleViewRow = async (row) => {
     try {
       setSelectedDoc({
+        employeeId: row.employeeId,
         employeeName: row.name,
         employeeCode: row.code,
         documents: row.documents || [],
@@ -365,7 +376,7 @@ export default function DocumentVerification() {
               <MenuItem value="">Choose an employee</MenuItem>
               {employees.map((emp) => (
                 <MenuItem key={emp._id || emp.id} value={emp._id || emp.id}>
-                  {emp.name} ({emp.code})
+                  {emp.firstName} {emp.lastName} ({emp.code})
                 </MenuItem>
               ))}
             </TextField>

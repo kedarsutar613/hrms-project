@@ -96,6 +96,7 @@ const Assets = () => {
   const fetchEmployees = async () => {
     try {
       const data = await employeeService.getEmploye();
+      console.log('Employees fetched:', data);
       if (Array.isArray(data)) setEmployees(data);
       else if (data && typeof data === 'object') setEmployees([data]);
       else setEmployees([]);

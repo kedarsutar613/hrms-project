@@ -44,12 +44,12 @@ function Selectedcandidate() {
   const fetchEmployees = async (isLeave = false) => {
     try {
       const res = await employeeService.getEmploye();
-
+console.log('Employees fetched:', res);
       const data = res?.data;
       const list = Array.isArray(data) ? data : Array.isArray(res) ? res : [];
 
-      if (isLeave) setLeaveEmployees(list);
-      else setEmployees(list);
+    
+ 
     } catch (err) {
       console.error('❌ Error fetching employees:', err);
       if (isLeave) setLeaveEmployees([]);

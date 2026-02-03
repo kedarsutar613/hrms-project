@@ -768,12 +768,13 @@ function SalaryTemplate() {
                 {/* Effective Date */}
                 <Grid container spacing={3}>
                   {/* Submit Button */}
-                  <Grid mt={2} ml={120}>
+                  <Grid ml={120}>
                     <Button
                       type="submit"
                       variant="contained"
                       color="primary"
                       size="large"
+                     sx={{ mt: 15 }}
                     >
                       Save
                     </Button>
@@ -781,7 +782,7 @@ function SalaryTemplate() {
                 </Grid>
               </Grid>
             </Grid>
-            <Grid item xs={12} md={4} mt={-75} ml={95}>
+            <Grid item xs={12} md={4} mt={-50} ml={95}>
               <Card variant="outlined" sx={{ backgroundColor: '#f5f5f5' }}>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>
