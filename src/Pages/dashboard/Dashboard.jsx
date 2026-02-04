@@ -25,11 +25,13 @@ import {
   StatsCardItem,
   HeaderTitleBox,
 } from '../../Components/Common/SuperAdmin/AdminDashboardLayout';
+import { useNavigate } from 'react-router-dom';
 
 const num = (v) => v ?? 0;
 const arr = (a) => (Array.isArray(a) ? a : []);
 
 export default function AdminDashboard() {
+  const navigate = useNavigate();
   const { data, isLoading, isRefreshing, handleRefresh } = useAdminDashboard();
 
   // ==================== CHART DATA ====================
@@ -41,6 +43,7 @@ export default function AdminDashboard() {
     const quotationColors = ['#10b981', '#059669', '#047857', '#065f46'];
     const clientColors = ['#f59e0b', '#d97706', '#b45309', '#92400e'];
     const payrollColors = ['#dc2626', '#b91c1c', '#991b1b', '#7f1d1d'];
+
 
     return {
       invoicePie: arr(invoices.statusBreakdown).map((s, i) => ({
@@ -79,24 +82,28 @@ export default function AdminDashboard() {
       value: num(data.invoices?.summary?.totalInvoices),
       icon: ReceiptLongIcon,
       color: '#0a3672',
+       onClick: () => navigate('/invoicemasterpage')
     },
     {
       title: 'Quotations',
       value: num(data.quotations?.totalQuotations),
       icon: DescriptionIcon,
       color: '#10b981',
+        onClick: () => navigate('/quotation')
     },
     {
       title: 'Clients',
       value: num(data.clients?.totalClients),
       icon: PeopleIcon,
       color: '#f59e0b',
+        onClick: () => navigate('/company')
     },
     {
       title: 'Payments',
       value: num(data.payments?.summary?.count),
       icon: PaymentIcon,
       color: '#1976d2',
+        onClick: () => navigate('/payment')
     },
     {
       title: 'Payroll Entries',
@@ -158,12 +165,14 @@ export default function AdminDashboard() {
         {statsConfig.map((stat, idx) => (
           <StatsCardItem key={idx}>
             <AdminStatsCard
-              title={stat.title}
-              value={stat.value}
-              icon={stat.icon}
-              color={stat.color}
-              isLoading={isLoading}
-            />
+  title={stat.title}
+  value={stat.value}
+  icon={stat.icon}
+  color={stat.color}
+  isLoading={isLoading}
+  onClick={stat.onClick}
+/>
+
           </StatsCardItem>
         ))}
       </DashboardStatsRow>

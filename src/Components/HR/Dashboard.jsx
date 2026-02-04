@@ -136,7 +136,7 @@ export default function Dashboard() {
               letterSpacing: '-0.5px',
             }}
           >
-            HR Dashboard
+          Company Dashboard
           </Typography>
           <Typography
             sx={{

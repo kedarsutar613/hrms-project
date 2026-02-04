@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState ,useContext, useEffect } from 'react';
 import {
   Box,
   Button,
@@ -16,8 +16,10 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import CompanyList from '../../components/SuperAdmin/CompanyList';
 import { useCompany } from '../../hooks/SuperAdmin/useCompany';
-
-const steps = ['Company Details', 'Employee Details'];
+import { CompanyService } from '../../API/SuperAdmin/Company.Service';
+ 
+const companyService = new CompanyService();
+const steps = ['Company Details', 'Employer Details'];
 
 
 const labelSx = { fontWeight: 600, mb: 0.5, display: 'block' };
@@ -80,6 +82,29 @@ const CompanyManagement = () => {
     setView('form');
   };
 
+  useEffect(() => {
+
+  const fetchCompanyCode = async () => {
+    try {
+      const res = await companyService.getNextCompanyCode();
+console.log('Next company code response:', res);
+      if (res?.data?.success) {
+        setCompanyData(prev => ({
+          ...prev,
+          code: res.data.nextCode
+        }));
+      }
+
+    } catch (error) {
+      console.error('Company code fetch failed', error);
+    }
+  };
+
+  fetchCompanyCode();
+
+}, []);
+
+
   const renderCompanyBasics = () => (
     <Grid container spacing={2} rowSpacing={3}>
      <LabeledField label="Code">
@@ -88,7 +113,9 @@ const CompanyManagement = () => {
   value={companyData.code || ''}
   InputProps={{ readOnly: true }}
   placeholder="Auto Generated"
+   sx={fieldSx()}
 />
+
 
 
 </LabeledField>
@@ -110,7 +137,7 @@ const CompanyManagement = () => {
           sx={fieldSx()}
         />
       </LabeledField>
-      <LabeledField label="Type of Company">
+      <LabeledField label="Sector(Ownership Type)">
         <TextField
           select
           name="typeOfCompany"
@@ -119,11 +146,26 @@ const CompanyManagement = () => {
           sx={fieldSx()}
         >
           <MenuItem value="">Select</MenuItem>
-          <MenuItem value="Proprietorship">Proprietorship</MenuItem>
-          <MenuItem value="Partnership">Partnership</MenuItem>
-          <MenuItem value="Private Limited">Private Limited</MenuItem>
-          <MenuItem value="Public Limited">Public Limited</MenuItem>
-          <MenuItem value="LLP">LLP</MenuItem>
+
+<MenuItem value="Proprietorship">Proprietorship Firm</MenuItem>
+<MenuItem value="Partnership">Partnership Firm</MenuItem>
+<MenuItem value="Private Limited">Private Limited Company</MenuItem>
+<MenuItem value="Public Limited">Public Limited Company</MenuItem>
+<MenuItem value="LLP">Limited Liability Partnership (LLP)</MenuItem>
+
+<MenuItem value="Cooperative Society">Co-operative Society</MenuItem>
+<MenuItem value="Trust">Firm Run By Trust</MenuItem>
+<MenuItem value="HUF">Hindu Undivided Family (HUF)</MenuItem>
+
+<MenuItem value="Local Body">Local Bodies / Municipal Corporation</MenuItem>
+<MenuItem value="Registered Society">Registered Society</MenuItem>
+
+<MenuItem value="State Govt Controlled">State Government Controlled</MenuItem>
+<MenuItem value="State Govt Department">State Government Department</MenuItem>
+<MenuItem value="PSU">State Public Sector Undertaking (PSU)</MenuItem>
+
+<MenuItem value="Association">Association / A/C</MenuItem>
+
         </TextField>
       </LabeledField>
       {/* <LabeledField label="Registration Year">
@@ -598,7 +640,7 @@ const CompanyManagement = () => {
       {renderCompanyBasics()}
       <Divider sx={{ my: 2 }} />
       <Typography variant="h6" fontWeight={700} sx={{ mt: -4 }}>
-        Address & Contact
+         Contact
       </Typography>
       {/* {renderAddress()}
       <Divider sx={{ my: 2 }} />
@@ -665,15 +707,15 @@ const CompanyManagement = () => {
             </Typography>
           )}
         </LabeledField>
-        <LabeledField label="Principal Employer Name">
+        {/* <LabeledField label="Principal Employer Name">
           <TextField
             name="principleEmployerName"
             value={companyData.principleEmployerName}
             onChange={handleChange}
             sx={fieldSx()}
           />
-        </LabeledField>
-        <LabeledField label="Principal Employer Address">
+        </LabeledField> */}
+        {/* <LabeledField label="Principal Employer Address">
           <TextField
             name="principleEmployerAddress"
             value={companyData.principleEmployerAddress}
@@ -686,7 +728,7 @@ const CompanyManagement = () => {
               '& .MuiInputBase-root': { height: 'auto' }
             }}
           />
-        </LabeledField>
+        </LabeledField> */}
       </Grid>
     </Box>
   );
@@ -1131,14 +1173,14 @@ const CompanyManagement = () => {
           <MenuItem value="Other">Other</MenuItem>
         </TextField>
       </LabeledField>
-      {/* <LabeledField label="Authorized Email">
+      <LabeledField label="Authorized Email">
         <TextField
           name="authPersonEmail"
           value={companyData.authPersonEmail}
           onChange={handleChange}
           sx={fieldSx()}
         />
-      </LabeledField> */}
+      </LabeledField>
       {/* <LabeledField label="Authorized PAN">
         <TextField
           name="authPersonPAN"
@@ -1147,7 +1189,7 @@ const CompanyManagement = () => {
           sx={fieldSx()}
         />
       </LabeledField> */}
-      <LabeledField label="Country Code (Authorized)">
+      {/* <LabeledField label="Country Code (Authorized)">
         <TextField
           select
           name="authPersonCountryCode"
@@ -1162,7 +1204,7 @@ const CompanyManagement = () => {
             </MenuItem>
           ))}
         </TextField>
-      </LabeledField>
+      </LabeledField> */}
     <LabeledField label="Authorized Phone">
   <TextField
     name="authPersonPhone"
@@ -1251,14 +1293,37 @@ const CompanyManagement = () => {
         />
 
       </LabeledField>
-      <LabeledField label="State">
+      {/* <LabeledField label="State">
         <TextField
           name="authPersonState"
           value={companyData.authPersonState}
           onChange={handleChange}
           sx={fieldSx()}
         />
+      </LabeledField> */}
+
+
+
+      <LabeledField label="State">
+        <TextField
+          select
+          name="authPersonState"
+         value={companyData.authPersonState}
+          onChange={handleChange}
+          sx={fieldSx()}
+        >
+          {states.length ? (
+            states.map((st) => (
+              <MenuItem key={st.stateCode} value={st.stateCode}>
+                {st.stateName}
+              </MenuItem>
+            ))
+          ) : (
+            <MenuItem disabled>Loading states...</MenuItem>
+          )}
+        </TextField>
       </LabeledField>
+      
       <LabeledField label="Pincode">
   <TextField
     name="authPersonPincode"

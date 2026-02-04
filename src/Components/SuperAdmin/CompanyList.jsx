@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect, use} from 'react';
 import {
   Box,
   Button,
@@ -19,7 +19,7 @@ import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
-
+import { CompanyService } from '../../API/SuperAdmin/Company.Service';
 
 // ---------------- INFO ROW ----------------
 
@@ -174,6 +174,21 @@ const CompanyList = ({
 
   ];
 
+  useEffect(() => {
+    const companyService = new CompanyService();
+    const fetchCompanies = async () => {
+      try {
+        const response = await companyService.getCompanies();
+        console.log("Response Data:", response.data);
+
+        console.log("Fetched Companies:", response.data);
+      } catch (error) {
+        console.error("Error fetching companies:", error);
+      }
+    };
+    fetchCompanies();
+  }, []);
+
 
   // ---------------- UI ----------------
 
@@ -247,7 +262,23 @@ const CompanyList = ({
                 <InfoRow label="Phone" value={selectedCompany.countryCodePhoneNo} />
                 <InfoRow label="Authorized Person" value={selectedCompany.authorizedPersonName} />
                 <InfoRow label="Plan" value={selectedCompany?.plan?.planName} />
-
+                <InfoRow label="Status" value={selectedCompany.isActive ? 'Active' : 'Disabled'} />
+       
+                <InfoRow label="Authorized Person Area Location" value={selectedCompany.authPersonAreaLocation} />
+                <InfoRow label="Address" value={selectedCompany.authPersonCountryCodePhone} />
+                <InfoRow label="Pincode" value={selectedCompany.authPersonPincode} />
+              <InfoRow label="State" value={selectedCompany.authPersonState} />
+                <InfoRow label="CIN" value={selectedCompany.cin} />
+                <InfoRow label="Code" value={selectedCompany.code} />
+                <InfoRow label="Phone Number" value={selectedCompany.countryCodePhoneNo} />
+                <InfoRow label="Designation" value={selectedCompany.designation} />
+                <InfoRow label="Leave Setup Type" value={selectedCompany.leaveSetupType} />
+                <InfoRow label="GSTIN" value={selectedCompany.gstin} />
+                <InfoRow label="PAN" value={selectedCompany.pan} />
+                <InfoRow label="TAN" value={selectedCompany.tan} />
+                <InfoRow label="Type of Deductor" value={selectedCompany.typeOfDeductor} />
+                <InfoRow label="TDS Circle" value={selectedCompany.tdsCircle} />
+         
               </TableBody>
 
             </Table>

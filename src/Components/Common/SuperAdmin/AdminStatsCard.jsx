@@ -11,27 +11,33 @@ export default function AdminStatsCard({
   icon: Icon,
   color = '#0a3672',
   isLoading = false,
+  onClick,
 }) {
   return (
-    <Paper
-      sx={{
-        p: 2,
-        height: '100%',
-        borderRadius: 2.5,
-        backgroundColor: '#fff',
-        boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        border: `1px solid rgba(${color === '#0a3672' ? '10, 54, 114' : '16, 185, 129'}, 0.15)`,
-        transition: 'all 0.3s ease',
-        '&:hover': {
-          boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-          transform: 'translateY(-4px)',
-          borderColor: color,
-        },
-      }}
-    >
+  <Paper
+  onClick={onClick}
+  sx={{
+    p: 2,
+    height: '100%',
+    borderRadius: 2.5,
+    backgroundColor: '#fff',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    border: `1px solid rgba(${color === '#0a3672' ? '10, 54, 114' : '16, 185, 129'}, 0.15)`,
+    transition: 'all 0.3s ease',
+
+    cursor: onClick ? 'pointer' : 'default',
+
+    '&:hover': {
+      boxShadow: onClick ? '0 8px 24px rgba(0,0,0,0.12)' : undefined,
+      transform: onClick ? 'translateY(-4px)' : 'none',
+      borderColor: onClick ? color : undefined,
+    },
+  }}
+>
+
       {/* Icon + Label */}
       <Box
         sx={{

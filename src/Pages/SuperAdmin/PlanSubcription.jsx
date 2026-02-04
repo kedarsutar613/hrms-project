@@ -12,6 +12,14 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { PlanService } from '../../API/SuperAdmin/PlanSubcription.Service';
+import { MenuItem } from "@mui/material";
+import { toast, ToastContainer} from 'react-toastify';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
+} from '@mui/material';
 
 const planService = new PlanService();
 
@@ -21,9 +29,11 @@ const PlanSubscription = () => {
     planName: '',
     validity: '',
     amount: '',
+      billingType: "",
     features: '',
   });
   const [editId, setEditId] = useState(null);
+const [openDialog, setOpenDialog] = useState(false);
 
   useEffect(() => {
     fetchPlans();
@@ -32,6 +42,7 @@ const PlanSubscription = () => {
   const fetchPlans = async () => {
     try {
       const response = await planService.getPlans();
+      console.log('Plans response:', response);
       const plansArray = response?.data || response;
       setPlans(Array.isArray(plansArray) ? plansArray : []);
     } catch (err) {
@@ -41,12 +52,13 @@ const PlanSubscription = () => {
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  const { name, value } = e.target;
+
+  setFormData(prev => ({
+    ...prev,
+    [name]: value
+  }));
+};
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -65,18 +77,21 @@ const PlanSubscription = () => {
       planName: formData.planName,
       validity: Number(formData.validity),
       amount: Number(formData.amount),
+      billingType: formData.billingType,
       features: formData.features.split(',').map((f) => f.trim()),
     };
 
     try {
       if (editId) {
         await planService.updatePlan(editId, payload);
+        toast.success('Plan updated successfully');
         setEditId(null);
       } else {
         await planService.addPlan(payload);
+        toast.success('Plan added successfully');
       }
 
-      setFormData({ planName: '', validity: '', amount: '', features: '' });
+      setFormData({ planName: '', validity: '', amount: '', billingType: "", features: '' });
       fetchPlans();
     } catch (err) {
       console.error('Error saving plan:', err.response?.data || err.message);
@@ -84,16 +99,21 @@ const PlanSubscription = () => {
     }
   };
 
-  const handleEdit = (plan) => {
-    setFormData({
-      planName: plan.planName,
-      validity: plan.validity,
-      amount: plan.amount,
-      features: plan.features.join(', '),
-    });
-    setEditId(plan._id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+const handleEdit = (plan) => {
+  setFormData({
+    planName: plan.planName,
+    validity: plan.validity,
+    amount: plan.amount,
+    billingType: plan.billingType,
+    features: plan.features.join(', ')
+  });
+
+  setEditId(plan._id);
+  setOpenDialog(false);
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
 
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this plan?')) {
@@ -115,7 +135,16 @@ const PlanSubscription = () => {
       <Typography variant="h4" mb={3} sx={{ fontWeight: 700, color: '#333' }}>
         {editId ? 'Update Plan' : 'Add Plan'}
       </Typography>
-      <Paper elevation={3} sx={{ p: 3, mt: -2 }}>
+      <Button
+  variant="outlined"
+  sx={{ mb: 2 ,ml:120,mt:-13}}
+  onClick={() => setOpenDialog(true)}
+
+>
+  View All Plans
+</Button>
+
+      <Paper elevation={3} sx={{ p: 3, mt: -5 }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} mb={3}>
             <Grid item xs={12} sm={4}>
@@ -131,20 +160,29 @@ const PlanSubscription = () => {
               >
                 Plan Name
               </label>
-              <TextField
-                sx={{ width: "300px" }}
-                name="planName"
-                value={formData.planName}
-                onChange={handleChange}
-                fullWidth
-                required
-                variant="outlined"
-                InputProps={{
-                  sx: {
-                    height: "40px"
-                  }
-                }}
-              />
+             <TextField
+  select
+  sx={{ width: "300px" }}
+  name="planName"
+  value={formData.planName}
+  onChange={handleChange}
+  fullWidth
+  required
+  variant="outlined"
+  InputProps={{
+    sx: {
+      height: "40px"
+    }
+  }}
+>
+  <MenuItem value="">Select Plan</MenuItem>
+  <MenuItem value="Paylite">Paylite</MenuItem>
+  <MenuItem value="PaySmart">PaySmart</MenuItem>
+  <MenuItem value="PayPro">PayPro</MenuItem>
+  <MenuItem value="PayMaster">PayMaster</MenuItem>
+</TextField>
+
+
 
             </Grid>
 
@@ -179,36 +217,59 @@ const PlanSubscription = () => {
               />
             </Grid>
 
-            <Grid item xs={12} sm={4}>
-              <label
-                htmlFor="firmName"
-                style={{
-                  marginBottom: '8px',
-                  display: 'block',
-                  fontWeight: 500,
-                  fontSize: '14px',
-                  color: '#333',
+       <Grid item xs={12} sm={4}>
+  {/* Amount Label */}
+  <label
+    style={{
+      marginBottom: '8px',
+      display: 'block',
+      fontWeight: 500,
+      fontSize: '14px',
+      color: '#333',
+    }}
+  >
+    Amount
+  </label>
 
-                }}
-              >
-                Amount
-              </label>
-              <TextField
-                sx={{ width: "200px" }}
-                name="amount"
-                type="number"
-                value={formData.amount}
-                onChange={handleChange}
-                fullWidth
-                required
-                variant="outlined"
-                InputProps={{
-                  sx: {
-                    height: "40px"
-                  }
-                }}
-              />
-            </Grid>
+  {/* Amount Input */}
+  <TextField
+    sx={{ width: "200px", mb: 1 }}
+    name="amount"
+    type="number"
+    value={formData.amount}
+    onChange={handleChange}
+    fullWidth
+    required
+    variant="outlined"
+    InputProps={{
+      sx: {
+        height: "40px"
+      }
+    }}
+  />
+
+  {/* Billing Type Dropdown */}
+  <TextField
+    select
+    sx={{ width: "200px" }}
+    name="billingType"
+    value={formData.billingType}
+    onChange={handleChange}
+    fullWidth
+    required
+    variant="outlined"
+    InputProps={{
+      sx: {
+        height: "40px"
+      }
+    }}
+  >
+    <MenuItem value="">Select Billing Type</MenuItem>
+    <MenuItem value="monthly">Monthly</MenuItem>
+    <MenuItem value="quarterly">Quarterly</MenuItem>
+    <MenuItem value="annually">Annually</MenuItem>
+  </TextField>
+</Grid>
 
             <Grid item xs={12}>
               <label
@@ -328,6 +389,73 @@ const PlanSubscription = () => {
       ))}
     </Grid>
   </Box> */}
+  <Dialog
+  open={openDialog}
+  onClose={() => setOpenDialog(false)}
+  fullWidth
+  maxWidth="md"
+>
+  <DialogTitle>All Plans</DialogTitle>
+
+  <DialogContent dividers>
+    <Grid container spacing={2}>
+
+      {plans.length === 0 && (
+        <Typography>No plans found</Typography>
+      )}
+
+      {plans.map((plan) => (
+        <Grid item xs={12} sm={6} key={plan._id}>
+          <Card sx={{ p: 2, position: "relative" }}>
+
+            <Box sx={{ position: "absolute", right: 8, top: 8 }}>
+              <IconButton
+                size="small"
+                color="primary"
+                onClick={() => handleEdit(plan)}
+              >
+                <EditIcon />
+              </IconButton>
+
+              <IconButton
+                size="small"
+                color="error"
+                onClick={() => handleDelete(plan._id)}
+              >
+                <DeleteIcon />
+              </IconButton>
+            </Box>
+
+            <Typography fontWeight={600}>
+              {plan.planName}
+            </Typography>
+
+            <Typography variant="body2">
+              Amount: ₹{plan.amount}
+            </Typography>
+
+            <Typography variant="body2">
+              Billing: {plan.billingType}
+            </Typography>
+
+            <Typography variant="body2">
+              Validity: {plan.validity} days
+            </Typography>
+
+          </Card>
+        </Grid>
+      ))}
+
+    </Grid>
+  </DialogContent>
+
+  <DialogActions>
+    <Button onClick={() => setOpenDialog(false)}>
+      Close
+    </Button>
+  </DialogActions>
+</Dialog>
+
     </Box>
   );
 };
