@@ -41,6 +41,10 @@ const LabeledField = ({ label, children }) => (
 const CompanyManagement = () => {
   const [view, setView] = useState('form');
   const [activeStep, setActiveStep] = useState(0);
+  const [pincodes, setPincodes] = useState([]);
+  const [authPersonDistricts, setAuthPersonDistricts] = useState([]);
+  const [authPersonPincodes, setAuthPersonPincodes] = useState([]);
+  const [loadingPincodes, setLoadingPincodes] = useState(false);
   const {
     companyData,
     setCompanyData,
@@ -64,7 +68,82 @@ const CompanyManagement = () => {
       ...prev,
       state: value,
       townCityDistrict: '',
+      pincode: '',
     }));
+    setPincodes([]);
+  };
+
+  const handleDistrictChange = (e) => {
+    const { value } = e.target;
+    setCompanyData((prev) => ({
+      ...prev,
+      townCityDistrict: value,
+      pincode: '',
+    }));
+    fetchPincodes(value);
+  };
+
+  const handleAuthStateChange = (e) => {
+    const { value } = e.target;
+    setCompanyData((prev) => ({
+      ...prev,
+      authPersonState: value,
+      authPersonDistrict: '',
+      authPersonPincode: '',
+    }));
+    setAuthPersonPincodes([]);
+  };
+
+  const handleAuthDistrictChange = (e) => {
+    const { value } = e.target;
+    setCompanyData((prev) => ({
+      ...prev,
+      authPersonDistrict: value,
+      authPersonPincode: '',
+    }));
+    fetchAuthPersonPincodes(value);
+  };
+
+  const fetchPincodes = async (districtName) => {
+    if (!districtName || districtName.trim() === '') {
+      setPincodes([]);
+      return;
+    }
+    setLoadingPincodes(true);
+    try {
+      const res = await companyService.getPincodesByDistrict(districtName);
+      if (res?.data?.data) {
+        setPincodes(res.data.data);
+      } else {
+        setPincodes([]);
+      }
+    } catch (error) {
+      console.error('Error fetching pincodes:', error);
+      setPincodes([]);
+    } finally {
+      setLoadingPincodes(false);
+    }
+  };
+
+  const fetchAuthPersonPincodes = async (districtName) => {
+    if (!districtName || districtName.trim() === '') {
+      setAuthPersonPincodes([]);
+      return;
+    }
+    setLoadingPincodes(true);
+    try {
+      const res = await companyService.getPincodesByDistrict(districtName);
+      if (res?.data?.data) {
+        setAuthPersonPincodes(res.data.data);
+      } else {
+        setAuthPersonPincodes([]);
+      }
+    } catch (error) {
+      console.error('Error fetching auth person pincodes:', error);
+      setAuthPersonPincodes([]);
+    } finally {
+      setLoadingPincodes(false);
+    }
   };
 
   const handleFormSubmit = (e) => {
@@ -261,7 +340,7 @@ console.log('Next company code response:', res);
           select
           name="townCityDistrict"
           value={companyData.townCityDistrict}
-          onChange={handleChange}
+          onChange={handleDistrictChange}
           sx={fieldSx()}
         >
           {districts.length ? (
@@ -277,39 +356,28 @@ console.log('Next company code response:', res);
       </LabeledField>
       <LabeledField label="Pincode">
         <TextField
+          select
           name="pincode"
           value={companyData.pincode}
-          onChange={(e) => {
-            const value = e.target.value.replace(/\D/g, ""); // Only numbers
-            if (value.length <= 6) {
-              handleChange({
-                target: {
-                  name: "pincode",
-                  value: value
-                }
-              });
-            }
-          }}
-          inputProps={{
-            maxLength: 6,
-            inputMode: "numeric",
-            pattern: "[0-9]*"
-          }}
-          sx={{
-            ...fieldSx(),
-            width: "100px"
-          }}
-          error={
-            companyData.pincode.length > 0 &&
-            companyData.pincode.length !== 6
-          }
-          helperText={
-            companyData.pincode.length > 0 &&
-              companyData.pincode.length !== 6
-              ? "Enter 6 digit pincode"
-              : ""
-          }
-        />
+          onChange={handleChange}
+          sx={fieldSx()}
+          disabled={!companyData.townCityDistrict}
+        >
+          <MenuItem value="">Select Pincode</MenuItem>
+          {pincodes.length > 0 ? (
+            pincodes.map((pincode) => (
+              <MenuItem key={pincode} value={pincode}>
+                {pincode}
+              </MenuItem>
+            ))
+          ) : companyData.townCityDistrict ? (
+            <MenuItem disabled>
+              {loadingPincodes ? 'Loading pincodes...' : 'No pincodes available'}
+            </MenuItem>
+          ) : (
+            <MenuItem disabled>Select a district first</MenuItem>
+          )}
+        </TextField>
       </LabeledField>
 
       <LabeledField label={
@@ -1309,7 +1377,7 @@ console.log('Next company code response:', res);
           select
           name="authPersonState"
          value={companyData.authPersonState}
-          onChange={handleChange}
+          onChange={handleAuthStateChange}
           sx={fieldSx()}
         >
           {states.length ? (
@@ -1324,37 +1392,52 @@ console.log('Next company code response:', res);
         </TextField>
       </LabeledField>
       
+      <LabeledField label="District">
+        <TextField
+          select
+          name="authPersonDistrict"
+          value={companyData.authPersonDistrict || ''}
+          onChange={handleAuthDistrictChange}
+          sx={fieldSx()}
+          disabled={!companyData.authPersonState}
+        >
+          {districts.length && companyData.authPersonState ? (
+            districts.map((district) => (
+              <MenuItem key={district} value={district}>
+                {district}
+              </MenuItem>
+            ))
+          ) : (
+            <MenuItem disabled>Select a state first</MenuItem>
+          )}
+        </TextField>
+      </LabeledField>
+      
       <LabeledField label="Pincode">
-  <TextField
-    name="authPersonPincode"
-    value={companyData.authPersonPincode}
-    onChange={(e) => {
-      const value = e.target.value.replace(/\D/g, ''); // only numbers
-      if (value.length <= 6) {
-        setCompanyData({
-          ...companyData,
-          authPersonPincode: value
-        });
-      }
-    }}
-    error={
-      companyData.authPersonPincode &&
-      !/^\d{6}$/.test(companyData.authPersonPincode)
-    }
-    helperText={
-      companyData.authPersonPincode &&
-      !/^\d{6}$/.test(companyData.authPersonPincode)
-        ? 'Enter valid 6-digit pincode'
-        : ''
-    }
-    inputProps={{
-      maxLength: 6,
-      inputMode: 'numeric',
-      pattern: '[0-9]*'
-    }}
-    sx={fieldSx()}
-  />
-</LabeledField>
+        <TextField
+          select
+          name="authPersonPincode"
+          value={companyData.authPersonPincode}
+          onChange={handleChange}
+          sx={fieldSx()}
+          disabled={!companyData.authPersonDistrict}
+        >
+          <MenuItem value="">Select Pincode</MenuItem>
+          {authPersonPincodes.length > 0 ? (
+            authPersonPincodes.map((pincode) => (
+              <MenuItem key={pincode} value={pincode}>
+                {pincode}
+              </MenuItem>
+            ))
+          ) : companyData.authPersonDistrict ? (
+            <MenuItem disabled>
+              {loadingPincodes ? 'Loading pincodes...' : 'No pincodes available'}
+            </MenuItem>
+          ) : (
+            <MenuItem disabled>Select a district first</MenuItem>
+          )}
+        </TextField>
+      </LabeledField>
 
     </Grid>
   );

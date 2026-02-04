@@ -36,8 +36,20 @@ toggleCompanyStatus = async (id) => {
   );
 };
 
-
-
+getPincodesByDistrict = async (districtName) => {
+  try {
+    const response = await axios.get(
+      `${this.resourceUrl}/locations/districts/${districtName}/pincodes`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error('Error fetching pincodes:', error);
+    throw error;
+  }
+};
 
 
   updateCompany = async (id, companyData) => {

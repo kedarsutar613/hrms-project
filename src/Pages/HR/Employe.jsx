@@ -32,7 +32,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { DepartmentService } from '../../API/HR Services/Department.service';
 import { DesignationService } from '../../API/HR Services/Designation.service';
 import { PlanService } from '../../API/SuperAdmin/PlanSubcription.Service';
-import { CompanyService } from '../../API/SuperAdmin/Company.service';
+import { CompanyService } from '../../API/SuperAdmin/Company.Service';
 
 import { SalaryTemplateService } from '../../API/HR Services/SalaryTemplate.Service';
 import { AddressAutocompleteField } from '../../Components/Common/AddressAutocompleteField';
