@@ -5,34 +5,29 @@ import {
   Grid,
   Paper,
   TextField,
-  Typography
+  Typography,
+  Stepper,
+  Step,
+  StepLabel,
+  MenuItem,
+  Select
 } from '@mui/material';
+
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 import { ComplianceService } from '../../API/HR Services/Compliance.Service';
 import { LocationService } from '../../API/SuperAdmin/Location.service';
 
-import { MenuItem, Select } from '@mui/material';
-
-
-// ---------------- SERVICE INSTANCE ----------------
-
 const complianceService = new ComplianceService();
+const locationService = new LocationService();
 
-
-// ---------------- UI HELPERS ----------------
+const steps = ['PF', 'ESIC', 'PT', 'MLWF', 'Document'];
 
 const labelSx = {
   fontWeight: 600,
   mb: 0.5,
   display: 'block'
-};
-
-const fieldSx = {
-  width: '100%',
-  '& .MuiInputBase-root': { height: 44 },
-  '& .MuiOutlinedInput-input': { padding: '10px' },
 };
 
 const LabeledField = ({ label, children }) => (
@@ -44,477 +39,322 @@ const LabeledField = ({ label, children }) => (
   </Grid>
 );
 
-
-// ---------------- INITIAL STATE ----------------
 const initialState = {
   state: "",
   office: "",
-
   establishmentCode: '',
-  regionCode: '',
-  officeCode: '',
-  extensionCode: '',
-  estId: '',
-  pfNumber: '',
-  pfCoverageDate: '',
-  esicNumber: '',
-  esicCoverageDate: '',
-  ptRegCertificateNumber: '',
-  ptEnrCertificateNumber: '',
-  lwfRegNumber: '',
-  labourIdentificationNo: '',
+
   pfContribution: '12.000',
   emprPercentage: '8.330',
   emplPercentage: '0.000',
-  account2: '0.50',
-  account21: '0.500',
-  account22: '0.00',
-  retirementAge: '58',
-  pensionSalaryLimit: '1500',
-  salaryLimit: '',
-  groupNo: '',
-  documentUpload: null
+
+  account2: "0.50",
+  account21: "0.500",
+  account22: "0.00",
+
+  retirementAge: "58",
+  pensionSalaryLimit: "15000",
+  salaryLimit: "",
+  groupNo: "",
+
+  esicRegionCode: '',
+  esicEmployerShare: '',
+  esicEmployeeShare: '',
+  subCodes: [''],
+
+  documentUpload: null,
+  estId: '',
+  documents: {
+  gst: null,
+  shopAct: null,
+  incorporation: null,
+  companyPan: null,
+  proprietorDoc: null
+}
+
 };
 
+export default function Compliance() {
 
-
-// ---------------- MAIN COMPONENT ----------------
-
-const Compliance = () => {
-
-  const [view, setView] = useState('form');
+  const [activeStep, setActiveStep] = useState(0);
   const [formData, setFormData] = useState(initialState);
-  const [editId, setEditId] = useState(null);
-  const [companies, setCompanies] = useState([]);
+  const [states, setStates] = useState([]);
+  const [offices, setOffices] = useState([]);
   const [loading, setLoading] = useState(false);
-   const [states, setStates] = useState([]);
-   const [offices, setOffices] = useState([]);
-const locationService = new LocationService();
 
-  // ---------------- LOAD DATA ----------------
-
+  // ---------------- LOAD ----------------
   useEffect(() => {
-    fetchCompliance();
-    fetchLocations();
-  
+    fetchStates();
   }, []);
 
+  useEffect(() => {
+    if (formData.state && formData.office) {
+      generateEstablishmentCode();
+    }
+  }, [formData.state, formData.office]);
 
-const handleStateChange = (e) => {
-
-  const selectedState = e.target.value;
+const fieldSx = {
+  width: '100%',
+  '& .MuiInputBase-root': { height: 44 },
+  '& .MuiOutlinedInput-input': { padding: '10px' },
+};
+const handleSubCodeChange = (index, value) => {
+  const updated = [...formData.subCodes];
+  updated[index] = value;
 
   setFormData(prev => ({
     ...prev,
-    state: selectedState,
-    office: "",
-    establishmentCode: "" // reset old code
+    subCodes: updated
   }));
-
-  getofficeCode(selectedState);
+};
+const addSubCode = () => {
+  setFormData(prev => ({
+    ...prev,
+    subCodes: [...prev.subCodes, ""]
+  }));
 };
 
-useEffect(() => {
+const removeSubCode = (index) => {
+  const updated = formData.subCodes.filter((_, i) => i !== index);
 
-  if (formData.state && formData.office) {
-    generateEstablishmentCode();
-  }
+  setFormData(prev => ({
+    ...prev,
+    subCodes: updated
+  }));
+};
 
-}, [formData.state, formData.office]);
-
-  const fetchCompliance = async () => {
+  const fetchStates = async () => {
     try {
-      const res = await complianceService.getCompliance();
-      console.log(res.data);
-      setCompanies(res.data || []);
-    } catch (err) {
-      toast.error("Failed to load compliance");
+      const res = await locationService.getStates();
+      setStates(res?.data || []);
+    } catch {
+      toast.error("Failed to load states");
     }
   };
 
+  const getOffices = async (state) => {
+    try {
+      const res = await locationService.getoffice(state);
+      setOffices(res?.data || []);
+    } catch {
+      setOffices([]);
+    }
+  };
 
-  // ---------------- INPUT HANDLER ----------------
+  const generateEstablishmentCode = async () => {
+    try {
+      const res = await locationService.geneartecode({
+        state: formData.state,
+        office: formData.office
+      });
+
+      const code =
+        res?.establishmentCode ||
+        res?.data?.establishmentCode ||
+        res?.data?.data?.establishmentCode;
+
+      setFormData(prev => ({
+        ...prev,
+        establishmentCode: code || ''
+      }));
+
+    } catch {
+      toast.error("Code generation failed");
+    }
+  };
+
+const handleDocumentChange = (docType, file) => {
+  setFormData(prev => ({
+    ...prev,
+    documents: {
+      ...prev.documents,
+      [docType]: file
+    }
+  }));
+};
+const documentList = [
+  { key: "gst", label: "GST Certificate" },
+  { key: "shopAct", label: "Shop Act License" },
+  { key: "incorporation", label: "Incorporation Certificate" },
+  { key: "companyPan", label: "Company PAN Card" },
+  { key: "proprietorDoc", label: "Proprietor Document" }
+];
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    setFormData(p => ({ ...p, [name]: value }));
+  };
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value
+  const handleStateChange = (e) => {
+    const state = e.target.value;
+
+    setFormData(p => ({
+      ...p,
+      state,
+      office: '',
+      establishmentCode: ''
+    }));
+
+    getOffices(state);
+  };
+
+  const handleOfficeChange = (e) => {
+    const office = e.target.value;
+
+    setFormData(p => ({
+      ...p,
+      office,
+      establishmentCode: ''
     }));
   };
 
+  // ---------------- STEPPER NAV ----------------
 
-  // ---------------- FILE HANDLER ----------------
+  const handleNext = () => setActiveStep(p => p + 1);
+  const handleBack = () => setActiveStep(p => p - 1);
 
-  const handleFileChange = (e) => {
+  // ---------------- SUBMIT ----------------
 
-    const file = e.target.files[0];
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-    setFormData((prev) => ({
-      ...prev,
-      documentUpload: file
-    }));
-
-  };
-
-const handleSubmit = async (e) => {
-  e.preventDefault();
-
-  // ✅ SAFE VALIDATION
-  if (!formData.estId || String(formData.estId).trim() === '') {
-    toast.error("EST ID is required");
-    return;
-  }
-
-  try {
-    setLoading(true);
-
-    const submitData = new FormData();
-
-    // ✅ ALWAYS APPEND EST ID FIRST (IMPORTANT)
-    submitData.append("estId", String(formData.estId).trim());
-
-    // ✅ Append remaining fields
-    Object.entries(formData).forEach(([key, value]) => {
-
-      if (key === "estId") return; // already added
-
-      if (
-        value !== null &&
-        value !== undefined &&
-        value !== ''
-      ) {
-        submitData.append(key, value);
-      }
-    });
-
-    // ✅ DEBUG — confirm estId is sent
-    console.log("FORM DATA SENT:");
-    for (let pair of submitData.entries()) {
-      console.log(pair[0], pair[1]);
-    }
-
-    if (editId) {
-      await complianceService.updateCompliance(editId, submitData);
-      toast.success("Compliance Updated");
-    } else {
-      await complianceService.addCompliance(submitData);
-      toast.success("Compliance Created");
-    }
-
-    resetForm();
-    fetchCompliance();
-
-  } catch (err) {
-    console.error(err);
-    toast.error(err?.response?.data?.message || "Save failed");
-  } finally {
-    setLoading(false);
-  }
-};
-
-
-  // ---------------- EDIT ----------------
-
-  const handleEdit = (row) => {
-
-    setFormData({
-      ...row,
-      documentUpload: null
-    });
-
-    setEditId(row._id);
-    setView('form');
-
-  };
-
-
-  // ---------------- DELETE ----------------
-
-  const deleteCompany = async (id) => {
-
-    if (!window.confirm("Delete this record?")) return;
-
-    try {
-
-      await complianceService.deleteCompliance(id);
-      toast.success("Deleted");
-      fetchCompliance();
-
-    } catch (err) {
-
-      toast.error("Delete failed");
-
-    }
-
-  };
-
-
-  // ---------------- STATUS TOGGLE ----------------
-  const toggleCompanyStatus = async (row) => {
-
-    try {
-
-      const fd = new FormData();
-      fd.append("isActive", !row.isActive);
-
-      await complianceService.updateCompliance(row._id, fd);
-
-      fetchCompliance();
-
-    } catch {
-
-      toast.error("Status update failed");
-
-    }
-
-  };
-
-
-  // ---------------- RESET ----------------
-
-  const resetForm = () => {
-
-    setFormData(initialState);
-    setEditId(null);
-
-  };
-
-  const fetchLocations = async () => {
-    try {
-      const response = await locationService.getStates();
-      console.log('States fetched:', response?.data);
-      setStates(response?.data || []);
-    } catch (err) {
-      console.error('Error fetching locations:', err.message);
-    }
-  };
-
-const getofficeCode = async (stateName) => {
-
-  try {
-
-    const response = await locationService.getoffice(stateName);
-
-    console.log("Office API Response:", response.data);
-
-    // ✅ DIRECT ARRAY
-    setOffices(response.data || []);
-
-  } catch (err) {
-
-    console.error("Error fetching offices:", err);
-
-    setOffices([]); // safety fallback
-  }
-};
-
-
-const generateEstablishmentCode = async () => {
-
-  if (!formData.state || !formData.office) {
-    toast.error("Please select State and Office");
-    return;
-  }
-
-  try {
-
-    const res = await locationService.geneartecode({
-      state: formData.state,
-      office: formData.office
-    });
-
-    console.log("Generate Response:", res);
-
-    // ✅ SUPPORT ALL RESPONSE TYPES
-    const generatedCode =
-      res?.establishmentCode ||
-      res?.data?.establishmentCode ||
-      res?.data?.data?.establishmentCode;
-
-    if (!generatedCode) {
-      toast.error("Invalid server response");
+    if (!formData.estId) {
+      toast.error("EST ID Required");
       return;
     }
 
-    setFormData(prev => ({
-      ...prev,
-      establishmentCode: generatedCode
-    }));
+    try {
+      setLoading(true);
 
-    toast.success("Establishment Code Generated");
+      const fd = new FormData();
 
-  } catch (err) {
+      Object.entries(formData).forEach(([k, v]) => {
+        if (v !== '' && v !== null && v !== undefined) {
+          fd.append(k, v);
+        }
+      });
 
-    console.error(err);
-    toast.error("Generation failed");
+      await complianceService.addCompliance(fd);
 
-  }
-};
+      toast.success("Saved Successfully");
+      setFormData(initialState);
+      setActiveStep(0);
 
-const handleOfficeChange = (e) => {
+    } catch {
+      toast.error("Save Failed");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const selectedOffice = e.target.value;
+  // ---------------- STEP CONTENT ----------------
 
-  setFormData(prev => ({
-    ...prev,
-    office: selectedOffice,
-    establishmentCode: ""
-  }));
-};
-
-  // ---------------- FORM ----------------
-
-  const renderComplianceForm = () => (
+ const renderPFStep = () => (
+ 
 
     <Grid container spacing={2} rowSpacing={3}>
 
       {/* BASIC DETAILS */}
       <LabeledField label="State">
 
-<Select
-  name="state"
-  value={formData.state}
-  onChange={handleStateChange}   // ✅ CORRECT
-  displayEmpty
-  fullWidth
-  sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} 
->
+        <Select
+          name="state"
+          value={formData.state}
+          onChange={handleStateChange}   // ✅ CORRECT
+          displayEmpty
+          fullWidth
+          sx={{
+            '& .MuiOutlinedInput-input': {
+              fontFamily: 'Montserrat',
+              py: 1,
+            },
+          }}
+        >
 
-    <MenuItem value="">
-      Select State
-    </MenuItem>
+          <MenuItem value="">
+            Select State
+          </MenuItem>
 
-    {states.map((item) => (
-      <MenuItem
-        key={item.stateCode}
-        value={item.stateName}
-      >
-        {item.stateName}
-      </MenuItem>
-    ))}
+          {states.map((item) => (
+            <MenuItem
+              key={item.stateCode}
+              value={item.stateName}
+            >
+              {item.stateName}
+            </MenuItem>
+          ))}
 
-  </Select>
+        </Select>
 
-</LabeledField>
-<LabeledField label="Office">
+      </LabeledField>
+      <LabeledField label="Office">
 
-  <TextField
-    select
-    name="office"
-    value={formData.office}
-   onChange={handleOfficeChange}
+        <TextField
+          select
+          name="office"
+          value={formData.office}
+          onChange={handleOfficeChange}
 
-    fullWidth
-    disabled={!offices || offices.length === 0}
-    sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} 
-  >
+          fullWidth
+          disabled={!offices || offices.length === 0}
+          sx={{
+            '& .MuiOutlinedInput-input': {
+              fontFamily: 'Montserrat',
+              py: 1,
+            },
+          }}
+        >
 
-    <MenuItem value="">Select Office</MenuItem>
+          <MenuItem value="">Select Office</MenuItem>
 
-    {offices?.map((item) => (
-      <MenuItem key={item.officeCode} value={item.officeName}>
-        {item.officeName}
-      </MenuItem>
-    ))}
+          {offices?.map((item) => (
+            <MenuItem key={item.officeCode} value={item.officeName}>
+              {item.officeName}
+            </MenuItem>
+          ))}
 
-  </TextField>
+        </TextField>
 
-</LabeledField>
-
-
-
-     <LabeledField label="Establishment Code">
-
-  <TextField
-    name="establishmentCode"
-    value={formData.establishmentCode}
-    sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} 
-    InputProps={{
-      readOnly: true
-    }}
-  />
-
-</LabeledField>
-
-
-
-      <LabeledField label="Region Code">
-        <TextField name="regionCode" value={formData.regionCode} onChange={handleChange} sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} />
       </LabeledField>
 
-      <LabeledField label="Office Code">
-        <TextField name="officeCode" value={formData.officeCode} onChange={handleChange} sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} />
+
+
+      <LabeledField label="Establishment Code">
+
+        <TextField
+          name="establishmentCode"
+          value={formData.establishmentCode}
+          sx={{
+            '& .MuiOutlinedInput-input': {
+              fontFamily: 'Montserrat',
+              py: 1,
+            },
+          }}
+          InputProps={{
+            readOnly: true
+          }}
+        />
+
       </LabeledField>
 
-      <LabeledField label="Extension Code">
-        <TextField name="extensionCode" value={formData.extensionCode} onChange={handleChange} sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} />
-      </LabeledField>
 
-      <LabeledField label="EST ID">
-        <TextField name="estId" value={formData.estId} onChange={handleChange} sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} />
-      </LabeledField>
 
 
       {/* PF DETAILS */}
 
-      <LabeledField label="PF Number">
-        <TextField name="pfNumber" value={formData.pfNumber} onChange={handleChange} sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} />
-      </LabeledField>
 
-      <LabeledField label="PF Coverage Date">
+      {/* <LabeledField label="PF Coverage Date">
         <TextField type="date" name="pfCoverageDate" value={formData.pfCoverageDate} onChange={handleChange} sx={{
           '& .MuiOutlinedInput-input': {
             fontFamily: 'Montserrat',
             py: 1,
           },
         }} />
-      </LabeledField>
+      </LabeledField> */}
 
 
       {/* ESIC */}
-
+      {/* 
       <LabeledField label="ESIC Number">
         <TextField name="esicNumber" value={formData.esicNumber} onChange={handleChange} sx={{
           '& .MuiOutlinedInput-input': {
@@ -522,58 +362,25 @@ const handleOfficeChange = (e) => {
             py: 1,
           },
         }} />
-      </LabeledField>
-
-      <LabeledField label="ESIC Coverage Date">
-        <TextField type="date" name="esicCoverageDate" value={formData.esicCoverageDate} onChange={handleChange} sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} />
-      </LabeledField>
+      </LabeledField> */}
 
 
       {/* PT */}
 
-      <LabeledField label="PT Reg Certificate Number">
-        <TextField name="ptRegCertificateNumber" value={formData.ptRegCertificateNumber} onChange={handleChange} sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} />
-      </LabeledField>
 
-      <LabeledField label="PT Enr Certificate Number">
-        <TextField name="ptEnrCertificateNumber" value={formData.ptEnrCertificateNumber} onChange={handleChange} sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} />
-      </LabeledField>
 
 
       {/* LWF */}
 
-      <LabeledField label="LWF Reg Number">
-        <TextField name="lwfRegNumber" value={formData.lwfRegNumber} onChange={handleChange} sx={{
-          '& .MuiOutlinedInput-input': {
-            fontFamily: 'Montserrat',
-            py: 1,
-          },
-        }} />
-      </LabeledField>
 
-      <LabeledField label="Labour Identification No">
+      {/* <LabeledField label="Labour Identification No">
         <TextField name="labourIdentificationNo" value={formData.labourIdentificationNo} onChange={handleChange} sx={{
           '& .MuiOutlinedInput-input': {
             fontFamily: 'Montserrat',
             py: 1,
           },
         }} />
-      </LabeledField>
+      </LabeledField> */}
 
 
       {/* CONTRIBUTION */}
@@ -675,62 +482,261 @@ const handleOfficeChange = (e) => {
 
       {/* DOCUMENT */}
 
-      <LabeledField label="Upload Document">
 
-        <Button component="label" variant="outlined">
-          Choose File
-          <input type="file" hidden onChange={handleFileChange} />
-        </Button>
-
-        {formData.documentUpload && (
-          <Typography variant="caption">{formData.documentUpload.name}</Typography>
-        )}
-
-      </LabeledField>
 
     </Grid>
   );
+const renderESICStep = () => (
+  <Grid container spacing={2} rowSpacing={3}>
 
-  // ---------------- LIST ----------------
+    {/* State */}
+    <LabeledField label="State">
+      <Select
+        name="state"
+        value={formData.state}
+        onChange={handleStateChange}
+   
+       sx={{
+          '& .MuiOutlinedInput-input': {
+            fontFamily: 'Montserrat',
+            py: 1,
+          },
+        }} 
+        
+      >
+        <MenuItem value="">Select State</MenuItem>
 
-  return (
+        {states.map((item) => (
+          <MenuItem
+            key={item.stateCode}
+            value={item.stateName}
+          >
+            {item.stateName}
+          </MenuItem>
+        ))}
+      </Select>
+    </LabeledField>
 
-    <Box sx={{
-        p: 3,
-        maxWidth: 1230,
-        mx: 'auto',
-        fontFamily: 'Montserrat, sans-serif',
-        mt: -4,
-        mr: -4,
-        ml: -4,
-      }}>
+    {/* Region Code */}
+    <LabeledField label="Region Code">
+      <TextField
+        name="esicRegionCode"
+        value={formData.esicRegionCode}
+        onChange={handleChange}
+        fullWidth
+        sx={{
+          '& .MuiOutlinedInput-input': {
+            fontFamily: 'Montserrat',
+            py: 1,
+          },
+        }} 
+      />
+    </LabeledField>
 
-      <Box display="flex" justifyContent="space-between" mb={2}>
-        <Typography variant="h4"           fontWeight="bold"
-          sx={{ color: '#222', fontFamily: 'Montserrat' }}>
-          {editId ? 'Update Compliance & Document' : 'Add Compliance & Document'}
+    {/* Employer Share */}
+    <LabeledField label="Employer Share %">
+      <TextField
+        name="esicEmployerShare"
+        value={formData.esicEmployerShare}
+        onChange={handleChange}
+        fullWidth
+        sx={{
+          '& .MuiOutlinedInput-input': {
+            fontFamily: 'Montserrat',
+            py: 1,
+          },
+        }} 
+      />
+    </LabeledField>
+
+    {/* Employee Share */}
+    <LabeledField label="Employee Share %">
+      <TextField
+        name="esicEmployeeShare"
+        value={formData.esicEmployeeShare}
+        onChange={handleChange}
+        fullWidth
+        sx={{
+          '& .MuiOutlinedInput-input': {
+            fontFamily: 'Montserrat',
+            py: 1,
+          },
+        }} 
+      />
+    </LabeledField>
+
+    {/* SUB CODE DYNAMIC */}
+    <Grid item xs={12}>
+      <Typography fontWeight={600}>Sub Codes</Typography>
+
+      {formData.subCodes.map((code, index) => (
+        <Box key={index} display="flex" gap={2} mb={1}>
+
+          <TextField
+            fullWidth
+            label={`Sub Code ${index + 1}`}
+            value={code}
+            onChange={(e) =>
+              handleSubCodeChange(index, e.target.value)
+            }
+            sx={{
+          '& .MuiOutlinedInput-input': {
+            fontFamily: 'Montserrat',
+            py: 1,
+          },
+        }} 
+          />
+
+          {/* Add Button */}
+          {index === formData.subCodes.length - 1 && (
+            <Button
+  type="button"
+  variant="contained"
+  onClick={addSubCode}
+>
+  +
+</Button>
+
+          )}
+
+          {/* Remove Button */}
+          {formData.subCodes.length > 1 && (
+           <Button
+  type="button"
+  color="error"
+  onClick={() => removeSubCode(index)}
+>
+  -
+</Button>
+
+          )}
+
+        </Box>
+      ))}
+    </Grid>
+
+  </Grid>
+);
+
+const renderPTStep = () => (
+  <Typography variant="h6">
+    PT Step Content (Coming Soon)
+  </Typography>
+);
+
+const renderMLWFStep = () => (
+  <Typography variant="h6">
+    MLWF Step Content (Coming Soon)
+  </Typography>
+);
+
+const renderDocumentStep = () => (
+  <Grid container spacing={2}>
+
+    {documentList.map((doc) => (
+      <Grid item xs={12} md={6} key={doc.key}>
+
+        <Typography fontWeight={600} mb={1}>
+          {doc.label}
         </Typography>
 
-        <Button variant="outlined" onClick={() => setView('list')}>
-          View All Compliances 
-        </Button>
-      </Box>
+        <TextField
+          type="file"
+          fullWidth
+          InputLabelProps={{ shrink: true }}
+          onChange={(e) =>
+            handleDocumentChange(doc.key, e.target.files[0])
+          }
+          sx={{
+          '& .MuiOutlinedInput-input': {
+            fontFamily: 'Montserrat',
+            py: 1,
+          },
+        }} 
+        />
 
-      <Paper sx={{ p: 3 }}>
+        {/* Show Selected File Name */}
+        {formData.documents?.[doc.key] && (
+          <Typography variant="caption" color="green">
+            {formData.documents[doc.key].name}
+          </Typography>
+        )}
+
+      </Grid>
+    ))}
+
+  </Grid>
+);
+
+ const renderStepContent = () => {
+  switch (activeStep) {
+    case 0:
+      return renderPFStep();
+    case 1:
+      return renderESICStep(); // Placeholder for ESIC step
+    case 2:
+      return renderPTStep(); // Placeholder for PT step
+    case 3:
+      return renderMLWFStep(); // Placeholder for MLWF step>;
+    case 4:
+      return renderDocumentStep(); // Placeholder for Document step
+    default:
+      return null;
+  }
+};
+
+
+  // ---------------- UI ----------------
+
+  return (
+    <Box  sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
+
+      <Typography variant="h4" mb={3} fontWeight="bold">
+        Add Compliance
+      </Typography>
+
+      <Paper elevation={3} sx={{ p: 3, borderRadius: 1,mt: -2
+
+       }}>
+
+        <Stepper activeStep={activeStep} sx={{ mb: 4 }}>
+          {steps.map(label => (
+            <Step key={label}>
+              <StepLabel>{label}</StepLabel>
+            </Step>
+          ))}
+        </Stepper>
 
         <form onSubmit={handleSubmit}>
 
-          {renderComplianceForm()}
+          {renderStepContent()}
 
-          <Box mt={3} display="flex" justifyContent="flex-end">
+          <Box mt={4} display="flex" justifyContent="space-between">
 
             <Button
-              type="submit"
-              variant="contained"
-              disabled={loading}
+              disabled={activeStep === 0}
+              onClick={handleBack}
             >
-              {editId ? 'Update' : 'Save'}
+              Back
             </Button>
+
+            {activeStep === steps.length - 1 ? (
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={loading}
+              >
+                Save
+              </Button>
+            ) : (
+              <Button
+                variant="contained"
+                onClick={handleNext}
+              >
+                Next
+  
+              </Button>
+            )}
 
           </Box>
 
@@ -741,9 +747,5 @@ const handleOfficeChange = (e) => {
       <ToastContainer />
 
     </Box>
-
   );
-
-};
-
-export default Compliance;
+}

@@ -17,6 +17,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import CompanyList from '../../components/SuperAdmin/CompanyList';
 import { useCompany } from '../../hooks/SuperAdmin/useCompany';
 import { CompanyService } from '../../API/SuperAdmin/Company.Service';
+import LocationDataService from '../../API/LocationData.service';
  
 const companyService = new CompanyService();
 const steps = ['Company Details', 'Employer Details'];
@@ -43,6 +44,8 @@ const CompanyManagement = () => {
   const [activeStep, setActiveStep] = useState(0);
   const [pincodes, setPincodes] = useState([]);
   const [authPersonDistricts, setAuthPersonDistricts] = useState([]);
+  const [pincodeError, setPincodeError] = useState("");
+
   const [authPersonPincodes, setAuthPersonPincodes] = useState([]);
   const [loadingPincodes, setLoadingPincodes] = useState(false);
   const {
@@ -103,6 +106,137 @@ const CompanyManagement = () => {
     }));
     fetchAuthPersonPincodes(value);
   };
+const handlePincodeAutoFill = async (e) => {
+  const pincode = e.target.value.replace(/\D/g, "");
+
+  setCompanyData(prev => ({
+    ...prev,
+    pincode
+  }));
+
+  setPincodeError("");
+
+  if (pincode.length !== 6) return;
+
+  try {
+    const res = await fetch(
+      `https://api.postalpincode.in/pincode/${pincode}`
+    );
+
+    const data = await res.json();
+
+    if (
+      !data ||
+      data[0]?.Status !== "Success" ||
+      !data[0]?.PostOffice?.length
+    ) {
+      setPincodeError("Invalid Pincode");
+      return;
+    }
+
+    const postOffice = data[0].PostOffice[0];
+
+    const apiState = postOffice.State?.trim();
+    const apiDistrict = postOffice.District?.trim();
+
+    // Match State Code
+    const matchedState = states.find(
+      s =>
+        s.stateName?.toLowerCase().trim() ===
+        apiState?.toLowerCase().trim()
+    );
+
+    if (!matchedState) {
+      setPincodeError("State mapping failed");
+      return;
+    }
+
+    // ✅ Load District List First
+    const distList =
+      await LocationDataService.getDistrictsByState(
+        matchedState.stateCode
+      );
+
+    // Optional if you want manual district dropdown control
+    // setDistricts(distList || []);
+
+    // ✅ Set Data AFTER district list ready
+    setCompanyData(prev => ({
+      ...prev,
+      state: matchedState.stateCode,
+      townCityDistrict: apiDistrict,
+      pincode
+    }));
+
+    // ✅ Load Pincode List
+    fetchPincodes(apiDistrict);
+
+  } catch (error) {
+    console.log(error);
+    setPincodeError("Pincode service error");
+  }
+};
+
+
+const handleAuthPincodeAutoFill = async (e) => {
+  const pincode = e.target.value.replace(/\D/g, "");
+
+  setCompanyData(prev => ({
+    ...prev,
+    authPersonPincode: pincode
+  }));
+
+  if (pincode.length !== 6) return;
+
+  try {
+    const res = await fetch(
+      `https://api.postalpincode.in/pincode/${pincode}`
+    );
+
+    const data = await res.json();
+
+    if (
+      !data ||
+      data[0]?.Status !== "Success" ||
+      !data[0]?.PostOffice?.length
+    ) return;
+
+    const postOffice = data[0].PostOffice[0];
+
+    const apiState = postOffice.State.trim();
+    const apiDistrict = postOffice.District.trim();
+
+    const matchedState = states.find(
+      s =>
+        s.stateName.toLowerCase().trim() ===
+        apiState.toLowerCase().trim()
+    );
+
+    if (!matchedState) return;
+
+    // Load Auth Districts
+    const distList =
+      await LocationDataService.getDistrictsByState(
+        matchedState.stateCode
+      );
+
+    setAuthPersonDistricts(distList || []);
+
+    // Set Data
+    setCompanyData(prev => ({
+      ...prev,
+      authPersonState: matchedState.stateCode,
+      authPersonDistrict: apiDistrict,
+      authPersonPincode: pincode
+    }));
+
+    fetchAuthPersonPincodes(apiDistrict);
+
+  } catch (err) {
+    console.log("Auth Pincode Error:", err);
+  }
+};
+
 
   const fetchPincodes = async (districtName) => {
     if (!districtName || districtName.trim() === '') {
@@ -111,12 +245,21 @@ const CompanyManagement = () => {
     }
     setLoadingPincodes(true);
     try {
-      const res = await companyService.getPincodesByDistrict(districtName);
-      if (res?.data?.data) {
-        setPincodes(res.data.data);
-      } else {
-        setPincodes([]);
+      // First try API, then fallback to local JSON data
+      try {
+        const res = await companyService.getPincodesByDistrict(districtName);
+        if (res?.data?.data) {
+          setPincodes(res.data.data);
+          setLoadingPincodes(false);
+          return;
+        }
+      } catch (apiError) {
+        console.log('API failed, using local data:', apiError);
       }
+      
+      // Fallback to local LocationDataService
+      const pincodesFromLocal = await LocationDataService.getPincodesByDistrict(districtName);
+      setPincodes(pincodesFromLocal);
     } catch (error) {
       console.error('Error fetching pincodes:', error);
       setPincodes([]);
@@ -132,12 +275,21 @@ const CompanyManagement = () => {
     }
     setLoadingPincodes(true);
     try {
-      const res = await companyService.getPincodesByDistrict(districtName);
-      if (res?.data?.data) {
-        setAuthPersonPincodes(res.data.data);
-      } else {
-        setAuthPersonPincodes([]);
+      // First try API, then fallback to local JSON data
+      try {
+        const res = await companyService.getPincodesByDistrict(districtName);
+        if (res?.data?.data) {
+          setAuthPersonPincodes(res.data.data);
+          setLoadingPincodes(false);
+          return;
+        }
+      } catch (apiError) {
+        console.log('API failed, using local data:', apiError);
       }
+      
+      // Fallback to local LocationDataService
+      const pincodesFromLocal = await LocationDataService.getPincodesByDistrict(districtName);
+      setAuthPersonPincodes(pincodesFromLocal);
     } catch (error) {
       console.error('Error fetching auth person pincodes:', error);
       setAuthPersonPincodes([]);
@@ -315,70 +467,62 @@ console.log('Next company code response:', res);
           sx={fieldSx()}
         />
       </LabeledField> */}
+<LabeledField label="Pincode">
+<TextField
+  name="pincode"
+  value={companyData.pincode}
+  onChange={handlePincodeAutoFill}
+  inputProps={{ maxLength: 6 }}
+  error={Boolean(pincodeError)}
+  helperText={pincodeError}
+  sx={{
+    ...fieldSx(),
+    width: 100
+  }}
+/>
 
-      <LabeledField label="State">
-        <TextField
-          select
-          name="state"
-          value={companyData.state}
-          onChange={handleStateChange}
-          sx={fieldSx()}
-        >
-          {states.length ? (
-            states.map((st) => (
-              <MenuItem key={st.stateCode} value={st.stateCode}>
-                {st.stateName}
-              </MenuItem>
-            ))
-          ) : (
-            <MenuItem disabled>Loading states...</MenuItem>
-          )}
-        </TextField>
-      </LabeledField>
-      <LabeledField label="District">
-        <TextField
-          select
-          name="townCityDistrict"
-          value={companyData.townCityDistrict}
-          onChange={handleDistrictChange}
-          sx={fieldSx()}
-        >
-          {districts.length ? (
-            districts.map((district) => (
-              <MenuItem key={district} value={district}>
-                {district}
-              </MenuItem>
-            ))
-          ) : (
-            <MenuItem disabled>Select a state first</MenuItem>
-          )}
-        </TextField>
-      </LabeledField>
-      <LabeledField label="Pincode">
-        <TextField
-          select
-          name="pincode"
-          value={companyData.pincode}
-          onChange={handleChange}
-          sx={fieldSx()}
-          disabled={!companyData.townCityDistrict}
-        >
-          <MenuItem value="">Select Pincode</MenuItem>
-          {pincodes.length > 0 ? (
-            pincodes.map((pincode) => (
-              <MenuItem key={pincode} value={pincode}>
-                {pincode}
-              </MenuItem>
-            ))
-          ) : companyData.townCityDistrict ? (
-            <MenuItem disabled>
-              {loadingPincodes ? 'Loading pincodes...' : 'No pincodes available'}
-            </MenuItem>
-          ) : (
-            <MenuItem disabled>Select a district first</MenuItem>
-          )}
-        </TextField>
-      </LabeledField>
+</LabeledField>
+    <LabeledField label="State">
+  <TextField
+    select
+    name="state"
+    value={companyData.state}
+    onChange={handleStateChange}
+      sx={fieldSx()}
+  >
+    {states.length ? (
+      states.map((st) => (
+        <MenuItem key={st.stateCode} value={st.stateCode}>
+          {st.stateName}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>Loading states...</MenuItem>
+    )}
+  </TextField>
+</LabeledField>
+
+<LabeledField label="District">
+  <TextField
+    select
+    name="townCityDistrict"
+    value={companyData.townCityDistrict}
+    onChange={handleDistrictChange}
+      sx={fieldSx()}
+  >
+    {districts.length ? (
+      districts.map((district) => (
+        <MenuItem key={district} value={district}>
+          {district}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>Select a state first</MenuItem>
+    )}
+  </TextField>
+</LabeledField>
+
+
 
       <LabeledField label={
         <>
@@ -1370,27 +1514,38 @@ console.log('Next company code response:', res);
         />
       </LabeledField> */}
 
+<LabeledField label="Pincode">
+  <TextField
+    name="authPersonPincode"
+    value={companyData.authPersonPincode || ''}
+    onChange={handleAuthPincodeAutoFill}
+    inputProps={{ maxLength: 6 }}
+    sx={fieldSx()}
+  />
+</LabeledField>
 
+    <LabeledField label="State">
+  <TextField
+    select
+    name="authPersonState"
+    value={companyData.authPersonState || ''}
+    onChange={handleAuthStateChange}
+    sx={fieldSx()}
+  >
+    <MenuItem value="">Select State</MenuItem>
 
-      <LabeledField label="State">
-        <TextField
-          select
-          name="authPersonState"
-         value={companyData.authPersonState}
-          onChange={handleAuthStateChange}
-          sx={fieldSx()}
-        >
-          {states.length ? (
-            states.map((st) => (
-              <MenuItem key={st.stateCode} value={st.stateCode}>
-                {st.stateName}
-              </MenuItem>
-            ))
-          ) : (
-            <MenuItem disabled>Loading states...</MenuItem>
-          )}
-        </TextField>
-      </LabeledField>
+    {states.length ? (
+      states.map((st) => (
+        <MenuItem key={st.stateCode} value={st.stateCode}>
+          {st.stateName}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>Loading states...</MenuItem>
+    )}
+  </TextField>
+</LabeledField>
+
       
       <LabeledField label="District">
         <TextField
@@ -1401,43 +1556,20 @@ console.log('Next company code response:', res);
           sx={fieldSx()}
           disabled={!companyData.authPersonState}
         >
-          {districts.length && companyData.authPersonState ? (
-            districts.map((district) => (
-              <MenuItem key={district} value={district}>
-                {district}
-              </MenuItem>
-            ))
-          ) : (
-            <MenuItem disabled>Select a state first</MenuItem>
-          )}
+      {authPersonDistricts.length ? (
+  authPersonDistricts.map((district) => (
+    <MenuItem key={district} value={district}>
+      {district}
+    </MenuItem>
+  ))
+) : (
+  <MenuItem disabled>Select state first</MenuItem>
+)}
+
         </TextField>
       </LabeledField>
       
-      <LabeledField label="Pincode">
-        <TextField
-          select
-          name="authPersonPincode"
-          value={companyData.authPersonPincode}
-          onChange={handleChange}
-          sx={fieldSx()}
-          disabled={!companyData.authPersonDistrict}
-        >
-          <MenuItem value="">Select Pincode</MenuItem>
-          {authPersonPincodes.length > 0 ? (
-            authPersonPincodes.map((pincode) => (
-              <MenuItem key={pincode} value={pincode}>
-                {pincode}
-              </MenuItem>
-            ))
-          ) : companyData.authPersonDistrict ? (
-            <MenuItem disabled>
-              {loadingPincodes ? 'Loading pincodes...' : 'No pincodes available'}
-            </MenuItem>
-          ) : (
-            <MenuItem disabled>Select a district first</MenuItem>
-          )}
-        </TextField>
-      </LabeledField>
+   
 
     </Grid>
   );
