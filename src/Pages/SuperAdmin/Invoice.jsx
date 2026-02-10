@@ -591,100 +591,149 @@ const InvoiceMasterPage = () => {
                 InputLabelProps={{ shrink: true }}
               />
             </Box>
+<Box
+  sx={{
+    display: "flex",
+    flexDirection: "column",
+    gap: "6px",
+    mt: -1,
+  }}
+>
+  <label
+    htmlFor="gst"
+    style={{
+      marginBottom: "6px",
+      fontWeight: 500,
+      fontSize: "14px",
+      color: "#333",
+    }}
+  >
+    GST Number
+  </label>
 
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-                mt: -1,
-              }}
-            >
-              <label
-                htmlFor="terms"
-                style={{
-                  marginBottom: '6px',
-                  fontWeight: 500,
-                  fontSize: '14px',
-                  color: '#333',
-                }}
-              >
-                GST Number
-              </label>
-              <TextField
-                id="gst"
-                name="gst"
-                value={invoiceData.gst || ''}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{
-                  width: '200px',
-                  '& .MuiOutlinedInput-root': {
-                    height: '40px',
-                    '& fieldset': {
-                      borderColor: '#ccc',
-                    },
-                    '&:hover fieldset': {
-                      borderColor: '#1976d2',
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: '#1976d2',
-                    },
-                  },
-                  '& .MuiOutlinedInput-input': {
-                    padding: '8px',
-                  },
-                  mt: -1,
-                }}
-                InputLabelProps={{ shrink: true }}
-              />
-            </Box>
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-                mt: -1,
-              }}
-            >
-              <label
-                htmlFor="terms"
-                style={{
-                  marginBottom: '6px',
-                  fontWeight: 500,
-                  fontSize: '14px',
-                  color: '#333',
-                }}
-              >
-                PAN
-              </label>
-              <TextField
-                id="pan"
-                name="pan"
-                value={invoiceData.pan || ''}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{
-                  width: '200px',
-                  '& .MuiOutlinedInput-root': {
-                    height: '40px',
-                    '& fieldset': {
-                      borderColor: '#ccc',
-                    },
-                    '&:hover fieldset': {
-                      borderColor: '#1976d2',
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: '#1976d2',
-                    },
-                  },
-                  '& .MuiOutlinedInput-input': {
-                    padding: '8px',
-                  },
-                  mt: -1,
-                }}
-              />
-            </Box>
+  <TextField
+    id="gst"
+    name="gst"
+    value={invoiceData.gst || ""}
+
+    onChange={(e) => {
+      let value = e.target.value.toUpperCase(); // GST always uppercase
+
+      // Allow only GST characters
+      if (/^[0-9A-Z]*$/.test(value) && value.length <= 15) {
+        handleChange({
+          target: { name: "gst", value }
+        });
+      }
+    }}
+
+    error={
+      invoiceData.gst &&
+      !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(
+        invoiceData.gst
+      )
+    }
+
+    helperText={
+      invoiceData.gst &&
+      !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(
+        invoiceData.gst
+      )
+        ? "Enter valid GST Number (Example: 27ABCDE1234F1Z5)"
+        : ""
+    }
+
+    inputProps={{
+      maxLength: 15
+    }}
+
+    variant="outlined"
+
+    sx={{
+      width: "200px",
+      "& .MuiOutlinedInput-root": {
+        height: "40px",
+        "& fieldset": { borderColor: "#ccc" },
+        "&:hover fieldset": { borderColor: "#1976d2" },
+        "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+      },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+      mt: -1,
+    }}
+
+    InputLabelProps={{ shrink: true }}
+  />
+</Box>
+
+
+           <Box
+  sx={{
+    display: "flex",
+    flexDirection: "column",
+    gap: "6px",
+    mt: -1,
+  }}
+>
+  <label
+    htmlFor="pan"
+    style={{
+      marginBottom: "6px",
+      fontWeight: 500,
+      fontSize: "14px",
+      color: "#333",
+    }}
+  >
+    PAN
+  </label>
+
+  <TextField
+    id="pan"
+    name="pan"
+    value={invoiceData.pan || ""}
+
+    onChange={(e) => {
+      let value = e.target.value.toUpperCase(); // PAN always uppercase
+
+      // Allow only PAN characters
+      if (/^[A-Z0-9]*$/.test(value) && value.length <= 10) {
+        handleChange({
+          target: { name: "pan", value }
+        });
+      }
+    }}
+
+    error={
+      invoiceData.pan &&
+      !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(invoiceData.pan)
+    }
+
+    helperText={
+      invoiceData.pan &&
+      !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(invoiceData.pan)
+        ? "Enter valid PAN (Example: ABCDE1234F)"
+        : ""
+    }
+
+    inputProps={{
+      maxLength: 10
+    }}
+
+    variant="outlined"
+
+    sx={{
+      width: "200px",
+      "& .MuiOutlinedInput-root": {
+        height: "40px",
+        "& fieldset": { borderColor: "#ccc" },
+        "&:hover fieldset": { borderColor: "#1976d2" },
+        "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+      },
+      "& .MuiOutlinedInput-input": { padding: "8px" },
+      mt: -1,
+    }}
+  />
+</Box>
+
           </Grid>
 
           <Typography variant="h6" marginTop={1}>

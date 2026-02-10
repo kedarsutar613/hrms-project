@@ -137,63 +137,100 @@ export default function Login() {
     }
   };
 
-  // ---------------- UI ----------------
-
-  return (
-
-    <Box
-      sx={{
-        minHeight: '100vh',
-        background: 'linear-gradient(135deg,#667eea,#764ba2)',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center'
-      }}
-    >
-
-      <Fade in timeout={700}>
-
-        <Paper
+ 
+return (
+  <Box
+    sx={{
+      minHeight: '100vh',
+      display: 'flex',
+      background: '#f3f4f6',
+      alignItems: 'center',
+      justifyContent: 'center',
+      p: 2
+    }}
+  >
+    <Fade in timeout={700}>
+      <Box
+        sx={{
+          width: '100%',
+          maxWidth: 1100,
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '1fr 420px' },
+          background: '#ffffff',
+          borderRadius: 3,
+          border: '1px solid #e5e7eb',
+          overflow: 'hidden',
+          boxShadow: '0px 10px 25px rgba(0,0,0,0.08)'
+        }}
+      >
+        {/* LEFT PANEL */}
+        <Box
           sx={{
-            width: 420,
-            p: 4,
-            borderRadius: 4,
-            background: 'rgba(255,255,255,0.95)',
-            boxShadow: '0px 25px 50px rgba(0,0,0,0.25)',
-            textAlign: 'center'
+            display: { xs: 'none', md: 'flex' },
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            p: 6,
+            background: 'linear-gradient(135deg,#1e3a8a,#2563eb)',
+            color: 'white'
           }}
         >
+          <Typography variant="h4" fontWeight={700} mb={2}>
+            HRMS Portal
+          </Typography>
 
+          <Typography sx={{ opacity: 0.9, textAlign: 'center' }}>
+            Manage employees, payroll, attendance and HR operations
+            with a secure modern system.
+          </Typography>
+        </Box>
+
+        {/* LOGIN CARD */}
+        <Paper
+          elevation={0}
+          sx={{
+            p: 5,
+            background: '#ffffff',
+            color: '#111827'
+          }}
+        >
           {/* LOGO */}
-
-          <Box mb={2}>
-            <img src={RevoLogo} alt="logo" width={130} />
+          <Box textAlign="center" mb={2}>
+            <img src={RevoLogo} alt="logo" width={140} />
           </Box>
 
-          <Typography variant="h5" fontWeight={700}>
+          <Typography variant="h5" fontWeight={700} textAlign="center">
             Welcome Back
           </Typography>
 
-          <Typography color="text.secondary" mb={3}>
+          <Typography
+            textAlign="center"
+            sx={{ color: '#6b7280' }}
+            mb={3}
+            fontSize={14}
+          >
             Login to HRMS System
           </Typography>
 
-          {/* LOGIN FORM */}
-
+          {/* FORM */}
           <Box component="form" onSubmit={handleSubmit}>
-
-            <Stack spacing={2}>
-
+            <Stack spacing={2.2}>
               <TextField
                 placeholder="Email Address"
                 name="email"
                 value={form.email}
                 onChange={handleChange}
                 fullWidth
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: 2,
+                    background: '#f9fafb'
+                  }
+                }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Email />
+                      <Email sx={{ color: '#2563eb' }} />
                     </InputAdornment>
                   ),
                 }}
@@ -206,10 +243,19 @@ export default function Login() {
                 value={form.password}
                 onChange={handleChange}
                 fullWidth
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: 2,
+                    background: '#f9fafb'
+                  }
+                }}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton onClick={() => setShowPassword(!showPassword)}>
+                      <IconButton
+                        onClick={() => setShowPassword(!showPassword)}
+                        sx={{ color: '#2563eb' }}
+                      >
                         {showPassword ? <VisibilityOff /> : <Visibility />}
                       </IconButton>
                     </InputAdornment>
@@ -222,21 +268,30 @@ export default function Login() {
                 variant="contained"
                 size="large"
                 sx={{
-                  borderRadius: 3,
-                  py: 1.3,
-                  fontWeight: 600,
-                  background: 'linear-gradient(135deg,#667eea,#764ba2)'
+                  borderRadius: 2,
+                  py: 1.4,
+                  fontWeight: 700,
+                  fontSize: 15,
+                  background: '#2563eb',
+                  '&:hover': {
+                    background: '#1e40af'
+                  }
                 }}
               >
                 Login
               </Button>
 
-              <Divider />
+              <Divider sx={{ opacity: 0.6 }} />
 
               <Button
                 size="small"
-                startIcon={<LockReset />}
+                startIcon={<LockReset sx={{ color: '#2563eb' }} />}
                 onClick={() => setOpenForgot(true)}
+                sx={{
+                  textTransform: 'none',
+                  fontWeight: 600,
+                  color: '#2563eb'
+                }}
               >
                 Forgot Password
               </Button>
@@ -246,101 +301,79 @@ export default function Login() {
                   {message}
                 </Typography>
               )}
-
             </Stack>
-
           </Box>
-
         </Paper>
+      </Box>
+    </Fade>
 
-      </Fade>
+    {/* OTP DIALOG KEEP SAME */}
+    <Dialog open={openForgot} onClose={() => setOpenForgot(false)}>
+      <DialogTitle fontWeight={700}>Reset Password</DialogTitle>
 
-      {/* ---------------- OTP RESET MODAL ---------------- */}
+      <DialogContent>
+        <Stack spacing={2} sx={{ mt: 1, minWidth: 320 }}>
+          {step === 1 && (
+            <TextField
+              label="Registered Email"
+              name="email"
+              value={resetForm.email}
+              onChange={handleResetChange}
+              fullWidth
+            />
+          )}
 
-      <Dialog open={openForgot} onClose={() => setOpenForgot(false)}>
+          {step === 2 && (
+            <TextField
+              label="Enter OTP"
+              name="otp"
+              value={resetForm.otp}
+              onChange={handleResetChange}
+              fullWidth
+            />
+          )}
 
-        <DialogTitle fontWeight={700}>
-          Reset Password
-        </DialogTitle>
+          {step === 3 && (
+            <TextField
+              label="New Password"
+              name="newPassword"
+              type="password"
+              value={resetForm.newPassword}
+              onChange={handleResetChange}
+              fullWidth
+            />
+          )}
 
-        <DialogContent>
+          {resetMsg && (
+            <Typography
+              fontSize={14}
+              color={resetMsg.includes('successful') ? 'green' : 'error'}
+            >
+              {resetMsg}
+            </Typography>
+          )}
+        </Stack>
+      </DialogContent>
 
-          <Stack spacing={2} sx={{ mt: 1, minWidth: 320 }}>
+      <DialogActions>
+        <Button onClick={() => setOpenForgot(false)}>Cancel</Button>
 
-            {/* EMAIL */}
-            {step === 1 && (
-              <TextField
-                label="Registered Email"
-                name="email"
-                value={resetForm.email}
-                onChange={handleResetChange}
-                fullWidth
-              />
-            )}
+        <Button
+          variant="contained"
+          disabled={loading}
+          onClick={handleResetSubmit}
+          sx={{
+            background: '#2563eb',
+            '&:hover': { background: '#1e40af' }
+          }}
+        >
+          {step === 1 && 'Send OTP'}
+          {step === 2 && 'Verify OTP'}
+          {step === 3 && 'Reset Password'}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  </Box>
+);
 
-            {/* OTP */}
-            {step === 2 && (
-              <TextField
-                label="Enter OTP"
-                name="otp"
-                value={resetForm.otp}
-                onChange={handleResetChange}
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <VpnKey />
-                    </InputAdornment>
-                  )
-                }}
-              />
-            )}
-
-            {/* NEW PASSWORD */}
-            {step === 3 && (
-              <TextField
-                label="New Password"
-                name="newPassword"
-                type="password"
-                value={resetForm.newPassword}
-                onChange={handleResetChange}
-                fullWidth
-              />
-            )}
-
-            {resetMsg && (
-              <Typography
-                fontSize={14}
-                color={resetMsg.includes('successful') ? 'green' : 'error'}
-              >
-                {resetMsg}
-              </Typography>
-            )}
-
-          </Stack>
-
-        </DialogContent>
-
-        <DialogActions>
-
-          <Button onClick={() => setOpenForgot(false)}>
-            Cancel
-          </Button>
-
-          <Button
-            variant="contained"
-            disabled={loading}
-            onClick={handleResetSubmit}
-          >
-            {step === 1 && 'Send OTP'}
-            {step === 2 && 'Verify OTP'}
-            {step === 3 && 'Reset Password'}
-          </Button>
-
-        </DialogActions>
-
-      </Dialog>
-
-    </Box>
-  );
 }

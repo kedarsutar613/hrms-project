@@ -41,16 +41,14 @@ const companyName = storedUser?.company?.name || "Company";
         .replace(/=.*/, `=;expires=${new Date().toUTCString()};path=/`);
     });
   };
+const user = JSON.parse(localStorage.getItem("user"));
 
-  const user = JSON.parse(localStorage.getItem("user"));
+const BASE_URL = import.meta.env.VITE_API_URL || "";
 
-const companyLogoPath = user?.company?.logo
-  ? user.company.logo.replace('public/', '')
+const finalLogo = user?.company?.logo
+  ? `${BASE_URL}/${user.company.logo.replace(/^public[\\/]/, "")}`
   : null;
 
-const companyLogo = user?.company?.logo
-  ? `/${user.company.logo.replace('public/', '')}`
-  : null;
 
 
   const handleLogout = async () => {
@@ -98,10 +96,10 @@ const companyLogo = user?.company?.logo
             }}
           />
         </Box>
-{companyLogo && (
+{finalLogo && (
   <Box
     component="img"
-    src={companyLogo}
+    src={finalLogo}
     alt="Company Logo"
     sx={{
       height: 40,
@@ -111,6 +109,7 @@ const companyLogo = user?.company?.logo
     }}
   />
 )}
+
 
         {/* CENTER — SEARCH BAR */}
         <Box

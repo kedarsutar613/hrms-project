@@ -370,18 +370,43 @@ const FirmMasterPage = () => {
                   >
                     GSTIN
                   </label>
-                  <TextField
-                    id="gstin"
-                    name="gstin"
-                    value={firmData.gstin}
-                    onChange={handleChange}
-                    variant="outlined"
-                    sx={{
-                      width: '330px',
-                      '& .MuiInputBase-root': { height: '40px' },
-                      '& .MuiOutlinedInput-input': { padding: '8px' },
-                    }}
-                  />
+             <TextField
+  id="gstin"
+  name="gstin"
+  value={firmData.gstin || ""}
+  onChange={(e) => {
+    const value = e.target.value.toUpperCase();
+
+    if (value.length <= 15) {
+      setFirmData({
+        ...firmData,
+        gstin: value
+      });
+    }
+  }}
+  error={
+    firmData.gstin &&
+    firmData.gstin.length === 15 &&
+    !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(firmData.gstin)
+  }
+  helperText={
+    firmData.gstin &&
+    firmData.gstin.length === 15 &&
+    !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(firmData.gstin)
+      ? "Enter valid GSTIN (27ABCDE1234F1Z5)"
+      : ""
+  }
+  inputProps={{
+    maxLength: 15
+  }}
+  variant="outlined"
+  sx={{
+    width: '330px',
+    '& .MuiInputBase-root': { height: '40px' },
+    '& .MuiOutlinedInput-input': { padding: '8px' },
+  }}
+/>
+
                 </Grid>
 
                 <Grid item>
@@ -391,18 +416,43 @@ const FirmMasterPage = () => {
                   >
                     PAN
                   </label>
-                  <TextField
-                    id="pan"
-                    name="pan"
-                    value={firmData.pan}
-                    onChange={handleChange}
-                    variant="outlined"
-                    sx={{
-                      width: '330px',
-                      '& .MuiInputBase-root': { height: '40px' },
-                      '& .MuiOutlinedInput-input': { padding: '8px' },
-                    }}
-                  />
+                <TextField
+  id="pan"
+  name="pan"
+  value={firmData.pan || ""}
+  onChange={(e) => {
+    const value = e.target.value.toUpperCase(); // PAN always uppercase
+
+    if (value.length <= 10) {
+      setFirmData({
+        ...firmData,
+        pan: value
+      });
+    }
+  }}
+  error={
+    firmData.pan &&
+    firmData.pan.length === 10 &&
+    !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(firmData.pan)
+  }
+  helperText={
+    firmData.pan &&
+    firmData.pan.length === 10 &&
+    !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(firmData.pan)
+      ? "Enter valid PAN (ABCDE1234F)"
+      : ""
+  }
+  inputProps={{
+    maxLength: 10
+  }}
+  variant="outlined"
+  sx={{
+    width: '330px',
+    '& .MuiInputBase-root': { height: '40px' },
+    '& .MuiOutlinedInput-input': { padding: '8px' },
+  }}
+/>
+
                 </Grid>
               </>
             )}
@@ -598,19 +648,46 @@ const FirmMasterPage = () => {
                   >
                     Account Number
                   </label>
-                  <TextField
-                    id="accountNumber"
-                    name="accountNumber"
-                    value={firmData.accountNumber}
-                    onChange={handleChange}
-                    variant="outlined"
-                    sx={{
-                      width: '330px',
-                      '& .MuiInputBase-root': { height: '40px' },
-                      '& .MuiOutlinedInput-input': { padding: '8px' },
-                    }}
-                    required
-                  />
+                 <TextField
+  id="accountNumber"
+  name="accountNumber"
+  value={firmData.accountNumber || ""}
+  onChange={(e) => {
+    const value = e.target.value.replace(/\D/g, ""); // Only numbers
+
+    if (value.length <= 18) {
+      setFirmData({
+        ...firmData,
+        accountNumber: value
+      });
+    }
+  }}
+  error={
+    firmData.accountNumber &&
+    (firmData.accountNumber.length < 9 ||
+      firmData.accountNumber.length > 18)
+  }
+  helperText={
+    firmData.accountNumber &&
+    (firmData.accountNumber.length < 9 ||
+      firmData.accountNumber.length > 18)
+      ? "Enter valid account number (9–18 digits)"
+      : ""
+  }
+  inputProps={{
+    maxLength: 18,
+    inputMode: "numeric",
+    pattern: "[0-9]*"
+  }}
+  variant="outlined"
+  sx={{
+    width: '330px',
+    '& .MuiInputBase-root': { height: '40px' },
+    '& .MuiOutlinedInput-input': { padding: '8px' },
+  }}
+  required
+/>
+
                 </Grid>
 
                 <Grid item>
@@ -620,19 +697,44 @@ const FirmMasterPage = () => {
                   >
                     IFSC Code
                   </label>
-                  <TextField
-                    id="ifscCode"
-                    name="ifscCode"
-                    value={firmData.ifscCode}
-                    onChange={handleChange}
-                    variant="outlined"
-                    sx={{
-                      width: '330px',
-                      '& .MuiInputBase-root': { height: '40px' },
-                      '& .MuiOutlinedInput-input': { padding: '8px' },
-                    }}
-                    required
-                  />
+                <TextField
+  id="ifscCode"
+  name="ifscCode"
+  value={firmData.ifscCode || ""}
+  onChange={(e) => {
+    const value = e.target.value.toUpperCase();
+
+    if (value.length <= 11) {
+      setFirmData({
+        ...firmData,
+        ifscCode: value
+      });
+    }
+  }}
+  error={
+    firmData.ifscCode &&
+    firmData.ifscCode.length === 11 &&
+    !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(firmData.ifscCode)
+  }
+  helperText={
+    firmData.ifscCode &&
+    firmData.ifscCode.length === 11 &&
+    !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(firmData.ifscCode)
+      ? "Enter valid IFSC (SBIN0001234)"
+      : ""
+  }
+  inputProps={{
+    maxLength: 11
+  }}
+  variant="outlined"
+  sx={{
+    width: '330px',
+    '& .MuiInputBase-root': { height: '40px' },
+    '& .MuiOutlinedInput-input': { padding: '8px' },
+  }}
+  required
+/>
+
                 </Grid>
 
                 <Grid item>
@@ -642,24 +744,45 @@ const FirmMasterPage = () => {
                   >
                     Phone Number
                   </label>
-                  <TextField
-                    id="phone"
-                    name="phone"
-                    value={firmData.phone}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      if (/^\d{0,10}$/.test(value)) {
-                        // allows only up to 10 digits
-                        handleChange(e);
-                      }
-                    }}
-                    variant="outlined"
-                    sx={{
-                      width: '330px',
-                      '& .MuiInputBase-root': { height: '40px' },
-                      '& .MuiOutlinedInput-input': { padding: '8px' },
-                    }}
-                  />
+              <TextField
+  id="phone"
+  name="phone"
+  value={firmData.phone || ""}
+  onChange={(e) => {
+    const value = e.target.value.replace(/\D/g, ""); // Only digits
+
+    if (value.length <= 10) {
+      setFirmData({
+        ...firmData,
+        phone: value
+      });
+    }
+  }}
+  error={
+    firmData.phone &&
+    firmData.phone.length === 10 &&
+    !/^[6-9]\d{9}$/.test(firmData.phone)
+  }
+  helperText={
+    firmData.phone &&
+    firmData.phone.length === 10 &&
+    !/^[6-9]\d{9}$/.test(firmData.phone)
+      ? "Enter valid mobile number"
+      : ""
+  }
+  inputProps={{
+    maxLength: 10,
+    inputMode: "numeric",
+    pattern: "[0-9]*"
+  }}
+  variant="outlined"
+  sx={{
+    width: '330px',
+    '& .MuiInputBase-root': { height: '40px' },
+    '& .MuiOutlinedInput-input': { padding: '8px' },
+  }}
+/>
+
                 </Grid>
 
                 <Grid item>
@@ -669,18 +792,39 @@ const FirmMasterPage = () => {
                   >
                     Email
                   </label>
-                  <TextField
-                    id="email"
-                    name="email"
-                    value={firmData.email}
-                    onChange={handleChange}
-                    variant="outlined"
-                    sx={{
-                      width: '330px',
-                      '& .MuiInputBase-root': { height: '40px' },
-                      '& .MuiOutlinedInput-input': { padding: '8px' },
-                    }}
-                  />
+               <TextField
+  id="email"
+  name="email"
+  value={firmData.email || ""}
+  onChange={(e) => {
+    const value = e.target.value.trim();
+
+    setFirmData({
+      ...firmData,
+      email: value
+    });
+  }}
+  error={
+    firmData.email &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(firmData.email)
+  }
+  helperText={
+    firmData.email &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(firmData.email)
+      ? "Enter valid email address"
+      : ""
+  }
+  inputProps={{
+    type: "email"
+  }}
+  variant="outlined"
+  sx={{
+    width: '330px',
+    '& .MuiInputBase-root': { height: '40px' },
+    '& .MuiOutlinedInput-input': { padding: '8px' },
+  }}
+/>
+
                 </Grid>
 
                 <Grid item>

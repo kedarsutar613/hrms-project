@@ -48,7 +48,7 @@ console.log('Employees fetched:', res);
       const data = res?.data;
       const list = Array.isArray(data) ? data : Array.isArray(res) ? res : [];
 
-    
+        setEmployees(list);   
  
     } catch (err) {
       console.error('❌ Error fetching employees:', err);
@@ -58,30 +58,40 @@ console.log('Employees fetched:', res);
   };
 
   // Load Candidates for selected job
-  const fetchCandidates = async (jobId) => {
-    if (!jobId) return setCandidates([]);
+const fetchCandidates = async (jobId) => {
+  if (!jobId) return setCandidates([]);
 
-    try {
-      setLoading(true);
-      const res = await recruitmentService.getCandidates(jobId);
-      const formatted = (res?.data || []).map((c) => ({
-        id: c._id,
-        name: c.name,
-        email: c.email,
-        phone: c.phone,
-        status: c.status,
-        resumeLink: c.resumeLink,
-        rounds: c.interviewLogs || [],
-        interviewerId: c.currentAssignedInterviewer || '',
-      }));
+  try {
+    setLoading(true);
+    const res = await recruitmentService.getCandidates(jobId);
+    console.log('Candidates fetched:', res);
 
-      setCandidates(formatted);
-    } catch (err) {
-      console.error('Failed candidates:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const formatted = (res?.data || []).map((c) => ({
+      id: c._id,
+      name: c.name,
+      email: c.email,
+      phone: c.phone,
+      status: c.status,
+
+  resumeLink: c.resumeLink
+    ? c.resumeLink.replace("/public", "")
+    : "",
+
+
+
+      rounds: c.interviewLogs || [],
+      interviewerId: c.currentAssignedInterviewer || '',
+    }));
+
+    setCandidates(formatted);
+
+  } catch (err) {
+    console.error('Failed candidates:', err);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   // Handle manual SAVE click
   const handleAssignInterviewer = async (candidateId, interviewerId) => {
@@ -194,7 +204,7 @@ console.log('Employees fetched:', res);
                       <MenuItem value="">Select</MenuItem>
                       {employees.map((emp) => (
                         <MenuItem key={emp._id} value={emp._id}>
-                          {emp.name}
+                          {emp.firstName} {emp.lastName}
                         </MenuItem>
                       ))}
                     </TextField>

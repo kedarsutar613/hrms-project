@@ -485,46 +485,75 @@ const Expenses = () => {
               </Grid>
 
               {/* Payee */}
-              <Grid item xs={12} sm={6}>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '6px',
-                    mt: -1,
-                  }}
-                >
-                  <label
-                    htmlFor="payee"
-                    style={{
-                      marginBottom: '6px',
-                      fontWeight: 500,
-                      fontSize: '14px',
-                      color: '#333',
-                    }}
-                  >
-                    Payee
-                  </label>
-                  <TextField
-                    id="payee"
-                    name="payee"
-                    value={formData.payee || ''}
-                    onChange={handleChange}
-                    variant="outlined"
-                    sx={{
-                      width: '100px',
-                      '& .MuiOutlinedInput-root': {
-                        height: '40px',
-                        '& fieldset': { borderColor: '#ccc' },
-                        '&:hover fieldset': { borderColor: '#1976d2' },
-                        '&.Mui-focused fieldset': { borderColor: '#1976d2' },
-                      },
-                      '& .MuiOutlinedInput-input': { padding: '8px' },
-                    }}
-                    required
-                  />
-                </Box>
-              </Grid>
+            <Grid item xs={12} sm={6}>
+  <Box
+    sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '6px',
+      mt: -1,
+    }}
+  >
+    <label
+      htmlFor="payee"
+      style={{
+        marginBottom: '6px',
+        fontWeight: 500,
+        fontSize: '14px',
+        color: '#333',
+      }}
+    >
+      Payee
+    </label>
+
+    <TextField
+      id="payee"
+      name="payee"
+      value={formData.payee || ""}
+
+      onChange={(e) => {
+        const value = e.target.value;
+
+        // Allow Company + Person names
+        if (/^[a-zA-Z0-9\s.&-]*$/.test(value)) {
+          handleChange(e);
+        }
+      }}
+
+      error={
+        formData.payee &&
+        !/^[a-zA-Z0-9\s.&-]{3,50}$/.test(formData.payee)
+      }
+
+      helperText={
+        formData.payee &&
+        !/^[a-zA-Z0-9\s.&-]{3,50}$/.test(formData.payee)
+          ? "Enter valid Payee name (Min 3 characters)"
+          : ""
+      }
+
+      inputProps={{
+        maxLength: 50
+      }}
+
+      variant="outlined"
+
+      sx={{
+        width: "100%",
+        "& .MuiOutlinedInput-root": {
+          height: "40px",
+          "& fieldset": { borderColor: "#ccc" },
+          "&:hover fieldset": { borderColor: "#1976d2" },
+          "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+        },
+        "& .MuiOutlinedInput-input": { padding: "8px" },
+      }}
+
+      required
+    />
+  </Box>
+</Grid>
+
 
               {/* Amount */}
               <Grid item xs={12} sm={6}>

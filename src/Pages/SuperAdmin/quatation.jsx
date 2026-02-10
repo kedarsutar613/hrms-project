@@ -407,34 +407,75 @@ const QuotationMasterPage = () => {
               <label style={{ marginBottom: '8px', display: 'block' }}>
                 Contact Person
               </label>
-              <TextField
-                id="contactPerson"
-                name="contactPerson"
-                value={quotationData.contactPerson}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{
-                  width: '330px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                }}
-              />
+            <TextField
+  id="contactPerson"
+  name="contactPerson"
+  value={quotationData.contactPerson || ""}
+  onChange={(e) => {
+    const value = e.target.value.replace(/[^A-Za-z ]/g, ""); // Only letters + space
+
+    setQuotationData({
+      ...quotationData,
+      contactPerson: value
+    });
+  }}
+  error={
+    quotationData.contactPerson &&
+    quotationData.contactPerson.length >= 3 &&
+    !/^[A-Za-z ]{3,}$/.test(quotationData.contactPerson)
+  }
+  helperText={
+    quotationData.contactPerson &&
+    quotationData.contactPerson.length >= 3 &&
+    !/^[A-Za-z ]{3,}$/.test(quotationData.contactPerson)
+      ? "Enter valid name (only letters, min 3 characters)"
+      : ""
+  }
+  variant="outlined"
+  sx={{
+    width: '330px',
+    '& .MuiInputBase-root': { height: '40px' },
+  }}
+/>
+
             </Grid>
 
             <Grid item xs={12} sm={6}>
               <label style={{ marginBottom: '8px', display: 'block' }}>
                 Email
               </label>
-              <TextField
-                id="contactPersonEmail"
-                name="contactPersonEmail"
-                value={quotationData.contactPersonEmail}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{
-                  width: '330px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                }}
-              />
+           <TextField
+  id="contactPersonEmail"
+  name="contactPersonEmail"
+  value={quotationData.contactPersonEmail || ""}
+  onChange={(e) => {
+    const value = e.target.value.trim();
+
+    setQuotationData({
+      ...quotationData,
+      contactPersonEmail: value
+    });
+  }}
+  error={
+    quotationData.contactPersonEmail &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(quotationData.contactPersonEmail)
+  }
+  helperText={
+    quotationData.contactPersonEmail &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(quotationData.contactPersonEmail)
+      ? "Enter valid email address"
+      : ""
+  }
+  inputProps={{
+    type: "email"
+  }}
+  variant="outlined"
+  sx={{
+    width: '330px',
+    '& .MuiInputBase-root': { height: '40px' },
+  }}
+/>
+
             </Grid>
 
             <Grid item xs={12} sm={6}>

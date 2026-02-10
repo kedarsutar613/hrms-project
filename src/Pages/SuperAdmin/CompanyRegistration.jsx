@@ -106,6 +106,7 @@ const CompanyManagement = () => {
     }));
     fetchAuthPersonPincodes(value);
   };
+  
 const handlePincodeAutoFill = async (e) => {
   const pincode = e.target.value.replace(/\D/g, "");
 
@@ -123,6 +124,10 @@ const handlePincodeAutoFill = async (e) => {
       `https://api.postalpincode.in/pincode/${pincode}`
     );
 
+    if (!res.ok) {
+      throw new Error("Network response not OK");
+    }
+
     const data = await res.json();
 
     if (
@@ -139,7 +144,6 @@ const handlePincodeAutoFill = async (e) => {
     const apiState = postOffice.State?.trim();
     const apiDistrict = postOffice.District?.trim();
 
-    // Match State Code
     const matchedState = states.find(
       s =>
         s.stateName?.toLowerCase().trim() ===
@@ -151,16 +155,16 @@ const handlePincodeAutoFill = async (e) => {
       return;
     }
 
-    // ✅ Load District List First
-    const distList =
-      await LocationDataService.getDistrictsByState(
+    // District API call safe
+    let distList = [];
+    try {
+      distList = await LocationDataService.getDistrictsByState(
         matchedState.stateCode
       );
+    } catch (err) {
+      console.log("District API Error", err);
+    }
 
-    // Optional if you want manual district dropdown control
-    // setDistricts(distList || []);
-
-    // ✅ Set Data AFTER district list ready
     setCompanyData(prev => ({
       ...prev,
       state: matchedState.stateCode,
@@ -168,14 +172,19 @@ const handlePincodeAutoFill = async (e) => {
       pincode
     }));
 
-    // ✅ Load Pincode List
-    fetchPincodes(apiDistrict);
+    // Safe pincode fetch
+    try {
+      await fetchPincodes(apiDistrict);
+    } catch (err) {
+      console.log("fetchPincodes error", err);
+    }
 
   } catch (error) {
-    console.log(error);
+    console.error("Main Pincode Error:", error);
     setPincodeError("Pincode service error");
   }
 };
+
 
 
 const handleAuthPincodeAutoFill = async (e) => {
