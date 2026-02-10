@@ -113,7 +113,7 @@ function GeneratePayroll() {
   const fetchDepartments = async () => {
     try {
       const response = await departmentService.getDepartments();
-      console.log("Department response: ", response);
+   
       const data = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
