@@ -49,9 +49,7 @@ function DocumentMaster() {
     fetchDocuments();
   }, []);
 
-  // ------------------------------------------
-  //               ADD DOCUMENT
-  // ------------------------------------------
+ 
   const handleAdd = async () => {
     if (!title.trim()) {
       toast.error('Title is required!');
