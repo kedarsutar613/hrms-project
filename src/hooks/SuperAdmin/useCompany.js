@@ -247,7 +247,7 @@ export const useCompany = () => {
     queryKey: ['companies'],
     queryFn: async () => {
       const response = await companyService.getCompanies();
-      console.log(response);
+
       return response?.data || [];
     },
   });

@@ -21,11 +21,10 @@ function Repairasset() {
   const [selectedEmployee, setSelectedEmployee] = useState('');
   const [selectedAsset, setSelectedAsset] = useState(null);
 
-  // ✅ REPAIR FIELDS
+
   const [issueDescription, setIssueDescription] = useState('');
   const [repairVendor, setRepairVendor] = useState('');
 
-  // ✅ COMPLETE FIELDS
   const [repairCost, setRepairCost] = useState('');
   const [remarks, setRemarks] = useState('');
 
@@ -110,7 +109,7 @@ function Repairasset() {
     }
   };
 
-  // ✅ RESET FORM
+
   const resetForm = () => {
     setSelectedEmployee('');
     setSelectedAsset(null);

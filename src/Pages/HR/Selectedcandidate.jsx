@@ -57,7 +57,7 @@ console.log('Employees fetched:', res);
     }
   };
 
-  // Load Candidates for selected job
+
 const fetchCandidates = async (jobId) => {
   if (!jobId) return setCandidates([]);
 

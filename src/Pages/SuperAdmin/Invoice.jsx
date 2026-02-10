@@ -245,7 +245,7 @@ const InvoiceMasterPage = () => {
         { description: '', details: '', quantity: 0, rate: 0, amount: 0 },
       ]);
 
-      fetchInvoices(); // Refresh invoice list
+      fetchInvoices(); 
     } catch (err) {
       console.error('Error saving invoice:', err.response?.data || err.message);
       toast.error(

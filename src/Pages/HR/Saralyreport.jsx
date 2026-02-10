@@ -20,13 +20,13 @@ function Salaryreport() {
   const [searchName, setSearchName] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('');
 
-  // ✅ FETCH ALL SALARY SLIPS (ARRAY SAFE)
+ 
   const fetchSalarySlips = async () => {
     try {
       setLoading(true);
       const response = await generatePayrollService.getallsalaryslip();
 
-      // ✅ FORCE ARRAY
+   
       const salaryArray = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)

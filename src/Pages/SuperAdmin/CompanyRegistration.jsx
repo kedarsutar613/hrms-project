@@ -155,7 +155,7 @@ const handlePincodeAutoFill = async (e) => {
       return;
     }
 
-    // District API call safe
+    
     let distList = [];
     try {
       distList = await LocationDataService.getDistrictsByState(

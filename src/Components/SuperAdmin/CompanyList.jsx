@@ -181,7 +181,7 @@ const CompanyList = ({
         const response = await companyService.getCompanies();
         console.log("Response Data:", response.data);
 
-        console.log("Fetched Companies:", response.data);
+       
       } catch (error) {
         console.error("Error fetching companies:", error);
       }
