@@ -27,8 +27,7 @@ function Holidaysmaster() {
 
             const res = await holidayService.getHolidays();
             setTotalCount(res.count);
-            console.log("Full Response:", res);
-            console.log("Holidays Array:", res.data);
+          
 
             const formattedRows = res.data.map((item, index) => ({
                 id: item._id || index,
