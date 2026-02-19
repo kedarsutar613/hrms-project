@@ -28,9 +28,9 @@ export default function AppHeader() {
 
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
-const storedUser = JSON.parse(localStorage.getItem("user"));
+  const storedUser = JSON.parse(localStorage.getItem("user"));
 
-const companyName = storedUser?.company?.name || "Company";
+  const companyName = storedUser?.company?.name || "Company";
 
   const clearAllStorage = () => {
     localStorage.clear();
@@ -41,13 +41,14 @@ const companyName = storedUser?.company?.name || "Company";
         .replace(/=.*/, `=;expires=${new Date().toUTCString()};path=/`);
     });
   };
-const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(localStorage.getItem("user"));
 
-const BASE_URL = import.meta.env.VITE_API_URL || "";
+  const BASE_URL = import.meta.env.VITE_API_URL || "";
 
 const finalLogo = user?.company?.logo
-  ? `${BASE_URL}/${user.company.logo.replace(/^public[\\/]/, "")}`
+  ? `${BASE_URL}/${user.company.logo}`
   : null;
+
 
 
 
@@ -96,19 +97,19 @@ const finalLogo = user?.company?.logo
             }}
           />
         </Box>
-{finalLogo && (
-  <Box
-    component="img"
-    src={finalLogo}
-    alt="Company Logo"
-    sx={{
-      height: 40,
-      width: 'auto',
-      objectFit: 'contain',
-      mr: 2
-    }}
-  />
-)}
+        {finalLogo && (
+          <Box
+            component="img"
+            src={finalLogo}
+            alt="Company Logo"
+            sx={{
+              height: 40,
+              width: 'auto',
+              objectFit: 'contain',
+              mr: 2
+            }}
+          />
+        )}
 
 
         {/* CENTER — SEARCH BAR */}
@@ -150,39 +151,39 @@ const finalLogo = user?.company?.logo
             </Badge>
           </IconButton>
 
-        {/* PROFILE SECTION */}
-<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {/* PROFILE SECTION */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 
-  {/* FULL COMPANY NAME */}
-  <Typography
-    sx={{
-      fontSize: 14,
-      fontWeight: 600,
-      color: '#333',
-      whiteSpace: 'nowrap'
-    }}
-  >
-    {companyName}
-  </Typography>
+            {/* FULL COMPANY NAME */}
+            <Typography
+              sx={{
+                fontSize: 14,
+                fontWeight: 600,
+                color: '#333',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              {companyName}
+            </Typography>
 
-  {/* PROFILE AVATAR */}
-  <IconButton onClick={handleMenuOpen}>
-    <Avatar
-      sx={{
-        width: 35,
-        height: 35,
-        bgcolor: '#0a3672',
-        color: 'white',
-        fontWeight: 'bold',
-        fontSize: '1rem',
-        border: '2px solid #0a3672',
-      }}
-    >
-      {companyName?.charAt(0).toUpperCase()}
-    </Avatar>
-  </IconButton>
+            {/* PROFILE AVATAR */}
+            <IconButton onClick={handleMenuOpen}>
+              <Avatar
+                sx={{
+                  width: 35,
+                  height: 35,
+                  bgcolor: '#0a3672',
+                  color: 'white',
+                  fontWeight: 'bold',
+                  fontSize: '1rem',
+                  border: '2px solid #0a3672',
+                }}
+              >
+                {companyName?.charAt(0).toUpperCase()}
+              </Avatar>
+            </IconButton>
 
-</Box>
+          </Box>
 
 
           {/* PROFILE MENU */}

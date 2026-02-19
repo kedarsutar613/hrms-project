@@ -35,7 +35,7 @@ import PostAddIcon from '@mui/icons-material/PostAdd';
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import EventIcon from '@mui/icons-material/Event';
 import FactCheckIcon from '@mui/icons-material/FactCheck';
-
+import PolicyIcon from '@mui/icons-material/Policy';
 export const menuItems = {
   dashboard: {
     name: 'Dashboard',
@@ -99,6 +99,12 @@ export const menuItems = {
         path: '/payrollreport',
         icon: <AssessmentIcon />,
       },
+           {
+        name: 'Report Payroll',
+        path: '/payslip',
+        icon: <AssessmentIcon />,
+      },
+      
     ],
   },
   hr: {
@@ -169,6 +175,7 @@ export const menuItems = {
         icon: <AccessTimeFilledIcon />,
       },
       { name: 'Asset', path: '/asset-report', icon: <InsightsIcon /> },
+      { name: 'Compliance', path: '/compliancereport', icon: <PolicyIcon /> }
     ],
   },
   recruitment: {

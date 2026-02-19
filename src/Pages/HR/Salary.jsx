@@ -37,7 +37,7 @@ const Salary = () => {
     basedOn: '',
     taxable: false,
     status: false,
-    isESICApplicable: false,
+   isESIApplicable: false,
     isPFApplicable: false,
   });
   const [loading, setLoading] = useState(false);
@@ -75,7 +75,8 @@ const Salary = () => {
       type: formData.type?.toLowerCase() || '',
       basedOn: formData.basedOn?.toLowerCase() || '',
       isPFApplicable: formData.isPFApplicable || false,
-      isESICApplicable: formData.isESICApplicable || false,
+     isESIApplicable: formData.isESIApplicable || false,
+
       status: formData.status ? 'Active' : 'Inactive',
     };
 
@@ -125,7 +126,7 @@ const Salary = () => {
     try {
       setLoading(true);
       const res = await salaryService.getSalaryComponents();
-
+   console.log('Raw Salary List Response:', res);
       if (res && Array.isArray(res.data)) {
         setSalaryList(res.data);
       } else if (Array.isArray(res)) {
@@ -148,7 +149,8 @@ const Salary = () => {
       basedOn: item.basedOn || '',
       taxable: item.taxable || false,
       isPFApplicable: item.isPFApplicable || false,
-      isESICApplicable: item.isESICApplicable || item.isESIApplicable || false,
+     isESIApplicable: item.isESIApplicable || false,
+
       status: item.status === 'Active', // Convert "Active" to true
     });
     setEditId(item._id);
@@ -335,6 +337,7 @@ const Salary = () => {
                   <MenuItem value="">Select Option</MenuItem>
                   <MenuItem value="Basic">Basic</MenuItem>
                   <MenuItem value="Gross">Gross</MenuItem>
+                  <MenuItem value="Fixed">Fixed</MenuItem>
                 </TextField>
               </Grid>
             </Grid>
@@ -356,9 +359,11 @@ const Salary = () => {
               <FormControlLabel
                 control={
                   <Checkbox
-                    checked={formData.isESICApplicable}
+                  checked={formData.isESIApplicable}
+
                     onChange={handleCheckboxChange}
-                    name="isESICApplicable"
+                   name="isESIApplicable"
+
                   />
                 }
                 label="Is ESIC Applicable"

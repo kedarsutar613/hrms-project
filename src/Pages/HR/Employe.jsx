@@ -1197,36 +1197,45 @@ const [isEditing, setIsEditing] = useState(false);
       });
     } catch {}
 
-    try {
-      if (!editId && !financeDetails.salaryTemplate) {
-        toast.error('Please select a Salary Template in Finance section');
-        return;
-      }
-      if (editId) {
-        await employeService.updateEmploye(editId, formData);
-        toast.success('Employee updated successfully!');
-      } else {
-        await employeService.addEmploye(formData);
-        toast.success('Employee added successfully!');
-      }
-handleCancelEdit();
-      await fetchCompanies();
-      setView('list');
-    } catch (err) {
-      console.error('Error:', err);
+   try {
+  if (!editId && !financeDetails.salaryTemplate) {
+    toast.error('Please select a Salary Template in Finance section');
+    return;
+  }
 
-      if (!err.response) {
-        toast.error('Network Error! Please check your internet or server.');
-        return;
-      }
+  if (editId) {
+    await employeService.updateEmploye(editId, formData);
+    toast.success('Employee updated successfully!');
+  } else {
+    await employeService.addEmploye(formData);
+    toast.success('Employee added successfully!');
+  }
 
-      const message =
-        err.response?.data?.error ||
-        err.response?.data?.message ||
-        'Something went wrong!';
+  handleCancelEdit();
+  await fetchCompanies();
+  setView('list');
 
-      toast.error(message);
-    }
+} catch (err) {
+
+  console.log("FULL ERROR:", err);
+  console.log("STATUS:", err?.response?.status);
+  console.log("BACKEND DATA:", err?.response?.data);
+  console.log("BACKEND MESSAGE:", err?.response?.data?.message);
+  console.log("BACKEND ERROR:", err?.response?.data?.error);
+
+  if (!err.response) {
+    toast.error('Network Error! Please check your internet or server.');
+    return;
+  }
+
+  const message =
+    err.response?.data?.error ||
+    err.response?.data?.message ||
+    'Something went wrong!';
+
+  toast.error(message);
+}
+
   };
 
   const handleEdit = async (row) => {
@@ -4137,7 +4146,7 @@ handleCancelEdit();
                   <TableBody>
                     <TableRow>
                       <TableCell sx={{ fontWeight: 600 }}>Name</TableCell>
-                      <TableCell>{selectedCompany.name || '-'}</TableCell>
+                      <TableCell>{selectedCompany.firstName || '-'} {selectedCompany.middleName } {selectedCompany.lastName || '-'}</TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell sx={{ fontWeight: 600 }}>Email</TableCell>

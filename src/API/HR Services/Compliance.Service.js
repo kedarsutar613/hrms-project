@@ -5,48 +5,31 @@ export class ComplianceService extends BaseService {
   constructor() {
     super();
     this.baseUrl = import.meta.env.VITE_API_BASE_URL;
-
-    console.log("API BASE URL =>", this.baseUrl);
   }
 
   addCompliance(formData) {
-    return this.callApi(
-      `${this.baseUrl}/compliance`,
-      'POST',
-      
-      formData,
-      true
-    );
+    return fetch(`${this.baseUrl}/compliance`, {
+      method: "POST",
+      body: formData
+    }).then(res => res.json());
   }
 
   getCompliance() {
-    return this.callApi(
-      `${this.baseUrl}/compliance`,
-      'GET'
-    );
+    return this.callApi(`${this.baseUrl}/compliance`, 'GET');
   }
 
   updateCompliance(id, formData) {
-    return this.callApi(
-      `${this.baseUrl}/compliance/${id}`,
-      'PUT',
-      {},
-      formData,
-      true
-    );
+    return fetch(`${this.baseUrl}/compliance/${id}`, {
+      method: "PUT",
+      body: formData
+    }).then(res => res.json());
   }
 
   deleteCompliance(id) {
-    return this.callApi(
-      `${this.baseUrl}/compliance/${id}`,
-      'DELETE'
-    );
+    return this.callApi(`${this.baseUrl}/compliance/${id}`, 'DELETE');
   }
 
   toggleStatus(id) {
-    return this.callApi(
-      `${this.baseUrl}/compliance/status/${id}`,
-      'PATCH'
-    );
+    return this.callApi(`${this.baseUrl}/compliance/status/${id}`, 'PATCH');
   }
 }

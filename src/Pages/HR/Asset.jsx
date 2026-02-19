@@ -72,6 +72,7 @@ const Assets = () => {
   const fetchAssets = async () => {
     try {
       const response = await assetService.getAssets();
+      console.log('Assets fetched:', response);
       const data = response?.data;
       if (Array.isArray(data)) setAssets(data);
       else if (data && typeof data === 'object') setAssets([data]);
