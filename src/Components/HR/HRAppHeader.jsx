@@ -43,14 +43,18 @@ export default function AppHeader() {
   };
   const user = JSON.parse(localStorage.getItem("user"));
 
-  const BASE_URL = import.meta.env.VITE_API_URL || "";
+  const BASE_URL = import.meta.env.VITE_BASE_API || "";
+
+
 
 const finalLogo = user?.company?.logo
-  ? `${BASE_URL}/${user.company.logo}`
+  ? `${BASE_URL}/${user.company.logo.replace("public/", "")}`
   : null;
 
 
-
+// const finalLogo = "http://localhost:3000/temp/bell-1767790338633.png"; 
+// console.log({finalLogo, user})
+  
 
   const handleLogout = async () => {
     try {

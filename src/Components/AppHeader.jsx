@@ -13,30 +13,50 @@ import {
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import NotificationsIcon from '@mui/icons-material/Notifications';
-import MailIcon from '@mui/icons-material/Mail';
-import LanguageIcon from '@mui/icons-material/Language';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import { AuthService } from '../API/Auth.service';
 import RevoLogo from '../assets/revo-logo.png';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import { useNavigate } from 'react-router-dom';
+
 export default function AppHeader() {
   const [anchorEl, setAnchorEl] = useState(null);
   const authService = new AuthService();
   const navigate = useNavigate();
+
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
-  const user = JSON.parse(localStorage.getItem("user"));
+
+  /**
+   * ✅ SAFE USER PARSE
+   */
+  let user = null;
+  try {
+    user = JSON.parse(localStorage.getItem("user"));
+  } catch {
+    user = null;
+  }
+
   const fullName = user?.name || "Admin";
   const firstLetter = fullName.charAt(0).toUpperCase();
 
-  const clearAllStorage = () => {
-    // Clear localStorage
-    localStorage.clear();
+  /**
+   * ✅ COMPANY LOGO URL BUILD
+   * DB → public/temp/logo.png
+   * Browser → http://localhost:3000/temp/logo.png
+   */
+  const companyLogo = user?.company?.logo
+    ? `http://localhost:3000/${user.company.logo.replace("public/", "")}`
+    : RevoLogo;
 
-    // Clear sessionStorage
+    console.log({companyLogo})
+
+  /**
+   * ✅ CLEAR STORAGE
+   */
+  const clearAllStorage = () => {
+    localStorage.clear();
     sessionStorage.clear();
 
-    // Clear all cookies
     document.cookie.split(';').forEach((c) => {
       document.cookie = c
         .replace(/^ +/, '')
@@ -44,15 +64,18 @@ export default function AppHeader() {
     });
   };
 
+  /**
+   * ✅ LOGOUT
+   */
   const handleLogout = async () => {
     try {
-      await authService.logout(); // call logout API
+      await authService.logout();
     } catch (error) {
       console.error('Logout failed:', error);
     } finally {
-      clearAllStorage(); // remove cookies and storage
+      clearAllStorage();
       handleMenuClose();
-      window.location.href = '/login'; // redirect to login page
+      window.location.href = '/login';
     }
   };
 
@@ -67,29 +90,30 @@ export default function AppHeader() {
       }}
     >
       <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        {/* Left Section */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Box
-              component="img"
-              src={RevoLogo}
-              alt="Revo Logo"
-              sx={{
-                height: 45,
-                ml: 3,
-                width: 'auto',
-                objectFit: 'contain',
-              }}
-            />
-          </Box>
 
-          {/* Search bar */}
+        {/* LEFT SECTION */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+
+          {/* ✅ COMPANY LOGO */}
+          <Box
+            component="img"
+            src={companyLogo}
+            alt="Company Logo"
+            onError={(e) => (e.target.src = RevoLogo)}
+            sx={{
+              height: 45,
+              ml: 3,
+              width: 'auto',
+              objectFit: 'contain',
+            }}
+          />
+
+          {/* SEARCH */}
           <Box
             sx={{
               position: 'relative',
               borderRadius: 2,
               backgroundColor: 'rgba(255,255,255,0.2)',
-              '&:hover': { backgroundColor: 'rgba(255,255,255,0.3)' },
               ml: 1,
               width: '400px',
               marginLeft: '250px',
@@ -98,31 +122,29 @@ export default function AppHeader() {
               px: 1,
             }}
           >
-            <SearchIcon sx={{ color: '#fff', fontSize: 20 }} />
+            <SearchIcon sx={{ color: '#999', fontSize: 20 }} />
             <InputBase
               placeholder="Search…"
               inputProps={{ 'aria-label': 'search' }}
-              sx={{ color: '#fff', ml: 1, width: '100%' }}
+              sx={{ color: '#333', ml: 1, width: '100%' }}
             />
           </Box>
         </Box>
 
-        {/* Right Section */}
+        {/* RIGHT SECTION */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <IconButton
-            color="default"
-            onClick={() => navigate('/adminhelplist')}
-          >
+
+          <IconButton color="default" onClick={() => navigate('/adminhelplist')}>
             <HelpOutlineIcon sx={{ color: '#555' }} />
           </IconButton>
+
           <IconButton color="inherit">
             <Badge variant="dot" color="error">
               <NotificationsIcon />
             </Badge>
           </IconButton>
-          <Typography sx={{ mr: -2 }}>
-            {fullName}
-          </Typography>
+
+          <Typography sx={{ mr: -2 }}>{fullName}</Typography>
 
           <IconButton onClick={handleMenuOpen}>
             <Avatar
@@ -137,7 +159,7 @@ export default function AppHeader() {
             </Avatar>
           </IconButton>
 
-          {/* Dropdown Menu */}
+          {/* MENU */}
           <Menu
             anchorEl={anchorEl}
             open={Boolean(anchorEl)}
@@ -147,6 +169,7 @@ export default function AppHeader() {
           >
             <MenuItem onClick={handleLogout}>Logout</MenuItem>
           </Menu>
+
         </Box>
       </Toolbar>
     </AppBar>
