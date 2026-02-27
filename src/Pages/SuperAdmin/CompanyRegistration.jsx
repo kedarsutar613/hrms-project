@@ -1672,7 +1672,7 @@ console.log('Next company code response:', res);
                 {activeStep === steps.length - 1
                   ? editId
                     ? 'Update Company'
-                    : 'Submit'
+                    : 'Save'
                   : 'Next'}
               </Button>
             </Box>

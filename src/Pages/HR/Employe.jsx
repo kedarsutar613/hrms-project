@@ -5271,7 +5271,7 @@ const [isEditing, setIsEditing] = useState(false);
               {activeStep === steps.length - 1
                 ? editId
                   ? 'Update'
-                  : 'Submit'
+                  : 'Save'
                 : 'Next'}
             </Button>
 

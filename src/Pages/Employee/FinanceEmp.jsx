@@ -199,7 +199,7 @@ function FinanceEmp({ editData: initialEditData }) {
         mb={2}
       >
         <Typography variant="h4" fontWeight="bold" mb={2}>
-          Claim
+          Claim 
         </Typography>
         <Button variant="outlined" onClick={() => setOpenListModal(true)}>
           View All Claim

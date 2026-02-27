@@ -636,9 +636,9 @@ const Expenses = () => {
               </Grid>
             </Grid>
 
-            <Box mt={3} ml={115}>
+            <Box mt={3} ml={125}>
               <Button type="submit" variant="contained" color="primary">
-                {editId ? 'Update Expense' : 'Add Expense'}
+                {editId ? 'Update' : 'Save'}
               </Button>
             </Box>
           </form>

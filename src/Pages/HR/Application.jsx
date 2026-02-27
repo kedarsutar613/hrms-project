@@ -184,9 +184,9 @@ function Application() {
               variant="contained"
               color="primary"
               onClick={handleSubmit}
-              sx={{ ml: 80, mt: 4 }}
+              sx={{ ml: 90, mt: 4 }}
             >
-              Submit Application
+              Save
             </Button>
 
             <ToastContainer position="top-right" autoClose={3000} />

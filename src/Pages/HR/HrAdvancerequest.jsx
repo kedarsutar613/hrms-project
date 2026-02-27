@@ -85,7 +85,7 @@ function HrAdvancerequest() {
   return (
     <Box sx={{ p: 3 }}>
       <ToastContainer position="top-right" autoClose={3000} />
-      <Typography variant="h4" gutterBottom mt={-5} fontWeight="bold">
+      <Typography variant="h4" gutterBottom mt={-5} fontWeight="bold" ml={-1}>
         Team Advance Requests
       </Typography>
 

@@ -346,7 +346,7 @@ const QuotationMasterPage = () => {
             fetchQuotations();
           }}
         >
-          View All Quotation
+          View Quotation
         </Button>
       </Box>
 
@@ -674,9 +674,9 @@ const QuotationMasterPage = () => {
             type="submit"
             variant="contained"
             color="primary"
-            sx={{ mt: 2, ml: 110 }}
+            sx={{ mt: 2, ml: 125 }}
           >
-            {editId ? 'Update Quotation' : 'Add Quotation'}
+            {editId ? 'Update' : 'Save'}
           </Button>
         </form>
       </Paper>

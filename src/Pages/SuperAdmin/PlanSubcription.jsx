@@ -1,25 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Box,
   TextField,
   Button,
   Typography,
-  Card,
-  CardContent,
   Grid,
-  IconButton, Paper
-} from '@mui/material';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { PlanService } from '../../API/SuperAdmin/PlanSubcription.Service';
-import { MenuItem } from "@mui/material";
-import { toast, ToastContainer} from 'react-toastify';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions
-} from '@mui/material';
+  IconButton,
+  Paper,
+  MenuItem,
+} from "@mui/material";
+import { DataGrid } from "@mui/x-data-grid";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import { toast } from "react-toastify";
+import { PlanService } from "../../API/SuperAdmin/PlanSubcription.Service";
 
 const planService = new PlanService();
 
@@ -130,21 +124,53 @@ const handleEdit = (plan) => {
     }
   };
 
+
+   const columns = [
+    { field: "planName", headerName: "Plan Name", flex: 1 },
+    { field: "amount", headerName: "Amount (₹)", flex: 1 },
+    { field: "billingType", headerName: "Billing", flex: 1 },
+    { field: "validity", headerName: "Validity (Days)", flex: 1 },
+    {
+      field: "actions",
+      headerName: "Actions",
+      flex: 1,
+      renderCell: (params) => (
+        <>
+          <IconButton onClick={() => handleEdit(params.row)} color="primary"
+                        sx={{
+                          border: '1px solid ',
+                          padding: '4px',
+                          borderRadius: '8px',
+                        }}>
+            <EditIcon />
+          </IconButton>
+          <IconButton onClick={() => handleDelete(params.row.id)} color="error"
+                        sx={{
+                          border: '1px solid ',
+                          padding: '4px',
+                          borderRadius: '8px',
+                        }}>
+            <DeleteIcon />
+          </IconButton>
+        </>
+      ),
+    },
+  ];
+
+  // map _id to id for DataGrid
+  const rows = plans.map((plan) => ({
+    id: plan._id,
+    ...plan,
+  }));
+
   return (
     <Box p={3} sx={{ maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
-      <Typography variant="h4" mb={3} sx={{ fontWeight: 700, color: '#333' }}>
+      <Typography variant="h4" mb={3} sx={{ fontWeight: 600, color: '#333' }}>
         {editId ? 'Update Plan' : 'Add Plan'}
       </Typography>
-      <Button
-  variant="outlined"
-  sx={{ mb: 2 ,ml:120,mt:-13}}
-  onClick={() => setOpenDialog(true)}
+      
 
->
-  View All Plans
-</Button>
-
-      <Paper elevation={3} sx={{ p: 3, mt: -5 }}>
+      <Paper elevation={3} sx={{ p: 3, mt: -2 }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} mb={3}>
             <Grid item xs={12} sm={4}>
@@ -313,15 +339,12 @@ const handleEdit = (plan) => {
               py: 1.5,
               fontWeight: 600,
               textTransform: 'none',
-              borderRadius: 2,
+              ml: 120,mt: -3,
               boxShadow: '0px 4px 6px rgba(0,0,0,0.1)',
-              '&:hover': {
-                backgroundColor: '#1976d2',
-                boxShadow: '0px 6px 10px rgba(0,0,0,0.15)',
-              },
+           
             }}
           >
-            {editId ? 'Update Plan' : 'Add Plan'}
+            {editId ? 'Update ' : 'Save'}
           </Button>
         </form>
       </Paper>
@@ -389,73 +412,24 @@ const handleEdit = (plan) => {
       ))}
     </Grid>
   </Box> */}
-  <Dialog
-  open={openDialog}
-  onClose={() => setOpenDialog(false)}
-  fullWidth
-  maxWidth="md"
->
-  <DialogTitle>All Plans</DialogTitle>
+ 
 
-  <DialogContent dividers>
-    <Grid container spacing={2}>
 
-      {plans.length === 0 && (
-        <Typography>No plans found</Typography>
-      )}
+ <Box mt={2}>
+        <Typography variant="h5" mb={2} ml={1} fontWeight={700}>
+          Plan List
+        </Typography>
 
-      {plans.map((plan) => (
-        <Grid item xs={12} sm={6} key={plan._id}>
-          <Card sx={{ p: 2, position: "relative" }}>
-
-            <Box sx={{ position: "absolute", right: 8, top: 8 }}>
-              <IconButton
-                size="small"
-                color="primary"
-                onClick={() => handleEdit(plan)}
-              >
-                <EditIcon />
-              </IconButton>
-
-              <IconButton
-                size="small"
-                color="error"
-                onClick={() => handleDelete(plan._id)}
-              >
-                <DeleteIcon />
-              </IconButton>
-            </Box>
-
-            <Typography fontWeight={600}>
-              {plan.planName}
-            </Typography>
-
-            <Typography variant="body2">
-              Amount: ₹{plan.amount}
-            </Typography>
-
-            <Typography variant="body2">
-              Billing: {plan.billingType}
-            </Typography>
-
-            <Typography variant="body2">
-              Validity: {plan.validity} days
-            </Typography>
-
-          </Card>
-        </Grid>
-      ))}
-
-    </Grid>
-  </DialogContent>
-
-  <DialogActions>
-    <Button onClick={() => setOpenDialog(false)}>
-      Close
-    </Button>
-  </DialogActions>
-</Dialog>
-
+        <Paper sx={{ p: 2 }}>
+          <DataGrid
+            rows={rows}
+            columns={columns}
+            autoHeight
+            pageSize={5}
+            rowsPerPageOptions={[5, 10]}
+          />
+        </Paper>
+      </Box>
     </Box>
   );
 };

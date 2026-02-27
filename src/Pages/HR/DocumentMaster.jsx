@@ -167,7 +167,7 @@ function DocumentMaster() {
             onClick={handleAdd}
             sx={{ height: 40, mt: '22px' }}
           >
-            Add
+            Save
           </Button>
         </Box>
 

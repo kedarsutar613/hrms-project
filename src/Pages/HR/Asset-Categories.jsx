@@ -118,7 +118,7 @@ export default function AssetCategories() {
             }}
           />
           <Button variant="contained" onClick={handleAdd}>
-            Add
+           Save
           </Button>
         </Box>
 

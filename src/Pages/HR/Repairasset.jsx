@@ -21,6 +21,8 @@ function Repairasset() {
   const [selectedEmployee, setSelectedEmployee] = useState('');
   const [selectedAsset, setSelectedAsset] = useState(null);
 
+const [frontImage, setFrontImage] = useState(null);
+const [backImage, setBackImage] = useState(null);
 
   const [issueDescription, setIssueDescription] = useState('');
   const [repairVendor, setRepairVendor] = useState('');
@@ -214,6 +216,43 @@ function Repairasset() {
                   }}
                 />
               </Grid>
+
+                 <Grid item xs={12} sm={3} mt={3}>
+      <Button variant="contained" component="label" fullWidth>
+        Upload Front Image
+        <input
+          type="file"
+          hidden
+          accept="image/*"
+          onChange={(e) => setFrontImage(e.target.files[0])}
+        />
+      </Button>
+
+      {frontImage && (
+        <Typography variant="body2" mt={1}>
+          {frontImage.name}
+        </Typography>
+      )}
+    </Grid>
+
+    {/* BACK IMAGE */}
+    <Grid item xs={12} sm={3}>
+      <Button variant="contained" component="label" fullWidth>
+        Upload Back Image
+        <input
+          type="file"
+          hidden
+          accept="image/*"
+          onChange={(e) => setBackImage(e.target.files[0])}
+        />
+      </Button>
+
+      {backImage && (
+        <Typography variant="body2" mt={1}>
+          {backImage.name}
+        </Typography>
+      )}
+    </Grid>
             </>
           )}
 

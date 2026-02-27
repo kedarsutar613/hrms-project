@@ -200,7 +200,7 @@ const confirmDelete = async () => {
                         />
 
                         <Button variant="contained" onClick={handleAddHoliday}>
-                            Add Holiday
+                            Save
                         </Button>
                     </Box>
 

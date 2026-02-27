@@ -1390,9 +1390,9 @@ const InvoiceMasterPage = () => {
             </Box>
           </TableContainer>
 
-          <Box mt={3} ml={115}>
+          <Box mt={3} ml={125}>
             <Button type="submit" variant="contained" color="primary">
-              {editId ? 'Update Invoice' : 'Add Invoice'}
+              {editId ? 'Update' : 'Save'}
             </Button>
           </Box>
         </form>

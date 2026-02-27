@@ -255,7 +255,7 @@ const FirmMasterPage = () => {
         </Typography>
 
         <Button variant="outlined" onClick={() => setOpenListModal(true)}>
-          View All Firm
+          View Firm
         </Button>
       </Box>
 
@@ -877,7 +877,7 @@ const FirmMasterPage = () => {
               </Button>
             ) : (
               <Button type="submit" variant="contained" color="primary">
-                {editId ? 'Update Firm' : 'Add Firm'}
+                {editId ? 'Update' : 'Save'}
               </Button>
             )}
           </Box>

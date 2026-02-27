@@ -266,8 +266,8 @@ export default function Payment() {
             ml: 120,
           }}
         >
-          <Button variant="contained" color="primary" onClick={handleSubmit}>
-            Submit
+          <Button variant="contained" color="primary" onClick={handleSubmit} sx={{ml:5}} >
+            Save
           </Button>
 
           <Button variant="outlined" color="secondary" onClick={handleReset}>

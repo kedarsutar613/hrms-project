@@ -12,14 +12,14 @@ export default function SidebarMenu({
 }) {
   return (
     <>
-      {/* Dashboard - Direct Link */}
+      {/* Dashboard */}
       <MenuItem
         item={menuItems.dashboard}
         isActive={location.pathname === menuItems.dashboard.path}
         onClick={() => onNavigate(menuItems.dashboard.path)}
       />
 
-      {/* Masters Menu */}
+      {/* Masters */}
       <List>
         <MenuItemWithSubmenu
           item={menuItems.masters}
@@ -32,7 +32,7 @@ export default function SidebarMenu({
         />
       </List>
 
-      {/* Payroll Menu */}
+      {/* Payroll */}
       <List>
         <MenuItemWithSubmenu
           item={menuItems.payroll}
@@ -45,7 +45,7 @@ export default function SidebarMenu({
         />
       </List>
 
-      {/* HR Menu */}
+      {/* HR */}
       <List>
         <MenuItemWithSubmenu
           item={menuItems.hr}
@@ -58,7 +58,7 @@ export default function SidebarMenu({
         />
       </List>
 
-      {/* Finance Menu */}
+      {/* Finance */}
       <List>
         <MenuItemWithSubmenu
           item={menuItems.finance}
@@ -71,7 +71,7 @@ export default function SidebarMenu({
         />
       </List>
 
-      {/* Reports Menu */}
+      {/* Reports */}
       <List>
         <MenuItemWithSubmenu
           item={menuItems.reports}
@@ -84,12 +84,25 @@ export default function SidebarMenu({
         />
       </List>
 
-      {/* Recruitment Menu */}
+      {/* Recruitment */}
       <List>
         <MenuItemWithSubmenu
           item={menuItems.recruitment}
           isOpen={openMenu === menuItems.recruitment.key}
           onToggle={() => toggleMenu(menuItems.recruitment.key)}
+          location={location}
+          openSubMenu={openSubMenu}
+          toggleSubMenu={toggleSubMenu}
+          onNavigate={onNavigate}
+        />
+      </List>
+
+      {/* ✅ SELF SERVICE (ADD THIS) */}
+      <List>
+        <MenuItemWithSubmenu
+          item={menuItems.selfservice}
+          isOpen={openMenu === menuItems.selfservice.key}
+          onToggle={() => toggleMenu(menuItems.selfservice.key)}
           location={location}
           openSubMenu={openSubMenu}
           toggleSubMenu={toggleSubMenu}

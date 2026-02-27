@@ -295,8 +295,8 @@ function Recruitment() {
 
           {/* SUBMIT BUTTON */}
           <Grid item xs={12}>
-            <Button variant="contained" onClick={handleSubmit} sx={{ ml: 45 }}>
-              Create Job
+            <Button variant="contained" onClick={handleSubmit} sx={{ ml: 60 }}>
+              Save
             </Button>
           </Grid>
         </Grid>

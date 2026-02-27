@@ -37,6 +37,9 @@ import EventIcon from '@mui/icons-material/Event';
 import FactCheckIcon from '@mui/icons-material/FactCheck';
 import PolicyIcon from '@mui/icons-material/Policy';
 import RequestPageIcon from '@mui/icons-material/RequestPage';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
+import NoteAddIcon from '@mui/icons-material/NoteAdd';
+import EventNoteIcon from '@mui/icons-material/EventNote';
 export const menuItems = {
   dashboard: {
     name: 'Dashboard',
@@ -199,6 +202,34 @@ export const menuItems = {
         name: 'Candidate Selection',
         path: '/selectedcandidate',
         icon: <ChecklistRtlIcon />,
+      },
+    ],
+  },
+
+   selfservice: {
+    name: 'Self Service',
+    key: 'selfservice',
+    icon: <ManageAccountsIcon />,
+    items: [
+      {
+        name: 'My Attendance',
+        path: '/attendanceall',
+        icon:   <HowToRegIcon />
+      },
+        {
+        name: 'Claim',
+        path: '/claim',
+        icon:   <ReceiptLongIcon fontSize="small" />
+      },
+        {
+        name: 'Claim Request',
+        path: '/claimrequest',
+         icon: <NoteAddIcon fontSize="small" />
+      },
+     {
+        name: 'Leave Request',
+        path: '/hrleave-request',
+         icon: <EventNoteIcon fontSize="small" />
       },
     ],
   },

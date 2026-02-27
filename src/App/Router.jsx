@@ -73,6 +73,8 @@ import Payrollreport from '../Pages/HR/Payrollreport';
 import Holidaysmaster from '../Pages/HR/Holidaysmaster';
 import Companliance from '../Pages/HR/Compliance';
 import ComplianceReport from '../Pages/HR/ComplianceReport';
+import HrAttendanceall from '../Pages/HR/Hrattendance';
+import HrFinanceEmp from '../Pages/HR/hrClaim';
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -151,6 +153,10 @@ export default function AppRouter() {
             <Route path="/payrollreport" element={<Payrollreport />} />
             <Route path='/holidays' element={<Holidaysmaster />} />
            <Route path='/compliancereport' element={<ComplianceReport />} />
+            <Route path='/attendanceall' element={<HrAttendanceall />} />
+              <Route path='/claim' element={<HrFinanceEmp/>}/>
+                  <Route path='/claimrequest' element={<HrAdvancerequest/>}/>
+                 
           </Route>
         </Route>
 
