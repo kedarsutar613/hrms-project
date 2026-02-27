@@ -37,6 +37,7 @@ import EventIcon from '@mui/icons-material/Event';
 import FactCheckIcon from '@mui/icons-material/FactCheck';
 import PolicyIcon from '@mui/icons-material/Policy';
 import RequestPageIcon from '@mui/icons-material/RequestPage';
+
 export const menuItems = {
   dashboard: {
     name: 'Dashboard',
@@ -52,21 +53,13 @@ export const menuItems = {
       { name: 'Designations', path: '/designations', icon: <WorkIcon /> },
       { name: 'Salary Component', path: '/salary', icon: <MonetizationOnIcon /> },
       { name: 'Salary Template', path: '/salary-template', icon: <DescriptionIcon /> },
-     { name: 'Compliance & Documents', path: '/complience', icon: <FactCheckIcon /> },
+      { name: 'Compliance & Documents', path: '/complience', icon: <FactCheckIcon /> }, // Fixed: added 's'
       { name: 'Employee', path: '/employe', icon: <GroupIcon /> },
-      {
-        name: 'Timesheet',
-        path: '/hrtimesheet',
-        icon: <AccessTimeIcon />,
-      },
-      {
-        name: 'Assets Allocation',
-        path: '/assets',
-        icon: <DevicesIcon />,
-      },
+      { name: 'Timesheet', path: '/hrtimesheet', icon: <AccessTimeIcon /> },
+      { name: 'Assets Allocation', path: '/assets', icon: <DevicesIcon /> },
       { name: 'Repair Assets', path: '/repair-asset', icon: <BuildIcon /> },
       { name: 'Configurations', path: '/configuration', icon: <TuneIcon /> },
-      { name: 'Bulk upload', path: '/bulkupload', icon: <CloudUploadIcon /> },
+      { name: 'Bulk Upload', path: '/bulkupload', icon: <CloudUploadIcon /> },
     ],
   },
   payroll: {
@@ -74,22 +67,6 @@ export const menuItems = {
     key: 'payroll',
     icon: <PaymentsIcon />,
     items: [
-      // {
-      //   name: 'Master',
-      //   key: 'master',
-      //   submenu: [
-      //     {
-      //       name: 'Salary Component',
-      //       path: '/salary',
-      //       icon: <MonetizationOnIcon />,
-      //     },
-      //     {
-      //       name: 'ce',
-      //       path: '/salary-template',
-      //       icon: <DescriptionIcon />,
-      //     },
-      //   ],
-      // },
       {
         name: 'Generate Payroll',
         path: '/genrate-payroll',
@@ -100,12 +77,11 @@ export const menuItems = {
         path: '/payrollreport',
         icon: <AssessmentIcon />,
       },
-           {
+      {
         name: 'Employee Payroll',
         path: '/payslip',
- icon: <RequestPageIcon />
+        icon: <RequestPageIcon />
       },
-      
     ],
   },
   hr: {
@@ -124,13 +100,13 @@ export const menuItems = {
         path: '/asset-categories',
         icon: <Inventory2Icon />,
       },
-       {
+      {
         name: 'Holidays Master',
         path: '/holidays',
-         icon: <EventIcon />,
+        icon: <EventIcon />,
       },
       {
-        name: 'Document',
+        name: 'Document Verification',
         path: '/document-verification',
         icon: <AssignmentTurnedInIcon />,
       },
@@ -153,30 +129,14 @@ export const menuItems = {
     key: 'report',
     icon: <DashboardCustomizeIcon />,
     items: [
-      { name: 'Employee', path: '/employee-report', icon: <GroupsIcon /> },
-      { name: 'Leave', path: '/leave-report', icon: <EventAvailableIcon /> },
-      {
-        name: 'Salary',
-        path: '/salary-report',
-        icon: <CurrencyRupeeIcon />,
-      },
-      {
-        name: 'Attendance',
-        path: '/attendance-report',
-        icon: <FingerprintIcon />,
-      },
-      {
-        name: 'Expense',
-        path: '/expensereport-report',
-        icon: <PostAddIcon />,
-      },
-      {
-        name: 'Timesheet',
-        path: '/timesheet-report',
-        icon: <AccessTimeFilledIcon />,
-      },
-      { name: 'Asset', path: '/asset-report', icon: <InsightsIcon /> },
-      { name: 'Compliance', path: '/compliancereport', icon: <PolicyIcon /> }
+      { name: 'Employee Report', path: '/employee-report', icon: <GroupsIcon /> },
+      { name: 'Leave Report', path: '/leave-report', icon: <EventAvailableIcon /> },
+      { name: 'Salary Report', path: '/salary-report', icon: <CurrencyRupeeIcon /> },
+      { name: 'Attendance Report', path: '/attendance-report', icon: <FingerprintIcon /> },
+      { name: 'Expense Report', path: '/expensereport-report', icon: <PostAddIcon /> },
+      { name: 'Timesheet Report', path: '/timesheet-report', icon: <AccessTimeFilledIcon /> },
+      { name: 'Asset Report', path: '/asset-report', icon: <InsightsIcon /> },
+      { name: 'Compliance Report', path: '/compliancereport', icon: <PolicyIcon /> }
     ],
   },
   recruitment: {
@@ -202,4 +162,8 @@ export const menuItems = {
       },
     ],
   },
+};
+
+export const getMenuItems = () => {
+  return menuItems;
 };

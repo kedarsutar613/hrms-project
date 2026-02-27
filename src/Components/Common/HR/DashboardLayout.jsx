@@ -150,94 +150,75 @@ export const PayrollOverviewItem = ({ children, ...props }) => (
 /**
  * ClockInOutCard - Clock in/out action card with glassmorphic design
  */
-export const ClockInOutCard = ({ isPunchedIn, onActionClick }) => (
-  <Paper
-    onClick={onActionClick}
-    sx={{
-      height: '100%',
-      borderRadius: 3,
-      background: isPunchedIn
-        ? 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)'
-        : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      boxShadow: isPunchedIn
-        ? '0 8px 24px rgba(220, 38, 38, 0.2)'
-        : '0 8px 24px rgba(16, 185, 129, 0.2)',
-      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-      cursor: 'pointer',
-      border: '1px solid rgba(255,255,255,0.15)',
-      position: 'relative',
-      overflow: 'hidden',
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        background:
-          'radial-gradient(circle at 30% 50%, rgba(255,255,255,0.1), transparent)',
-        pointerEvents: 'none',
-      },
-      '&:hover': {
-        boxShadow: isPunchedIn
-          ? '0 16px 40px rgba(220, 38, 38, 0.3)'
-          : '0 16px 40px rgba(16, 185, 129, 0.3)',
-        transform: 'translateY(-6px)',
-        border: '1px solid rgba(255,255,255,0.25)',
-      },
-    }}
-  >
-    <Box
+
+
+export const ClockInOutCard = ({ isPunchedIn, onActionClick }) => {
+  const isCheckout = isPunchedIn;
+
+  return (
+    <Paper
       sx={{
+        height: '100%',
+        borderRadius: 3,
+        border: '1px solid #e2e8f0',
+        background: '#ffffff',
         display: 'flex',
-        flexDirection: 'column',
         alignItems: 'center',
-        gap: 1.5,
-        position: 'relative',
-        zIndex: 1,
+        justifyContent: 'center',
+        p: 0,
       }}
     >
       <Box
+        component="button"
+        onClick={onActionClick}
         sx={{
-          width: 70,
-          height: 70,
-          borderRadius: '50%',
-          background: 'rgba(255,255,255,0.2)',
+          width: '100%',
+          height: '100%',
+          borderRadius: 2,
+          border: 'none',
+          outline: 'none',
+          cursor: 'pointer',
+          fontSize: 15,
+          fontWeight: 700,
+          letterSpacing: '.3px',
+          color: '#fff',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          border: '2.5px solid rgba(255,255,255,0.4)',
-          backdropFilter: 'blur(4px)',
-          transition: 'all 0.3s ease',
+          gap: 1,
+          transition: 'all .25s ease',
+
+          /* state color */
+          background: isCheckout ? '#ef4444' : '#10b981',
+
+          /* hover */
           '&:hover': {
-            background: 'rgba(255,255,255,0.3)',
-            border: '2.5px solid rgba(255,255,255,0.5)',
-            transform: 'scale(1.05)',
+            background: isCheckout ? '#dc2626' : '#059669',
+            boxShadow: '0 10px 22px rgba(0,0,0,.15)',
+          },
+
+          /* active */
+          '&:active': {
+            transform: 'scale(.98)',
           },
         }}
       >
-        {isPunchedIn ? (
-          <LogoutRoundedIcon sx={{ fontSize: 30, color: '#fff' }} />
+        {isCheckout ? (
+          <LogoutRoundedIcon sx={{ fontSize: 20 }} />
         ) : (
-          <LoginRoundedIcon sx={{ fontSize: 30, color: '#fff' }} />
+          <LoginRoundedIcon sx={{ fontSize: 20 }} />
         )}
+
+        {isCheckout ? 'Check Out' : 'Check In'}
       </Box>
-      <Typography
-        sx={{
-          fontSize: 14,
-          color: 'rgba(255,255,255,0.95)',
-          fontWeight: 700,
-          letterSpacing: '0.3px',
-        }}
-      >
-        {isPunchedIn ? 'Clock Out' : 'Clock In'}
-      </Typography>
-    </Box>
-  </Paper>
-);
+    </Paper>
+  );
+};
+
+
+
+
+
 
 /**
  * StatsCardItem - Stats card grid item (3 cols on md, 6 cols on sm)

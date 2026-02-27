@@ -53,13 +53,43 @@ const getDeepSubListItemButtonStyles = (isActive) => ({
     : { '&:hover': { backgroundColor: '#f5f5f5' } }),
 });
 
+// Helper function to determine if text is long and needs smaller font
+const getTextStyle = (text) => {
+  const longTexts = [
+    'Compliance & Documents',
+    'Assets Allocation',
+    'Salary Component',
+    'Salary Template',
+    'Configurations',
+    'Document Verification',
+    'Candidate Selection',
+    'Advance Requests',
+    'Generate Payroll',
+    'Employee Payroll',
+    'Report Payroll',
+    'Bulk Upload'
+  ];
+  
+  return {
+    whiteSpace: 'nowrap',
+    fontSize: longTexts.includes(text) ? '13px' : '14px',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis'
+  };
+};
+
 export function MenuItem({ item, isActive, onClick }) {
   return (
     <ListItemButton sx={getListItemButtonStyles(isActive)} onClick={onClick}>
       <ListItemIcon sx={{ minWidth: 35, color: '#555' }}>
         {item.icon}
       </ListItemIcon>
-      <ListItemText primary={item.name} />
+      <ListItemText 
+        primary={item.name} 
+        primaryTypographyProps={{ 
+          style: getTextStyle(item.name)
+        }}
+      />
     </ListItemButton>
   );
 }
@@ -86,7 +116,12 @@ export function MenuItemWithSubmenu({
         <ListItemIcon sx={{ minWidth: 35, color: '#666' }}>
           {item.icon}
         </ListItemIcon>
-        <ListItemText primary={item.name} />
+        <ListItemText 
+          primary={item.name} 
+          primaryTypographyProps={{ 
+            style: getTextStyle(item.name)
+          }}
+        />
         {isOpen ? <ExpandLess /> : <ExpandMore />}
       </ListItemButton>
 
@@ -106,7 +141,12 @@ export function MenuItemWithSubmenu({
                       '&:hover': { backgroundColor: '#f5f5f5' },
                     }}
                   >
-                    <ListItemText primary={subItem.name} />
+                    <ListItemText 
+                      primary={subItem.name} 
+                      primaryTypographyProps={{ 
+                        style: getTextStyle(subItem.name)
+                      }}
+                    />
                     {openSubMenu === subItem.key ? (
                       <ExpandLess />
                     ) : (
@@ -131,7 +171,12 @@ export function MenuItemWithSubmenu({
                           <ListItemIcon sx={{ minWidth: 35, color: '#666' }}>
                             {deepItem.icon}
                           </ListItemIcon>
-                          <ListItemText primary={deepItem.name} />
+                          <ListItemText 
+                            primary={deepItem.name} 
+                            primaryTypographyProps={{ 
+                              style: getTextStyle(deepItem.name)
+                            }}
+                          />
                         </ListItemButton>
                       ))}
                     </List>
@@ -152,7 +197,12 @@ export function MenuItemWithSubmenu({
                 <ListItemIcon sx={{ minWidth: 35, color: '#666' }}>
                   {subItem.icon}
                 </ListItemIcon>
-                <ListItemText primary={subItem.name} />
+                <ListItemText 
+                  primary={subItem.name} 
+                  primaryTypographyProps={{ 
+                    style: getTextStyle(subItem.name)
+                  }}
+                />
               </ListItemButton>
             );
           })}
