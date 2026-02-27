@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Typography } from '@mui/material';
+import { Typography, Box } from '@mui/material';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
 import { PieChart, BarChart } from '@mui/x-charts';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
@@ -44,7 +44,6 @@ export default function AdminDashboard() {
     const clientColors = ['#f59e0b', '#d97706', '#b45309', '#92400e'];
     const payrollColors = ['#dc2626', '#b91c1c', '#991b1b', '#7f1d1d'];
 
-
     return {
       invoicePie: arr(invoices.statusBreakdown).map((s, i) => ({
         id: i,
@@ -82,28 +81,28 @@ export default function AdminDashboard() {
       value: num(data.invoices?.summary?.totalInvoices),
       icon: ReceiptLongIcon,
       color: '#0a3672',
-       onClick: () => navigate('/invoicemasterpage')
+      onClick: () => navigate('/invoicemasterpage')
     },
     {
       title: 'Quotations',
       value: num(data.quotations?.totalQuotations),
       icon: DescriptionIcon,
       color: '#10b981',
-        onClick: () => navigate('/quotation')
+      onClick: () => navigate('/quotation')
     },
     {
       title: 'Clients',
       value: num(data.clients?.totalClients),
       icon: PeopleIcon,
       color: '#f59e0b',
-        onClick: () => navigate('/company')
+      onClick: () => navigate('/company')
     },
     {
       title: 'Payments',
       value: num(data.payments?.summary?.count),
       icon: PaymentIcon,
       color: '#1976d2',
-        onClick: () => navigate('/payment')
+      onClick: () => navigate('/payment')
     },
     {
       title: 'Payroll Entries',
@@ -113,187 +112,253 @@ export default function AdminDashboard() {
     },
   ];
 
+  // Custom chart container component for consistent sizing
+  const ChartContainer = ({ children }) => (
+    <Box sx={{ 
+      display: 'flex', 
+      justifyContent: 'center', 
+      alignItems: 'center',
+      height: 150, // Reduced height
+      width: '100%',
+      mt: -1, // Pull chart up slightly
+      mb: -1 // Pull chart down slightly to center vertically
+    }}>
+      <Box sx={{ 
+        width: 140, // Fixed width for donut charts
+        height: 140, // Fixed height for donut charts
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center'
+      }}>
+        {children}
+      </Box>
+    </Box>
+  );
+
   return (
-    <DashboardContainer>
-      {/* Header with Title and Refresh Button */}
-      <DashboardHeader>
+    <DashboardContainer sx={{ 
+      p: { xs: 2, md: 3 },
+      '& > *:not(:last-child)': { mb: 2 }
+    }}>
+      {/* Header with Title */}
+      <DashboardHeader sx={{ mb: 2 }}>
         <HeaderTitleBox>
           <Typography
             sx={{
               fontSize: { xs: 22, md: 28 },
               fontWeight: 800,
               color: '#0a3672',
+              lineHeight: 1.2,
             }}
           >
             Dashboard
           </Typography>
-          <Typography sx={{ fontSize: 13, color: 'rgba(0,0,0,0.6)', mt: 0.5 }}>
+          <Typography sx={{ 
+            fontSize: 13, 
+            color: 'rgba(0,0,0,0.6)', 
+            mt: 0.3
+          }}>
             Welcome back! Here's your business overview.
           </Typography>
         </HeaderTitleBox>
-        {/* <button
-          onClick={handleRefresh}
-          disabled={isRefreshing}
-          style={{
-            background: 'linear-gradient(135deg, #0a3672 0%, #1a5490 100%)',
-            color: '#fff',
-            border: 'none',
-            borderRadius: '8px',
-            padding: '8px 16px',
-            cursor: isRefreshing ? 'not-allowed' : 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            fontSize: '13px',
-            fontWeight: 600,
-            opacity: isRefreshing ? 0.6 : 1,
-            transition: 'all 0.3s ease',
-          }}
-        >
-          <RefreshOutlinedIcon
-            sx={{
-              fontSize: 16,
-              animation: isRefreshing ? 'spin 1s linear infinite' : 'none',
-            }}
-          />
-          {isRefreshing ? 'Refreshing...' : 'Refresh'}
-        </button> */}
       </DashboardHeader>
 
       {/* Stats Row */}
-      <DashboardStatsRow>
+      <DashboardStatsRow sx={{ 
+        gap: 1.5,
+        mb: 2
+      }}>
         {statsConfig.map((stat, idx) => (
-          <StatsCardItem key={idx}>
+          <StatsCardItem key={idx} sx={{ flex: 1 }}>
             <AdminStatsCard
-  title={stat.title}
-  value={stat.value}
-  icon={stat.icon}
-  color={stat.color}
-  isLoading={isLoading}
-  onClick={stat.onClick}
-/>
-
+              title={stat.title}
+              value={stat.value}
+              icon={stat.icon}
+              color={stat.color}
+              isLoading={isLoading}
+              onClick={stat.onClick}
+            />
           </StatsCardItem>
         ))}
       </DashboardStatsRow>
 
       {/* First Charts Row - Invoice & Quotation */}
-      <FirstChartsRow>
-        <InvoiceChartItem>
+      <FirstChartsRow sx={{ 
+        gap: 1.5,
+        mb: 2
+      }}>
+        <InvoiceChartItem sx={{ flex: 1 }}>
           <AdminDashboardCard title="Invoice Overview" isLoading={isLoading}>
-            <PieChart
-              series={[
-                {
-                  data: chartData.invoicePie,
-                  innerRadius: 50,
-                  cornerRadius: 5,
-                  paddingAngle: 2,
-                  colors: chartData.invoiceColors,
-                },
-              ]}
-              slotProps={{
-                legend: {
-                  hidden: true,
-                },
-              }}
-              // height={180}
-            />
+            <ChartContainer>
+              <PieChart
+                series={[
+                  {
+                    data: chartData.invoicePie,
+                    innerRadius: 45, // Larger inner radius for smaller donut hole
+                    outerRadius: 65, // Smaller outer radius
+                    cornerRadius: 4,
+                    paddingAngle: 2,
+                    colors: chartData.invoiceColors,
+                    cx: 70, // Center x
+                    cy: 70, // Center y
+                  },
+                ]}
+                width={140}
+                height={140}
+                slotProps={{
+                  legend: {
+                    hidden: true,
+                  },
+                }}
+                margin={{ top: 0, bottom: 0, left: 0, right: 0 }}
+              />
+            </ChartContainer>
           </AdminDashboardCard>
         </InvoiceChartItem>
 
-        <QuotationChartItem>
+        <QuotationChartItem sx={{ flex: 1 }}>
           <AdminDashboardCard title="Quotation Overview" isLoading={isLoading}>
-            <PieChart
-              series={[
-                {
-                  data: chartData.quotationPie,
-                  innerRadius: 50,
-                  cornerRadius: 5,
-                  paddingAngle: 2,
-                  colors: chartData.quotationColors,
-                },
-              ]}
-              slotProps={{
-                legend: {
-                  hidden: true,
-                },
-              }}
-              // height={180}
-            />
+            <ChartContainer>
+              <PieChart
+                series={[
+                  {
+                    data: chartData.quotationPie,
+                    innerRadius: 45,
+                    outerRadius: 65,
+                    cornerRadius: 4,
+                    paddingAngle: 2,
+                    colors: chartData.quotationColors,
+                    cx: 70,
+                    cy: 70,
+                  },
+                ]}
+                width={140}
+                height={140}
+                slotProps={{
+                  legend: {
+                    hidden: true,
+                  },
+                }}
+                margin={{ top: 0, bottom: 0, left: 0, right: 0 }}
+              />
+            </ChartContainer>
           </AdminDashboardCard>
         </QuotationChartItem>
       </FirstChartsRow>
 
       {/* Second Charts Row - Client & Payment */}
-      <SecondChartsRow>
-        <ClientChartItem>
+      <SecondChartsRow sx={{ 
+        gap: 1.5,
+        mb: 2
+      }}>
+        <ClientChartItem sx={{ flex: 1 }}>
           <AdminDashboardCard title="Client Overview" isLoading={isLoading}>
-            <PieChart
-              series={[
-                {
-                  data: chartData.clientPie,
-                  innerRadius: 50,
-                  cornerRadius: 5,
-                  paddingAngle: 2,
-                  colors: chartData.clientColors,
-                },
-              ]}
-              slotProps={{
-                legend: {
-                  hidden: true,
-                },
-              }}
-              // height={180}
-            />
+            <ChartContainer>
+              <PieChart
+                series={[
+                  {
+                    data: chartData.clientPie,
+                    innerRadius: 45,
+                    outerRadius: 65,
+                    cornerRadius: 4,
+                    paddingAngle: 2,
+                    colors: chartData.clientColors,
+                    cx: 70,
+                    cy: 70,
+                  },
+                ]}
+                width={140}
+                height={140}
+                slotProps={{
+                  legend: {
+                    hidden: true,
+                  },
+                }}
+                margin={{ top: 0, bottom: 0, left: 0, right: 0 }}
+              />
+            </ChartContainer>
           </AdminDashboardCard>
         </ClientChartItem>
 
-        <PaymentChartItem>
+        <PaymentChartItem sx={{ flex: 1 }}>
           <AdminDashboardCard title="Payment Modes" isLoading={isLoading}>
-            <BarChart
-              xAxis={[{ scaleType: 'band', data: chartData.paymentBarX }]}
-              series={[
-                {
-                  data: chartData.paymentBarY,
-                  color: '#1976d2',
-                },
-              ]}
-              slotProps={{
-                legend: {
-                  hidden: true,
-                },
-              }}
-              margin={{ left: 40, right: 10, top: 10, bottom: 30 }}
-              // height={180}
-            />
+            <Box sx={{ 
+              height: 140, 
+              width: '100%',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              mt: -1,
+              mb: -1
+            }}>
+              <BarChart
+                xAxis={[{ 
+                  scaleType: 'band', 
+                  data: chartData.paymentBarX,
+                  tickLabelStyle: {
+                    fontSize: 10,
+                    angle: -15,
+                    textAnchor: 'end'
+                  }
+                }]}
+                yAxis={[{
+                  tickLabelStyle: {
+                    fontSize: 10
+                  }
+                }]}
+                series={[
+                  {
+                    data: chartData.paymentBarY,
+                    color: '#1976d2',
+                  },
+                ]}
+                width={200}
+                height={140}
+                slotProps={{
+                  legend: {
+                    hidden: true,
+                  },
+                }}
+                margin={{ left: 35, right: 10, top: 5, bottom: 25 }}
+              />
+            </Box>
           </AdminDashboardCard>
         </PaymentChartItem>
       </SecondChartsRow>
 
       {/* Payroll Charts Row */}
-      <PayrollChartsRow>
-        <PayrollChartItem>
+      <PayrollChartsRow sx={{ 
+        gap: 1.5
+      }}>
+        <PayrollChartItem sx={{ flex: 1 }}>
           <AdminDashboardCard
             title="Payroll Expense Categories"
             isLoading={isLoading}
           >
-            <PieChart
-              series={[
-                {
-                  data: chartData.payrollPie,
-                  innerRadius: 50,
-                  cornerRadius: 5,
-                  paddingAngle: 2,
-                  colors: chartData.payrollColors,
-                },
-              ]}
-              slotProps={{
-                legend: {
-                  hidden: true,
-                },
-              }}
-              // height={180}
-            />
+            <ChartContainer>
+              <PieChart
+                series={[
+                  {
+                    data: chartData.payrollPie,
+                    innerRadius: 45,
+                    outerRadius: 65,
+                    cornerRadius: 4,
+                    paddingAngle: 2,
+                    colors: chartData.payrollColors,
+                    cx: 70,
+                    cy: 70,
+                  },
+                ]}
+                width={140}
+                height={140}
+                slotProps={{
+                  legend: {
+                    hidden: true,
+                  },
+                }}
+                margin={{ top: 0, bottom: 0, left: 0, right: 0 }}
+              />
+            </ChartContainer>
           </AdminDashboardCard>
         </PayrollChartItem>
       </PayrollChartsRow>

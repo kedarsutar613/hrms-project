@@ -30,7 +30,7 @@ import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';           // Invo
 import MoneyOffIcon from '@mui/icons-material/MoneyOff';                 // Expenses
 import CreditCardIcon from '@mui/icons-material/CreditCard';
 
-const drawerWidth = 240;
+const drawerWidth = 260; // Increased from 240 to accommodate full text
 
 export default function SidebarLayout() {
   const navigate = useNavigate();
@@ -56,7 +56,6 @@ try {
   role = undefined;
 }
 
-
   return (
     <Box sx={{ display: 'flex' }}>
       {/* Sidebar */}
@@ -76,16 +75,6 @@ try {
         }}
       >
         <Toolbar />
-{/* 
-         <Box sx={{ px: 2, py: 1 }}>
-    <Typography variant="subtitle1" fontWeight="bold">
-      {user?.name}
-    </Typography>
-
-    <Typography variant="caption" color="text.secondary">
-      Code: {user?.userCode}
-    </Typography>
-  </Box> */}
 
         {/* Navigation List */}
         <Box sx={{ px: 2, py: 1 }}>
@@ -97,7 +86,12 @@ try {
             <ListItemIcon sx={{ minWidth: 35 }}>
               <AdminPanelSettingsIcon/>
             </ListItemIcon>
-            <ListItemText primary="Dashboard" />
+            <ListItemText 
+              primary="Dashboard" 
+              primaryTypographyProps={{ 
+                style: { whiteSpace: 'nowrap' }
+              }}
+            />
           </ListItemButton>
 
           {/* 🔵 Masters Menu */}
@@ -107,7 +101,12 @@ try {
                 <ListItemIcon sx={{ minWidth: 35 }}>
                   <DashboardIcon />
                 </ListItemIcon>
-                <ListItemText primary="Masters" />
+                <ListItemText 
+                  primary="Masters" 
+                  primaryTypographyProps={{ 
+                    style: { whiteSpace: 'nowrap' }
+                  }}
+                />
                 {openMenu === 'master' ? <ExpandLess /> : <ExpandMore />}
               </ListItemButton>
 
@@ -119,9 +118,14 @@ try {
                     onClick={() => navigate('/role')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                   <ShieldIcon fontSize="small" />
+                      <ShieldIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Role" />
+                    <ListItemText 
+                      primary="Role" 
+                      primaryTypographyProps={{ 
+                        style: { whiteSpace: 'nowrap' }
+                      }}
+                    />
                   </ListItemButton>
 
                   <ListItemButton
@@ -130,9 +134,14 @@ try {
                     onClick={() => navigate('/plan-subscription')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
-                       <WorkspacePremiumIcon fontSize="small" />
+                      <WorkspacePremiumIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Plans / Subscription" />
+                    <ListItemText 
+                      primary="Plans / Subscription" 
+                      primaryTypographyProps={{ 
+                        style: { whiteSpace: 'nowrap' }
+                      }}
+                    />
                   </ListItemButton>
 
                   <ListItemButton
@@ -143,7 +152,12 @@ try {
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <DomainIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Company" />
+                    <ListItemText 
+                      primary="Company" 
+                      primaryTypographyProps={{ 
+                        style: { whiteSpace: 'nowrap' }
+                      }}
+                    />
                   </ListItemButton>
                 </List>
               </Collapse>
@@ -157,7 +171,12 @@ try {
                 <ListItemIcon sx={{ minWidth: 35 }}>
                  <PaymentsIcon />
                 </ListItemIcon>
-                <ListItemText primary="Billing" />
+                <ListItemText 
+                  primary="Billing" 
+                  primaryTypographyProps={{ 
+                    style: { whiteSpace: 'nowrap' }
+                  }}
+                />
                 {openMenu === 'billing' ? <ExpandLess /> : <ExpandMore />}
               </ListItemButton>
 
@@ -175,7 +194,12 @@ try {
                     <ListItemIcon sx={{ minWidth: 30 }}>
                        <BusinessIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Firm" />
+                    <ListItemText 
+                      primary="Firm" 
+                      primaryTypographyProps={{ 
+                        style: { whiteSpace: 'nowrap' }
+                      }}
+                    />
                   </ListItemButton>
 
                   <ListItemButton
@@ -186,20 +210,28 @@ try {
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <RequestQuoteIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Quotation" />
+                    <ListItemText 
+                      primary="Quotation" 
+                      primaryTypographyProps={{ 
+                        style: { whiteSpace: 'nowrap' }
+                      }}
+                    />
                   </ListItemButton>
 
                   <ListItemButton
                     sx={{ pl: 6 }}
-                    selected={location.pathname.startsWith(
-                      '/invoicemasterpage'
-                    )}
+                    selected={location.pathname.startsWith('/invoicemasterpage')}
                     onClick={() => navigate('/invoicemasterpage')}
                   >
                     <ListItemIcon sx={{ minWidth: 30 }}>
                        <ReceiptLongIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Invoices" />
+                    <ListItemText 
+                      primary="Invoices" 
+                      primaryTypographyProps={{ 
+                        style: { whiteSpace: 'nowrap' }
+                      }}
+                    />
                   </ListItemButton>
 
                   <ListItemButton
@@ -210,7 +242,12 @@ try {
                     <ListItemIcon sx={{ minWidth: 30 }}>
                      <MoneyOffIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Expenses" />
+                    <ListItemText 
+                      primary="Expenses" 
+                      primaryTypographyProps={{ 
+                        style: { whiteSpace: 'nowrap' }
+                      }}
+                    />
                   </ListItemButton>
 
                   <ListItemButton
@@ -221,7 +258,12 @@ try {
                     <ListItemIcon sx={{ minWidth: 30 }}>
                       <CreditCardIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Payment" />
+                    <ListItemText 
+                      primary="Payment" 
+                      primaryTypographyProps={{ 
+                        style: { whiteSpace: 'nowrap' }
+                      }}
+                    />
                   </ListItemButton>
                 </List>
               </Collapse>
@@ -236,7 +278,12 @@ try {
             <ListItemIcon sx={{ minWidth: 35 }}>
                <AssessmentIcon />
             </ListItemIcon>
-            <ListItemText primary="Reports" />
+            <ListItemText 
+              primary="Reports" 
+              primaryTypographyProps={{ 
+                style: { whiteSpace: 'nowrap' }
+              }}
+            />
           </ListItemButton>
         </Box>
       </Drawer>

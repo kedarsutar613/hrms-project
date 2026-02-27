@@ -15,7 +15,7 @@ import SidebarMenu from './SidebarMenu';
 import AppHeader from '../HRAppHeader';
 import { Toolbar } from '@mui/material';
 
-const drawerWidth = 220;
+const drawerWidth = 280; // INCREASED from 260 to 280
 
 export default function HRSidebarLayout() {
   const navigate = useNavigate();

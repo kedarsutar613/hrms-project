@@ -28,8 +28,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PersonSearchIcon from '@mui/icons-material/PersonSearch';
 import HowToRegIcon from '@mui/icons-material/HowToReg';
 
-
-const drawerWidth = 240;
+const drawerWidth = 260; // Increased from 240 to accommodate full text
 
 export default function EmployeeSidebar() {
   const navigate = useNavigate();
@@ -104,7 +103,12 @@ export default function EmployeeSidebar() {
             <ListItemIcon sx={{ minWidth: 35 }}>
                <AccountCircleIcon />
             </ListItemIcon>
-            <ListItemText primary="Dashboard" />
+            <ListItemText 
+              primary="Dashboard" 
+              primaryTypographyProps={{ 
+                style: { whiteSpace: 'nowrap' }
+              }}
+            />
           </ListItemButton>
 
           {/* Timesheet */}
@@ -116,7 +120,12 @@ export default function EmployeeSidebar() {
             <ListItemIcon sx={{ minWidth: 35 }}>
               <AccessTimeFilledIcon />
             </ListItemIcon>
-            <ListItemText primary="Timesheet" />
+            <ListItemText 
+              primary="Timesheet" 
+              primaryTypographyProps={{ 
+                style: { whiteSpace: 'nowrap' }
+              }}
+            />
           </ListItemButton>
 
           {/* CLAIM section (collapsible). click header -> toggleMenu('claim') */}
@@ -124,7 +133,12 @@ export default function EmployeeSidebar() {
             <ListItemIcon sx={{ minWidth: 35 }}>
                 <RequestQuoteIcon />
             </ListItemIcon>
-            <ListItemText primary="Claim" />
+            <ListItemText 
+              primary="Claim" 
+              primaryTypographyProps={{ 
+                style: { whiteSpace: 'nowrap' }
+              }}
+            />
             {openMenu === 'claim' ? <ExpandLess /> : <ExpandMore />}
           </ListItemButton>
 
@@ -139,7 +153,12 @@ export default function EmployeeSidebar() {
                 <ListItemIcon sx={{ minWidth: 30 }}>
                    <ReceiptLongIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText primary="Claim" />
+                <ListItemText 
+                  primary="Claim" 
+                  primaryTypographyProps={{ 
+                    style: { whiteSpace: 'nowrap' }
+                  }}
+                />
               </ListItemButton>
 
               {/* Claim Request (permission guarded) */}
@@ -152,7 +171,12 @@ export default function EmployeeSidebar() {
                   <ListItemIcon sx={{ minWidth: 30 }}>
                     <NoteAddIcon fontSize="small" />
                   </ListItemIcon>
-                  <ListItemText primary="Claim Request" />
+                  <ListItemText 
+                    primary="Claim Request" 
+                    primaryTypographyProps={{ 
+                      style: { whiteSpace: 'nowrap' }
+                    }}
+                  />
                 </ListItemButton>
               )}
             </List>
@@ -163,7 +187,12 @@ export default function EmployeeSidebar() {
             <ListItemIcon sx={{ minWidth: 35 }}>
               <EventAvailableIcon />
             </ListItemIcon>
-            <ListItemText primary="Leave" />
+            <ListItemText 
+              primary="Leave" 
+              primaryTypographyProps={{ 
+                style: { whiteSpace: 'nowrap' }
+              }}
+            />
             {openMenu === 'leave' ? <ExpandLess /> : <ExpandMore />}
           </ListItemButton>
 
@@ -177,7 +206,12 @@ export default function EmployeeSidebar() {
                 <ListItemIcon sx={{ minWidth: 30 }}>
                    <EventNoteIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText primary="Leave Request" />
+                <ListItemText 
+                  primary="Leave Request" 
+                  primaryTypographyProps={{ 
+                    style: { whiteSpace: 'nowrap' }
+                  }}
+                />
               </ListItemButton>
 
               {hasLeavePermission && (
@@ -189,13 +223,18 @@ export default function EmployeeSidebar() {
                   <ListItemIcon sx={{ minWidth: 30 }}>
                     <AssessmentIcon fontSize="small" />
                   </ListItemIcon>
-                  <ListItemText primary="Manage Leave" />
+                  <ListItemText 
+                    primary="Manage Leave" 
+                    primaryTypographyProps={{ 
+                      style: { whiteSpace: 'nowrap' }
+                    }}
+                  />
                 </ListItemButton>
               )}
             </List>
           </Collapse>
 
-          {/* Payroll */}
+          {/* Advance Request */}
           <ListItemButton
             sx={{ pl: 2 }}
             onClick={() => navigate('/payrolladvance')}
@@ -204,10 +243,15 @@ export default function EmployeeSidebar() {
             <ListItemIcon sx={{ minWidth: 35 }}>
                <CurrencyRupeeIcon />
             </ListItemIcon>
-            <ListItemText primary="Advance Request" />
+            <ListItemText 
+              primary="Advance Request" 
+              primaryTypographyProps={{ 
+                style: { whiteSpace: 'nowrap' }
+              }}
+            />
           </ListItemButton>
 
-          {/* Advance Request */}
+          {/* Advance Approve */}
           <ListItemButton
             sx={{ pl: 2 }}
             onClick={() => navigate('/advancerequest')}
@@ -216,9 +260,15 @@ export default function EmployeeSidebar() {
             <ListItemIcon sx={{ minWidth: 35 }}>
               <CheckCircleIcon />
             </ListItemIcon>
-            <ListItemText primary="Advance Approve" />
+            <ListItemText 
+              primary="Advance Approve" 
+              primaryTypographyProps={{ 
+                style: { whiteSpace: 'nowrap' }
+              }}
+            />
           </ListItemButton>
 
+          {/* Interview Request */}
           <ListItemButton
             sx={{ pl: 2 }}
             onClick={() => navigate('/interview')}
@@ -226,11 +276,16 @@ export default function EmployeeSidebar() {
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
              <PersonSearchIcon />
-
             </ListItemIcon>
-            <ListItemText primary="Interview Request" />
+            <ListItemText 
+              primary="Interview Request" 
+              primaryTypographyProps={{ 
+                style: { whiteSpace: 'nowrap' }
+              }}
+            />
           </ListItemButton>
 
+          {/* My Attendance */}
           <ListItemButton
             sx={{ pl: 2 }}
             onClick={() => navigate('/attendence-my')}
@@ -239,7 +294,12 @@ export default function EmployeeSidebar() {
             <ListItemIcon sx={{ minWidth: 35 }}>
                <HowToRegIcon />
             </ListItemIcon>
-            <ListItemText primary="My Attendance" />
+            <ListItemText 
+              primary="My Attendance" 
+              primaryTypographyProps={{ 
+                style: { whiteSpace: 'nowrap' }
+              }}
+            />
           </ListItemButton>
         </Box>
       </Drawer>
