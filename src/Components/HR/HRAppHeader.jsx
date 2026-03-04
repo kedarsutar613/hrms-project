@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
   AppBar,
   Toolbar,
@@ -11,60 +11,103 @@ import {
   MenuItem,
   Divider,
   Typography,
-} from '@mui/material';
+} from "@mui/material";
 
-import SearchIcon from '@mui/icons-material/Search';
-import NotificationsIcon from '@mui/icons-material/Notifications';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import SearchIcon from "@mui/icons-material/Search";
+import NotificationsIcon from "@mui/icons-material/Notifications";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 
-import { AuthService } from '../../API/Auth.service';
-import { useNavigate } from 'react-router-dom';
-import RevoLogo from '../../assets/revo-logo.png';
+import { AuthService } from "../../API/Auth.service";
+import { useNavigate } from "react-router-dom";
+import RevoLogo from "../../assets/revo-logo.png";
+import axios from "axios";
 
 export default function AppHeader() {
   const [anchorEl, setAnchorEl] = useState(null);
+  const [searchText, setSearchText] = useState("");
+  const [results, setResults] = useState([]);
+
   const authService = new AuthService();
   const navigate = useNavigate();
 
+  const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+  const storedUser = JSON.parse(localStorage.getItem("user"));
+  const companyName = storedUser?.company?.name || "Company";
+
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  const finalLogo = user?.company?.logo
+    ? `${BASE_URL}/${user.company.logo.replace("public/", "")}`
+    : null;
+
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
-  const storedUser = JSON.parse(localStorage.getItem("user"));
-
-  const companyName = storedUser?.company?.name || "Company";
 
   const clearAllStorage = () => {
     localStorage.clear();
     sessionStorage.clear();
-    document.cookie.split(';').forEach((c) => {
-      document.cookie = c
-        .replace(/^ +/, '')
-        .replace(/=.*/, `=;expires=${new Date().toUTCString()};path=/`);
-    });
   };
-  const user = JSON.parse(localStorage.getItem("user"));
 
-  const BASE_URL = import.meta.env.VITE_BASE_API || "";
+  // SEARCH API
+  const handleSearch = async (value) => {
+    setSearchText(value);
 
+    if (!value.trim()) {
+      setResults([]);
+      return;
+    }
 
+    try {
+      const res = await axios.get(`${BASE_URL}/search`, {
+        params: { q: value },
+      });
 
-const finalLogo = user?.company?.logo
-  ? `${BASE_URL}/${user.company.logo.replace("public/", "")}`
-  : null;
+      setResults(res.data || []);
+    } catch (error) {
+      console.error("Search error:", error);
+      setResults([]);
+    }
+  };
 
+  // NAVIGATION BASED ON TYPE
+  const handleSelect = (item) => {
+    console.log("Selected item:", item);
 
-// const finalLogo = "http://localhost:3000/temp/bell-1767790338633.png"; 
-// console.log({finalLogo, user})
-  
+    switch (item.type) {
+      case "employee":
+        navigate("/employe");
+        break;
+
+      case "department":
+        navigate("/department");
+        break;
+
+      case "designation":
+        navigate("/designations");
+        break;
+
+      case "asset":
+        navigate("/assets");
+        break;
+
+      default:
+        break;
+    }
+
+    setSearchText("");
+    setResults([]);
+  };
 
   const handleLogout = async () => {
     try {
       await authService.logout();
     } catch (error) {
-      console.error('Logout failed:', error);
+      console.error("Logout failed:", error);
     } finally {
       clearAllStorage();
       handleMenuClose();
-      navigate('/login');
+      navigate("/login");
     }
   };
 
@@ -73,133 +116,114 @@ const finalLogo = user?.company?.logo
       position="fixed"
       elevation={0}
       sx={{
-        backgroundColor: '#fff',
-        color: '#333',
+        backgroundColor: "#fff",
+        color: "#333",
         zIndex: (theme) => theme.zIndex.drawer + 1,
-        boxShadow: '0px 1px 4px rgba(0, 0, 0, 0.1)',
+        boxShadow: "0px 1px 4px rgba(0,0,0,0.1)",
       }}
     >
       <Toolbar
         sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
+          display: "flex",
+          justifyContent: "space-between",
           px: 3,
           height: 70,
         }}
       >
-        {/* LEFT — LOGO */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Box
-            component="img"
-            src={RevoLogo}
-            alt="Revo Logo"
-            sx={{
-              height: 45,
-              ml: 3,
-              width: 'auto',
-              objectFit: 'contain',
-            }}
-          />
+        {/* LEFT LOGO */}
+        <Box sx={{ display: "flex", alignItems: "center" }}>
+          <Box component="img" src={RevoLogo} alt="logo" sx={{ height: 45 }} />
         </Box>
+
         {finalLogo && (
-          <Box
-            component="img"
-            src={finalLogo}
-            alt="Company Logo"
-            sx={{
-              height: 40,
-              width: 'auto',
-              objectFit: 'contain',
-              mr: 2
-            }}
-          />
+          <Box component="img" src={finalLogo} alt="company logo" sx={{ height: 40 }} />
         )}
 
-
-        {/* CENTER — SEARCH BAR */}
+        {/* SEARCH */}
         <Box
           sx={{
-            display: 'flex',
-            alignItems: 'center',
-            backgroundColor: '#f5f6fa',
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            backgroundColor: "#f5f6fa",
             borderRadius: 2,
             px: 1.5,
             py: 0.5,
-            width: '350px',
-            maxWidth: '40%',
-            boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.05)',
+            width: "350px",
           }}
         >
-          <SearchIcon sx={{ color: '#888', fontSize: 20 }} />
+          <SearchIcon sx={{ color: "#888", fontSize: 20 }} />
+
           <InputBase
-            placeholder="Search…"
-            inputProps={{ 'aria-label': 'search' }}
-            sx={{ color: '#333', ml: 1, width: '100%', fontSize: 14 }}
+            placeholder="Search employees, departments..."
+            value={searchText}
+            onChange={(e) => handleSearch(e.target.value)}
+            sx={{ ml: 1, width: "100%" }}
           />
+
+          {results.length > 0 && (
+            <Box
+              sx={{
+                position: "absolute",
+                top: 45,
+                left: 0,
+                width: "100%",
+                background: "#fff",
+                borderRadius: 2,
+                boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+                maxHeight: 300,
+                overflow: "auto",
+                zIndex: 999,
+              }}
+            >
+              {results.map((item) => (
+                <MenuItem key={item._id} onClick={() => handleSelect(item)}>
+                  {item.type === "employee" && (
+                    <>👤 {item.firstName} {item.lastName}</>
+                  )}
+
+                  {item.type === "department" && (
+                    <>🏢 {item.departmentName}</>
+                  )}
+
+                  {item.type === "designation" && (
+                    <>📌 {item.designationName}</>
+                  )}
+
+                  {item.type === "asset" && (
+                    <>💻 {item.assetName}</>
+                  )}
+                </MenuItem>
+              ))}
+            </Box>
+          )}
         </Box>
 
-        {/* RIGHT — ICONS */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          {/* HELP ICON → opens Help List page */}
-          <IconButton color="default" onClick={() => navigate('/helplist')}>
-            <HelpOutlineIcon sx={{ color: '#555' }} />
+        {/* RIGHT */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <IconButton onClick={() => navigate("/helplist")}>
+            <HelpOutlineIcon />
           </IconButton>
 
-          {/* NOTIFICATIONS ICON */}
-          <IconButton
-            color="default"
-            onClick={() => navigate('/notifications')}
-          >
+          <IconButton onClick={() => navigate("/notifications")}>
             <Badge variant="dot" color="error">
-              <NotificationsIcon sx={{ color: '#555' }} />
+              <NotificationsIcon />
             </Badge>
           </IconButton>
 
-          {/* PROFILE SECTION */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+            {companyName}
+          </Typography>
 
-            {/* FULL COMPANY NAME */}
-            <Typography
-              sx={{
-                fontSize: 14,
-                fontWeight: 600,
-                color: '#333',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              {companyName}
-            </Typography>
+          <IconButton onClick={handleMenuOpen}>
+            <Avatar sx={{ width: 35, height: 35, bgcolor: "#0a3672" }}>
+              {companyName?.charAt(0).toUpperCase()}
+            </Avatar>
+          </IconButton>
 
-            {/* PROFILE AVATAR */}
-            <IconButton onClick={handleMenuOpen}>
-              <Avatar
-                sx={{
-                  width: 35,
-                  height: 35,
-                  bgcolor: '#0a3672',
-                  color: 'white',
-                  fontWeight: 'bold',
-                  fontSize: '1rem',
-                  border: '2px solid #0a3672',
-                }}
-              >
-                {companyName?.charAt(0).toUpperCase()}
-              </Avatar>
-            </IconButton>
-
-          </Box>
-
-
-          {/* PROFILE MENU */}
-          <Menu
-            anchorEl={anchorEl}
-            open={Boolean(anchorEl)}
-            onClose={handleMenuClose}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-          >
-            <MenuItem onClick={() => navigate('/profile')}>My Profile</MenuItem>
-            <MenuItem onClick={() => navigate('/settings')}>Settings</MenuItem>
+          <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
+            <MenuItem onClick={() => navigate("/profile")}>My Profile</MenuItem>
+            <MenuItem onClick={() => navigate("/settings")}>Settings</MenuItem>
             <Divider />
             <MenuItem onClick={handleLogout}>Logout</MenuItem>
           </Menu>
