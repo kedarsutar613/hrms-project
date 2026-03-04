@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   AppBar,
   Toolbar,
@@ -10,162 +10,230 @@ import {
   InputBase,
   Menu,
   MenuItem,
-} from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import NotificationsIcon from '@mui/icons-material/Notifications';
-import MailIcon from '@mui/icons-material/Mail';
-import LanguageIcon from '@mui/icons-material/Language';
-import { AuthService } from '../../API/Auth.service';
-import { useNavigate } from 'react-router-dom';
-import RevoLogo from '../../assets/revo-logo.png';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+  Divider
+} from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import NotificationsIcon from "@mui/icons-material/Notifications";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import { AuthService } from "../../API/Auth.service";
+import { useNavigate } from "react-router-dom";
+import RevoLogo from "../../assets/revo-logo.png";
+
 export default function AppHeader() {
+
   const [anchorEl, setAnchorEl] = useState(null);
-  const [userName, setUserName] = useState('');
+  const [email, setEmail] = useState("");
+
   const authService = new AuthService();
   const navigate = useNavigate();
 
+  /**
+   * GET USER EMAIL
+   */
   useEffect(() => {
+
     try {
-      // Get user info from localStorage
-      const userStr = localStorage.getItem('user');
+
+      const userStr = localStorage.getItem("user");
+
       if (userStr) {
+
         const userObj = JSON.parse(userStr);
 
-        // Handle if full response stored instead of user only
-        if (userObj.user) {
-          setUserName(userObj.user.name);
-        } else {
-          setUserName(userObj.name);
+        if (userObj?.user?.email) {
+          setEmail(userObj.user.email);
+        } 
+        else if (userObj?.email) {
+          setEmail(userObj.email);
         }
+
       }
+
     } catch (err) {
-      console.error('Error reading user from localStorage:', err);
+      console.error("User parse error:", err);
     }
+
   }, []);
+
+  /**
+   * AVATAR LETTER
+   */
+  const avatarLetter = email ? email.charAt(0).toUpperCase() : "U";
 
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
 
+  /**
+   * CLEAR STORAGE
+   */
   const clearAllStorage = () => {
+
     localStorage.clear();
     sessionStorage.clear();
-    document.cookie.split(';').forEach((c) => {
+
+    document.cookie.split(";").forEach((c) => {
       document.cookie = c
-        .replace(/^ +/, '')
-        .replace(/=.*/, `=;expires=${new Date().toUTCString()};path=/`);
+        .replace(/^ +/, "")
+        .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
     });
+
   };
 
+  /**
+   * LOGOUT
+   */
   const handleLogout = async () => {
+
     try {
       await authService.logout();
     } catch (error) {
-      console.error('Logout failed:', error);
+      console.error("Logout failed:", error);
     } finally {
+
       clearAllStorage();
       handleMenuClose();
-      window.location.href = '/login';
+      window.location.href = "/login";
+
     }
+
   };
 
   return (
+
     <AppBar
       position="fixed"
       sx={{
-        background: 'linear-gradient(90deg, #fff)',
+        background: "#fff",
+        color: "#333",
         zIndex: (theme) => theme.zIndex.drawer + 1,
-        boxShadow: '0px 1px 4px rgba(0, 0, 0, 0.1)',
+        boxShadow: "0px 1px 4px rgba(0,0,0,0.1)"
       }}
     >
-      <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        {/* Left Section */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          {/* 🔵 Revo Logo */}
+
+      <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
+
+        {/* LEFT SIDE */}
+
+        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+
           <Box
             component="img"
             src={RevoLogo}
-            alt="Revo Logo"
+            alt="Logo"
             sx={{
               height: 45,
               ml: 3,
-              width: 'auto',
-              objectFit: 'contain',
+              objectFit: "contain"
             }}
           />
 
-          <Typography
-            variant="h6"
-            noWrap
-            sx={{
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1,
-            }}
-          >
-            {userName ? `Welcome ${userName}` : 'Welcome'}
-          </Typography>
+          {/* SEARCH BAR */}
 
-          {/* Search bar */}
           <Box
             sx={{
-              position: 'relative',
-              borderRadius: 2,
-              backgroundColor: 'rgba(255,255,255,0.2)',
-              '&:hover': { backgroundColor: 'rgba(255,255,255,0.3)' },
-              ml: 1,
-              width: '400px',
-              marginLeft: '250px',
-              display: 'flex',
-              alignItems: 'center',
+              display: "flex",
+              alignItems: "center",
+              width: 350,
+              background: "#f5f5f5",
               px: 1,
+              borderRadius: 2,
+              ml: 10
             }}
           >
-            <SearchIcon sx={{ color: '#fff', fontSize: 20 }} />
+            <SearchIcon sx={{ color: "#888" }} />
+
             <InputBase
-              placeholder="Search…"
-              inputProps={{ 'aria-label': 'search' }}
-              sx={{ color: '#fff', ml: 1, width: '100%' }}
+              placeholder="Search..."
+              sx={{ ml: 1, flex: 1 }}
             />
+
           </Box>
+
         </Box>
 
-        {/* Right Section */}
-        <Box
-          sx={{ display: 'flex', alignItems: 'center', gap: 2, color: '#555' }}
-        >
-          <IconButton color="default" onClick={() => navigate('/emphelplist')}>
-            <HelpOutlineIcon sx={{ color: '#555' }} />
+
+        {/* RIGHT SIDE */}
+
+        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+
+          <IconButton onClick={() => navigate("/emphelplist")}>
+            <HelpOutlineIcon />
           </IconButton>
 
-          <IconButton
-            color="inherit"
-            onClick={() => navigate('/notificationsemp')}
-          >
+          <IconButton onClick={() => navigate("/notificationsemp")}>
             <Badge variant="dot" color="error">
               <NotificationsIcon />
             </Badge>
           </IconButton>
 
+
+          {/* AVATAR */}
+
           <IconButton onClick={handleMenuOpen}>
+
             <Avatar
-              alt={userName || 'Profile'}
-              sx={{ width: 35, height: 35 }}
-            />
+              sx={{
+                width: 35,
+                height: 35,
+                bgcolor: "#1976d2",
+                fontSize: 14,
+                fontWeight: "bold"
+              }}
+            >
+              {avatarLetter}
+            </Avatar>
+
           </IconButton>
+
+
+          {/* DROPDOWN MENU */}
 
           <Menu
             anchorEl={anchorEl}
             open={Boolean(anchorEl)}
             onClose={handleMenuClose}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            transformOrigin={{ vertical: "top", horizontal: "right" }}
           >
-            <MenuItem onClick={handleLogout}>Logout</MenuItem>
+
+            {/* EMAIL */}
+
+            <MenuItem
+              sx={{
+                pointerEvents: "none",
+                cursor: "default"
+              }}
+            >
+
+              <Typography
+                sx={{
+                  fontSize: 14,
+                  fontWeight: 600,
+                  color: "#000",
+                  opacity: 1
+                }}
+              >
+                {email}
+              </Typography>
+
+            </MenuItem>
+
+            <Divider />
+
+            {/* LOGOUT */}
+
+            <MenuItem onClick={handleLogout}>
+              Logout
+            </MenuItem>
+
           </Menu>
+
         </Box>
+
       </Toolbar>
+
     </AppBar>
+
   );
+
 }
