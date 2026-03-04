@@ -69,20 +69,45 @@ const Assets = () => {
     fetchCategories();
   }, []);
 
-  const fetchAssets = async () => {
-    try {
-      const response = await assetService.getAssets();
-      console.log('Assets fetched:', response);
-      const data = response?.data;
-      if (Array.isArray(data)) setAssets(data);
-      else if (data && typeof data === 'object') setAssets([data]);
-      else setAssets([]);
-    } catch (err) {
-      console.error(err);
-      toast.error('Failed to fetch assets');
-      setAssets([]);
+const fetchAssets = async () => {
+  try {
+    const response = await assetService.getAssets();
+
+    // 🔍 Full API response
+    console.log("🚀 Full API Response:", response);
+
+    // Extract possible data structures
+    let data = [];
+
+    if (Array.isArray(response)) {
+      data = response;
+    } 
+    else if (Array.isArray(response?.data)) {
+      data = response.data;
+    } 
+    else if (Array.isArray(response?.data?.data)) {
+      data = response.data.data;
     }
-  };
+
+    // 🔍 Final assets array used by DataGrid
+    console.log("✅ Parsed Assets Array:", data);
+
+    // 🔍 Example asset object
+    if (data.length > 0) {
+      console.log("📦 First Asset Object:", data[0]);
+      console.log("🏷 Asset Name (modelName):", data[0].modelName);
+    }
+
+    setAssets(data);
+
+  } catch (err) {
+    console.error("❌ Asset Fetch Error:", err);
+    toast.error("Failed to fetch assets");
+    setAssets([]);
+  }
+};
+
+
   const fetchCategories = async () => {
     try {
       const resp = await assetService.getAssetsCategories();
@@ -121,129 +146,132 @@ const Assets = () => {
     const { name, value } = e.target;
     setAssetData((prev) => ({ ...prev, [name]: value }));
   };
-  const handleSubmit = async (e) => {
-    e.preventDefault();
 
-    // Validate required fields
-    if (!assetData.category) return toast.error('Please select a category');
-    if (!assetData.modelName) return toast.error('Please enter model name');
-    if (!assetData.manufacturer)
-      return toast.error('Please enter manufacturer');
-    if (!assetData.allocatedTo) return toast.error('Please select an employee');
 
-    // Only check photos while adding, NOT editing
-    if (!editId) {
-      if (!assetData.assetPhoto1)
-        return toast.error('Please upload front photo');
-      if (!assetData.assetPhoto2)
-        return toast.error('Please upload back photo');
-    }
 
-    // 🔥 Prepare FormData (IMPORTANT)
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    if (!assetData.category) return toast.error("Please select category");
+    if (!assetData.modelName) return toast.error("Enter model name");
+    if (!assetData.manufacturer) return toast.error("Enter manufacturer");
+    if (!assetData.allocatedTo) return toast.error("Select employee");
+
     const formData = new FormData();
-    formData.append('category', assetData.category);
-    formData.append('modelName', assetData.modelName);
-    formData.append('manufacturer', assetData.manufacturer);
-    formData.append('serialNumber', assetData.serialNumber || '');
-    formData.append('allocatedTo', assetData.allocatedTo);
-    formData.append('purchaseCost', assetData.purchaseCost || 0);
-    formData.append('vendorName', assetData.vendorName || '');
-    formData.append('allocationDate', assetData.allocationDate);
-    formData.append('warrantyExpiry', assetData.warrantyExpiry || '');
-    formData.append('force', assetData.force);
+
+    formData.append("category", assetData.category);
+    formData.append("modelName", assetData.modelName);
+    formData.append("manufacturer", assetData.manufacturer);
+    formData.append("serialNumber", assetData.serialNumber || "");
+    formData.append("allocatedTo", assetData.allocatedTo);
+    formData.append("purchaseCost", assetData.purchaseCost || 0);
+    formData.append("vendorName", assetData.vendorName || "");
+    formData.append("allocationDate", assetData.allocationDate);
+    formData.append("warrantyExpiry", assetData.warrantyExpiry || "");
+    formData.append("force", assetData.force);
 
     if (assetData.assetPhoto1) {
-      formData.append('assetPhoto1', assetData.assetPhoto1);
+      formData.append("assetPhoto1", assetData.assetPhoto1);
     }
 
     if (assetData.assetPhoto2) {
-      formData.append('assetPhoto2', assetData.assetPhoto2);
+      formData.append("assetPhoto2", assetData.assetPhoto2);
     }
 
-    try {
-      let response;
-
-      if (editId) {
-        // UPDATE
-        response = await assetService.updateAssets(editId, formData);
-        toast.success('Asset updated successfully!');
-        setEditId(null);
-      } else {
-        // ADD
-        response = await assetService.addAssets(formData);
-        toast.success('Asset added successfully!');
-      }
-
-      setAssetData(initialAssetData);
-      await fetchAssets();
-      setView('list');
-    } catch (err) {
-      
-      if (
-        err.response?.status === 409 &&
-        err.response?.data?.message?.includes('already has')
-      ) {
-        const selectedEmployee = employees.find(
-          (emp) => emp._id === assetData.allocatedTo
-        );
-
-        const employeeName =
-          selectedEmployee?.name ||
-          `${selectedEmployee?.firstName || ''} ${selectedEmployee?.lastName || ''}`.trim();
-
-        setConfirmationModal({
-          open: true,
-          message: `This person already has this ${assetData.category} asset. Allocate again?`,
-          category: assetData.category,
-          serialNumber: assetData.serialNumber,
-          employeeName: employeeName || 'Unknown',
-        });
-
-        return;
-      }
-
-      toast.error(err.response?.data?.message || 'Failed to save asset');
+    if (editId) {
+      await assetService.updateAssets(editId, formData);
+      toast.success("Asset updated successfully");
+      setEditId(null);
+    } else {
+      await assetService.addAssets(formData);
+      toast.success("Asset added successfully");
     }
-  };
 
-  const handleConfirmationYes = async () => {
-    setAssetData((prev) => ({ ...prev, force: true }));
+    setAssetData(initialAssetData);
+
+    await fetchAssets();
+
+  } catch (err) {
+
+    console.error("Submit error:", err);
+
+    if (
+      err?.response?.status === 409 &&
+      err?.response?.data?.message?.includes("already has")
+    ) {
+
+      const selectedEmployee = employees.find(
+        (emp) => emp._id === assetData.allocatedTo
+      );
+
+      const employeeName =
+        selectedEmployee?.name ||
+        `${selectedEmployee?.firstName || ""} ${selectedEmployee?.lastName || ""}`.trim();
+
+      setConfirmationModal({
+        open: true,
+        message: `This person already has this ${assetData.category} asset. Allocate again?`,
+        category: assetData.category,
+        serialNumber: assetData.serialNumber,
+        employeeName: employeeName || "Unknown",
+      });
+
+      return;
+    }
+
+    toast.error(err?.response?.data?.message || "Failed to save asset");
+  }
+};
+
+
+
+
+const handleConfirmationYes = async () => {
+
+  try {
+
+    const payload = new FormData();
+
+    payload.append("category", assetData.category);
+    payload.append("modelName", assetData.modelName);
+    payload.append("manufacturer", assetData.manufacturer);
+    payload.append("serialNumber", assetData.serialNumber || "");
+    payload.append("allocatedTo", assetData.allocatedTo);
+    payload.append("purchaseCost", assetData.purchaseCost || 0);
+    payload.append("vendorName", assetData.vendorName || "");
+    payload.append("allocationDate", assetData.allocationDate);
+    payload.append("warrantyExpiry", assetData.warrantyExpiry || "");
+    payload.append("force", true);
+
+    if (assetData.assetPhoto1) payload.append("assetPhoto1", assetData.assetPhoto1);
+    if (assetData.assetPhoto2) payload.append("assetPhoto2", assetData.assetPhoto2);
+
+    if (editId) {
+      await assetService.updateAssets(editId, payload);
+      toast.success("Asset updated successfully");
+      setEditId(null);
+    } else {
+      await assetService.addAssets(payload);
+      toast.success("Asset allocated successfully");
+    }
+
     setConfirmationModal((prev) => ({ ...prev, open: false }));
 
-    const payload = {
-      category: assetData.category,
-      modelName: assetData.modelName,
-      manufacturer: assetData.manufacturer,
-      serialNumber: assetData.serialNumber || '',
-      allocatedTo: assetData.allocatedTo,
-      purchaseCost: Number(assetData.purchaseCost) || 0,
-      vendorName: assetData.vendorName || '',
-      allocationDate: assetData.allocationDate,
-      warrantyExpiry: assetData.warrantyExpiry || '',
-      force: true,
-    };
+    setAssetData(initialAssetData);
 
-    try {
-      if (editId) {
-        await assetService.updateAssets(editId, payload);
-        toast.success('Asset updated successfully!');
-        setEditId(null);
-      } else {
-        await assetService.addAssets(payload);
-        toast.success('Asset added successfully!');
-      }
-      setAssetData(initialAssetData);
-      await fetchAssets();
-      setView('list');
-    } catch (err) {
-      console.error('Error after confirmation:', err);
-      // const errorMessage = err.response?.data?.message || err.response?.data?.error || "Failed to save asset";
-      // toast.error(errorMessage);
-    }
-  };
-  const handleClose = () => {
-    setListDialogOpen(null);
-  };
+    await fetchAssets();
+
+  } catch (err) {
+    console.error("Confirmation error:", err);
+    toast.error("Failed to allocate asset");
+  }
+};
+
+
+
+
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this asset?')) return;
@@ -256,39 +284,38 @@ const Assets = () => {
       toast.error(err.response?.data?.message || 'Failed to delete asset');
     }
   };
+const handleEdit = (asset) => {
 
-  const handleEdit = (asset) => {
-    // Format dates for input fields
-    const formatDate = (dateString) => {
-      if (!dateString) return '';
-      return new Date(dateString).toISOString().split('T')[0];
-    };
-
-    // Extract employee _id from populated allocatedTo
-    const allocatedToId =
-      typeof asset.allocatedTo === 'object'
-        ? asset.allocatedTo?._id || ''
-        : asset.allocatedTo || '';
-
-    setAssetData({
-      category: asset.category?._id || '',
-      modelName: asset.modelName || '',
-      manufacturer: asset.manufacturer || '',
-      serialNumber: asset.serialNumber || '',
-      allocatedTo: allocatedToId,
-      purchaseCost: asset.purchaseCost || '',
-      vendorName: asset.vendorName || '',
-      allocationDate: formatDate(asset.allocationDate),
-      warrantyExpiry: formatDate(asset.warrantyExpiry),
-      force: true,
-
-      assetPhoto1: null,
-      assetPhoto2: null,
-    });
-    setEditId(asset._id);
-    setListDialogOpen(false);
-    setView('form');
+  const formatDate = (dateString) => {
+    if (!dateString) return "";
+    return new Date(dateString).toISOString().split("T")[0];
   };
+
+  const allocatedToId =
+    typeof asset.allocatedTo === "object"
+      ? asset.allocatedTo?._id
+      : asset.allocatedTo;
+
+  setAssetData({
+    category: asset.category?._id || "",
+    modelName: asset.modelName || "",
+    manufacturer: asset.manufacturer || "",
+    serialNumber: asset.serialNumber || "",
+    allocatedTo: allocatedToId || "",
+    purchaseCost: asset.purchaseCost || "",
+    vendorName: asset.vendorName || "",
+    allocationDate: formatDate(asset.allocationDate),
+    warrantyExpiry: formatDate(asset.warrantyExpiry),
+    force: false,
+    assetPhoto1: null,
+    assetPhoto2: null,
+  });
+
+  setEditId(asset._id);
+};
+
+
+
   const handleView = (asset) => {
     setSelectedAsset(asset);
   };
@@ -547,6 +574,8 @@ const Assets = () => {
           ></IconButton>
         </DialogTitle>
 
+
+
         <DialogContent dividers>
           <div style={{ height: 350, width: '100%' }}>
             <DataGrid
@@ -566,6 +595,8 @@ const Assets = () => {
                       : cat || '-';
                   },
                 },
+
+                
                 {
                   field: 'modelName',
                   headerName: 'Model Name',
@@ -585,19 +616,26 @@ const Assets = () => {
                   headerName: 'Serial Number',
                   flex: 1,
                 },
-                {
-                  field: 'allocatedTo',
-                  headerName: 'Allocated To',
-                  flex: 1,
-                  renderCell: (params) => {
-                    const user = params.row.allocatedTo;
-                    return (
-                      user?.name ||
-                      `${user?.firstName || ''} ${user?.lastName || ''}`.trim() ||
-                      '-'
-                    );
-                  },
-                },
+
+{
+  field: "allocatedTo",
+  headerName: "Allocated To",
+  flex: 1,
+  renderCell: (params) => {
+    const empId =
+      typeof params.row.allocatedTo === "object"
+        ? params.row.allocatedTo._id
+        : params.row.allocatedTo;
+
+    const emp = employees.find((e) => e._id === empId);
+
+    if (!emp) return params.row.allocatedTo?.code || "-";
+
+    return `${emp.firstName || ""} ${emp.lastName || ""}`.trim();
+  },
+},
+
+                
                 {
                   field: 'purchaseCost',
                   headerName: 'Purchase Cost',
@@ -662,6 +700,10 @@ const Assets = () => {
         </DialogContent>
       </Paper>
 
+
+
+
+
       <Dialog
         open={!!selectedAsset}
         onClose={() => setSelectedAsset(null)}
@@ -705,13 +747,26 @@ const Assets = () => {
                       value: selectedAsset.serialNumber,
                     },
 
-                    {
-                      label: 'Allocated To',
-                      value:
-                        selectedAsset.allocatedTo?.name ||
-                        `${selectedAsset.allocatedTo?.firstName || ''} ${selectedAsset.allocatedTo?.lastName || ''}`.trim() ||
-                        '-',
-                    },
+
+{
+  label: "Allocated To",
+  value: (() => {
+    if (!selectedAsset?.allocatedTo) return "-";
+
+    const empId =
+      typeof selectedAsset.allocatedTo === "object"
+        ? selectedAsset.allocatedTo._id
+        : selectedAsset.allocatedTo;
+
+    const emp = employees.find((e) => e._id === empId);
+
+    if (!emp) return selectedAsset?.allocatedTo?.code || "-";
+
+    return `${emp.firstName || ""} ${emp.lastName || ""}`.trim();
+  })(),
+},
+
+
 
                     {
                       label: 'Purchase Cost',
@@ -867,6 +922,7 @@ const Assets = () => {
       <ToastContainer position="top-right" autoClose={3000} />
     </Box>
   );
+
 };
 
 export default Assets;

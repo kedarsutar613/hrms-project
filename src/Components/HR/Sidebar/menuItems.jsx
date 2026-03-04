@@ -58,7 +58,7 @@ export const menuItems = {
       { name: 'Salary Template', path: '/salary-template', icon: <DescriptionIcon /> },
       { name: 'Compliance & Documents', path: '/complience', icon: <FactCheckIcon /> }, // Fixed: added 's'
       { name: 'Employee', path: '/employe', icon: <GroupIcon /> },
-      { name: 'Timesheet', path: '/hrtimesheet', icon: <AccessTimeIcon /> },
+      // { name: 'Timesheet', path: '/hrtimesheet', icon: <AccessTimeIcon /> },
       { name: 'Assets Allocation', path: '/assets', icon: <DevicesIcon /> },
       { name: 'Repair Assets', path: '/repair-asset', icon: <BuildIcon /> },
       { name: 'Configurations', path: '/configuration', icon: <TuneIcon /> },
@@ -171,6 +171,8 @@ export const menuItems = {
     key: 'selfservice',
     icon: <ManageAccountsIcon />,
     items: [
+
+      { name: 'Timesheet', path: '/hrtimesheet', icon: <AccessTimeIcon /> },
       {
         name: 'My Attendance',
         path: '/attendanceall',
