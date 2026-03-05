@@ -159,8 +159,8 @@ function PaySlip() {
                     key={head}
                     sx={{
                       fontWeight: "bold",
-                      background: "#1976d2",
-                      color: "#fff",
+                     color: "primary",
+                     
                       whiteSpace: "nowrap"
                     }}
                   >
