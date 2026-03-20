@@ -2245,7 +2245,7 @@ const [isEditing, setIsEditing] = useState(false);
           >
             {companies.map((emp) => (
               <MenuItem key={emp._id} value={emp._id}>
-                {emp.name}
+                {emp.firstName} {emp.lastName}
               </MenuItem>
             ))}
           </TextField>

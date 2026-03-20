@@ -147,7 +147,7 @@ const [backImage, setBackImage] = useState(null);
 
   return (
     <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -1, mr: -4, ml: -4 }}>
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
+      <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold', mt: -3 }}>
         Repair Asset
       </Typography>
 

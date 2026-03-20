@@ -314,7 +314,7 @@ const Expenses = () => {
         alignItems="center"
         mb={2}
       >
-        <Typography variant="h4" fontWeight={600}>
+        <Typography variant="h4" fontWeight='bold'>
           {editId ? 'Update Expense' : 'Add Expense'}
         </Typography>
         {/* <Button

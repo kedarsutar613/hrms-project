@@ -86,16 +86,31 @@ const CompanyManagement = () => {
     fetchPincodes(value);
   };
 
-  const handleAuthStateChange = (e) => {
-    const { value } = e.target;
-    setCompanyData((prev) => ({
-      ...prev,
-      authPersonState: value,
-      authPersonDistrict: '',
-      authPersonPincode: '',
-    }));
-    setAuthPersonPincodes([]);
-  };
+const handleAuthStateChange = async (e) => {
+  const { value } = e.target;
+
+  setCompanyData((prev) => ({
+    ...prev,
+    authPersonState: value,
+    authPersonDistrict: "",
+    authPersonPincode: "",
+  }));
+
+  setAuthPersonPincodes([]);
+
+  try {
+    const distList = await LocationDataService.getDistrictsByState(value);
+
+    if (distList) {
+      setAuthPersonDistricts(distList);
+    } else {
+      setAuthPersonDistricts([]);
+    }
+  } catch (error) {
+    console.log("District fetch error:", error);
+    setAuthPersonDistricts([]);
+  }
+};
 
   const handleAuthDistrictChange = (e) => {
     const { value } = e.target;
@@ -307,15 +322,25 @@ const handleAuthPincodeAutoFill = async (e) => {
     }
   };
 
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    if (activeStep === steps.length - 1) {
-      handleSubmit(e);
-      return;
-    }
-    handleNext();
-  };
+const handleFormSubmit = async (e) => {
+  e.preventDefault();
 
+  if (activeStep === steps.length - 1) {
+    try {
+      await handleSubmit(e);
+      toast.success("Company saved successfully");
+    } catch (error) {
+      const message =
+        error?.response?.data?.message ||
+        "Something went wrong";
+
+      toast.error(message);
+    }
+    return;
+  }
+
+  handleNext();
+};
   const startNewCompany = () => {
     resetForm();
     setActiveStep(0);
@@ -1617,7 +1642,7 @@ console.log('Next company code response:', res);
   alignItems="center"
   mb={2}
 >
-  <Typography variant="h4" fontWeight={700}>
+  <Typography variant="h4" fontWeight='bold' >
     {editId ? 'Update Company' : 'Add Company'} - {steps[activeStep]}
   </Typography>
 
@@ -1629,7 +1654,7 @@ console.log('Next company code response:', res);
           View All Companies
         </Button>
       </Box>
-      <Paper elevation={3} sx={{ p: 3 }}>
+      <Paper elevation={3} sx={{ p: 3 ,mt: -2}}>
         <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
           {steps.map((label, index) => (
             <Step key={label}>

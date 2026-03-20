@@ -117,7 +117,7 @@ export default function Payment() {
         alignItems="center"
         mb={2}
       >
-        <Typography variant="h4" fontWeight={600} mb={2}>
+        <Typography variant="h4" fontWeight='bold' mb={2}>
           {'Payment Entry'}
         </Typography>
 

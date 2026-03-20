@@ -53,6 +53,22 @@ function HrAdvancerequest() {
       setLoading(false);
     }
   };
+  const handleStatusUpdate = async (id, status) => {
+  try {
+    const payload = {
+      status: status,
+    };
+
+    await advancesService.updateAdvanceStatus(id, payload);
+
+    toast.success(`Advance ${status} successfully!`);
+
+    fetchAdvancesTeam(); // refresh table
+  } catch (err) {
+    console.error("❌ Error updating status:", err);
+    toast.error("Failed to update status");
+  }
+};
 
   const handleRejectConfirm = async () => {
     try {

@@ -2131,7 +2131,7 @@ const CompanyManagement = () => {
   alignItems="center"
   mb={2}
 >
-  <Typography variant="h4" fontWeight={700}>
+  <Typography variant="h4" fontWeight='bold'>
     {editId ? 'Update Company' : 'Add Company'} - {steps[activeStep]}
   </Typography>
 

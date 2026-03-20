@@ -226,7 +226,7 @@ function ClaimRequest() {
                       year: 'numeric',
                     })}
                   </TableCell>
-                  <TableCell>{claim.employeeId?.name || '-'}</TableCell>
+                  <TableCell>{claim.employeeId?.firstName || '-'} {claim.employeeId?.lastName || '-'}</TableCell>
                   <TableCell>{claim.employeeId?.email || '-'}</TableCell>
                   <TableCell>{claim.category || '-'}</TableCell>
                   <TableCell>{claim.amount || '-'}</TableCell>

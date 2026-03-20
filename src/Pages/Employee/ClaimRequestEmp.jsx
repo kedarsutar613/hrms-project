@@ -33,7 +33,9 @@ function ClaimRequestEmp() {
   const fetchClaims = async () => {
     try {
       const response = await claimsService.getClaims();
+
       const data = response?.data || response;
+      console.log('Fetched claims:', data);
       const claimArray = Array.isArray(data) ? data : [data];
       setClaims(claimArray);
       setFilteredClaims(claimArray);

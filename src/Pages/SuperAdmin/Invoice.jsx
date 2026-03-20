@@ -424,7 +424,7 @@ const InvoiceMasterPage = () => {
         alignItems="center"
         mb={2}
       >
-        <Typography variant="h4" mb={2} fontWeight={600}>
+        <Typography variant="h4" mb={2} fontWeight='bold'>
           {editId ? 'Update Invoice' : 'Add Invoice'}
         </Typography>
 

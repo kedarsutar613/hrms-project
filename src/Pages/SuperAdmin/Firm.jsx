@@ -250,7 +250,7 @@ const FirmMasterPage = () => {
         alignItems="center"
         mb={2}
       >
-        <Typography variant="h4" mb={2} fontWeight={600}>
+        <Typography variant="h4" mb={2} fontWeight='bold'>
           {editId ? 'Update Firm' : 'Add Firm'}
         </Typography>
 
