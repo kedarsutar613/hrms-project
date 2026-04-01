@@ -27,6 +27,11 @@ const ApproverSelector = ({
   onEmployeeToggle,
   onReportingPersonChange,
 }) => {
+
+  const formattedEmployees = employees.map(emp => ({
+  ...emp,
+  name: `${emp.firstName} ${emp.lastName}`
+}));
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Section 1: Department & Designation Selection */}
@@ -77,15 +82,15 @@ const ApproverSelector = ({
         <Typography sx={{ mb: 2, fontWeight: 600, color: '#1976d2' }}>
           Step 2: Select Approver Employees
         </Typography>
-        <MultiSelectChips
-          items={employees}
-          selectedIds={selectedEmployees}
-          onToggle={onEmployeeToggle}
-          label="Select Employees"
-          placeholder="Click to choose employees..."
-          itemLabelKey="name"
-          maxChipsDisplay={3}
-        />
+       <MultiSelectChips
+  items={formattedEmployees}
+  selectedIds={selectedEmployees}
+  onToggle={onEmployeeToggle}
+  label="Select Employees"
+  placeholder="Click to choose employees..."
+  itemLabelKey="name"
+  maxChipsDisplay={3}
+/>
       </Box>
 
       {/* Section 3: Reporting Person Option */}

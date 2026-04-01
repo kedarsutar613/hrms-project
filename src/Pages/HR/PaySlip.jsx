@@ -141,11 +141,11 @@ function PaySlip() {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Typography variant="h5" fontWeight="bold" mb={2}>
+      <Typography variant="h5" fontWeight="bold" mb={2} mt={-3} >
         Payroll Summary
       </Typography>
 
-      <Paper elevation={4} sx={{ borderRadius: 3 }}>
+      <Paper elevation={4} sx={{ borderRadius: 3 }} >
         <TableContainer>
           <Table stickyHeader>
             <TableHead>

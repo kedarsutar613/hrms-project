@@ -53,7 +53,22 @@ function Advancerequest() {
       setLoading(false);
     }
   };
+const handleStatusUpdate = async (id, status) => {
+  try {
+    const payload = {
+      status,
+    };
 
+    await advancesService.updateAdvanceStatus(id, payload);
+
+    toast.success(`Advance ${status} successfully!`);
+
+    fetchAdvancesTeam(); // refresh list
+  } catch (err) {
+    console.error('❌ Error updating status:', err);
+    toast.error('Failed to update status');
+  }
+};
   const handleRejectConfirm = async () => {
     try {
       const payload = {
@@ -119,7 +134,7 @@ function Advancerequest() {
             <TableBody>
               {advanceList.map((item) => (
                 <TableRow key={item._id}>
-                  <TableCell>{item.employeeId?.name || 'N/A'}</TableCell>
+                  <TableCell>{item.employeeId?.firstName || 'N/A'} {item.employeeId?.lastName || 'N/A'}</TableCell>
                   <TableCell>₹{item.amount}</TableCell>
                   <TableCell>{item.reason}</TableCell>
                   <TableCell>{item.status}</TableCell>

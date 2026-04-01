@@ -54,6 +54,7 @@ export default function EmployeeSidebar() {
         : [];
       hasClaimPermission = permissions.includes('Claim');
       hasLeavePermission = permissions.includes('Leave');
+      hasLeavePermission = permissions.includes('Advance');
     }
   } catch (error) {
     console.error('Error parsing user data:', error);
@@ -251,7 +252,7 @@ export default function EmployeeSidebar() {
             />
           </ListItemButton>
 
-          {/* Advance Approve */}
+         {hasClaimPermission && (
           <ListItemButton
             sx={{ pl: 2 }}
             onClick={() => navigate('/advancerequest')}
@@ -267,7 +268,7 @@ export default function EmployeeSidebar() {
               }}
             />
           </ListItemButton>
-
+          )}
           {/* Interview Request */}
           <ListItemButton
             sx={{ pl: 2 }}

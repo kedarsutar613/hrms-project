@@ -802,7 +802,7 @@ const [isEditing, setIsEditing] = useState(false);
       firstName: employData.firstName,
       middleName: employData.middleName,
       lastName: employData.lastName,
-      // code: employData.code,
+       code: employData.code,
       email: employData.email,
       phone: employData.phone,
       dateOfBirth: employData.dateOfBirth,
@@ -1650,7 +1650,7 @@ const [isEditing, setIsEditing] = useState(false);
 
         </FormField>
 
-        {/* <FormField label="Employee Code" required xs={12} sm={6} md={4}>
+        <FormField label="Employee Code" required xs={12} sm={6} md={4}>
           <TextField
             name="code"
             value={employData.code}
@@ -1659,7 +1659,7 @@ const [isEditing, setIsEditing] = useState(false);
             size="small"
             fullWidth
           />
-        </FormField> */}
+        </FormField>
 
         <FormField label="First Name" required xs={12} sm={12} md={4}>
           <TextField

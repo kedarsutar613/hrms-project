@@ -50,7 +50,7 @@ export default function AppHeader() {
 const finalLogo = user?.company?.logo
   ? `${BASE_URL}/${user.company.logo.replace("public/", "")}`
   : null;
-
+console.log({finalLogo, user})
 
 // const finalLogo = "http://localhost:3000/temp/bell-1767790338633.png"; 
 // console.log({finalLogo, user})
