@@ -1217,11 +1217,11 @@ const [isEditing, setIsEditing] = useState(false);
 
 } catch (err) {
 
-  console.log("FULL ERROR:", err);
-  console.log("STATUS:", err?.response?.status);
-  console.log("BACKEND DATA:", err?.response?.data);
-  console.log("BACKEND MESSAGE:", err?.response?.data?.message);
-  console.log("BACKEND ERROR:", err?.response?.data?.error);
+  // console.log("FULL ERROR:", err);
+  // console.log("STATUS:", err?.response?.status);
+  // console.log("BACKEND DATA:", err?.response?.data);
+  // console.log("BACKEND MESSAGE:", err?.response?.data?.message);
+  // console.log("BACKEND ERROR:", err?.response?.data?.error);
 
   if (!err.response) {
     toast.error('Network Error! Please check your internet or server.');

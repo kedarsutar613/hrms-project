@@ -2039,7 +2039,7 @@ const CompanyManagement = () => {
         />
       </LabeledField> */}
 
-        <LabeledField label="Address">
+        {/* <LabeledField label="Address">
         <TextField
           name="authPersonAreaLocation"
           value={companyData.authPersonAreaLocation}
@@ -2053,7 +2053,7 @@ const CompanyManagement = () => {
           }}
         />
 
-      </LabeledField>
+      </LabeledField> */}
       <LabeledField label="State">
         <TextField
           name="authPersonState"
@@ -2125,7 +2125,7 @@ const CompanyManagement = () => {
         alignItems="center"
         mb={2}
       >
-       <Box
+       {/* <Box
   display="flex"
   justifyContent="space-between"
   alignItems="center"
@@ -2136,7 +2136,7 @@ const CompanyManagement = () => {
   </Typography>
 
   
-</Box>
+</Box> */}
 
 
         <Button variant="outlined" onClick={() => setView('list')}>

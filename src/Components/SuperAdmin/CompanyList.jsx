@@ -179,7 +179,7 @@ const CompanyList = ({
     const fetchCompanies = async () => {
       try {
         const response = await companyService.getCompanies();
-        console.log("Response Data:", response.data);
+        // console.log("Response Data:", response.data);
 
        
       } catch (error) {
