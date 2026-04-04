@@ -86,31 +86,31 @@ const CompanyManagement = () => {
     fetchPincodes(value);
   };
 
-const handleAuthStateChange = async (e) => {
-  const { value } = e.target;
+  const handleAuthStateChange = (e) => {
+    const { value } = e.target;
+    setCompanyData((prev) => ({
+      ...prev,
+      authPersonState: value,
+      authPersonDistrict: '',
+      authPersonPincode: '',
+    }));
+    setAuthPersonPincodes([]);
+    fetchAuthPersonDistricts(value);
+  };
 
-  setCompanyData((prev) => ({
-    ...prev,
-    authPersonState: value,
-    authPersonDistrict: "",
-    authPersonPincode: "",
-  }));
-
-  setAuthPersonPincodes([]);
-
-  try {
-    const distList = await LocationDataService.getDistrictsByState(value);
-
-    if (distList) {
-      setAuthPersonDistricts(distList);
-    } else {
+  const fetchAuthPersonDistricts = async (stateCode) => {
+    if (!stateCode) {
+      setAuthPersonDistricts([]);
+      return;
+    }
+    try {
+      const distList = await LocationDataService.getDistrictsByState(stateCode);
+      setAuthPersonDistricts(distList || []);
+    } catch (error) {
+      console.error('Error fetching authorized person districts:', error);
       setAuthPersonDistricts([]);
     }
-  } catch (error) {
-    console.log("District fetch error:", error);
-    setAuthPersonDistricts([]);
-  }
-};
+  };
 
   const handleAuthDistrictChange = (e) => {
     const { value } = e.target;
@@ -201,7 +201,6 @@ const handlePincodeAutoFill = async (e) => {
 };
 
 
-
 const handleAuthPincodeAutoFill = async (e) => {
   const pincode = e.target.value.replace(/\D/g, "");
 
@@ -213,32 +212,33 @@ const handleAuthPincodeAutoFill = async (e) => {
   if (pincode.length !== 6) return;
 
   try {
-    const res = await fetch(
-      `https://api.postalpincode.in/pincode/${pincode}`
-    );
-
+    const res = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
     const data = await res.json();
 
-    if (
-      !data ||
-      data[0]?.Status !== "Success" ||
-      !data[0]?.PostOffice?.length
-    ) return;
+    if (!data || data[0]?.Status !== "Success" || !data[0]?.PostOffice?.length)
+      return;
 
     const postOffice = data[0].PostOffice[0];
 
-    const apiState = postOffice.State.trim();
-    const apiDistrict = postOffice.District.trim();
+    const apiState = postOffice.State?.trim();
+    const apiDistrict = postOffice.District?.trim();
 
     const matchedState = states.find(
       s =>
-        s.stateName.toLowerCase().trim() ===
-        apiState.toLowerCase().trim()
+        s.stateName?.toLowerCase().trim() ===
+        apiState?.toLowerCase().trim()
     );
 
     if (!matchedState) return;
 
-    // Load Auth Districts
+    // ✅ STEP 1 — set state
+    setCompanyData(prev => ({
+      ...prev,
+      authPersonState: matchedState.stateCode,
+      authPersonPincode: pincode
+    }));
+
+    // ✅ STEP 2 — load districts
     const distList =
       await LocationDataService.getDistrictsByState(
         matchedState.stateCode
@@ -246,21 +246,19 @@ const handleAuthPincodeAutoFill = async (e) => {
 
     setAuthPersonDistricts(distList || []);
 
-    // Set Data
+    // ✅ STEP 3 — AFTER districts loaded → set district
     setCompanyData(prev => ({
       ...prev,
-      authPersonState: matchedState.stateCode,
-      authPersonDistrict: apiDistrict,
-      authPersonPincode: pincode
+      authPersonDistrict: apiDistrict
     }));
 
+    // optional
     fetchAuthPersonPincodes(apiDistrict);
 
   } catch (err) {
     console.log("Auth Pincode Error:", err);
   }
 };
-
 
   const fetchPincodes = async (districtName) => {
     if (!districtName || districtName.trim() === '') {
@@ -322,25 +320,15 @@ const handleAuthPincodeAutoFill = async (e) => {
     }
   };
 
-const handleFormSubmit = async (e) => {
-  e.preventDefault();
-
-  if (activeStep === steps.length - 1) {
-    try {
-      await handleSubmit(e);
-      toast.success("Company saved successfully");
-    } catch (error) {
-      const message =
-        error?.response?.data?.message ||
-        "Something went wrong";
-
-      toast.error(message);
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    if (activeStep === steps.length - 1) {
+      handleSubmit(e);
+      return;
     }
-    return;
-  }
+    handleNext();
+  };
 
-  handleNext();
-};
   const startNewCompany = () => {
     resetForm();
     setActiveStep(0);
@@ -348,26 +336,25 @@ const handleFormSubmit = async (e) => {
   };
 
   useEffect(() => {
+    // Only fetch a new code when adding (not editing)
+    if (editId) return;
 
-  const fetchCompanyCode = async () => {
-    try {
-      const res = await companyService.getNextCompanyCode();
-console.log('Next company code response:', res);
-      if (res?.data?.success) {
-        setCompanyData(prev => ({
-          ...prev,
-          code: res.data.nextCode
-        }));
+    const fetchCompanyCode = async () => {
+      try {
+        const res = await companyService.getNextCompanyCode();
+        if (res?.success) {
+          setCompanyData(prev => ({
+            ...prev,
+            code: res.nextCode
+          }));
+        }
+      } catch (error) {
+        console.error('Company code fetch failed', error);
       }
+    };
 
-    } catch (error) {
-      console.error('Company code fetch failed', error);
-    }
-  };
-
-  fetchCompanyCode();
-
-}, []);
+    fetchCompanyCode();
+  }, [editId]);
 
 
   const renderCompanyBasics = () => (
@@ -1642,7 +1629,7 @@ console.log('Next company code response:', res);
   alignItems="center"
   mb={2}
 >
-  <Typography variant="h4" fontWeight='bold' >
+  <Typography variant="h4" fontWeight={700}>
     {editId ? 'Update Company' : 'Add Company'} - {steps[activeStep]}
   </Typography>
 
@@ -1654,7 +1641,7 @@ console.log('Next company code response:', res);
           View All Companies
         </Button>
       </Box>
-      <Paper elevation={3} sx={{ p: 3 ,mt: -2}}>
+      <Paper elevation={3} sx={{ p: 3 }}>
         <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
           {steps.map((label, index) => (
             <Step key={label}>
@@ -1697,7 +1684,7 @@ console.log('Next company code response:', res);
                 {activeStep === steps.length - 1
                   ? editId
                     ? 'Update Company'
-                    : 'Save'
+                    : 'Submit'
                   : 'Next'}
               </Button>
             </Box>
@@ -1710,3 +1697,4 @@ console.log('Next company code response:', res);
 };
 
 export default CompanyManagement;
+

@@ -52,6 +52,14 @@ getPincodesByDistrict = async (districtName) => {
 };
 
 
+  getNextCompanyCode = async () => {
+    return this.callApi(
+      `${this.resourceUrl}/companies/next-code`,
+      'GET',
+      this.getAuthHeaders()
+    );
+  };
+
   updateCompany = async (id, companyData) => {
     return axios.put(`${this.resourceUrl}/companies/${id}`, companyData, {
       headers: {
@@ -67,3 +75,4 @@ getPincodesByDistrict = async (districtName) => {
     return token ? { Authorization: `Bearer ${token}` } : {};
   };
 }
+
