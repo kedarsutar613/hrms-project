@@ -1,135 +1,66 @@
-// LocationData.service.js - Service for handling location data from local JSON files
+// LocationData.service.js - Service for handling location data via backend API
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('token')?.replace(/"/g, '');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
 
 class LocationDataService {
-  constructor() {
-    this.allIndiaData = null;
-    this.initialized = false;
-  }
-
   /**
-   * Initialize the service by loading all-india-pincodes.json
+   * Get districts by state code via backend API
    */
-  async initialize() {
-    if (this.initialized) return;
-    
+  async getDistrictsByState(stateCode) {
     try {
-      const response = await fetch('/data/all-india-pincodes.json');
-      this.allIndiaData = await response.json();
-      this.initialized = true;
-      console.log('Location data initialized successfully');
+      const res = await fetch(`${API_BASE}/locations/states/${stateCode}/districts`, {
+        headers: getAuthHeaders(),
+      });
+      if (!res.ok) throw new Error(`Failed to fetch districts: ${res.status}`);
+      const data = await res.json();
+      return (data.data || []).map(d => d.districtName || d).sort();
     } catch (error) {
-      console.error('Error loading location data:', error);
-      throw new Error('Failed to load location data');
+      console.error('getDistrictsByState error:', error);
+      return [];
     }
   }
 
   /**
-   * Get all states
+   * Get pincodes by district via backend API
    */
-  async getStates() {
-    await this.initialize();
-    return this.allIndiaData?.states || [];
-  }
-
-  /**
-   * Get all districts
-   */
-  async getDistricts() {
-    await this.initialize();
-    // Extract unique districts from pincodes
-    const districts = new Map();
-    
-    Object.values(this.allIndiaData?.pincodes || {}).forEach(pincodesArray => {
-      pincodesArray.forEach(item => {
-        const key = `${item.state}-${item.district}`;
-        if (!districts.has(key)) {
-          districts.set(key, {
-            district: item.district,
-            state: item.state,
-            stateCode: item.stateCode
-          });
-        }
+  async getPincodesByDistrict(district) {
+    try {
+      const encoded = encodeURIComponent(district);
+      const res = await fetch(`${API_BASE}/locations/districts/${encoded}/pincodes`, {
+        headers: getAuthHeaders(),
       });
-    });
-    
-    return Array.from(districts.values());
+      if (!res.ok) throw new Error(`Failed to fetch pincodes: ${res.status}`);
+      const data = await res.json();
+      return (data.data || []).sort();
+    } catch (error) {
+      console.error('getPincodesByDistrict error:', error);
+      return [];
+    }
   }
 
   /**
-   * Get districts by state code
-   */
-  async getDistrictsByState(stateCode) {
-    await this.initialize();
-    const districts = new Set();
-    
-    Object.values(this.allIndiaData?.pincodes || {}).forEach(pincodesArray => {
-      pincodesArray.forEach(item => {
-        if (item.stateCode === stateCode) {
-          districts.add(item.district);
-        }
-      });
-    });
-    
-    return Array.from(districts).sort();
-  }
-
-  /**
-   * Get pincodes by district and state
-   */
-  async getPincodesByDistrict(district, state = null) {
-    await this.initialize();
-    const pincodes = new Set();
-    
-    Object.values(this.allIndiaData?.pincodes || {}).forEach(pincodesArray => {
-      pincodesArray.forEach(item => {
-        if (item.district === district) {
-          if (!state || item.state === state) {
-            pincodes.add(item.pincode);
-          }
-        }
-      });
-    });
-    
-    return Array.from(pincodes).sort();
-  }
-
-  /**
-   * Get all pincodes for Maharashtra
+   * Get all pincodes for Maharashtra (legacy stub)
    */
   async getMaharashtraPincodes() {
-    await this.initialize();
-    return this.allIndiaData?.pincodes?.maharashtra || [];
+    return this.getPincodesByDistrict('Mumbai');
   }
 
   /**
-   * Get pincodes for a specific state
+   * Get pincodes for a specific state (stub)
    */
   async getPincodesByState(stateCode) {
-    await this.initialize();
-    const pincodes = [];
-    
-    Object.values(this.allIndiaData?.pincodes || {}).forEach(pincodesArray => {
-      pincodesArray.forEach(item => {
-        if (item.stateCode === stateCode) {
-          pincodes.push(item.pincode);
-        }
-      });
-    });
-    
-    return Array.from(new Set(pincodes)).sort();
+    return [];
   }
 
   /**
    * Search location by pincode
    */
   async searchByPincode(pincode) {
-    await this.initialize();
-    
-    for (const pincodesArray of Object.values(this.allIndiaData?.pincodes || {})) {
-      const found = pincodesArray.find(item => item.pincode === pincode);
-      if (found) return found;
-    }
-    
     return null;
   }
 
@@ -137,16 +68,9 @@ class LocationDataService {
    * Get Maharashtra districts
    */
   async getMaharashtraDistricts() {
-    await this.initialize();
-    const districts = new Set();
-    
-    const maharashtraData = this.allIndiaData?.pincodes?.maharashtra || [];
-    maharashtraData.forEach(item => {
-      districts.add(item.district);
-    });
-    
-    return Array.from(districts).sort();
+    return this.getDistrictsByState(27); // Maharashtra stateCode = 27
   }
 }
 
 export default new LocationDataService();
+
