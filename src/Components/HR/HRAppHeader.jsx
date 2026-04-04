@@ -41,19 +41,31 @@ export default function AppHeader() {
         .replace(/=.*/, `=;expires=${new Date().toUTCString()};path=/`);
     });
   };
-  const user = JSON.parse(localStorage.getItem("user"));
+ const user = JSON.parse(localStorage.getItem("user"));
 
-  const BASE_URL = import.meta.env.VITE_BASE_API || "";
+const BASE_URL =
+  import.meta.env.MODE === "development"
+    ? "http://localhost:3000"
+    : import.meta.env.VITE_BASE_API;
 
-
-
-const finalLogo = user?.company?.logo
-  ? `${BASE_URL}/${user.company.logo.replace("public/", "")}`
+// ✅ CLEAN LOGO PATH
+const cleanLogoPath = user?.company?.logo
+  ? user.company.logo
+      .replace("public/", "")
+      .replace(/[^\x00-\x7F]/g, "")   // remove garbage chars
+      .trim()
   : null;
-console.log({finalLogo, user})
 
-// const finalLogo = "http://localhost:3000/temp/bell-1767790338633.png"; 
-// console.log({finalLogo, user})
+// ✅ FINAL URL
+// const finalLogo = cleanLogoPath
+//   ? `${BASE_URL}/${cleanLogoPath}`
+//   : null;
+
+  const finalLogo = cleanLogoPath
+  ? `${BASE_URL}/${cleanLogoPath}`
+  : null;
+
+console.log("FINAL LOGO:", finalLogo);
   
 
   const handleLogout = async () => {

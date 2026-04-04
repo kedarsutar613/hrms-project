@@ -22,6 +22,7 @@ import {
   LockReset,
   VpnKey
 } from '@mui/icons-material';
+import Lock from '@mui/icons-material/Lock';
 
 import { AuthService } from '../../API/Auth.service';
 import { useNavigate } from 'react-router-dom';
@@ -236,33 +237,38 @@ return (
                 }}
               />
 
-              <TextField
-                placeholder="Password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                value={form.password}
-                onChange={handleChange}
-                fullWidth
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    borderRadius: 2,
-                    background: '#f9fafb'
-                  }
-                }}
-                InputProps={{
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() => setShowPassword(!showPassword)}
-                        sx={{ color: '#2563eb' }}
-                      >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }}
-              />
-
+             <TextField
+  placeholder="Password"
+  name="password"
+  type={showPassword ? 'text' : 'password'}
+  value={form.password}
+  onChange={handleChange}
+  fullWidth
+  sx={{
+    '& .MuiOutlinedInput-root': {
+      borderRadius: 2,
+      background: '#f9fafb'
+    }
+  }}
+  InputProps={{
+    startAdornment: (
+      <InputAdornment position="start">
+        <Lock sx={{ color: '#2563eb' }} />
+      </InputAdornment>
+    ),
+    endAdornment: (
+      <InputAdornment position="end">
+        <IconButton
+          onClick={() => setShowPassword(!showPassword)}
+          onMouseDown={(e) => e.preventDefault()}
+          edge="end"
+        >
+          {showPassword ? <VisibilityOff /> : <Visibility />}
+        </IconButton>
+      </InputAdornment>
+    ),
+  }}
+/>
               <Button
                 type="submit"
                 variant="contained"
