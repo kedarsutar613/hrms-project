@@ -31,6 +31,7 @@ import EmployeeSidebar from '../Components/Employee/EmployeeSidebar';
 import EmployeeDashboard from '../Components/Employee/Dashbord';
 import TimesheetEmp from '../Pages/Employee/Timesheet';
 import FinanceEmp from '../Pages/Employee/FinanceEmp';
+import HrClaimRequestEmp from '..//Pages/HR/HrClaimrequest';
 import ClaimRequestEmp from '../Pages/Employee/ClaimRequestEmp';
 import NotificationsPageEmp from '../Pages/Employee/NotificationsEmp';
 import Leave from '../Pages/HR/leave';
@@ -155,7 +156,7 @@ export default function AppRouter() {
            <Route path='/compliancereport' element={<ComplianceReport />} />
             <Route path='/attendanceall' element={<HrAttendanceall />} />
               <Route path='/claim' element={<HrFinanceEmp/>}/>
-                  <Route path='/claimrequest' element={<HrAdvancerequest/>}/>
+                  <Route path='/claimrequest' element={<HrClaimRequestEmp/>}/>
                  
           </Route>
         </Route>

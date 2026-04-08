@@ -11,6 +11,7 @@ import {
 import { DataGrid } from '@mui/x-data-grid';
 import { toast } from 'react-toastify';
 import { AssetService } from '../../API/HR Services/Asset.Service';
+import { EmployeService } from '../../API/HR Services/Employee.service';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 
@@ -22,13 +23,14 @@ function Assetreport() {
 
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-
+const employeeService = new EmployeService();
+const [employees, setEmployees] = useState([]);
   // Fetch assets
   const fetchAssets = async () => {
     try {
       setLoading(true);
       const response = await assetService.getAssets();
-
+        console.log('Fetched assets:', response);
       const data = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
@@ -43,8 +45,18 @@ function Assetreport() {
     }
   };
 
+  const fetchEmployees = async () => {
+  try {
+    const data = await employeeService.getEmploye();
+    setEmployees(Array.isArray(data) ? data : []);
+  } catch {
+    toast.error("Failed to fetch employees");
+  }
+};
+
   useEffect(() => {
     fetchAssets();
+    fetchEmployees();
   }, []);
 
   const columns = [
@@ -69,16 +81,29 @@ function Assetreport() {
     return matchesSearch && matchesStatus;
   });
 
-  const rows = filteredAssets.map((asset, i) => ({
+  const rows = filteredAssets.map((asset, i) => {
+  const empId =
+    typeof asset?.allocatedTo === "object"
+      ? asset?.allocatedTo?._id
+      : asset?.allocatedTo;
+
+  const emp = employees.find((e) => e._id === empId);
+
+  return {
     id: asset?._id || i,
     assetId: asset?.assetId || '—',
     category: asset?.category?.category || '—',
-    allocatedTo: asset?.allocatedTo?.name || '—',
+
+    allocatedTo: emp
+      ? `${emp.firstName || ''} ${emp.lastName || ''}`.trim()
+      : asset?.allocatedTo?.code || '—',
+
     serialNumber: asset?.serialNumber || '—',
     status: asset?.status || '—',
     modelName: asset?.modelName || '—',
     purchaseCost: asset?.purchaseCost || 0,
-  }));
+  };
+});
 
   // Export Excel
   const handleExportExcel = () => {

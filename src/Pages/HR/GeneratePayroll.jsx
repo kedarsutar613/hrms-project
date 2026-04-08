@@ -471,10 +471,15 @@ const handleSubmit = async (e) => {
     <Box
       sx={{ p: 3, maxWidth: 1250, mx: "auto", mt: -3, mr: -4, ml: -4 }}
     >
-      <Typography variant="h4" fontWeight="bold" mb={3}>
+      <Box  display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        mb={2}
+        mt={-1}>
+      <Typography variant="h4" fontWeight="bold">
         Generate Payroll
       </Typography>
-
+</Box>
       <Paper elevation={3} sx={{ p: 3 }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} alignItems="flex-end">

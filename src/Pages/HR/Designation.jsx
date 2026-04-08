@@ -173,17 +173,35 @@ const Designations = () => {
     setOpenListModal(false);
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this designation?'))
-      return;
-    try {
-      await designationService.deleteDesignations(id);
-      toast.success('Designation deleted successfully!');
-      fetchDesignations();
-    } catch {
-      toast.error('Failed to delete designation');
+const handleDelete = async (id) => {
+  try {
+    await designationService.deleteDesignations(id);
+
+    toast.success('Designation deleted successfully!');
+    fetchDesignations();
+  } catch (err) {
+  
+
+    let message = 'Failed to delete designation';
+
+    // ✅ handle all possible cases
+    if (err?.response?.data) {
+      if (typeof err.response.data === 'string') {
+        message = err.response.data;
+      } else if (err.response.data.message) {
+        message = err.response.data.message;
+      } else if (err.response.data.error) {
+        message = err.response.data.error;
+      } else {
+        message = JSON.stringify(err.response.data);
+      }
+    } else if (err.message) {
+      message = err.message;
     }
-  };
+
+    toast.error(message);
+  }
+};
 
   const filteredDesignations = designations.filter(
     (d) =>
@@ -236,12 +254,13 @@ const Designations = () => {
               onChange={handleChange}
               variant="outlined"
               required
-              sx={{
-                '& .MuiOutlinedInput-input': {
-                  fontFamily: 'Montserrat',
-                  py: 1,
-                },
-              }}
+             sx={{
+    width: 200,   // ✅ FIXED WIDTH (change as needed)
+    '& .MuiOutlinedInput-input': {
+      fontFamily: 'Montserrat',
+      py: 1,
+    },
+  }}
             >
               {departments.map((department) => (
                 <MenuItem key={department._id} value={department._id}>
@@ -345,12 +364,7 @@ const Designations = () => {
 
 
           <DialogTitle
-            sx={{
-              fontWeight: 600,
-              fontSize: '18px',
-              color: '#111',
-              fontFamily: 'Montserrat',
-            }}
+           
           >
             All Designations
             <IconButton
@@ -382,10 +396,10 @@ const Designations = () => {
               <Button
                 variant="contained"
                 onClick={exportToExcel}
+                 color="success"
                 sx={{
                   textTransform: 'none',
-                  backgroundColor: '#0a3672',
-                  color: '#fff',
+                 
                   fontFamily: 'Montserrat',
                   fontSize: '14px',
                   ml: 2,
@@ -398,14 +412,16 @@ const Designations = () => {
 
             <Grid sx={{ height: 400, width: '100%' }}>
               <DataGrid
-                rows={filteredDesignations.map((d, index) => ({
-                  id: d._id || index,
-                  name: d.name,
-                  department: d.department?.name || '-',
-                  designationId: d.designationId || '-',
-                  description: d.description || '-',
-                  isReportingPerson: d.isReportingPerson ? 'Yes' : 'No',
-                }))}
+       rows={filteredDesignations.map((d, index) => ({
+  id: d._id || index,
+  _id: d._id,          // ✅ ADD THIS
+  original: d,         // ✅ ADD THIS (FULL OBJECT)
+  name: d.name,
+  department: d.department?.name || '-',
+  designationId: d.designationId || '-',
+  description: d.description || '-',
+  isReportingPerson: d.isReportingPerson ? 'Yes' : 'No',
+}))}
                 columns={[
                   { field: 'name', headerName: 'Name', flex: 1 },
                   { field: 'department', headerName: 'Department', flex: 1 },

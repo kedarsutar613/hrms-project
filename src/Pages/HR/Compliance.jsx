@@ -327,6 +327,7 @@ const handleView = (row) => {
   const handleDelete = async (id) => {
     try {
       await complianceService.deleteCompliance(id);
+      
       toast.success("Deleted");
       fetchSubmittedTasks();
     } catch {
@@ -399,10 +400,74 @@ const handleView = (row) => {
 const fetchSubmittedTasks = async () => {
   try {
     const res = await complianceService.getCompliance();
-  console.log("FETCHED COMPLIANCE:", res);
-    setGridData(res?.data || []);
 
-  } catch {
+    console.log("FETCHED COMPLIANCE:", res);
+
+    const data = res?.data?.data || res?.data || [];
+
+    setGridData(data);
+
+    // ✅ AUTO FILL FIRST RECORD IN FORM
+    if (data.length > 0) {
+      const row = data[0];
+
+      setEditId(row._id); // optional (for update mode)
+
+      setFormData({
+        ...initialState,
+
+        // BASIC
+        state: row.state || "",
+        office: row.office || "",
+        establishmentCode: row.establishmentCode || "",
+
+        // PF
+        pfContribution: row.pfContribution || "",
+        emprPercentage: row.emprPercentage || "",
+        emplPercentage: row.emplPercentage || "",
+        account2: row.account2 || "",
+        account21: row.account21 || "",
+        account22: row.account22 || "",
+        retirementAge: row.retirementAge || "",
+        pensionSalaryLimit: row.pensionSalaryLimit || "",
+        salaryLimit: row.salaryLimit || "",
+        groupNo: row.groupNo || "",
+
+        // ESIC
+        esicRegionCode: row.esicRegionCode || "",
+        esicEmployerShare: row.esicEmployerShare || "",
+        esicEmployeeShare: row.esicEmployeeShare || "",
+
+        subCodes: row.subCodes?.length
+          ? row.subCodes
+          : [""],
+
+        // PT
+        ptState: row.ptState || "",
+        ptRegNo: row.ptRegNo || "",
+
+        ptSlabs: row.ptSlabs?.length
+          ? row.ptSlabs
+          : initialState.ptSlabs,
+
+        // MLWF
+        mlwfTotalActiveEmployees: row.mlwfTotalActiveEmployees || "",
+        mlwfEmployerContribution: row.mlwfEmployerContribution || "",
+        mlwfEmployeeContribution: row.mlwfEmployeeContribution || "",
+        mlwfDecemberActiveEmployees: row.mlwfDecemberActiveEmployees || "",
+
+        // DOCUMENTS
+        documents: {
+          gst: row.documents?.gst || null,
+          shopAct: row.documents?.shopAct || null,
+          incorporation: row.documents?.incorporation || null,
+          companyPan: row.documents?.companyPan || null,
+          proprietorDoc: row.documents?.proprietorDoc || null,
+        },
+      });
+    }
+
+  } catch (err) {
     toast.error("Failed to fetch data");
   }
 };
@@ -571,25 +636,43 @@ const columns = [
 
       </LabeledField>
  */}
+<LabeledField label="Establishment Code">
+  <TextField
+    name="establishmentCode"
+    value={formData.establishmentCode || ""}
+    onChange={(e) => {
+      let value = e.target.value.toUpperCase();
 
-      <LabeledField label="Establishment Code">
-        <TextField
-          name="establishmentCode"
-          value={formData.establishmentCode || ""}
-          onChange={handleChange}
-          fullWidth
-          sx={{
-            '& .MuiOutlinedInput-input': {
-              fontFamily: 'Montserrat',
-              py: 1,
-              color: '#000',
-              WebkitTextFillColor: '#000'
-            }
-          }}
-        />
-      </LabeledField>
-
-
+      // allow only A-Z + numbers
+      if (/^[A-Z0-9]*$/.test(value)) {
+        setFormData((prev) => ({
+          ...prev,
+          establishmentCode: value,
+        }));
+      }
+    }}
+    fullWidth
+    error={
+      formData.establishmentCode &&
+      !/^[A-Z0-9]{5,15}$/.test(formData.establishmentCode)
+    }
+    helperText={
+      formData.establishmentCode &&
+      !/^[A-Z0-9]{5,15}$/.test(formData.establishmentCode)
+        ? "Only A-Z & 0-9 (5–15 characters)"
+        : ""
+    }
+    inputProps={{ maxLength: 15 }}
+    sx={{
+      '& .MuiOutlinedInput-input': {
+        fontFamily: 'Montserrat',
+        py: 1,
+        color: '#000',
+        WebkitTextFillColor: '#000',
+      },
+    }}
+  />
+</LabeledField>
 
 
 
@@ -1176,7 +1259,7 @@ const columns = [
     <Typography variant="h4" fontWeight="bold" ml={2}>
       Compliance
     </Typography>
-
+{/* 
     {viewMode === "form" && (
       <Button
         variant="outlined"
@@ -1187,7 +1270,7 @@ const columns = [
       >
         View Compliance
       </Button>
-    )}
+    )} */}
 
     {viewMode === "grid" && (
       <Button
@@ -1259,6 +1342,7 @@ const columns = [
   )}
 
   <ToastContainer />
+  
 <Dialog
   open={openViewModal}
   onClose={() => setOpenViewModal(false)}
@@ -1410,7 +1494,8 @@ const columns = [
     </Box>
   )}
 </DialogContent>
-<DialogActions>
+
+{/* <DialogActions>
     <Button
       onClick={() => setOpenViewModal(false)}
       variant="contained"
@@ -1418,7 +1503,7 @@ const columns = [
     >
       Close
     </Button>
-  </DialogActions>
+  </DialogActions> */}
 </Dialog>
 
 

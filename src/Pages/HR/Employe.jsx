@@ -1795,11 +1795,7 @@ const [isEditing, setIsEditing] = useState(false);
         </FormField>
       </Grid>
 
-      {/* SECTION 3: Residential Address */}
-      <SectionHeader title="Residential Address" />
-
-      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
-        <FormField label="Same as Permanent" xs={12} sm={6} md={4}>
+  <FormField  xs={12} sm={6} md={4} >
           <FormControlLabel
             control={
               <Checkbox
@@ -1838,9 +1834,14 @@ const [isEditing, setIsEditing] = useState(false);
                 }}
               />
             }
-            label="Check if same"
+       label="Same as Above"
           />
         </FormField>
+      <SectionHeader title="Residential Address" />
+      
+
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
+       
 
         { (
           <>

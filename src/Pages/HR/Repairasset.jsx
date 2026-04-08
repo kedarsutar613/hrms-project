@@ -6,18 +6,19 @@ import {
   Paper,
   Grid,
   TextField,
-  MenuItem,
+  MenuItem,DialogContent
 } from '@mui/material';
 import { AssetService } from '../../API/HR Services/Asset.Service';
 import { toast, ToastContainer } from 'react-toastify';
 import { DataGrid } from '@mui/x-data-grid';
-
+import { EmployeService } from '../../API/HR Services/Employee.service';
 const assetService = new AssetService();
 
 function Repairasset() {
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(false);
-
+const employeeService = new EmployeService();
+const [employees, setEmployees] = useState([]);
   const [selectedEmployee, setSelectedEmployee] = useState('');
   const [selectedAsset, setSelectedAsset] = useState(null);
 
@@ -33,7 +34,9 @@ const [backImage, setBackImage] = useState(null);
   const fetchAssets = async () => {
     try {
       setLoading(true);
+
       const response = await assetService.getAssets();
+      console.log("sfsf")
       const data = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
@@ -48,22 +51,29 @@ const [backImage, setBackImage] = useState(null);
     }
   };
 
+
+  const fetchEmployees = async () => {
+  try {
+    const data = await employeeService.getEmploye();
+    setEmployees(Array.isArray(data) ? data : []);
+  } catch {
+    toast.error("Failed to fetch employees");
+  }
+};
   useEffect(() => {
     fetchAssets();
+    fetchEmployees();
   }, []);
 
-  const handleAssetSelect = (e) => {
-    const selectedValue = e.target.value;
-    setSelectedEmployee(selectedValue);
+ const handleAssetSelect = (e) => {
+  const assetId = e.target.value;
 
-    const foundAsset = assets.find(
-      (asset) =>
-        `${asset?.allocatedTo?.name} | ${asset?.category?.category} | ${asset?.modelName}` ===
-        selectedValue
-    );
+  setSelectedEmployee(assetId);
 
-    setSelectedAsset(foundAsset || null);
-  };
+  const foundAsset = assets.find((asset) => asset._id === assetId);
+
+  setSelectedAsset(foundAsset || null);
+};
 
   // ✅ SEND FOR REPAIR API
   const handleRepairSubmit = async () => {
@@ -122,12 +132,22 @@ const [backImage, setBackImage] = useState(null);
   };
 
   const historyColumns = [
-    {
-      field: 'issueDate',
-      headerName: 'Issue Date',
-      flex: 1,
-      valueFormatter: (params) => new Date(params.value).toLocaleDateString(),
-    },
+   {
+  field: 'issueDate',
+  headerName: 'Issue Date',
+  flex: 1,
+  renderCell: (params) => {
+    const date = params?.row?.issueDate;
+
+    if (!date) return '-';
+
+    return new Date(date).toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  },
+},
     {
       field: 'issueDescription',
       headerName: 'Issue Description',
@@ -163,21 +183,33 @@ const [backImage, setBackImage] = useState(null);
               onChange={handleAssetSelect}
               required
               sx={{
-                width: '200px',
+                width: '330px',
                 '& .MuiInputBase-root': { height: '40px' },
                 mt: 4,
                 ml: -12,
               }}
             >
-              {assets.map((asset, index) => (
-                <MenuItem
-                  key={asset?._id || index}
-                  value={`${asset?.allocatedTo?.name} | ${asset?.category?.category} | ${asset?.modelName}`}
-                >
-                  {asset?.allocatedTo?.name} — {asset?.category?.category} —{' '}
-                  {asset?.modelName}
-                </MenuItem>
-              ))}
+            {assets.map((asset, index) => {
+  const empId =
+    typeof asset?.allocatedTo === "object"
+      ? asset?.allocatedTo?._id
+      : asset?.allocatedTo;
+
+  const emp = employees.find((e) => e._id === empId);
+
+  const empName = emp
+    ? `${emp.firstName || ''} ${emp.lastName || ''}`.trim()
+    : asset?.allocatedTo?.code || '—';
+
+  return (
+    <MenuItem
+      key={asset?._id || index}
+      value={asset._id}
+    >
+      {empName} — {asset?.category?.category} — {asset?.modelName}
+    </MenuItem>
+  );
+})}
             </TextField>
           </Grid>
 
@@ -217,9 +249,12 @@ const [backImage, setBackImage] = useState(null);
                 />
               </Grid>
 
-                 <Grid item xs={12} sm={3} mt={3}>
+                 <Grid item xs={12} sm={3} >
+                   <Typography variant="body2" sx={{ mb: 1 }}>
+                                  Front Photo
+                                </Typography>
       <Button variant="contained" component="label" fullWidth>
-        Upload Front Image
+        Upload 
         <input
           type="file"
           hidden
@@ -237,8 +272,11 @@ const [backImage, setBackImage] = useState(null);
 
     {/* BACK IMAGE */}
     <Grid item xs={12} sm={3}>
+       <Typography variant="body2" sx={{ mb: 1 }}>
+                                  Front Photo
+                                </Typography>
       <Button variant="contained" component="label" fullWidth>
-        Upload Back Image
+        Upload 
         <input
           type="file"
           hidden
@@ -327,33 +365,44 @@ const [backImage, setBackImage] = useState(null);
             )}
           </Grid>
         </Grid>
+
+          <Typography variant="h6" sx={{ mb: 2, mt: 4 }}>
+    Repair History
+  </Typography>
+<DialogContent dividers>
+  <Box sx={{ height: 300 }}>
+    <DataGrid
+      rows={
+        selectedAsset?.repairHistory?.length
+          ? selectedAsset.repairHistory.map((item, index) => ({
+              id: item?._id || index,
+              issueDate: item?.issueDate,
+              issueDescription: item?.issueDescription,
+              repairVendor: item?.repairVendor,
+              repairCost: item?.repairCost,
+            }))
+          : [] // ✅ empty rows if no data
+      }
+      columns={historyColumns}
+      pageSize={5}
+      rowsPerPageOptions={[5, 10]}
+    />
+  </Box>
+</DialogContent>
+  {/* ✅ Optional message */}
+  {!selectedAsset && (
+    <Typography sx={{ mt: 2, color: 'gray' }}>
+      Please select an asset to view repair history
+    </Typography>
+  )}
+
+  {selectedAsset && selectedAsset.repairHistory?.length === 0 && (
+    <Typography sx={{ mt: 2, color: 'gray' }}>
+      No repair history available
+    </Typography>
+  )}
       </Paper>
 
-      {/* ✅ REPAIR HISTORY GRID */}
-      {selectedAsset &&
-        Array.isArray(selectedAsset.repairHistory) &&
-        selectedAsset.repairHistory.length > 0 && (
-          <Paper elevation={3} sx={{ mt: 4, p: 2 }}>
-            <Typography variant="h6" sx={{ mb: 2 }}>
-              Repair History
-            </Typography>
-
-            <Box sx={{ height: 300 }}>
-              <DataGrid
-                rows={selectedAsset.repairHistory.map((item, index) => ({
-                  id: item?._id || index,
-                  issueDate: item?.issueDate,
-                  issueDescription: item?.issueDescription,
-                  repairVendor: item?.repairVendor,
-                  repairCost: item?.repairCost,
-                }))}
-                columns={historyColumns}
-                pageSize={5}
-                rowsPerPageOptions={[5, 10]}
-              />
-            </Box>
-          </Paper>
-        )}
       <ToastContainer position="top-right" autoClose={3000} />
     </Box>
   );

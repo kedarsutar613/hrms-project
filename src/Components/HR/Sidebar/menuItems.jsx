@@ -59,6 +59,11 @@ export const menuItems = {
       { name: 'Compliance & Documents', path: '/complience', icon: <FactCheckIcon /> }, // Fixed: added 's'
       { name: 'Employee', path: '/employe', icon: <GroupIcon /> },
       // { name: 'Timesheet', path: '/hrtimesheet', icon: <AccessTimeIcon /> },
+       {
+        name: 'Asset Master',
+        path: '/asset-categories',
+        icon: <Inventory2Icon />,
+      },
       { name: 'Assets Allocation', path: '/assets', icon: <DevicesIcon /> },
       { name: 'Repair Assets', path: '/repair-asset', icon: <BuildIcon /> },
       { name: 'Configurations', path: '/configuration', icon: <TuneIcon /> },
@@ -98,11 +103,7 @@ export const menuItems = {
         icon: <FolderIcon />,
       },
       { name: 'Leave Master', path: '/leave', icon: <BeachAccessIcon /> },
-      {
-        name: 'Asset Master',
-        path: '/asset-categories',
-        icon: <Inventory2Icon />,
-      },
+     
       {
         name: 'Holidays Master',
         path: '/holidays',

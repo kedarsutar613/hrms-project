@@ -107,33 +107,53 @@ function HRLeaverequests() {
     fetchLeaveRequests();
   }, []);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+const handleChange = (e) => {
+  const { name, value } = e.target;
 
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: value };
+  // ✅ check Sunday
+  if (name === 'fromDate' || name === 'toDate') {
+    const selectedDate = new Date(value);
 
-      // When selecting leave type → use leaveBalance object
-      if (name === 'leaveType') {
-        updated.numberOfDays = leaveBalance?.remaining ?? 0;
-      }
+    if (selectedDate.getDay() === 0) {
+      toast.error("Sunday is not allowed");
 
-      // Auto calculate leave days when selecting dates
-      if (updated.fromDate && updated.toDate) {
-        const from = new Date(updated.fromDate);
-        const to = new Date(updated.toDate);
+      return; // ❌ block update
+    }
+  }
 
-        if (!isNaN(from) && !isNaN(to) && to >= from) {
-          updated.numberOfDays =
-            Math.ceil((to - from) / (1000 * 60 * 60 * 24)) + 1;
-        } else {
-          updated.numberOfDays = 0;
+  setFormData((prev) => {
+    const updated = { ...prev, [name]: value };
+
+    // leave type logic
+    if (name === 'leaveType') {
+      updated.numberOfDays = leaveBalance?.remaining ?? 0;
+    }
+
+    // ✅ exclude Sunday in calculation
+    if (updated.fromDate && updated.toDate) {
+      const from = new Date(updated.fromDate);
+      const to = new Date(updated.toDate);
+
+      if (!isNaN(from) && !isNaN(to) && to >= from) {
+        let count = 0;
+        let current = new Date(from);
+
+        while (current <= to) {
+          if (current.getDay() !== 0) {
+            count++;
+          }
+          current.setDate(current.getDate() + 1);
         }
-      }
 
-      return updated;
-    });
-  };
+        updated.numberOfDays = count;
+      } else {
+        updated.numberOfDays = 0;
+      }
+    }
+
+    return updated;
+  });
+};
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -303,6 +323,9 @@ function HRLeaverequests() {
                 name="fromDate"
                 value={formData.fromDate}
                 onChange={handleChange}
+                  inputProps={{
+    min: new Date().toISOString().split("T")[0], // ❌ no past
+  }}
                 variant="outlined"
                 sx={{
                   width: '150px',
@@ -325,6 +348,9 @@ function HRLeaverequests() {
                 name="toDate"
                 value={formData.toDate}
                 onChange={handleChange}
+                inputProps={{
+    min: formData.fromDate || new Date().toISOString().split("T")[0],
+  }}
                 variant="outlined"
                 sx={{
                   width: '150px',

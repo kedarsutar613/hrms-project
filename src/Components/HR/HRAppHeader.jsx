@@ -11,6 +11,10 @@ import {
   MenuItem,
   Divider,
   Typography,
+   Dialog,
+  DialogContent,
+  DialogTitle,
+  Grid,Button
 } from '@mui/material';
 
 import SearchIcon from '@mui/icons-material/Search';
@@ -28,6 +32,7 @@ export default function AppHeader() {
 
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
+  const [openProfile, setOpenProfile] = useState(false);
   const storedUser = JSON.parse(localStorage.getItem("user"));
 
   const companyName = storedUser?.company?.name || "Company";
@@ -115,9 +120,9 @@ console.log("FINAL LOGO:", finalLogo);
         </Box>
         {finalLogo && (
           <Box
-            component="img"
+            
             src={finalLogo}
-            alt="Company Logo"
+          
             sx={{
               height: 40,
               width: 'auto',
@@ -210,13 +215,128 @@ console.log("FINAL LOGO:", finalLogo);
             anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
             transformOrigin={{ vertical: 'top', horizontal: 'right' }}
           >
-            <MenuItem onClick={() => navigate('/profile')}>My Profile</MenuItem>
+            <MenuItem onClick={() => {
+  setOpenProfile(true);
+  handleMenuClose();
+}}>
+  My Profile
+</MenuItem>
             <MenuItem onClick={() => navigate('/settings')}>Settings</MenuItem>
             <Divider />
             <MenuItem onClick={handleLogout}>Logout</MenuItem>
           </Menu>
         </Box>
       </Toolbar>
+
+   <Dialog
+  open={openProfile}
+  onClose={() => setOpenProfile(false)}
+  maxWidth="sm"
+  fullWidth
+  sx={{
+    '& .MuiPaper-root': {
+      borderRadius: 4,
+      overflow: "hidden"
+    }
+  }}
+>
+  {/* HEADER */}
+  <Box
+    sx={{
+      background: "linear-gradient(135deg, #2563eb, #1e40af)",
+      color: "white",
+      textAlign: "center",
+      py: 3
+    }}
+  >
+    <Avatar
+      sx={{
+        width: 90,
+        height: 90,
+        mx: "auto",
+        mb: 1,
+        bgcolor: "white",
+        color: "#2563eb",
+        fontSize: 32,
+        fontWeight: "bold",
+        border: "3px solid white"
+      }}
+    >
+      {user?.name?.charAt(0).toUpperCase()}
+    </Avatar>
+
+    <Typography fontWeight={700} fontSize={20}>
+      {user?.name}
+    </Typography>
+
+    <Typography fontSize={14} sx={{ opacity: 0.9 }}>
+      {user?.role}
+    </Typography>
+  </Box>
+
+  {/* CONTENT */}
+  <DialogContent sx={{ p: 3 }}>
+
+    <Typography fontWeight={700} mb={2}>
+      Profile Information
+    </Typography>
+
+    <Grid container spacing={2}>
+
+      {/* CARD ITEM */}
+      {[
+        { label: "Email", value: user?.email },
+        { label: "User Code", value: user?.userCode },
+        { label: "Company", value: user?.company?.name },
+        { label: "User ID", value: user?._id }
+      ].map((item, i) => (
+        <Grid item xs={12} sm={6} key={i}>
+          <Box
+            sx={{
+              border: "1px solid #e5e7eb",
+              borderRadius: 2,
+              p: 2,
+              background: "#f9fafb",
+              transition: "0.3s",
+              '&:hover': {
+                boxShadow: "0 4px 12px rgba(0,0,0,0.08)"
+              }
+            }}
+          >
+            <Typography fontSize={12} color="text.secondary">
+              {item.label}
+            </Typography>
+
+            <Typography fontWeight={600}>
+              {item.value || "-"}
+            </Typography>
+          </Box>
+        </Grid>
+      ))}
+
+    </Grid>
+
+    {/* DIVIDER LINE */}
+    <Divider sx={{ my: 3 }} />
+
+    {/* FOOTER */}
+    <Box textAlign="right">
+      <Button
+        variant="contained"
+        onClick={() => setOpenProfile(false)}
+        sx={{
+          borderRadius: 2,
+          px: 3,
+          background: "#2563eb",
+          '&:hover': { background: "#1e40af" }
+        }}
+      >
+        Close
+      </Button>
+    </Box>
+
+  </DialogContent>
+</Dialog>
     </AppBar>
   );
 }

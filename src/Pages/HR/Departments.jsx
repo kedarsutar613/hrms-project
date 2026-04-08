@@ -138,25 +138,34 @@ const Departments = () => {
     setView('form');
   };
 
-  const handleDelete = async (_id) => {
-    if (!_id) return toast.error('Invalid ID');
+const handleDelete = async (_id) => {
+  if (!_id) return toast.error('Invalid ID');
 
-    const confirmDelete = window.confirm(
-      'Are you sure you want to delete this salary component?'
-    );
-    if (!confirmDelete) return;
 
-    try {
-      await departmentService.deleteDepartment(_id);
-      toast.success('Deleted successfully!');
-      // Update local list after successful delete
-      setSalaryList((prevList) => prevList.filter((item) => item._id !== _id));
+  try {
+    await departmentService.deleteDepartment(_id);
 
-      toast.success('Deleted successfully!');
-    } catch (err) {
-      console.error('Error deleting salary component:', err);
+    await fetchDepartments();
+
+    toast.success('Deleted successfully!');
+  } catch (err) {
+    console.error("FULL ERROR 👉", err);
+
+    // 🔥 handle all cases
+    let message = 'Delete failed';
+
+    if (err.response) {
+      message =
+        err.response.data?.message ||
+        err.response.data?.error ||
+        JSON.stringify(err.response.data);
+    } else if (err.message) {
+      message = err.message;
     }
-  };
+
+    toast.error(message);
+  }
+};
 
   const handleView = (department) => {
     setSelectedDepartment(department);

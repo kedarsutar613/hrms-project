@@ -36,9 +36,9 @@ const Salary = () => {
     type: '',
     basedOn: '',
     taxable: false,
-    status: false,
-   isESIApplicable: false,
-    isPFApplicable: false,
+   isPFApplicable: true,   
+  isESIApplicable: true,  
+  status: true,   
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
@@ -252,22 +252,17 @@ const Salary = () => {
         mb={2}
       >
         <Typography variant="h4" fontWeight="bold">
-          {editId ? 'Update Salary Component' : 'Add Salary Component'}
+          { 'Salary Component'}
         </Typography>
-        <Button
-          variant="outlined"
-          onClick={() => {
-            setOpenListModal(true);
-            fetchSalaryList();
-          }}
-        >
-          View All Salary
-        </Button>
+       
       </Box>
 
       {/* Form */}
       <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}>
         <form onSubmit={handleSubmit}>
+            <Typography variant="h6" mt={-2}>
+          {editId ? 'Update Salary Component' : 'Add Salary Component'}
+        </Typography>
           <Grid>
             <Grid container spacing={2} alignItems="center">
               {/* Component Name */}
@@ -402,39 +397,25 @@ const Salary = () => {
             </Grid>
           </Grid>
         </form>
+        <DialogTitle>
+  All Salary Components
+</DialogTitle>
+ <DialogContent dividers>
+<div style={{ height: 400, width: '100%' }}>
+  <DataGrid
+    rows={rows}
+    columns={columns}
+    pageSizeOptions={[5, 10, 25]}
+    initialState={{
+      pagination: { paginationModel: { pageSize: 10 } },
+    }}
+    disableRowSelectionOnClick
+  />
+</div>
+</DialogContent>
       </Paper>
 
-      <Dialog
-        open={openListModal}
-        onClose={() => setOpenListModal(false)}
-        maxWidth="lg"
-        fullWidth
-      >
-        <DialogTitle>All Salary Components</DialogTitle>
-
-        <DialogContent>
-          <div style={{ height: 350, width: '100%' }}>
-            <DataGrid
-              rows={rows}
-              columns={columns}
-              pageSizeOptions={[5, 10, 25]}
-              initialState={{
-                pagination: { paginationModel: { pageSize: 10 } },
-              }}
-            />
-          </div>
-        </DialogContent>
-
-        <Box display="flex" justifyContent="flex-end" p={2}>
-          <Button
-            onClick={() => setOpenListModal(false)}
-            variant="contained"
-            color="primary"
-          >
-            Close
-          </Button>
-        </Box>
-      </Dialog>
+ 
 
       <ToastContainer position="top-right" autoClose={3000} />
     </Box>

@@ -11,7 +11,7 @@ import {
   Typography,
   Grid,
   TextField,
-  MenuItem,
+  MenuItem,Box
 } from '@mui/material';
 import { ClaimsService } from '../../API/HR Services/Finance.service';
 import { toast } from 'react-toastify';
@@ -33,6 +33,7 @@ function HrClaimRequestEmp() {
   const fetchClaims = async () => {
     try {
       const response = await claimsService.getClaims();
+      console.log('Fetched claims:', response);
       const data = response?.data || response;
       const claimArray = Array.isArray(data) ? data : [data];
       setClaims(claimArray);
@@ -116,11 +117,19 @@ function HrClaimRequestEmp() {
     ...new Set(claims.map((c) => c.category).filter(Boolean)),
   ];
 
-  return (
-    <Paper sx={{ padding: 3, marginTop: 3 }}>
-      <Typography variant="h5" fontWeight="bold" gutterBottom>
-        Finance Claim Requests
-      </Typography>
+  return (  
+          <Box>
+            <Box sx={{ p: 3, maxWidth: 1250, mx: 'auto', mt: -3 }}>
+  <Typography
+    variant="h4"
+    fontWeight="bold"
+    mb={2}ml={-4}
+  >
+    Expense Claims
+  </Typography>
+</Box>
+    <Paper sx={{ padding: 3, marginTop: -4 }}>
+
 
       {/* 🔍 Filter Section */}
       <Grid container spacing={2} sx={{ mb: 2 }}>
@@ -301,6 +310,8 @@ function HrClaimRequestEmp() {
         </Table>
       </TableContainer>
     </Paper>
+
+    </Box>
   );
 }
 

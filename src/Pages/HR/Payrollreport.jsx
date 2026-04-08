@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { PayrollService } from '../../API/HR Services/Payroll.Service';
-import { Box, Button, MenuItem, TextField, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  MenuItem,
+  TextField,
+  Typography,
+  Paper
+} from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import DownloadIcon from '@mui/icons-material/Download';
 
@@ -17,12 +24,9 @@ function Payrollreport() {
     setYear(now.getFullYear());
   }, []);
 
-const handleDownload = (fileUrl) => {
-  window.location.href = fileUrl;
-};
-
-
-
+  const handleDownload = (fileUrl) => {
+    window.open(fileUrl, "_blank"); // ✅ better than location.href
+  };
 
   const fetchComponents = async () => {
     if (!month || !year) {
@@ -33,6 +37,7 @@ const handleDownload = (fileUrl) => {
     try {
       const response = await payrollService.getreportPayroll(month, year);
       console.log('Payroll Report Response:', response);
+
       const data = response?.data || response;
 
       setRows([
@@ -51,6 +56,7 @@ const handleDownload = (fileUrl) => {
 
   const columns = [
     { field: 'success', headerName: 'Success', width: 120 },
+
     { field: 'message', headerName: 'Message', flex: 1 },
 
     {
@@ -90,57 +96,89 @@ const handleDownload = (fileUrl) => {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Typography variant="h4" mb={2} fontWeight="bold" mt={-4}>
+
+      {/* HEADER */}
+      <Typography variant="h4" fontWeight="bold" mb={3} mt={-4} ml={-4}>
         Payroll PF Report
       </Typography>
 
-      {/* Filters */}
-      <Box display="flex" gap={2} mb={3}>
-        <TextField
-          select
-          label="Month"
-          size="small"
-          value={month}
-          onChange={(e) => setMonth(e.target.value)}
-          sx={{ width: 150 }}
+      {/* MAIN CARD */}
+      <Paper
+        elevation={6}
+        sx={{
+          mt:-1,
+          p: 3,
+          ml:-4
+        }}
+      >
+        {/* FILTER SECTION */}
+        <Box
+          display="flex"
+          gap={2}
+          mb={3}
+          flexWrap="wrap"
+          alignItems="center"
+          
         >
-          {[...Array(12)].map((_, i) => (
-            <MenuItem key={i + 1} value={i + 1}>
-              {new Date(0, i).toLocaleString('default', {
-                month: 'long',
-              })}
-            </MenuItem>
-          ))}
-        </TextField>
+          <TextField
+            select
+            label="Month"
+            size="small"
+            value={month}
+            onChange={(e) => setMonth(e.target.value)}
+            sx={{ minWidth: 150 }}
+          >
+            {[...Array(12)].map((_, i) => (
+              <MenuItem key={i + 1} value={i + 1}>
+                {new Date(0, i).toLocaleString('default', {
+                  month: 'long',
+                })}
+              </MenuItem>
+            ))}
+          </TextField>
 
-        <TextField
-          select
-          label="Year"
-          size="small"
-          value={year}
-          onChange={(e) => setYear(e.target.value)}
-          sx={{ width: 120 }}
+          <TextField
+            select
+            label="Year"
+            size="small"
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+            sx={{ minWidth: 120 }}
+          >
+            {[2023, 2024, 2025, 2026].map((y) => (
+              <MenuItem key={y} value={y}>
+                {y}
+              </MenuItem>
+            ))}
+          </TextField>
+
+          <Button
+            variant="contained"
+            onClick={fetchComponents}
+            sx={{ height: 40 }}
+          >
+            Get Report
+          </Button>
+        </Box>
+
+        {/* DATA GRID */}
+        <Box
+          sx={{
+            height: 350,
+            '& .MuiDataGrid-columnHeaders': {
+              backgroundColor: '#f5f5f5',
+              fontWeight: 'bold',
+            },
+          }}
         >
-          {[2023, 2024, 2025, 2026].map((y) => (
-            <MenuItem key={y} value={y}>
-              {y}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <Button variant="contained" onClick={fetchComponents}>
-          Get Report
-        </Button>
-      </Box>
-
-      <Box sx={{ height: 320 }}>
-        <DataGrid
-          rows={rows}
-          columns={columns}
-          pageSizeOptions={[5]}
-          disableRowSelectionOnClick
-        />
-      </Box>
+          <DataGrid
+            rows={rows}
+            columns={columns}
+            pageSizeOptions={[5]}
+            disableRowSelectionOnClick
+          />
+        </Box>
+      </Paper>
     </Box>
   );
 }

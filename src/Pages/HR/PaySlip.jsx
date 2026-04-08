@@ -14,7 +14,7 @@ import {
 
 import { PaySlipService } from "../../API/HR Services/Payslip.Service";
 import { ComplianceService } from "../../API/HR Services/Compliance.Service";
-
+import { DataGrid } from "@mui/x-data-grid";
 const paySlipService = new PaySlipService();
 const complianceService = new ComplianceService();
 
@@ -139,89 +139,98 @@ function PaySlip() {
   if (!paySlips.length)
     return <Typography>No PaySlips Found</Typography>;
 
+
+  const columns = [
+  { field: "employeeName", headerName: "Employee", width: 180 },
+  { field: "month", headerName: "Month", width: 120 },
+  { field: "year", headerName: "Year", width: 100 },
+
+  { field: "gross", headerName: "Gross", width: 130 },
+  { field: "pfSalary", headerName: "PF Salary", width: 130 },
+  { field: "empPF", headerName: "Emp PF", width: 120 },
+  { field: "erPF", headerName: "Er PF", width: 120 },
+
+  { field: "esicSalary", headerName: "ESIC Salary", width: 140 },
+  { field: "empESIC", headerName: "Emp ESIC", width: 130 },
+  { field: "erESIC", headerName: "Er ESIC", width: 130 },
+
+  { field: "pt", headerName: "PT", width: 100 },
+  { field: "mlwfEmp", headerName: "MLWF Emp", width: 130 },
+  { field: "mlwfEr", headerName: "MLWF Er", width: 130 },
+
+  {
+    field: "net",
+    headerName: "Net Salary",
+    width: 150,
+    renderCell: (params) => (
+      <span style={{ fontWeight: "bold", color: "#2e7d32" }}>
+        {params.value}
+      </span>
+    ),
+  },
+];
+
+
+const rows = paySlips.map((slip, index) => {
+  const pf = calculatePF(slip.components);
+  const esic = calculateESIC(slip.components);
+
+  const grossSalary = slip.monthlySalary || 0;
+  const gender = slip.employee?.gender || "Male";
+
+  const pt = calculatePT(grossSalary, gender, slip.month);
+  const mlwf = calculateMLWF(slip.month);
+
+  const finalNet =
+    (slip.netSalary || 0) -
+    pt -
+    mlwf.employeeMLWF;
+
+  const employeeName =
+    slip.employee?.name ||
+    `${slip.employee?.firstName || ""} ${slip.employee?.lastName || ""}`;
+
+  return {
+    id: index,
+
+    employeeName,
+    month: monthNames[slip.month - 1],
+    year: slip.year,
+
+    gross: formatCurrency(grossSalary),
+    pfSalary: formatCurrency(pf.pfSalary),
+    empPF: formatCurrency(pf.employeePF),
+    erPF: formatCurrency(pf.employerPF),
+
+    esicSalary: formatCurrency(esic.esicSalary),
+    empESIC: formatCurrency(esic.employeeESIC),
+    erESIC: formatCurrency(esic.employerESIC),
+
+    pt: formatCurrency(pt),
+    mlwfEmp: formatCurrency(mlwf.employeeMLWF),
+    mlwfEr: formatCurrency(mlwf.employerMLWF),
+
+    net: formatCurrency(finalNet),
+  };
+});
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h5" fontWeight="bold" mb={2} mt={-3} >
-        Payroll Summary
-      </Typography>
+    <Box sx={{ p: 3, mt: -2 }}>
+  <Typography variant="h4" mb={2} fontWeight="bold" mt={-2} ml={-4}>
+    Payroll Summary
+  </Typography>
 
-      <Paper elevation={4} sx={{ borderRadius: 3 }} >
-        <TableContainer>
-          <Table stickyHeader>
-            <TableHead>
-              <TableRow>
-                {[
-                  "Employee","Month","Year","Gross","PF Salary",
-                  "Emp PF","Er PF","ESIC Salary","Emp ESIC",
-                  "Er ESIC","PT","MLWF Emp","MLWF Er","Net Salary"
-                ].map((head) => (
-                  <TableCell
-                    key={head}
-                    sx={{
-                      fontWeight: "bold",
-                     color: "primary",
-                     
-                      whiteSpace: "nowrap"
-                    }}
-                  >
-                    {head}
-                  </TableCell>
-                ))}
-              </TableRow>
-            </TableHead>
-
-            <TableBody>
-              {paySlips.map((slip, index) => {
-                const pf = calculatePF(slip.components);
-                const esic = calculateESIC(slip.components);
-
-                const grossSalary = slip.monthlySalary || 0;
-                const gender = slip.employee?.gender || "Male";
-
-                const pt = calculatePT(grossSalary, gender, slip.month);
-                const mlwf = calculateMLWF(slip.month);
-
-                const finalNet =
-                  (slip.netSalary || 0) -
-                  pt -
-                  mlwf.employeeMLWF;
-
-                const employeeName =
-                  slip.employee?.name ||
-                  `${slip.employee?.firstName || ""} ${slip.employee?.lastName || ""}`;
-
-                return (
-                  <TableRow
-                    key={index}
-                    hover
-                    sx={{
-                      "&:nth-of-type(odd)": { backgroundColor: "#fafafa" },
-                    }}
-                  >
-                    <TableCell>{employeeName}</TableCell>
-                    <TableCell>{monthNames[slip.month - 1]}</TableCell>
-                    <TableCell>{slip.year}</TableCell>
-                    <TableCell>{formatCurrency(grossSalary)}</TableCell>
-                    <TableCell>{formatCurrency(pf.pfSalary)}</TableCell>
-                    <TableCell>{formatCurrency(pf.employeePF)}</TableCell>
-                    <TableCell>{formatCurrency(pf.employerPF)}</TableCell>
-                    <TableCell>{formatCurrency(esic.esicSalary)}</TableCell>
-                    <TableCell>{formatCurrency(esic.employeeESIC)}</TableCell>
-                    <TableCell>{formatCurrency(esic.employerESIC)}</TableCell>
-                    <TableCell>{formatCurrency(pt)}</TableCell>
-                    <TableCell>{formatCurrency(mlwf.employeeMLWF)}</TableCell>
-                    <TableCell>{formatCurrency(mlwf.employerMLWF)}</TableCell>
-                    <TableCell sx={{ fontWeight: "bold", color: "#2e7d32" }}>
-                      {formatCurrency(finalNet)}
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Paper>
+  <Paper elevation={4} sx={{ borderRadius: 3,ml:-4 }}>
+    <Box sx={{ height: 500, width: "100%" }}>
+      <DataGrid
+        rows={rows}
+        columns={columns}
+        pageSize={10}
+        rowsPerPageOptions={[10, 20, 50]}
+        disableRowSelectionOnClick
+      />
     </Box>
+  </Paper>
+</Box>
   );
 }
 

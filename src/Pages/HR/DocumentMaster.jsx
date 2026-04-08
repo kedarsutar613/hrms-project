@@ -131,7 +131,7 @@ function DocumentMaster() {
         Document Master
       </Typography>
 
-      <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
+      <Paper elevation={3} sx={{ p: 3, mt: -1}}>
         <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 3 }}>
           <Box>
             <Typography fontWeight={500} sx={{ mb: 1 }}>

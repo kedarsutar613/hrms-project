@@ -243,6 +243,14 @@ function SalaryTemplate() {
     }));
   };
 
+
+  const totalPercentage = items.reduce((sum, item) => {
+  if (item.based === "percentage") {
+    return sum + (parseFloat(item.percentage) || 0);
+  }
+  return sum;
+}, 0);
+
   const handleItemChange = (index, field, value) => {
     setItems((prevItems) => {
       const updated = [...prevItems];
@@ -636,7 +644,7 @@ function SalaryTemplate() {
                           {' '}
                           <TableCell>Component</TableCell>{' '}
                           <TableCell>Based On</TableCell>{' '}
-                          <TableCell>Selct Value</TableCell>{' '}
+                          <TableCell>Select Value</TableCell>{' '}
                           <TableCell>Percentage</TableCell>
                           {/* <TableCell>Fixed Amount</TableCell>  */}
                         </TableRow>{' '}
