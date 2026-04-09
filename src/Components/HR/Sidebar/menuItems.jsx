@@ -149,19 +149,14 @@ export const menuItems = {
     icon: <PersonSearchIcon />,
     items: [
       {
-        name: 'Interview',
-        path: '/recruitment',
+        name: 'Jobs',
+        path: '/recruitment/jobs',
         icon: <RecordVoiceOverIcon />,
       },
-      { name: 'Application', path: '/application', icon: <AddBoxIcon /> },
+      { name: 'Create Job', path: '/recruitment/create', icon: <AddBoxIcon /> },
       {
-        name: 'Candidate List',
-        path: '/candidatelist',
-        icon: <HowToRegIcon />,
-      },
-      {
-        name: 'Candidate Selection',
-        path: '/selectedcandidate',
+        name: 'Selected Candidates',
+        path: '/recruitment/selected-candidates',
         icon: <ChecklistRtlIcon />,
       },
     ],

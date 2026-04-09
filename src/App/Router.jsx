@@ -55,12 +55,14 @@ import Expenseallreport from '../Pages/HR/Expenseallreport';
 import TimesheetReport from '../Pages/HR/TimesheetReport';
 import Repairasset from '../Pages/HR/Repairasset';
 import Assetreport from '../Pages/HR/Assetreport';
-import Recruitment from '../Pages/HR/Recruitment';
-import Application from '../Pages/HR/Application';
-import Candidatelist from '../Pages/HR/Candidatelist';
-import Joblist from '../Pages/HR/Joblist';
-import Selectedcandidate from '../Pages/HR/Selectedcandidate';
-import Interview from '../Pages/Employee/Interview';
+// New Recruitment module pages
+import JobList from '../Pages/HR/Recruitment/JobList';
+import CreateJob from '../Pages/HR/Recruitment/CreateJob';
+import JobDetail from '../Pages/HR/Recruitment/JobDetail';
+import CandidateDetail from '../Pages/HR/Recruitment/CandidateDetail';
+import SelectedCandidates from '../Pages/HR/Recruitment/SelectedCandidates';
+import ApplyForm from '../Pages/Careers/ApplyForm';
+import MyInterviews from '../Pages/Employee/MyInterviews';
 import Help from '../Pages/HR/Help';
 import HelpList from '../Pages/HR/HelpList';
 import HelpDetails from '../Pages/HR/HelpDetails';
@@ -141,11 +143,12 @@ export default function AppRouter() {
             <Route path="/timesheet-report" element={<TimesheetReport />} />
             <Route path="/repair-asset" element={<Repairasset />} />
             <Route path="/asset-report" element={<Assetreport />} />
-            <Route path="/recruitment" element={<Recruitment />} />
-            <Route path="/application" element={<Application />} />
-            <Route path="/joblist" element={<Joblist />} />
-            <Route path="/candidatelist" element={<Candidatelist />} />
-            <Route path="/selectedcandidate" element={<Selectedcandidate />} />
+            <Route path="/recruitment/jobs" element={<JobList />} />
+            <Route path="/recruitment/create" element={<CreateJob />} />
+            <Route path="/recruitment/jobs/:jobId" element={<JobDetail />} />
+            <Route path="/recruitment/jobs/:jobId/edit" element={<CreateJob />} />
+            <Route path="/recruitment/candidates/:candidateId" element={<CandidateDetail />} />
+            <Route path="/recruitment/selected-candidates" element={<SelectedCandidates />} />
             <Route path="/help" element={<Help />} />
             <Route path="/helplist" element={<HelpList />} />
        
@@ -180,12 +183,15 @@ export default function AppRouter() {
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/payrolladvance" element={<Payrolladvance />} />
             <Route path="/advancerequest" element={<Advancerequest />} />
-            <Route path="/interview" element={<Interview />} />
+            <Route path="/my-interviews" element={<MyInterviews />} />
             <Route path="/emphelplist" element={<EmpHelpList />} />
             <Route path="/attendence-my" element={<MyAttendance />} />
             <Route path="/emphelp/:id" element={<EmpHelpDetails />} />
           </Route>
         </Route>
+
+        {/* Public career / apply page — no auth required */}
+        <Route path="/careers/:jobId/apply" element={<ApplyForm />} />
 
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

@@ -44,6 +44,7 @@ export default function EmployeeSidebar() {
   let user = null;
   let hasClaimPermission = false;
   let hasLeavePermission = false;
+  let hasInterviewPermission = false;
 
   try {
     const userStr = localStorage.getItem('user');
@@ -55,6 +56,7 @@ export default function EmployeeSidebar() {
       hasClaimPermission = permissions.includes('Claim');
       hasLeavePermission = permissions.includes('Leave');
       hasLeavePermission = permissions.includes('Advance');
+      hasInterviewPermission = permissions.includes('Interview');
     }
   } catch (error) {
     console.error('Error parsing user data:', error);
@@ -269,22 +271,24 @@ export default function EmployeeSidebar() {
             />
           </ListItemButton>
           )}
-          {/* Interview Request */}
+          {/* Interview – visible only if employee has Interview permission */}
+          {hasInterviewPermission && (
           <ListItemButton
             sx={{ pl: 2 }}
-            onClick={() => navigate('/interview')}
-            selected={location.pathname === '/interview'}
+            onClick={() => navigate('/my-interviews')}
+            selected={location.pathname === '/my-interviews'}
           >
             <ListItemIcon sx={{ minWidth: 35 }}>
              <PersonSearchIcon />
             </ListItemIcon>
             <ListItemText 
-              primary="Interview Request" 
+              primary="My Interviews" 
               primaryTypographyProps={{ 
                 style: { whiteSpace: 'nowrap' }
               }}
             />
           </ListItemButton>
+          )}
 
           {/* My Attendance */}
           <ListItemButton
