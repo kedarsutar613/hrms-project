@@ -18,7 +18,7 @@ import CompanyList from '../../components/SuperAdmin/CompanyList';
 import { useCompany } from '../../hooks/SuperAdmin/useCompany';
 import { CompanyService } from '../../API/SuperAdmin/Company.Service';
 import LocationDataService from '../../API/LocationData.service';
- 
+ import CommonPageLayout from "../HR/CommonPageLayout";
 const companyService = new CompanyService();
 const steps = ['Company Details', 'Employer Details'];
 
@@ -390,13 +390,21 @@ const handleAuthPincodeAutoFill = async (e) => {
         />
       </LabeledField>
       <LabeledField label="Sector(Ownership Type)">
-        <TextField
-          select
-          name="typeOfCompany"
-          value={companyData.typeOfCompany}
-          onChange={handleChange}
-          sx={fieldSx()}
-        >
+      <TextField
+    select
+    name="typeOfCompany"
+    value={companyData.typeOfCompany}
+    onChange={handleChange}
+   
+    sx={{
+      width: 350,        
+     
+      '& .MuiInputBase-root': {
+        height: 40
+      }
+    }}
+   
+  >
           <MenuItem value="">Select</MenuItem>
 
 <MenuItem value="Proprietorship">Proprietorship Firm</MenuItem>
@@ -503,15 +511,42 @@ const handleAuthPincodeAutoFill = async (e) => {
 />
 
 </LabeledField>
-    <LabeledField label="State">
+ <LabeledField label="State">
   <TextField
     select
     name="state"
-    value={companyData.state}
+    value={companyData.state || ""}
     onChange={handleStateChange}
-      sx={fieldSx()}
+    fullWidth
+    sx={{
+      width: 200,
+      '& .MuiInputBase-root': {
+        height: 40
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ important for alignment
+        PaperProps: {
+          sx: {
+            maxHeight: 250,
+            width: 200 // ✅ same as TextField
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
   >
-    {states.length ? (
+    <MenuItem value="">Select State</MenuItem>
+
+    {states.length > 0 ? (
       states.map((st) => (
         <MenuItem key={st.stateCode} value={st.stateCode}>
           {st.stateName}
@@ -527,13 +562,45 @@ const handleAuthPincodeAutoFill = async (e) => {
   <TextField
     select
     name="townCityDistrict"
-    value={companyData.townCityDistrict}
+    value={companyData.townCityDistrict || ""}
     onChange={handleDistrictChange}
-      sx={fieldSx()}
+    fullWidth
+    sx={{
+      width: 200, // ✅ same width as state
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fix alignment
+        PaperProps: {
+          sx: {
+            maxHeight: 250,
+            width: 200 // ✅ same dropdown width
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
   >
-    {districts.length ? (
-      districts.map((district) => (
-        <MenuItem key={district} value={district}>
+    <MenuItem value="">Select District</MenuItem>
+
+    {districts.length > 0 ? (
+      districts.map((district, index) => (
+        <MenuItem key={index} value={district}>
           {district}
         </MenuItem>
       ))
@@ -779,20 +846,51 @@ const handleAuthPincodeAutoFill = async (e) => {
         />
       </LabeledField>
 
-      <LabeledField label="Type of Deductor">
-        <TextField
-          select
-          name="typeOfDeductor"
-          value={companyData.typeOfDeductor}
-          onChange={handleChange}
-          sx={fieldSx()}
-        >
-          <MenuItem value="">Select</MenuItem>
-          <MenuItem value="Government">Government</MenuItem>
-          <MenuItem value="Union Government">Union Government</MenuItem>
-          <MenuItem value="Other">Other</MenuItem>
-        </TextField>
-      </LabeledField>
+     <LabeledField label="Type of Deductor">
+  <TextField
+    select
+    name="typeOfDeductor"
+    value={companyData.typeOfDeductor || ""}
+    onChange={handleChange}
+    fullWidth
+    sx={{
+      width: 200, // ✅ fixed width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fix alignment issue
+        PaperProps: {
+          sx: {
+            maxHeight: 200,
+            width: 200 // ✅ same as input
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">Select</MenuItem>
+    <MenuItem value="Government">Government</MenuItem>
+    <MenuItem value="Union Government">Union Government</MenuItem>
+    <MenuItem value="Other">Other</MenuItem>
+  </TextField>
+</LabeledField>
+
       <LabeledField label="TDS Circle">
         <TextField
           name="tdsCircle"
@@ -888,29 +986,74 @@ const handleAuthPincodeAutoFill = async (e) => {
       {renderTax()}
       <Divider sx={{ my: 2 }} />
       <Grid container spacing={2} rowSpacing={3} sx={{ mt: -2 }}>
-        <LabeledField label="Plan">
-          <TextField
-            select
-            name="plan"
-            value={companyData.plan}
-            onChange={handleChange}
-            sx={fieldSx()}
-          >
-            <MenuItem value="">Select Plan</MenuItem>
-            {plans.map((p) => (
-              <MenuItem key={p._id} value={p._id}>
-                {p.planName}
-              </MenuItem>
-            ))}
-          </TextField>
-        </LabeledField>
+       <LabeledField label="Plan">
+  <TextField
+    select
+    name="plan"
+    value={companyData.plan || ""}
+    onChange={handleChange}
+    fullWidth
+    sx={{
+      width: 200, // ✅ fixed width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fixes alignment issue
+        PaperProps: {
+          sx: {
+            maxHeight: 250,
+            width: 200 // ✅ same as field
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">Select Plan</MenuItem>
+
+    {plans.length > 0 ? (
+      plans.map((p) => (
+        <MenuItem key={p._id} value={p._id}>
+          {p.planName}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>Loading plans...</MenuItem>
+    )}
+  </TextField>
+</LabeledField>
         <LabeledField label="Leave Setup Type">
           <TextField
             select
             name="leaveSetupType"
             value={companyData.leaveSetupType}
             onChange={handleChange}
-            sx={fieldSx()}
+           sx={{
+      width: 200, // ✅ fixed width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
           >
             <MenuItem value="">Select</MenuItem>
             <MenuItem value="Financial Year">Financial Year</MenuItem>
@@ -1367,21 +1510,51 @@ const handleAuthPincodeAutoFill = async (e) => {
           sx={fieldSx()}
         />
       </LabeledField>
-      <LabeledField label="Designation">
-        <TextField
-          select
-          name="designation"
-          value={companyData.designation}
-          onChange={handleChange}
-          sx={fieldSx()}
-        >
-          <MenuItem value="">Select Designation</MenuItem>
-          <MenuItem value="Owner">Owner</MenuItem>
-          <MenuItem value="Partner">Partner</MenuItem>
-          <MenuItem value="Director">Director</MenuItem>
-          <MenuItem value="Other">Other</MenuItem>
-        </TextField>
-      </LabeledField>
+ <LabeledField label="Designation">
+  <TextField
+    select
+    name="designation"
+    value={companyData.designation || ""}
+    onChange={handleChange}
+    fullWidth
+    sx={{
+      width: 200, // ✅ fixed width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fix alignment
+        PaperProps: {
+          sx: {
+            maxHeight: 200,
+            width: 200 // ✅ same as input
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">Select Designation</MenuItem>
+    <MenuItem value="Owner">Owner</MenuItem>
+    <MenuItem value="Partner">Partner</MenuItem>
+    <MenuItem value="Director">Director</MenuItem>
+    <MenuItem value="Other">Other</MenuItem>
+  </TextField>
+</LabeledField>
 
       <LabeledField label="Date of Birth">
         <TextField
@@ -1393,19 +1566,50 @@ const handleAuthPincodeAutoFill = async (e) => {
           InputLabelProps={{ shrink: true }}
         />
       </LabeledField>
-      <LabeledField label="Sex">
-        <TextField
-          select
-          name="sex"
-          value={companyData.sex}
-          onChange={handleChange}
-          sx={fieldSx()}
-        >
-          <MenuItem value="Male">Male</MenuItem>
-          <MenuItem value="Female">Female</MenuItem>
-          <MenuItem value="Other">Other</MenuItem>
-        </TextField>
-      </LabeledField>
+     <LabeledField label="Sex">
+  <TextField
+    select
+    name="sex"
+    value={companyData.sex || ""}
+    onChange={handleChange}
+    fullWidth
+    sx={{
+      width: 150, // ✅ fixed width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fix dropdown alignment
+        PaperProps: {
+          sx: {
+            maxHeight: 200,
+            width: 200 // ✅ match input width
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">Select</MenuItem> {/* ✅ added default */}
+    <MenuItem value="Male">Male</MenuItem>
+    <MenuItem value="Female">Female</MenuItem>
+    <MenuItem value="Other">Other</MenuItem>
+  </TextField>
+</LabeledField>
       <LabeledField label="Authorized Email">
         <TextField
           name="authPersonEmail"
@@ -1541,21 +1745,61 @@ const handleAuthPincodeAutoFill = async (e) => {
     value={companyData.authPersonPincode || ''}
     onChange={handleAuthPincodeAutoFill}
     inputProps={{ maxLength: 6 }}
-    sx={fieldSx()}
+   sx={{
+      width: 150, // ✅ same width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
   />
 </LabeledField>
 
-    <LabeledField label="State">
+   <LabeledField label="State">
   <TextField
     select
     name="authPersonState"
-    value={companyData.authPersonState || ''}
+    value={companyData.authPersonState || ""}
     onChange={handleAuthStateChange}
-    sx={fieldSx()}
+    fullWidth
+    sx={{
+      width: 200, // ✅ same width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fix alignment issue
+        PaperProps: {
+          sx: {
+            maxHeight: 250,
+            width: 200 // ✅ same as field
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
   >
     <MenuItem value="">Select State</MenuItem>
 
-    {states.length ? (
+    {states.length > 0 ? (
       states.map((st) => (
         <MenuItem key={st.stateCode} value={st.stateCode}>
           {st.stateName}
@@ -1568,27 +1812,58 @@ const handleAuthPincodeAutoFill = async (e) => {
 </LabeledField>
 
       
-      <LabeledField label="District">
-        <TextField
-          select
-          name="authPersonDistrict"
-          value={companyData.authPersonDistrict || ''}
-          onChange={handleAuthDistrictChange}
-          sx={fieldSx()}
-          disabled={!companyData.authPersonState}
-        >
-      {authPersonDistricts.length ? (
-  authPersonDistricts.map((district) => (
-    <MenuItem key={district} value={district}>
-      {district}
-    </MenuItem>
-  ))
-) : (
-  <MenuItem disabled>Select state first</MenuItem>
-)}
+     <LabeledField label="District">
+  <TextField
+    select
+    name="authPersonDistrict"
+    value={companyData.authPersonDistrict || ""}
+    onChange={handleAuthDistrictChange}
+    disabled={!companyData.authPersonState}
+    fullWidth
+    sx={{
+      width: 200, // ✅ same width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fix alignment
+        PaperProps: {
+          sx: {
+            maxHeight: 250,
+            width: 200 // ✅ same as input
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">Select District</MenuItem>
 
-        </TextField>
-      </LabeledField>
+    {authPersonDistricts.length > 0 ? (
+      authPersonDistricts.map((district, index) => (
+        <MenuItem key={index} value={district}>
+          {district}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>Select state first</MenuItem>
+    )}
+  </TextField>
+</LabeledField>
       
    
 
@@ -1616,83 +1891,102 @@ const handleAuthPincodeAutoFill = async (e) => {
   }
 
   return (
-    <Box p={3} sx={{ mt: -4, mr: -4, ml: -4 }}>
+ <CommonPageLayout title={editId ? "Update Company" : "Add Company"}>
+
+  {/* TOP ACTION BUTTON */}
+  <Box display="flex" justifyContent="flex-end" mb={2}>
+    <Button
+      variant="outlined"
+      onClick={() => setView("list")}
+      sx={{
+        height: 40,
+        textTransform: "none",
+        mt: -10
+      }}
+    >
+      View All Companies
+    </Button>
+  </Box>
+
+  {/* STEPPER */}
+  <Stepper
+    activeStep={activeStep}
+    sx={{
+      mb: 3,
+      flexWrap: "wrap" // ✅ responsive
+    }}
+  >
+    {steps.map((label, index) => (
+      <Step key={label}>
+        <StepLabel
+          onClick={() => setActiveStep(index)}
+          sx={{ cursor: "pointer" }}
+        >
+          {label}
+        </StepLabel>
+      </Step>
+    ))}
+  </Stepper>
+
+  {/* FORM */}
+  <form onSubmit={handleFormSubmit} noValidate>
+
+    {/* STEP CONTENT */}
+    {activeStep === 0 && renderStep1()}
+    {activeStep === 1 && renderStep2()}
+
+    {/* BUTTONS */}
+    <Box
+      mt={3}
+      display="flex"
+      flexDirection={{ xs: "column", sm: "row" }}
+      justifyContent="space-between"
+      gap={2}
+    >
+      <Button
+        disabled={activeStep === 0}
+        variant="outlined"
+        onClick={handleBack}
+        fullWidth={{ xs: true, sm: false }}
+      >
+        Back
+      </Button>
+
       <Box
         display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        mb={2}
+        gap={1}
+        width={{ xs: "100%", sm: "auto" }}
       >
-       <Box
-  display="flex"
-  justifyContent="space-between"
-  alignItems="center"
-  mb={2}
->
-  <Typography variant="h4" fontWeight={700}>
-    {editId ? 'Update Company' : 'Add Company'} - {steps[activeStep]}
-  </Typography>
+        {editId && (
+          <Button
+            variant="text"
+            onClick={resetForm}
+            fullWidth={{ xs: true, sm: false }}
+          >
+            Cancel Edit
+          </Button>
+        )}
 
-  
-</Box>
-
-
-        <Button variant="outlined" onClick={() => setView('list')}>
-          View All Companies
+        <Button
+          variant="contained"
+          type="submit"
+          disabled={loading.isSaving}
+          fullWidth={{ xs: true, sm: false }}
+        >
+          {activeStep === steps.length - 1
+            ? editId
+              ? "Update Company"
+              : "Save"
+            : "Next"}
         </Button>
       </Box>
-      <Paper elevation={3} sx={{ p: 3 }}>
-        <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
-          {steps.map((label, index) => (
-            <Step key={label}>
-              <StepLabel
-                onClick={() => setActiveStep(index)}
-                sx={{ cursor: 'pointer' }}
-              >
-                {label}
-              </StepLabel>
-            </Step>
-          ))}
-        </Stepper>
-
-        <form onSubmit={handleFormSubmit} noValidate>
-          {activeStep === 0 && renderStep1()}
-          {/* {activeStep === 1 && renderStep2()} */}
-          {activeStep === 1 && renderStep2()}
-
-          <Box mt={4} display="flex" justifyContent="space-between">
-            <Button
-              disabled={activeStep === 0}
-              variant="outlined"
-              onClick={handleBack}
-            >
-              Back
-            </Button>
-
-            <Box display="flex" gap={1}>
-              {editId && (
-                <Button variant="text" onClick={resetForm}>
-                  Cancel Edit
-                </Button>
-              )}
-              <Button
-                variant="contained"
-                color="primary"
-                type="submit"
-                disabled={loading.isSaving}
-              >
-                {activeStep === steps.length - 1
-                  ? editId
-                    ? 'Update Company'
-                    : 'Submit'
-                  : 'Next'}
-              </Button>
-            </Box>
-          </Box>
-        </form>
-      </Paper>
-      <ToastContainer position="top-right" autoClose={3000} />
     </Box>
+
+  </form>
+
+  <ToastContainer position="top-right" autoClose={3000} />
+
+</CommonPageLayout>
   );
 };
 

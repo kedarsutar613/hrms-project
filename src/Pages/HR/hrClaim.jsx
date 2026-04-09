@@ -26,6 +26,7 @@ import { Edit, Delete, Visibility } from '@mui/icons-material';
 import { DataGrid } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import CommonPageLayout from "../HR/CommonPageLayout";
 const employeService = new EmployeService();
 const claimsService = new ClaimsService();
 
@@ -256,8 +257,8 @@ function HrFinanceEmp({ editData: initialEditData }) {
   ];
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -1, mr: -4, ml: -4 }}>
-      <Box
+   <CommonPageLayout title={ "Claim"}>
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -266,13 +267,13 @@ function HrFinanceEmp({ editData: initialEditData }) {
       >
         <Typography variant="h4" fontWeight="bold" mb={2}>
           Claim
-        </Typography>
+        </Typography> */}
         {/* <Button variant="outlined" onClick={() => setOpenListModal(true)}>
           View All Claim
         </Button> */}
-      </Box>
+      {/* </Box> */}
 
-      <Paper elevation={3} sx={{ p: 3, mt: -2 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, mt: -2 }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={3}>
             {/* Claim ID */}
@@ -312,7 +313,7 @@ function HrFinanceEmp({ editData: initialEditData }) {
             </Grid> */}
             <Grid item xs={12} sm={6}>
               <label style={{ marginBottom: '8px', display: 'block' }}>
-                Claim Date
+                Claim Dated
               </label>
               <TextField
                 type="date"
@@ -446,7 +447,7 @@ function HrFinanceEmp({ editData: initialEditData }) {
                 type="submit"
                 variant="contained"
                 color="primary"
-                sx={{ mt: 1, width: '150px', height: '40px', ml: 120 }}
+                sx={{ mt: 1, width: '110px', height: '40px', ml: 110 }}
               >
                 {formData._id ? 'Update ' : 'Save'}
               </Button>
@@ -526,8 +527,8 @@ function HrFinanceEmp({ editData: initialEditData }) {
         </DialogContent>
 
         <ToastContainer position="top-right" autoClose={3000} />
-      </Paper>
-    </Box>
+      {/* </Paper> */}
+  </CommonPageLayout>
   );
 }
 

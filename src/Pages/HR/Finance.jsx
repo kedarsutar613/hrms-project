@@ -26,6 +26,7 @@ import { Edit, Delete, Visibility } from '@mui/icons-material';
 import { DataGrid } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import CommonPageLayout from "../HR/CommonPageLayout";
 const employeService = new EmployeService();
 const claimsService = new ClaimsService();
 
@@ -256,8 +257,8 @@ function Finance({ editData: initialEditData }) {
   ];
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -1, mr: -4, ml: -4 }}>
-      <Box
+   <CommonPageLayout title={ "Claim"}>
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -270,9 +271,9 @@ function Finance({ editData: initialEditData }) {
         {/* <Button variant="outlined" onClick={() => setOpenListModal(true)}>
           View All Claim
         </Button> */}
-      </Box>
+      {/* </Box> */} 
 
-      <Paper elevation={3} sx={{ p: 3, mt: -2 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, mt: -2 }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={3}>
             {/* Claim ID */}
@@ -526,8 +527,8 @@ function Finance({ editData: initialEditData }) {
         </DialogContent>
 
         <ToastContainer position="top-right" autoClose={3000} />
-      </Paper>
-    </Box>
+      {/* </Paper> */}
+    </CommonPageLayout>
   );
 }
 

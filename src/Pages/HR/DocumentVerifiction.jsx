@@ -30,7 +30,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useDocumentVerification } from '../../hooks/HR/useDocumentVerification';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const initialDocuments = {
   aadhaarCard: null,
   marksheet10th: null,
@@ -341,19 +341,20 @@ const handleDeleteRow = async ({ employeeId, documentTypeId }) => {
 
   // Form View - Show all documents at once in flex layout
   return (
-    <Box p={3} sx={{ maxWidth: 1200, mx: 'auto', mt: -3, mr: -4, ml: -4 }}>
+  <CommonPageLayout title={" Upload Employee Documents"} >
       <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
         mb={2}
       >
-        <Typography variant="h4" fontWeight="bold">
+        {/* <Typography variant="h4" fontWeight="bold">
           Upload Employee Documents
-        </Typography>
+        </Typography> */}
         <Button
           variant="outlined"
-          onClick={() => setView('list')}
+          onClick={() => setView('list')} 
+          sx={{ ml: 'auto' ,mt: -13}}
         >
           View All List
         </Button>
@@ -531,6 +532,6 @@ const handleDeleteRow = async ({ employeeId, documentTypeId }) => {
       </Paper>
 
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+    </CommonPageLayout>
   );
 }

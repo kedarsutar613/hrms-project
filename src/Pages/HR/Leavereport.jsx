@@ -11,7 +11,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import * as XLSX from 'xlsx';
 import { LeaveService } from '../../API/HR Services/Leave.service';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const leaveService = new LeaveService();
 
 function Leavereport() {
@@ -112,10 +112,10 @@ function Leavereport() {
   };
 
   return (
-    <Box sx={{ px: 0, py: 3, width: '100%' }}>
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
+    <CommonPageLayout title={ "Leave"}>
+      {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Leave
-      </Typography>
+      </Typography> */}
 
       <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
         <TextField
@@ -179,7 +179,7 @@ function Leavereport() {
           }}
         />
       </Box>
-    </Box>
+    </CommonPageLayout>
   );
 }
 

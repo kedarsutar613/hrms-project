@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { DataGrid } from '@mui/x-data-grid';
 import { InvoiceService } from '../../API/SuperAdmin/Invoice.Service';
-
+ import CommonPageLayout from "../HR/CommonPageLayout";
 const invoiceService = new InvoiceService();
 
 function Report() {
@@ -55,15 +55,8 @@ function Report() {
   ];
 
   return (
-    <div
-      style={{
-        height: 600,
-        width: '100%',
-        padding: '20px',
-        marginTop: '-40px',
-      }}
-    >
-      <h1>Invoice Report</h1>
+   <CommonPageLayout title= {'Invoice Report'}>
+      {/* <h1>Invoice Report</h1> */}
       <DataGrid
         rows={invoices}
         columns={columns}
@@ -71,7 +64,7 @@ function Report() {
         pageSize={10}
         disableRowSelectionOnClick
       />
-    </div>
+    </CommonPageLayout>
   );
 }
 

@@ -27,7 +27,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { TimesheetService } from '../../API/HR Services/TimesheetService';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const initialFormState = {
   date: '',
   task: '',
@@ -348,7 +348,7 @@ const HRTimesheet = () => {
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <Box p={3} ml={-2}>
+      <CommonPageLayout title={  " Timesheet"}>
         <Box
           display="flex"
           justifyContent="space-between"
@@ -356,9 +356,9 @@ const HRTimesheet = () => {
           mb={2}
           mt={-4}
         >
-          <Typography variant="h4" fontWeight="bold">
+          {/* <Typography variant="h4" fontWeight="bold">
             Timesheet
-          </Typography>
+          </Typography> */}
           <Button
             variant="outlined"
             onClick={() => {
@@ -369,6 +369,7 @@ const HRTimesheet = () => {
                 behavior: 'smooth',
               });
             }}
+            sx={{ marginRight: '1.5px' ,ml: 110,mt: 2} }
           >
             View Timesheet
           </Button>
@@ -486,7 +487,7 @@ const HRTimesheet = () => {
         {renderTaskTable('Saved Tasks', savedTasks)}
 
         <ToastContainer position="top-right" autoClose={3000} />
-      </Box>
+     </CommonPageLayout>
     </LocalizationProvider>
   );
 };

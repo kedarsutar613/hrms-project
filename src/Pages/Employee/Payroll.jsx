@@ -21,7 +21,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { AdvancesService } from '../../API/Employee/Advances.service';
 import { DataGrid } from '@mui/x-data-grid';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const advancesService = new AdvancesService();
 
 function Payrolladvance() {
@@ -126,18 +126,9 @@ function Payrolladvance() {
   ];
 
   return (
-    <Box
-      sx={{
-        maxWidth: 1200,
-        margin: '40px auto',
-        padding: 3,
-        mt: 4,
-        mr: -4,
-        ml: -1,
-      }}
-    >
+     <CommonPageLayout title={" Asset"}>
       {/* Header + Button */}
-      <Box
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -154,10 +145,10 @@ function Payrolladvance() {
         >
           View Payroll
         </Button> */}
-      </Box>
+      {/* </Box> */} 
 
       {/* Form */}
-      <Paper elevation={3} sx={{ p: 3, ml: -3 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, ml: -3 }}> */}
         <form onSubmit={handleSubmit}>
           <Box
             sx={{
@@ -235,7 +226,7 @@ function Payrolladvance() {
             <Typography sx={{ p: 2 }}>No advance records found.</Typography>
           )}
         </DialogContent>
-      </Paper>
+      {/* </Paper> */}
 
       {/* ✅ Advance List Dialog */}
       {/* <Dialog
@@ -276,7 +267,7 @@ function Payrolladvance() {
 
       {/* ✅ Toast Notifications */}
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+   </CommonPageLayout>
   );
 }
 

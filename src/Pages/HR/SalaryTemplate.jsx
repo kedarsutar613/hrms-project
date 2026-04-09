@@ -39,6 +39,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import CommonPageLayout from "../HR/CommonPageLayout";
 function SalaryTemplate() {
   const salaryService = new SalaryService();
   const salaryTemplateService = new SalaryTemplateService();
@@ -62,7 +63,7 @@ function SalaryTemplate() {
     templateDate: '',
     percentage: '',
     basedOn: '',
-    status: 'Inactive', // default
+    status: 'Active', // default
   });
 
   useEffect(() => {
@@ -242,14 +243,6 @@ function SalaryTemplate() {
       status: checked ? 'Active' : 'Inactive',
     }));
   };
-
-
-  const totalPercentage = items.reduce((sum, item) => {
-  if (item.based === "percentage") {
-    return sum + (parseFloat(item.percentage) || 0);
-  }
-  return sum;
-}, 0);
 
   const handleItemChange = (index, field, value) => {
     setItems((prevItems) => {
@@ -492,8 +485,9 @@ function SalaryTemplate() {
   }));
 
   return (
-    <Box sx={{ maxWidth: 1150, mx: 'auto', mt: -1, ml: -1 }}>
-      <Box
+    // <Box sx={{ maxWidth: 1150, mx: 'auto', mt: -1, ml: -1 }}>
+    <CommonPageLayout title={editId ? "Salary Template" : "Salary Template"}>
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -511,13 +505,13 @@ function SalaryTemplate() {
         >
           View All Salary
         </Button> */}
-      </Box>
+      {/* </Box>  */}
 
-      <Paper sx={{ p: 4, borderRadius: 1 }}>
+      {/* <Paper sx={{ p: 4, borderRadius: 1 }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={4}>
             <Grid item xs={12} md={8}>
-              <Grid container spacing={3}>
+              <Grid container spacing={2}>
                 {/* Template Name */}
                 <Grid item>
                   <label style={{ marginBottom: '8px', display: 'block' }}>
@@ -782,7 +776,7 @@ function SalaryTemplate() {
                       variant="contained"
                       color="primary"
                       size="large"
-                     sx={{ mt: 15 }}
+                     sx={{ mt: 3 }}
                     >
                       Save
                     </Button>
@@ -790,8 +784,17 @@ function SalaryTemplate() {
                 </Grid>
               </Grid>
             </Grid>
-            <Grid item xs={12} md={4} mt={-50} ml={95}>
-              <Card variant="outlined" sx={{ backgroundColor: '#f5f5f5' }}>
+           <Grid item xs={12} md={4}>
+             <Card
+  sx={{
+    backgroundColor: "#f9fafb",
+    borderRadius: 3,
+    boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+    p: 2,
+    position: "sticky",
+    top: 20
+  }}
+>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>
                     Calculation Example
@@ -892,7 +895,7 @@ function SalaryTemplate() {
             />
           </div>
         </DialogContent>
-      </Paper>
+      {/* </Paper> */}
       <ToastContainer position="top-right" autoClose={3000} />
       <Dialog
         open={openListModal}
@@ -995,7 +998,8 @@ function SalaryTemplate() {
           )}
         </DialogContent>
       </Dialog>
-    </Box>
+      </CommonPageLayout>
+    // {/* </Box> */}
   );
 }
 

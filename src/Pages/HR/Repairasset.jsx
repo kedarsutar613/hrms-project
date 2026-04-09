@@ -12,6 +12,7 @@ import { AssetService } from '../../API/HR Services/Asset.Service';
 import { toast, ToastContainer } from 'react-toastify';
 import { DataGrid } from '@mui/x-data-grid';
 import { EmployeService } from '../../API/HR Services/Employee.service';
+import CommonPageLayout from "../HR/CommonPageLayout";
 const assetService = new AssetService();
 
 function Repairasset() {
@@ -166,12 +167,12 @@ const [backImage, setBackImage] = useState(null);
   ];
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -1, mr: -4, ml: -4 }}>
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold', mt: -3 }}>
+ <CommonPageLayout title={"Repair Asset"}>
+      {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold', mt: -3 }}>
         Repair Asset
-      </Typography>
+      </Typography> */}
 
-      <Paper elevation={3} sx={{ p: 3 }}>
+      {/* <Paper elevation={3} sx={{ p: 3 }}> */}
         <Grid container spacing={3}>
         
           <Grid item xs={12} sm={3}>
@@ -401,10 +402,10 @@ const [backImage, setBackImage] = useState(null);
       No repair history available
     </Typography>
   )}
-      </Paper>
+      {/* </Paper> */}
 
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+  </CommonPageLayout>
   );
 }
 

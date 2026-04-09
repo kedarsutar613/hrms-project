@@ -15,6 +15,7 @@ import {
 import { PaySlipService } from "../../API/HR Services/Payslip.Service";
 import { ComplianceService } from "../../API/HR Services/Compliance.Service";
 import { DataGrid } from "@mui/x-data-grid";
+import CommonPageLayout from "../HR/CommonPageLayout";
 const paySlipService = new PaySlipService();
 const complianceService = new ComplianceService();
 
@@ -214,12 +215,12 @@ const rows = paySlips.map((slip, index) => {
   };
 });
   return (
-    <Box sx={{ p: 3, mt: -2 }}>
-  <Typography variant="h4" mb={2} fontWeight="bold" mt={-2} ml={-4}>
+   <CommonPageLayout title={ " Payroll Summary"}>
+  {/* <Typography variant="h4" mb={2} fontWeight="bold" mt={-2} ml={-4}>
     Payroll Summary
-  </Typography>
-
-  <Paper elevation={4} sx={{ borderRadius: 3,ml:-4 }}>
+  </Typography> */}
+{/* 
+  <Paper elevation={4} sx={{ borderRadius: 3,ml:-4 }}> */}
     <Box sx={{ height: 500, width: "100%" }}>
       <DataGrid
         rows={rows}
@@ -229,8 +230,8 @@ const rows = paySlips.map((slip, index) => {
         disableRowSelectionOnClick
       />
     </Box>
-  </Paper>
-</Box>
+  {/* </Paper> */}
+</CommonPageLayout>
   );
 }
 

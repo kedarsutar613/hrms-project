@@ -25,7 +25,7 @@ import { LeaveService } from '../../API/HR Services/Leave.service';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { DataGrid } from '@mui/x-data-grid';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const leaveService = new LeaveService();
 
 const initialLeaveData = {
@@ -203,19 +203,17 @@ const Leave = () => {
   }, []);
 
   return (
-    <Box
-      sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -3, mr: -4, ml: -4 }}
-    >
+   <CommonPageLayout title= " Add Leave">
       {/* Header + Button */}
-      <Box
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
         mb={2}
-      >
-        <Typography variant="h4" fontWeight="bold">
+      > */}
+        {/* <Typography variant="h4" fontWeight="bold">
           Add Leave
-        </Typography>
+        </Typography> */}
         {/* <Button
   variant="outlined"
   onClick={async () => {
@@ -225,10 +223,10 @@ const Leave = () => {
 >
   View Leave
 </Button> */}
-      </Box>
+      {/* </Box> */}
 
       {/* Add Leave Form */}
-      <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             {/* Title */}
@@ -312,7 +310,7 @@ const Leave = () => {
               type="submit"
               variant="contained"
               color="primary"
-              sx={{ px: 6, py: 1.2 }}
+              sx={{ px: 6, py: 1.2, height: '40px' ,width: '110px' }}
             >
               {editingId ? 'Update' : 'Save'}
             </Button>
@@ -338,7 +336,7 @@ const Leave = () => {
             />
           </div>
         </DialogContent>
-      </Paper>
+      {/* </Paper> */}
 
       <Dialog
         open={openListModal}
@@ -379,7 +377,7 @@ const Leave = () => {
       </Dialog>
 
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+    </CommonPageLayout>
   );
 };
 

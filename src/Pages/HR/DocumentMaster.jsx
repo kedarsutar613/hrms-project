@@ -18,6 +18,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { DocumentmasterService } from '../../API/HR Services/Document.service';
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
+import CommonPageLayout from "../HR/CommonPageLayout";
 const documentService = new DocumentmasterService();
 
 function DocumentMaster() {
@@ -116,22 +117,12 @@ function DocumentMaster() {
   ];
 
   return (
-    <Box
-      sx={{
-        p: 3,
-        maxWidth: 1230,
-        mx: 'auto',
-        fontFamily: 'Montserrat, sans-serif',
-        mt: -3,
-        mr: -4,
-        ml: -4,
-      }}
-    >
-      <Typography variant="h4" sx={{ mb: 3, fontWeight: 'bold' }}>
+   <CommonPageLayout title={" Document Master"}>
+      {/* <Typography variant="h4" sx={{ mb: 3, fontWeight: 'bold' }}>
         Document Master
-      </Typography>
+      </Typography> */}
 
-      <Paper elevation={3} sx={{ p: 3, mt: -1}}>
+      {/* <Paper elevation={3} sx={{ p: 3, mt: -1}}> */}
         <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 3 }}>
           <Box>
             <Typography fontWeight={500} sx={{ mb: 1 }}>
@@ -180,10 +171,10 @@ function DocumentMaster() {
             pageSize={5}
           />
         </div>
-      </Paper>
+      {/* </Paper> */}
 
       <ToastContainer position="top-right" autoClose={2000} />
-    </Box>
+   </CommonPageLayout>
   );
 }
 

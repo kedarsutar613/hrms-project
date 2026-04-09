@@ -13,7 +13,7 @@ import {
 import { toast } from "react-toastify";
 import { ManageLeaveService } from "../../API/Employee/ManageLeave.Service";
 import { DataGrid } from "@mui/x-data-grid";
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const manageLeaveService = new ManageLeaveService();
 
 function Manageleave() {
@@ -193,10 +193,10 @@ function Manageleave() {
   ];
 
   return (
-    <Box sx={{ p: 0}}>
-      <Typography variant="h4" fontWeight="bold" mb={3}>
+      <CommonPageLayout title={ " Team Leave Requests"}>
+      {/* <Typography variant="h4" fontWeight="bold" mb={3}>
         Team Leave Requests
-      </Typography>
+      </Typography> */}
 
       {loading ? (
         <Box display="flex" justifyContent="center" py={6}>
@@ -262,7 +262,7 @@ function Manageleave() {
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+   </CommonPageLayout>
   );
 }
 

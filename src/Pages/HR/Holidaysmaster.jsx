@@ -5,6 +5,8 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { toast, ToastContainer } from "react-toastify";
 import { HolidayService } from "../../API/HR Services/Holidays.service";
 import ConfirmDialog from '../../Components/Common/ConfirmDialog';
+import CommonPageLayout from "../HR/CommonPageLayout";
+import { Grid } from "@mui/material";
 const holidayService = new HolidayService();
 
 function Holidaysmaster() {
@@ -166,43 +168,70 @@ const confirmDelete = async () => {
     ];
 
     return (
-        <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -6, mr: -4, ml: -7 }}>
+      <CommonPageLayout title={"Holidays "}>
             <Box p={3}>
-                <Box
+                {/* <Box
                     display="flex"
                     justifyContent="space-between"
                     alignItems="center"
                     mb={2}
-                >
-                    <Typography variant="h4" fontWeight="bold">
+                > */}
+                    {/* <Typography variant="h4" fontWeight="bold">
                         {'Holidays '}
-                    </Typography>
+                    </Typography> */}
                     {/* <Button variant="outlined" onClick={() => setListDialogOpen(true)}>
               View All Assets
             </Button> */}
-                </Box>
-                <Paper elevation={3} sx={{ p: 3, mb: 3 }}>
-                    <Box display="flex" gap={2} mb={3}>
-                        <TextField
-                            label="Holiday Name"
-                            value={holidayName}
-                            onChange={(e) => setHolidayName(e.target.value)}
-                            size="small"
-                        />
+                {/* </Box> */}
+                {/* <Paper elevation={3} sx={{ p: 3, mb: 3 }}> */}
+                    <Grid container spacing={2} alignItems="center" mb={3}>
 
-                        <TextField
-                            type="date"
-                            label="Holiday Date"
-                            InputLabelProps={{ shrink: true }}
-                            value={holidayDate}
-                            onChange={(e) => setHolidayDate(e.target.value)}
-                            size="small"
-                        />
+  {/* Holiday Name */}
+  <Grid item xs={12} sm={4}>
+    <Typography variant="body2" mb={1}>
+      Holiday Name
+    </Typography>
+    <TextField
+      fullWidth
+      value={holidayName}
+      onChange={(e) => setHolidayName(e.target.value)}
+      size="small"
+      sx={{ '& .MuiInputBase-root': { height: 40 } }}
+    />
+  </Grid>
 
-                        <Button variant="contained" onClick={handleAddHoliday}>
-                            Save
-                        </Button>
-                    </Box>
+  {/* Holiday Date */}
+  <Grid item xs={12} sm={4}>
+    <Typography variant="body2" mb={1}>
+      Holiday Date
+    </Typography>
+    <TextField
+      type="date"
+      fullWidth
+      value={holidayDate}
+      onChange={(e) => setHolidayDate(e.target.value)}
+      size="small"
+      InputLabelProps={{ shrink: true }}
+      sx={{ '& .MuiInputBase-root': { height: 40 } }}
+    />
+  </Grid>
+
+  {/* Button */}
+  <Grid item xs={12} sm={4}>
+    <Typography mb={1} visibility="hidden">
+      Action
+    </Typography>
+    <Button
+      variant="contained"
+      fullWidth
+      sx={{ height: 40 }}
+      onClick={handleAddHoliday}
+    >
+      Save
+    </Button>
+  </Grid>
+
+</Grid>
 
                     <Typography variant="subtitle2" color="text.secondary" mb={1}>
                         Total Holidays: {totalCount}
@@ -218,7 +247,7 @@ const confirmDelete = async () => {
                             rowsPerPageOptions={[5, 10]}
                         />
                     </Box>
-                </Paper>
+                {/* </Paper> */}
             </Box>
             <ToastContainer position="top-right" autoClose={3000} />
 
@@ -235,7 +264,7 @@ const confirmDelete = async () => {
 />
 
 
-        </Box>
+    </CommonPageLayout>
 
     );
 }

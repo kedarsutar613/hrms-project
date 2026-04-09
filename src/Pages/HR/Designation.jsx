@@ -25,7 +25,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { DesignationService } from '../../API/HR Services/Designation.service';
 import { DepartmentService } from '../../API/HR Services/Department.service';
 import { toast, ToastContainer } from 'react-toastify';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 import '@fontsource/montserrat/400.css';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
@@ -211,19 +211,9 @@ const handleDelete = async (id) => {
   );
 
   return (
-    <Box
-      sx={{
-        p: 3,
-        maxWidth: 1230,
-        mx: 'auto',
-        fontFamily: 'Montserrat, sans-serif',
-        mt: -4,
-        mr: -4,
-        ml: -4,
-      }}
-    >
+    <CommonPageLayout title={editId ? "Update Designation" : "Add Designation"}>
       {/* Header */}
-      <Box
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -236,10 +226,10 @@ const handleDelete = async (id) => {
         >
           {editId ? 'Update Designation' : 'Add Designation'}
         </Typography>
-      </Box>
+      </Box> */}
 
       {/* Form */}
-      <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, borderRadius: 2 }}> */}
         <form onSubmit={handleSubmit}>
          <Grid container spacing={2} alignItems="flex-start">
           <Grid item xs={12} sm={6} md={4}>
@@ -495,7 +485,7 @@ const handleDelete = async (id) => {
             </Grid>
           </DialogContent>
         </form>
-      </Paper>
+      {/* </Paper> */}
 
       {/* DataGrid Dialog */}
       <Dialog
@@ -638,7 +628,7 @@ const handleDelete = async (id) => {
       </Dialog>
 
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+   </CommonPageLayout>
   );
 };
 

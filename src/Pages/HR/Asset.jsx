@@ -28,7 +28,7 @@ import { EmployeService } from '../../API/HR Services/Employee.service';
 import { toast, ToastContainer } from 'react-toastify';
 import { Bolt } from '@mui/icons-material';
 import { DataGrid } from '@mui/x-data-grid';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const assetService = new AssetService();
 const employeeService = new EmployeService();
 
@@ -339,8 +339,8 @@ const Assets = () => {
   };
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
-      <Box
+<CommonPageLayout title={editId ? "Update Asset" : "Add Asset"}>
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -348,14 +348,14 @@ const Assets = () => {
       >
         <Typography variant="h4" fontWeight="bold">
           {editId ? 'Update Asset' : 'Add Asset'}
-        </Typography>
+        </Typography> */}
         {/* <Button variant="outlined" onClick={() => setListDialogOpen(true)}>
           View All Assets
         </Button> */}
-      </Box>
+      {/* </Box> */}
 
       {/* Form */}
-      <Paper elevation={3} sx={{ p: 3, mb: 3 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, mb: 3 }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             {/* Category */}
@@ -579,7 +579,7 @@ const Assets = () => {
                 <Button
                   type="submit"
                   variant="contained"
-                  sx={{ px: 5, height: 40, ml: 120 }}
+                  sx={{ px: 5, height: 40, ml: 110 }}
                 >
                   {editId ? 'Update' : 'Save'}
                 </Button>
@@ -721,7 +721,7 @@ const Assets = () => {
             />
           </div>
         </DialogContent>
-      </Paper>
+      {/* </Paper> */}
 
 
 
@@ -943,7 +943,7 @@ const Assets = () => {
         </DialogActions>
       </Dialog>
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+   </CommonPageLayout>
   );
 
 };

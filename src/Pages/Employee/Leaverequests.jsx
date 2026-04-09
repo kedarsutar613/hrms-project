@@ -27,7 +27,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { LeaveService } from '../../API/HR Services/Leave.service';
 import { LeaverequestService } from '../../API/Employee/leaveRequest.service';
 import { DataGrid } from '@mui/x-data-grid';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const leaveService = new LeaveService();
 const leaveRequestService = new LeaverequestService();
 
@@ -221,9 +221,9 @@ function Leaverequests() {
   ];
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -5, ml: -4 }}>
+      <CommonPageLayout title={ "Request Leave"}>
       {/* Header */}
-      <Box
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -232,10 +232,10 @@ function Leaverequests() {
         <Typography variant="h4" fontWeight="bold">
           Request Leave
         </Typography>
-      </Box>
+      </Box> */}
 
       {/* Form Section */}
-      <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} alignItems="center">
             {/* Leave Type */}
@@ -400,10 +400,10 @@ function Leaverequests() {
             />
           </Box>
         </DialogContent>
-      </Paper>
+      {/* </Paper> */}
 
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+   </CommonPageLayout>
   );
 }
 

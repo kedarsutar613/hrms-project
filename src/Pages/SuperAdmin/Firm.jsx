@@ -27,6 +27,7 @@ import { CompanyService } from '../../API/SuperAdmin/Company.Service';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { DataGrid } from '@mui/x-data-grid';
+import CommonPageLayout from "../HR/CommonPageLayout";
 
 const firmService = new FirmMasterService();
 const companyService = new CompanyService();
@@ -243,8 +244,8 @@ const FirmMasterPage = () => {
   };
 
   return (
-    <Box p={3} sx={{ maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
-      <Box
+  <CommonPageLayout title= {editId ? 'Update Firm' : 'Add Firm'}>
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -254,12 +255,12 @@ const FirmMasterPage = () => {
           {editId ? 'Update Firm' : 'Add Firm'}
         </Typography>
 
-        <Button variant="outlined" onClick={() => setOpenListModal(true)}>
+      
+      </Box> */}
+  <Button variant="outlined" onClick={() => setOpenListModal(true)} sx={{  textTransform: "none", ml: 120, mt: -18 }}>
           View Firm
         </Button>
-      </Box>
-
-      <Paper elevation={3} sx={{ p: 3, mt: -2 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, mt: -2 }}> */}
         <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
           {steps.map((label, index) => (
             <Step key={label}>
@@ -882,7 +883,7 @@ const FirmMasterPage = () => {
             )}
           </Box>
         </form>
-      </Paper>
+      {/* </Paper> */}
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -1081,7 +1082,7 @@ ${selectedFirm.pincode || ''}`}
           </Box>
         </Box>
       </Dialog>
-    </Box>
+    </CommonPageLayout>
   );
 };
 

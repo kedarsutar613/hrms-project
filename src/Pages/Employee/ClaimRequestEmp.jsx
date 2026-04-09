@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import { ClaimsService } from '../../API/HR Services/Finance.service';
 import { toast } from 'react-toastify';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const claimsService = new ClaimsService();
 
 function ClaimRequestEmp() {

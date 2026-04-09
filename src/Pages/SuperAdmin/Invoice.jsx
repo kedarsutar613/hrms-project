@@ -40,6 +40,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { FirmMasterService } from '../../API/SuperAdmin/Firm.Service';
 import { DataGrid } from '@mui/x-data-grid';
+import CommonPageLayout from "../HR/CommonPageLayout";
 const invoiceService = new InvoiceService();
 const firmService = new FirmMasterService();
 const InvoiceMasterPage = () => {
@@ -417,8 +418,19 @@ const InvoiceMasterPage = () => {
 
 
   return (
-    <Box p={3} sx={{ maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
-      <Box
+    <CommonPageLayout title= 
+           {editId ? 'Update Invoice' : 'Add Invoice'}>
+             <Button
+          variant="outlined"
+          onClick={() => {
+            setOpenListModal(true);
+            fetchInvoices();
+          }}
+          sx={{  textTransform: "none", ml: 115, mt: -18 }}
+        >
+          View Invoice
+        </Button>
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -437,9 +449,9 @@ const InvoiceMasterPage = () => {
         >
           View Invoice
         </Button>
-      </Box>
+      </Box> */}
 
-      <Paper elevation={3} sx={{ p: 3, mt: -2 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, mt: -2 }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             <Box
@@ -1451,7 +1463,7 @@ const InvoiceMasterPage = () => {
             </Box>
           )}
         </Box>
-      </Paper>
+      {/* </Paper> */}
       {view === 'list' && (
         <Box>
           <Box mb={2}>
@@ -1715,7 +1727,7 @@ const InvoiceMasterPage = () => {
           </Box>
         </Box>
       </Dialog>
-    </Box>
+    </CommonPageLayout>
   );
 };
 

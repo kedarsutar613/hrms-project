@@ -14,7 +14,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { toast } from "react-toastify";
 import { PlanService } from "../../API/SuperAdmin/PlanSubcription.Service";
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const planService = new PlanService();
 
 const PlanSubscription = () => {
@@ -164,13 +164,13 @@ const handleEdit = (plan) => {
   }));
 
   return (
-    <Box p={3} sx={{ maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
-      <Typography variant="h4" mb={3} sx={{ fontWeight: 600, color: '#333' }}>
+    <CommonPageLayout title=  {editId ? 'Update Plan' : 'Add Plan'}>
+      {/* <Typography variant="h4" mb={3} sx={{ fontWeight: 600, color: '#333' }}>
         {editId ? 'Update Plan' : 'Add Plan'}
-      </Typography>
+      </Typography> */}
       
 
-      <Paper elevation={3} sx={{ p: 3, mt: -2 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, mt: -2 }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} mb={3}>
             <Grid item xs={12} sm={4}>
@@ -347,7 +347,7 @@ const handleEdit = (plan) => {
             {editId ? 'Update ' : 'Save'}
           </Button>
         </form>
-      </Paper>
+      {/* </Paper> */}
       {/* <Box mt={5}>
     <Typography variant="h6" mb={2} sx={{ fontWeight: 700, color: "#555" }}>
       Plan List
@@ -430,7 +430,7 @@ const handleEdit = (plan) => {
           />
         </Paper>
       </Box>
-    </Box>
+    </CommonPageLayout>
   );
 };
 

@@ -28,7 +28,7 @@ import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useRole } from '../../hooks/SuperAdmin/useRole';
 import ConfirmDialog from '../../Components/Common/ConfirmDialog';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const Role = () => {
   const {
     roles,
@@ -81,13 +81,7 @@ const Role = () => {
   const isSubmitting = isCreating || isUpdating;
 
   return (
-    <Box
-      sx={{
-        p: 3,
-        backgroundColor: '#f4f6f8',
-        minHeight: '100vh',
-      }}
-    >
+     <CommonPageLayout title= {editId ? 'Edit Role' : 'Create Role'}>
       <Box
         sx={{
           display: 'flex',
@@ -97,16 +91,7 @@ const Role = () => {
         }}
       >
         <div>
-          <Typography
-            variant="h4"
-            sx={{
-              fontWeight: 700,
-              color: '#1f2937',
-              mb: 0.5,
-            }}
-          >
-            {editId ? 'Edit Role' : 'Create Role'}
-          </Typography>
+        
           <Typography variant="body2" color="textSecondary">
             {editId
               ? 'Update an existing role'
@@ -138,7 +123,7 @@ const Role = () => {
           borderRadius: 2,
         }}
       >
-        <CardContent sx={{ p: 3 }}>
+        <CardContent sx={{ p: 3 ,mt: -2}}>
           <form onSubmit={handleSubmit}>
             <Grid container spacing={2} alignItems="flex-start">
               <Grid item xs={12} sm={6}>
@@ -397,7 +382,7 @@ const Role = () => {
           {notify.message}
         </Alert>
       </Snackbar>
-    </Box>
+    </CommonPageLayout>
   );
 };
 

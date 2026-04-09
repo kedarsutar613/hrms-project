@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import DownloadIcon from '@mui/icons-material/Download';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const payrollService = new PayrollService();
 
 function Payrollreport() {
@@ -95,22 +95,23 @@ function Payrollreport() {
   ];
 
   return (
-    <Box sx={{ p: 3 }}>
+  <CommonPageLayout title={ "  Payroll PF Report"}>
+  
 
       {/* HEADER */}
-      <Typography variant="h4" fontWeight="bold" mb={3} mt={-4} ml={-4}>
+      {/* <Typography variant="h4" fontWeight="bold" mb={3} mt={-4} ml={-4}>
         Payroll PF Report
-      </Typography>
+      </Typography> */}
 
       {/* MAIN CARD */}
-      <Paper
+      {/* <Paper
         elevation={6}
         sx={{
           mt:-1,
           p: 3,
           ml:-4
         }}
-      >
+      > */}
         {/* FILTER SECTION */}
         <Box
           display="flex"
@@ -178,8 +179,8 @@ function Payrollreport() {
             disableRowSelectionOnClick
           />
         </Box>
-      </Paper>
-    </Box>
+      {/* </Paper> */}
+   </CommonPageLayout>
   );
 }
 

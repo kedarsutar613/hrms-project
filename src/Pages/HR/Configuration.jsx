@@ -32,6 +32,7 @@ import ApproverSelector from '../../Components/Common/HR/ApproverSelector';
 import StepperButtons from '../../Components/Common/HR/StepperButtons';
 import PFESICFields from '../../Components/Common/HR/PFESICFields';
 import MultiSelectChips from '../../Components/Common/MultiSelectChips';
+import CommonPageLayout from "../HR/CommonPageLayout";
 const departmentService = new DepartmentService();
 const service = new ConfigurationsService();
 const employeeService = new EmployeService();
@@ -339,11 +340,11 @@ function Configuration() {
   ];
 
   return (
-    <Box sx={{ p: 3, mt: -3, mr: -4, ml: -4 }}>
-      <Typography variant="h4" sx={{ mb: 3, fontWeight: 'bold' }}>
+   <CommonPageLayout title={  "  Configuration Settings"}>
+      {/* <Typography variant="h4" sx={{ mb: 3, fontWeight: 'bold' }}>
         Configuration Settings
-      </Typography>
-
+      </Typography> */}
+{/* 
       <Box
         sx={{
           p: 3,
@@ -351,7 +352,7 @@ function Configuration() {
 
           boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
         }}
-      >
+      > */}
         <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
           {steps.map((label, index) => (
             <Step key={label}>
@@ -872,10 +873,10 @@ function Configuration() {
             />
           </>
         )}
-      </Box>
+      {/* </Box> */}
 
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+   </CommonPageLayout>
   );
 }
 

@@ -28,6 +28,7 @@ import { SalaryService } from '../../API/HR Services/SalaryService';
 import { DataGrid } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import CommonPageLayout from "../HR/CommonPageLayout";
 const salaryService = new SalaryService();
 
 const Salary = () => {
@@ -103,7 +104,7 @@ const Salary = () => {
       setEditId(null);
 
       // ✅ Refresh list if modal is open
-      if (openListModal) fetchSalaryList();
+      await fetchSalaryList(); // ✅ always refresh list
     } catch (error) {
       console.error('❌ API Error:', error);
       const errMsg =
@@ -159,10 +160,7 @@ const Salary = () => {
 
   const handleDelete = async (_id) => {
     if (!_id) return toast.error('Invalid ID');
-    if (
-      !window.confirm('Are you sure you want to delete this salary component?')
-    )
-      return;
+  
 
     try {
       await salaryService.deleteSalaryComponent(_id);
@@ -243,9 +241,9 @@ const Salary = () => {
   }));
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
+   <CommonPageLayout title={editId ? "Update Component" : "Add Component"}>
       {/* Header */}
-      <Box
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -255,10 +253,10 @@ const Salary = () => {
           { 'Salary Component'}
         </Typography>
        
-      </Box>
+      </Box> */}
 
       {/* Form */}
-      <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}> */}
         <form onSubmit={handleSubmit}>
             <Typography variant="h6" mt={-2}>
           {editId ? 'Update Salary Component' : 'Add Salary Component'}
@@ -389,7 +387,7 @@ const Salary = () => {
                 type="submit"
                 variant="contained"
                 color="primary"
-                sx={{ mt: 2, width: '150px', height: '40px', ml: 120 }}
+                sx={{ mt: 2, width: '120px', height: '40px', ml: -100 }}
                 disabled={loading}
               >
                 {loading ? 'Saving...' : editId ? 'Update' : 'Save'}
@@ -413,12 +411,13 @@ const Salary = () => {
   />
 </div>
 </DialogContent>
-      </Paper>
+      {/* </Paper> */}
 
  
 
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+      </CommonPageLayout>
+    // {/* </Box> */}
   );
 };
 

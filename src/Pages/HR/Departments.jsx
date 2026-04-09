@@ -27,7 +27,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { DepartmentService } from '../../API/HR Services/Department.service';
 import { toast, ToastContainer } from 'react-toastify';
 import { DataGrid } from '@mui/x-data-grid';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const departmentService = new DepartmentService();
 
 const initialDepartmentData = {
@@ -231,21 +231,20 @@ const handleDelete = async (_id) => {
   ];
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -1, mr: -4, ml: -4 }}>
+ <CommonPageLayout title={editId ? "Update Department" : "Add Department"}>
       {/* Header */}
-      <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        mb={2}
-        mt={-3}
-      >
+     {/* <Box
+  display="flex"
+  justifyContent="space-between"
+  alignItems="center"
+  mb={2} mt={-4}
+>
         <Typography variant="h4" fontWeight="bold">
           {editId ? 'Update Department' : 'Add Department'}
         </Typography>
-      </Box>
+      </Box> */}
 
-      <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} alignItems="flex-start">
             <Grid item xs={12} sm={6} md={4}>
@@ -294,17 +293,24 @@ const handleDelete = async (_id) => {
             </Grid>
 
             {/* Submit Button - New Row */}
-            <Grid item xs={12}  sm={12}  md={12} sx={{marginTop: 2.5}}> 
-              <Box display="flex" justifyContent="flex-end" mt={1}>
-                <Button
-                  type="submit"
-                  variant="contained"
-                  sx={{ px: 6, py: 1 }}
-                >
-                  {editId ? 'Update' : 'Save'}
-                </Button>
-              </Box>
-            </Grid>
+            <Grid item xs={12}>
+  <Box
+    display="flex"
+    justifyContent={{ xs: "center", sm: "flex-end" }}
+    mt={2}
+  >
+    <Button
+      type="submit"
+      variant="contained"
+      sx={{
+        px: 4,
+        width: { xs: "100%", sm: "auto" } ,mt:2// 🔥 responsive
+      }}
+    >
+      {editId ? "Update" : "Save"}
+    </Button>
+  </Box>
+</Grid>
           </Grid>
 
 
@@ -312,7 +318,7 @@ const handleDelete = async (_id) => {
         <DialogTitle>All Departments</DialogTitle>
 
         <DialogContent dividers>
-          <div style={{ height: 350, width: '100%' }}>
+        <Box sx={{ height: { xs: 300, sm: 400 } }}>
             <DataGrid
               rows={departments || []}
               columns={columns}
@@ -326,9 +332,9 @@ const handleDelete = async (_id) => {
                 },
               }}
             />
-          </div>
+          </Box>
         </DialogContent>
-      </Paper>
+      {/* </Paper> */}
 
       <Dialog
         open={openListModal}
@@ -360,7 +366,7 @@ const handleDelete = async (_id) => {
       </Dialog>
 
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+   </CommonPageLayout>
   );
 };
 

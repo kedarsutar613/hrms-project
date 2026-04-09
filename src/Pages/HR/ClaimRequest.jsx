@@ -16,7 +16,7 @@ import {
 import { ClaimsService } from '../../API/HR Services/Finance.service';
 import { toast } from 'react-toastify';
 import { DataGrid } from '@mui/x-data-grid';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const claimsService = new ClaimsService();
 
 function ClaimRequest() {
@@ -117,10 +117,10 @@ function ClaimRequest() {
   ];
 
   return (
-    <Paper sx={{ padding: 3, marginTop: -1 }}>
-      <Typography variant="h5" fontWeight="bold" gutterBottom mt={-2}>
+    <CommonPageLayout title={ " Finance Claim Requests"}>
+      {/* <Typography variant="h5" fontWeight="bold" gutterBottom mt={-2}>
         Finance Claim Requests
-      </Typography>
+      </Typography> */}
 
       {/* 🔍 Filter Section */}
       <Grid container spacing={2} sx={{ mb: 2 }}>
@@ -299,7 +299,7 @@ function ClaimRequest() {
           </TableBody>
         </Table>
       </TableContainer>
-    </Paper>
+     </CommonPageLayout>
   );
 }
 

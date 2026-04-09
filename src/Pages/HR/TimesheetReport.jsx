@@ -11,7 +11,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import * as XLSX from 'xlsx';
 import { TimesheetService } from '../../API/HR Services/TimesheetService';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const timesheetService = new TimesheetService();
 
 function TimesheetReport() {
@@ -136,10 +136,10 @@ function TimesheetReport() {
   };
 
   return (
-    <Box sx={{ px: 0, py: 3, width: '100%' }}>
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
+   <CommonPageLayout title={  " Timesheet"}>
+      {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Timesheet
-      </Typography>
+      </Typography> */}
 
       {/* ✅ FILTER + EXPORT */}
       <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
@@ -219,7 +219,7 @@ function TimesheetReport() {
           }}
         />
       </Box>
-    </Box>
+   </CommonPageLayout>
   );
 }
 

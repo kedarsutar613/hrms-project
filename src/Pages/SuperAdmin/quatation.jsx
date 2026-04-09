@@ -28,7 +28,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { FirmMasterService } from '../../API/SuperAdmin/Firm.Service';
 import { DataGrid } from '@mui/x-data-grid';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const quotationService = new QuotationService();
 const companyService = new CompanyService();
 const firmService = new FirmMasterService();
@@ -329,8 +329,19 @@ const QuotationMasterPage = () => {
   ];
 
   return (
-    <Box p={3} sx={{ maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
-      <Box
+   <CommonPageLayout title= 
+          {editId ? 'Update Quotation' : 'Add Quotation'}>
+             <Button
+          variant="outlined"
+          onClick={() => {
+            setOpenListModal(true);
+            fetchQuotations();
+          }}
+          sx={{  textTransform: "none", ml: 120, mt: -18 }}
+        >
+          View Quotation
+        </Button>
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -348,9 +359,9 @@ const QuotationMasterPage = () => {
         >
           View Quotation
         </Button>
-      </Box>
+      </Box> */}
 
-      <Paper elevation={3} sx={{ p: 3, mt: -2 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, mt: -2 }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} mb={2}>
             <Grid item xs={12} sm={6}>
@@ -679,7 +690,7 @@ const QuotationMasterPage = () => {
             {editId ? 'Update' : 'Save'}
           </Button>
         </form>
-      </Paper>
+      {/* </Paper> */}
 
       {/* List & details dialogs (unchanged) */}
       <Dialog
@@ -804,7 +815,7 @@ const QuotationMasterPage = () => {
       </Dialog>
 
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+   </CommonPageLayout>
   );
 };
 

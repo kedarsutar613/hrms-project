@@ -14,7 +14,7 @@ import { AssetService } from '../../API/HR Services/Asset.Service';
 import { EmployeService } from '../../API/HR Services/Employee.service';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const assetService = new AssetService();
 
 function Assetreport() {
@@ -125,10 +125,10 @@ const [employees, setEmployees] = useState([]);
   };
 
   return (
-    <Box sx={{ px: 0, py: 3, width: '100%' }}>
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
+    <CommonPageLayout title={ "         Asset"}>
+      {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Asset
-      </Typography>
+      </Typography> */}
 
       {/* FILTER BAR */}
       <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
@@ -191,7 +191,7 @@ const [employees, setEmployees] = useState([]);
           />
         </Box>
       </Paper>
-    </Box>
+    </CommonPageLayout>
   );
 }
 

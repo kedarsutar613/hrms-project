@@ -11,7 +11,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import * as XLSX from 'xlsx';
 import { ClaimsService } from '../../API/HR Services/Finance.service';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const claimsService = new ClaimsService();
 
 function Expenseallreport() {
@@ -130,10 +130,10 @@ function Expenseallreport() {
   };
 
   return (
-    <Box sx={{ px: 0, py: 3, width: '100%' }}>
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
+    <CommonPageLayout title={" Expense"}>
+      {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Expense
-      </Typography>
+      </Typography> */}
 
       {/* ✅ FILTER + EXPORT */}
       <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
@@ -213,7 +213,7 @@ function Expenseallreport() {
           }}
         />
       </Box>
-    </Box>
+    </CommonPageLayout>
   );
 }
 

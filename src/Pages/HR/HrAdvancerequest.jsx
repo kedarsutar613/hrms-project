@@ -20,7 +20,7 @@ import {
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { AdvancesService } from '../../API/Employee/Advances.service';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const advancesService = new AdvancesService();
 
 function HrAdvancerequest() {
@@ -99,11 +99,11 @@ function HrAdvancerequest() {
   }, []);
 
   return (
-    <Box sx={{ p: 3 }}>
+       <CommonPageLayout title= {' Team Advance Requests'}>
       <ToastContainer position="top-right" autoClose={3000} />
-      <Typography variant="h4" gutterBottom mt={-5} fontWeight="bold" ml={-1}>
+      {/* <Typography variant="h4" gutterBottom mt={-5} fontWeight="bold" ml={-1}>
         Team Advance Requests
-      </Typography>
+      </Typography> */}
 
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
@@ -217,7 +217,7 @@ function HrAdvancerequest() {
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </CommonPageLayout>
   );
 }
 

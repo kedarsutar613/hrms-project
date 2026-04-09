@@ -4,7 +4,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import * as XLSX from 'xlsx';
 import { EmployeService } from '../../API/HR Services/Employee.service';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const employeService = new EmployeService();
 
 function EmployeeReport() {
@@ -99,10 +99,10 @@ function EmployeeReport() {
   };
 
   return (
-    <Box sx={{ px: 0, py: 3, width: '100%' }}>
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
+    <CommonPageLayout title={ " Employee"}>
+      {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Employee
-      </Typography>
+      </Typography> */}
 
       {/* ✅ SEARCH & EXPORT */}
       <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
@@ -153,7 +153,7 @@ function EmployeeReport() {
           }}
         />
       </Box>
-    </Box>
+    </CommonPageLayout>
   );
 }
 

@@ -11,7 +11,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { toast, ToastContainer } from 'react-toastify';
 import { AssetService } from '../../API/HR Services/Asset.Service';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const assetsService = new AssetService();
 
 export default function AssetCategories() {
@@ -87,22 +87,22 @@ export default function AssetCategories() {
   ];
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -4, mr: -4, ml: -4 }}>
-      <Box
+ <CommonPageLayout title={" Asset"}>
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
         mb={2}
-      >
-        <Typography variant="h4" fontWeight="bold">
+      > */}
+        {/* <Typography variant="h4" fontWeight="bold">
           {'Asset'}
-        </Typography>
+        </Typography> */}
         {/* <Button variant="outlined" onClick={() => setListDialogOpen(true)}>
           View All Assets
         </Button> */}
-      </Box>
+      {/* </Box> */}
 
-      <Paper elevation={3} sx={{ p: 3, mb: 3 }}>
+      {/* <Paper elevation={3} sx={{ p: 3, mb: 3 }}> */}
         {/* Add Category Form */}
         <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
           <Typography variant="body2" sx={{ mb: 1 }}>
@@ -133,8 +133,8 @@ export default function AssetCategories() {
           autoHeight
           pageSize={5}
         />
-      </Paper>
+      {/* </Paper> */}
       <ToastContainer position="top-right" autoClose={3000} />
-    </Box>
+   </CommonPageLayout>
   );
 }

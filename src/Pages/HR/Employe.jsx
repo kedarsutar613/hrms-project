@@ -46,7 +46,7 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Bolt } from '@mui/icons-material';
 import { ConfigurationsService } from '../../API/HR Services/configurations';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 import { DataGrid } from '@mui/x-data-grid';
 
 const service = new ConfigurationsService();
@@ -1702,7 +1702,17 @@ const [isEditing, setIsEditing] = useState(false);
     onChange={handleChange}
     variant="outlined"
     size="small"
-    fullWidth
+    sx={{
+      width: 200, // ✅ same width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
   >
     <MenuItem value="Indian">Indian</MenuItem>
     <MenuItem value="Non-Indian">Non-Indian</MenuItem>
@@ -2050,8 +2060,17 @@ const [isEditing, setIsEditing] = useState(false);
               setEmployData((prev) => ({ ...prev, salaryTemplate: '' }));
             }}
             variant="outlined"
-            size="small"
-            fullWidth
+           sx={{
+      width: 200, // ✅ same width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
           >
             {designations.map((g) => (
               <MenuItem key={g._id} value={g._id}>
@@ -2081,8 +2100,17 @@ const [isEditing, setIsEditing] = useState(false);
             value={employData.gender || ''}
             onChange={handleChange}
             variant="outlined"
-            size="small"
-            fullWidth
+           sx={{
+      width: 200, // ✅ same width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
           >
             <MenuItem value="Male">Male</MenuItem>
             <MenuItem value="Female">Female</MenuItem>
@@ -2179,27 +2207,54 @@ const [isEditing, setIsEditing] = useState(false);
           />
         </FormField>
 
-        <FormField label="Blood Group" xs={12} sm={6} md={4}>
-          <TextField
-            select
-            name="bloodGroup"
-            value={employData.bloodGroup || ''}
-            onChange={handleChange}
-            variant="outlined"
-            size="small"
-            fullWidth
-          >
-            <MenuItem value="">Select</MenuItem>
-            <MenuItem value="A+">A+</MenuItem>
-            <MenuItem value="A-">A-</MenuItem>
-            <MenuItem value="B+">B+</MenuItem>
-            <MenuItem value="B-">B-</MenuItem>
-            <MenuItem value="AB+">AB+</MenuItem>
-            <MenuItem value="AB-">AB-</MenuItem>
-            <MenuItem value="O+">O+</MenuItem>
-            <MenuItem value="O-">O-</MenuItem>
-          </TextField>
-        </FormField>
+       <FormField label="Blood Group" xs={12} sm={6} md={4}>
+  <TextField
+    select
+    name="bloodGroup"
+    value={employData.bloodGroup || ""}
+    onChange={handleChange}
+    fullWidth
+    size="small"
+    sx={{
+      '& .MuiInputBase-root': {
+        height: 40 // ✅ same height as all fields
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fixes dropdown alignment
+        PaperProps: {
+          sx: {
+            maxHeight: 250
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">Select</MenuItem>
+    <MenuItem value="A+">A+</MenuItem>
+    <MenuItem value="A-">A-</MenuItem>
+    <MenuItem value="B+">B+</MenuItem>
+    <MenuItem value="B-">B-</MenuItem>
+    <MenuItem value="AB+">AB+</MenuItem>
+    <MenuItem value="AB-">AB-</MenuItem>
+    <MenuItem value="O+">O+</MenuItem>
+    <MenuItem value="O-">O-</MenuItem>
+  </TextField>
+</FormField>
 
         <FormField label="Identity Mark" xs={12} sm={6} md={4}>
           <TextField
@@ -2235,22 +2290,57 @@ const [isEditing, setIsEditing] = useState(false);
         </FormField>
 
         <FormField label="Manager" xs={12} sm={6} md={4}>
-          <TextField
-            select
-            name="manager"
-            value={employData.manager || ''}
-            onChange={handleChange}
-            variant="outlined"
-            size="small"
-            fullWidth
-          >
-            {companies.map((emp) => (
-              <MenuItem key={emp._id} value={emp._id}>
-                {emp.firstName} {emp.lastName}
-              </MenuItem>
-            ))}
-          </TextField>
-        </FormField>
+  <TextField
+    select
+    name="manager"
+    value={employData.manager || ""}
+    onChange={handleChange}
+    fullWidth
+    size="small"
+    sx={{
+      width: 200, // ✅ FIXED WIDTH
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ alignment fix
+        PaperProps: {
+          sx: {
+            maxHeight: 250,
+            width: 200 // ✅ dropdown same width
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">Select Manager</MenuItem>
+
+    {companies.length > 0 ? (
+      companies.map((emp) => (
+        <MenuItem key={emp._id} value={emp._id}>
+          {`${emp.firstName || ""} ${emp.lastName || ""}`}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>No managers available</MenuItem>
+    )}
+  </TextField>
+</FormField>
 
         <FormField label="Probation Period" xs={12} sm={6} md={4}>
           <TextField
@@ -2434,8 +2524,17 @@ const [isEditing, setIsEditing] = useState(false);
             value={employData.maritalStatus || ''}
             onChange={handleChange}
             variant="outlined"
-            size="small"
-            fullWidth
+            sx={{
+      width: 200, // ✅ FIXED WIDTH
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
           >
             <MenuItem value="Single">Single</MenuItem>
             <MenuItem value="Married">Married</MenuItem>
@@ -2546,32 +2645,63 @@ const [isEditing, setIsEditing] = useState(false);
       <SectionHeader title="Salary Configuration" />
 
       <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }} sx={{ mb: 3 }}>
-        <FormField label="Salary Template" required xs={12} sm={6} md={4}>
-          <TextField
-            select
-            id="salaryTemplate"
-            name="salaryTemplate"
-            value={employData.salaryTemplate || ''}
-            onChange={handleChange}
-            variant="outlined"
-            size="small"
-            fullWidth
-          >
-            {salaryTemplates.length > 0 ? (
-              salaryTemplates.map((t) => (
-                <MenuItem key={t._id} value={t._id}>
-                  {t.templateName}
-                </MenuItem>
-              ))
-            ) : (
-              <MenuItem disabled>
-                {employData.designation
-                  ? 'No templates for designation'
-                  : 'Select designation first'}
-              </MenuItem>
-            )}
-          </TextField>
-        </FormField>
+      <FormField label="Salary Template" required xs={12} sm={6} md={4}>
+  <TextField
+    select
+    id="salaryTemplate"
+    name="salaryTemplate"
+    value={employData.salaryTemplate || ""}
+    onChange={handleChange}
+    fullWidth
+    size="small"
+    sx={{
+      width: 250, // ✅ fixed width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ alignment fix
+        PaperProps: {
+          sx: {
+            maxHeight: 250,
+            width: 200 // ✅ dropdown same width
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">Select Salary Template</MenuItem>
+
+    {salaryTemplates.length > 0 ? (
+      salaryTemplates.map((t) => (
+        <MenuItem key={t._id} value={t._id}>
+          {t.templateName}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>
+        {employData.designation
+          ? "No templates for designation"
+          : "Select designation first"}
+      </MenuItem>
+    )}
+  </TextField>
+</FormField>
       </Grid>
 
       {/* SECTION 2: Bank Details */}
@@ -2650,22 +2780,52 @@ const [isEditing, setIsEditing] = useState(false);
           />
         </FormField>
 
-        <FormField label="Payment Mode" xs={12} sm={6} md={4}>
-          <TextField
-            select
-            id="paymentMode"
-            name="paymentMode"
-            value={employData.paymentMode || ''}
-            onChange={handleChange}
-            variant="outlined"
-            size="small"
-            fullWidth
-          >
-            <MenuItem value="Cash">Cash</MenuItem>
-            <MenuItem value="Cheque">Cheque</MenuItem>
-            <MenuItem value="Transfer">Bank Transfer</MenuItem>
-          </TextField>
-        </FormField>
+       <FormField label="Payment Mode" xs={12} sm={6} md={4}>
+  <TextField
+    select
+    id="paymentMode"
+    name="paymentMode"
+    value={employData.paymentMode || ""}
+    onChange={handleChange}
+    fullWidth
+    size="small"
+    sx={{
+      width: 200, // ✅ fixed width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fix dropdown alignment
+        PaperProps: {
+          sx: {
+            maxHeight: 200,
+            width: 200 // ✅ same width as field
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">Select Payment Mode</MenuItem> {/* ✅ added */}
+    <MenuItem value="Cash">Cash</MenuItem>
+    <MenuItem value="Cheque">Cheque</MenuItem>
+    <MenuItem value="Transfer">Bank Transfer</MenuItem>
+  </TextField>
+</FormField>
 
         <FormField label="Account Type" xs={12} sm={6} md={4}>
           <TextField
@@ -2675,8 +2835,17 @@ const [isEditing, setIsEditing] = useState(false);
             value={employData.accountType || ''}
             onChange={handleChange}
             variant="outlined"
-            size="small"
-            fullWidth
+             sx={{
+      width: 200, // ✅ fixed width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
           >
             <MenuItem value="Savings">Savings</MenuItem>
             <MenuItem value="Current">Current</MenuItem>
@@ -3924,28 +4093,72 @@ const [isEditing, setIsEditing] = useState(false);
           >
             {/* inner container for fields */}
             <Grid container spacing={2} alignItems="flex-start">
-              <Grid item xs={12} sm={5}>
-                <label style={{ marginBottom: 8, display: "block", marginTop: -7 }}>
-                  Nominee Name<span style={{ color: "red" }}>*</span>
-                </label>
-                <TextField
-                  select
-                  fullWidth
-                  value={nominee.nomineeName ?? ""}
-                  onChange={(e) => handleNomineeChange(index, "nomineeName", e.target.value)}
-                  sx={{ "& .MuiInputBase-root": { height: "40px" } }}
-                >
-                  <MenuItem value="">-- Select Family Member --</MenuItem>
-                  {familyMembers.map((member, fi) => (
-                    <MenuItem
-                      key={fi}
-                      value={`${member.firstName ?? ""} ${member.lastName ?? ""}`}
-                    >
-                      {`${member.firstName ?? ""} ${member.lastName ?? ""}`}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              </Grid>
+            <Grid item xs={12} sm={5}>
+  <label
+    style={{
+      marginBottom: 8,
+      display: "block",
+      marginTop: -7
+    }}
+  >
+    Nominee Name<span style={{ color: "red" }}>*</span>
+  </label>
+
+  <TextField
+    select
+    fullWidth
+    value={nominee.nomineeName || ""}
+    onChange={(e) =>
+      handleNomineeChange(index, "nomineeName", e.target.value)
+    }
+    sx={{
+      width: 300, // ✅ optional (remove if using full grid width)
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fix dropdown alignment
+        PaperProps: {
+          sx: {
+            maxHeight: 250,
+            width: 200 // ✅ same as field
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">-- Select Family Member --</MenuItem>
+
+    {familyMembers.length > 0 ? (
+      familyMembers.map((member, fi) => {
+        const fullName = `${member.firstName || ""} ${member.lastName || ""}`.trim();
+
+        return (
+          <MenuItem key={fi} value={fullName}>
+            {fullName}
+          </MenuItem>
+        );
+      })
+    ) : (
+      <MenuItem disabled>No family members found</MenuItem>
+    )}
+  </TextField>
+</Grid>
 
               <Grid item xs={12} sm={5}>
                 <label style={{ marginBottom: 8, display: "block", marginTop: -7 }}>
@@ -5168,8 +5381,11 @@ const [isEditing, setIsEditing] = useState(false);
   }
 
   return (
-    <Box p={3} sx={{ mt: -1, mr: -4, ml: -4 }}>
-      <Box
+   <CommonPageLayout title={editId ? "Update Employee" : "Add Employee"}>
+  <Button variant="outlined" onClick={() => setView('list')} sx={{ mb: 2 , ml:100,mt: -15}}>
+          View All Employes
+        </Button>
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -5183,15 +5399,15 @@ const [isEditing, setIsEditing] = useState(false);
         <Button variant="outlined" onClick={() => setView('list')}>
           View All Employes
         </Button>
-      </Box>
-      <Paper
+      </Box> */}
+      {/* <Paper
         elevation={3}
         sx={{
           p: { xs: 1.5, sm: 2, md: 3 },
           m: { xs: 0.5, sm: 1 },
         }}
-      >
-        <Stepper activeStep={activeStep} sx={{ mb: 3 }}>
+      > */}
+        <Stepper activeStep={activeStep} sx={{ mb: 2,mt: -2 }}>
           {steps.map((label, index) => (
             <Step key={label}>
               <StepLabel
@@ -5279,8 +5495,8 @@ const [isEditing, setIsEditing] = useState(false);
            
           </Box>
         </form>
-      </Paper>
-    </Box>
+      {/* </Paper> */}
+    </CommonPageLayout>
   );
 };
 

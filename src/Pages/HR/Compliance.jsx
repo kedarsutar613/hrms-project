@@ -24,7 +24,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { ComplianceService } from '../../API/HR Services/Compliance.Service';
 import { LocationService } from '../../API/SuperAdmin/Location.service';
 import InputAdornment from '@mui/material/InputAdornment';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const complianceService = new ComplianceService();
 const locationService = new LocationService();
 
@@ -1252,13 +1252,13 @@ const columns = [
   // ---------------- UI ----------------
 
   return (
-   <Box p={3} sx={{ mt: -1, mr: -4, ml: -4 }}>
+  <CommonPageLayout title={editId ? " Compliance" : " Compliance"}>
 
   {/* HEADER */}
-  <Box display="flex" justifyContent="space-between" mb={2} mt={-2} ml={-1}>
+  {/* <Box display="flex" justifyContent="space-between" mb={2} mt={-2} ml={-1}>
     <Typography variant="h4" fontWeight="bold" ml={2}>
       Compliance
-    </Typography>
+    </Typography> */}
 {/* 
     {viewMode === "form" && (
       <Button
@@ -1272,51 +1272,82 @@ const columns = [
       </Button>
     )} */}
 
-    {viewMode === "grid" && (
+    {/* {viewMode === "grid" && (
       <Button
         variant="contained"
         onClick={() => setViewMode("form")}
       >
         Add Compliance
       </Button>
-    )}
+    )} */}
 
-  </Box>
+  {/* </Box> */}
 
 
   {viewMode === "form" && (
-    <Paper sx={{ p: 3 }}>
+  <Box
+  sx={{
+    p: { xs: 2, sm: 3 }, // ✅ responsive padding
+    borderRadius: 2,
+    backgroundColor: "#fff" // optional clean background
+  }}
+>
+  {/* STEPPER */}
+  <Stepper
+    activeStep={activeStep}
+    sx={{
+      mb: 3, mt: -3,
+      flexWrap: "wrap" // ✅ mobile friendly
+    }}
+  >
+    {steps.map((label, index) => (
+      <Step key={label} onClick={() => setActiveStep(index)}>
+        <StepLabel sx={{ cursor: "pointer" }}>
+          {label}
+        </StepLabel>
+      </Step>
+    ))}
+  </Stepper>
 
-     <Stepper activeStep={activeStep} sx={{ mb: 4 }}>
-  {steps.map((label, index) => (
-    <Step key={label} onClick={() => setActiveStep(index)}>
-      <StepLabel sx={{ cursor: "pointer" }}>
-        {label}
-      </StepLabel>
-    </Step>
-  ))}
-</Stepper>
+  {/* CONTENT */}
+  {renderStepContent()}
 
+  {/* BUTTONS */}
+  <Box
+    mt={3}
+    display="flex"
+    flexDirection={{ xs: "column", sm: "row" }}
+    gap={2}
+    justifyContent="space-between"
+  >
+    <Button
+      disabled={activeStep === 0}
+      onClick={handleBack}
+      variant="outlined"
+      fullWidth={{ xs: true, sm: false }}
+    >
+      Back
+    </Button>
 
-      {renderStepContent()}
-
-      <Box mt={4} display="flex" justifyContent="space-between">
-        <Button disabled={activeStep === 0} onClick={handleBack}>
-          Back
-        </Button>
-
-        {activeStep === steps.length - 1 ? (
-          <Button variant="contained" onClick={handleSubmit}>
-            Save
-          </Button>
-        ) : (
-          <Button variant="contained" onClick={handleNext}>
-            Next
-          </Button>
-        )}
-      </Box>
-
-    </Paper>
+    {activeStep === steps.length - 1 ? (
+      <Button
+        variant="contained"
+        onClick={handleSubmit}
+        fullWidth={{ xs: true, sm: false }}
+      >
+        Save
+      </Button>
+    ) : (
+      <Button
+        variant="contained"
+        onClick={handleNext}
+        fullWidth={{ xs: true, sm: false }}
+      >
+        Next
+      </Button>
+    )}
+  </Box>
+</Box>
   )}
 
   {/* ---------------- GRID VIEW ---------------- */}
@@ -1507,7 +1538,6 @@ const columns = [
 </Dialog>
 
 
-</Box>
-
+</CommonPageLayout>
   );
 }

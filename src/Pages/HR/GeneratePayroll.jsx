@@ -23,6 +23,7 @@ import { PayrollService } from "../../API/HR Services/Payroll.Service";
 import { ConfigurationsService } from "../../API/HR Services/configurations";
 import { GeneratePayrollService } from "../../API/HR Services/GeneratePayroll.Service";
 import { ToastContainer, toast } from "react-toastify";
+import CommonPageLayout from "../HR/CommonPageLayout";
 import "react-toastify/dist/ReactToastify.css";
 
 const configService = new ConfigurationsService();
@@ -468,74 +469,133 @@ const handleSubmit = async (e) => {
   }, [employees]);
 
   return (
-    <Box
-      sx={{ p: 3, maxWidth: 1250, mx: "auto", mt: -3, mr: -4, ml: -4 }}
-    >
-      <Box  display="flex"
+    <CommonPageLayout title={ " Generate Payrol"}>
+      {/* <Box  display="flex"
         justifyContent="space-between"
         alignItems="center"
         mb={2}
         mt={-1}>
       <Typography variant="h4" fontWeight="bold">
-        Generate Payroll
+        Generate Payrol
       </Typography>
-</Box>
-      <Paper elevation={3} sx={{ p: 3 }}>
+</Box> */}
+      {/* <Paper elevation={3} sx={{ p: 3 }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} alignItems="flex-end">
-            <Grid item xs={12} sm={6}>
-              <label
-                htmlFor="designation"
-                style={{ marginBottom: 8, display: "block" }}
-              >
-                Designation<span style={{ color: "red" }}> *</span>
-              </label>
-              <TextField
-                select
-                fullWidth
-                name="designation"
-                value={formData.designation}
-                onChange={handleChange}
-                required
-                sx={{
-                  "& .MuiInputBase-root": { height: "40px" },
-                  "& .MuiOutlinedInput-input": { padding: "8px" },
-                }}
-              >
-                <MenuItem value="">Select Designation</MenuItem>
-                {designations.map((desig) => (
-                  <MenuItem key={desig._id} value={desig._id}>
-                    {desig.name || desig.designationName}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
+   <Grid item xs={12} sm={6}>
+  <label
+    htmlFor="designation"
+    style={{ marginBottom: 8, display: "block", fontWeight: 500 }}
+  >
+    Designation<span style={{ color: "red" }}> *</span>
+  </label>
+
+  <TextField
+    select
+    name="designation"
+    value={formData.designation || ""}
+    onChange={handleChange}
+    required
+    size="small"
+    sx={{
+      width: 220, // ✅ fixed width (change if needed)
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        display: "flex",
+        alignItems: "center"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true,
+        PaperProps: {
+          sx: {
+            maxHeight: 250,
+            width: 220 // ✅ dropdown same width
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">Select Designation</MenuItem>
+
+    {designations.length > 0 ? (
+      designations.map((desig) => (
+        <MenuItem key={desig._id} value={desig._id}>
+          {desig.name || desig.designationName}
+        </MenuItem>
+      ))
+    ) : (
+      <MenuItem disabled>No Designations Found</MenuItem>
+    )}
+  </TextField>
+</Grid>
 
             <Grid item xs={12} sm={3}>
-              <label
-                htmlFor="month"
-                style={{ marginBottom: 8, display: "block" }}
-              >
-                Month<span style={{ color: "red" }}> *</span>
-              </label>
-              <TextField
-                select
-                fullWidth
-                name="month"
-                value={formData.month}
-                onChange={handleChange}
-                required
-                sx={{ "& .MuiInputBase-root": { height: "40px" } }}
-              >
-                {Array.from({ length: 12 }, (_, i) => (
-                  <MenuItem key={i + 1} value={i + 1}>
-                    {new Date(0, i).toLocaleString("default", {
-                      month: "long",
-                    })}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
+  <label
+    htmlFor="month"
+    style={{ marginBottom: 8, display: "block", fontWeight: 500 }}
+  >
+    Month<span style={{ color: "red" }}> *</span>
+  </label>
+
+  <TextField
+    select
+    fullWidth
+    name="month"
+    value={formData.month || ""}
+    onChange={handleChange}
+    required
+    size="small"
+    sx={{
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        display: "flex",
+        alignItems: "center"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fix dropdown alignment
+        PaperProps: {
+          sx: {
+            maxHeight: 250
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">Select Month</MenuItem>
+
+    {Array.from({ length: 12 }, (_, i) => (
+      <MenuItem key={i + 1} value={i + 1}>
+        {new Date(0, i).toLocaleString("default", {
+          month: "long",
+        })}
+      </MenuItem>
+    ))}
+  </TextField>
+</Grid>
 
             <Grid item xs={12} sm={3}>
               <label
@@ -817,8 +877,8 @@ const handleSubmit = async (e) => {
         )}
 
         <ToastContainer position="top-right" autoClose={3000} />
-      </Paper>
-    </Box>
+      {/* </Paper> */}
+   </CommonPageLayout>
   );
 }
 

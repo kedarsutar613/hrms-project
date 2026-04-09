@@ -12,6 +12,7 @@ import { FirmMasterService } from '../../API/SuperAdmin/Firm.Service';
 import { PaymentsService } from '../../API/SuperAdmin/Payment.Service';
 import { InvoiceService } from '../../API/SuperAdmin/Invoice.Service';
 import { DataGrid } from '@mui/x-data-grid';
+import CommonPageLayout from "../HR/CommonPageLayout";
 const firmService = new FirmMasterService();
 const paymentsService = new PaymentsService();
 const invoiceService = new InvoiceService();
@@ -110,8 +111,9 @@ export default function Payment() {
   }, []);
 
   return (
-    <Box sx={{ maxWidth: 1200, mx: 'auto', mt: -2, ml: -1 }}>
-      <Box
+    <CommonPageLayout title= {'Payment Entry'}>
+
+      {/* <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
@@ -119,13 +121,13 @@ export default function Payment() {
       >
         <Typography variant="h4" fontWeight='bold' mb={2}>
           {'Payment Entry'}
-        </Typography>
+        </Typography> */}
 
         {/* <Button variant="outlined" onClick={() => setOpenListModal(true)}>
                     View Payment List
                 </Button> */}
-      </Box>
-      <Paper sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: -2 }}>
+      {/* </Box> */}
+      
         <Grid container spacing={3}>
           {/* Client Name */}
           <Grid item xs={12} sm={6}>
@@ -266,11 +268,11 @@ export default function Payment() {
             ml: 120,
           }}
         >
-          <Button variant="contained" color="primary" onClick={handleSubmit} sx={{ml:5}} >
+          <Button variant="contained" color="primary" onClick={handleSubmit} sx={{ml:-2}} >
             Save
           </Button>
 
-          <Button variant="outlined" color="secondary" onClick={handleReset}>
+          <Button variant="outlined" color="secondary" onClick={handleReset} sx={{ml:2}}>
             Reset
           </Button>
         </Box>
@@ -293,7 +295,7 @@ export default function Payment() {
             />
           </div>
         </Box>
-      </Paper>
-    </Box>
+      {/* </Paper> */}
+    </CommonPageLayout>
   );
 }

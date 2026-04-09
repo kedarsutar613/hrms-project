@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import { ClaimsService } from '../../API/HR Services/Finance.service';
 import { toast } from 'react-toastify';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const claimsService = new ClaimsService();
 
 function HrClaimRequestEmp() {
@@ -118,8 +118,8 @@ function HrClaimRequestEmp() {
   ];
 
   return (  
-          <Box>
-            <Box sx={{ p: 3, maxWidth: 1250, mx: 'auto', mt: -3 }}>
+       <CommonPageLayout title={ " Expense Claims"}>
+            {/* <Box sx={{ p: 3, maxWidth: 1250, mx: 'auto', mt: -3 }}>
   <Typography
     variant="h4"
     fontWeight="bold"
@@ -127,8 +127,8 @@ function HrClaimRequestEmp() {
   >
     Expense Claims
   </Typography>
-</Box>
-    <Paper sx={{ padding: 3, marginTop: -4 }}>
+</Box> */}
+    {/* <Paper sx={{ padding: 3, marginTop: -4 }}> */}
 
 
       {/* 🔍 Filter Section */}
@@ -309,9 +309,9 @@ function HrClaimRequestEmp() {
           </TableBody>
         </Table>
       </TableContainer>
-    </Paper>
+    {/* </Paper> */}
 
-    </Box>
+    </CommonPageLayout>
   );
 }
 
