@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   Box, Typography, Paper, Button, Grid, Chip, Stack, CircularProgress,
   IconButton, Divider, Dialog, DialogTitle, DialogContent, DialogActions,
-  TextField, MenuItem, Rating, Autocomplete
+  TextField, MenuItem
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import DescriptionIcon from '@mui/icons-material/Description';
@@ -12,13 +12,14 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { RecruitmentService } from '../../../API/HR Services/Recruitment.service';
-import { EmployeService } from '../../../API/HR Services/Employee.service';
 import StatusChip from '../../../Components/Recruitment/StatusChip';
 import InterviewTimeline from '../../../Components/Recruitment/InterviewTimeline';
 import AssignInterviewerDialog from '../../../Components/Recruitment/AssignInterviewerDialog';
+import FeedbackDialog from '../../../Components/Recruitment/FeedbackDialog';
+import ScheduleInterviewDialog from '../../../Components/Recruitment/ScheduleInterviewDialog';
+import { formatResumeUrl, CLOSED_STATUSES } from '../../../Components/Recruitment/utils';
 
 const service = new RecruitmentService();
-const employeeService = new EmployeService();
 
 export default function CandidateDetail() {
   const { candidateId } = useParams();
@@ -29,13 +30,7 @@ export default function CandidateDetail() {
   const [statusDialog, setStatusDialog] = useState({ open: false, newStatus: '' });
   const [rejectionReason, setRejectionReason] = useState('');
   const [feedbackDialog, setFeedbackDialog] = useState(false);
-  const [feedback, setFeedback] = useState({ decision: '', feedback: '', rating: 3 });
   const [scheduleOpen, setScheduleOpen] = useState(false);
-  const [employees, setEmployees] = useState([]);
-  const [schedule, setSchedule] = useState({
-    interviewerIds: [], interviewDate: '', interviewTime: '', meetingLink: '', notes: ''
-  });
-  const [scheduling, setScheduling] = useState(false);
 
   useEffect(() => { fetchCandidate(); }, [candidateId]);
 
@@ -51,21 +46,7 @@ export default function CandidateDetail() {
       setLoading(false);
     }
   };
-const formatResumeUrl = (url) => {
-  if (!url) return "";
-
-  return url
-    .replace('/public', '')   // remove public
-    .replace(/\\/g, '/');     // fix backslashes
-};
 const resumeUrl = formatResumeUrl(candidate?.resumeLink);
-  const fetchEmployees = async () => {
-    try {
-      const res = await employeeService.getEmploye();
-      const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
-      setEmployees(list);
-    } catch { setEmployees([]); }
-  };
 
   const handleAssign = async (ids) => {
     try {
@@ -86,40 +67,23 @@ const resumeUrl = formatResumeUrl(candidate?.resumeLink);
     } catch (err) { toast.error(err.message || 'Failed'); }
   };
 
-  const handleFeedbackSubmit = async () => {
+  const handleFeedbackSubmit = async (candidateId, feedbackData) => {
     try {
-      await service.submitFeedback(candidateId, feedback);
+      await service.submitFeedback(candidateId, feedbackData);
       toast.success('Feedback submitted');
       setFeedbackDialog(false);
-      setFeedback({ decision: '', feedback: '', rating: 3 });
       fetchCandidate();
     } catch (err) { toast.error(err.message || 'Failed'); }
   };
 
-  const openScheduleDialog = () => {
-    fetchEmployees();
-    setSchedule({
-      interviewerIds: (c?.currentAssignedInterviewers || []).map(i => i._id || i),
-      interviewDate: '', interviewTime: '', meetingLink: '', notes: ''
-    });
-    setScheduleOpen(true);
-  };
-
-  const handleScheduleInterview = async () => {
-    if (!schedule.interviewerIds.length) {
-      toast.error('Select at least one interviewer');
-      return;
-    }
-    setScheduling(true);
+  const handleScheduleInterview = async (scheduleData) => {
     try {
-      await service.scheduleInterview(candidateId, schedule);
+      await service.scheduleInterview(candidateId, scheduleData);
       toast.success('Interview scheduled! Emails sent.');
       setScheduleOpen(false);
       fetchCandidate();
     } catch (err) {
       toast.error(err.message || 'Failed to schedule');
-    } finally {
-      setScheduling(false);
     }
   };
 
@@ -209,7 +173,7 @@ const resumeUrl = formatResumeUrl(candidate?.resumeLink);
           <Paper sx={{ p: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <Typography variant="h6" fontWeight={600}>Assigned Interviewers</Typography>
-              {!['Hired', 'Rejected', 'Withdrawn'].includes(c.status) && (
+              {!CLOSED_STATUSES.includes(c.status) && (
                 <Button size="small" startIcon={<PersonAddIcon />} onClick={() => setAssignOpen(true)}>
                   Assign
                 </Button>
@@ -233,10 +197,10 @@ const resumeUrl = formatResumeUrl(candidate?.resumeLink);
           <Paper sx={{ p: 2, mb: 3 }}>
             <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>Actions</Typography>
             <Stack spacing={1}>
-              {!['Hired', 'Rejected', 'Withdrawn'].includes(c.status) && (
+              {!CLOSED_STATUSES.includes(c.status) && (
                 <>
                   <Button fullWidth variant="contained" color="success" startIcon={<VideocamIcon />}
-                    onClick={openScheduleDialog}>
+                    onClick={() => setScheduleOpen(true)}>
                     Schedule Interview
                   </Button>
                   <Button fullWidth variant="outlined" onClick={() => setStatusDialog({ open: true, newStatus: '' })}>
@@ -306,73 +270,20 @@ const resumeUrl = formatResumeUrl(candidate?.resumeLink);
       </Dialog>
 
       {/* Feedback Dialog */}
-      <Dialog open={feedbackDialog} onClose={() => setFeedbackDialog(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Submit Interview Feedback</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Round {c.currentRoundOrder}: {job?.rounds?.find(r => r.order === c.currentRoundOrder)?.roundName || 'Current Round'}
-          </Typography>
-          <TextField fullWidth select label="Decision *" value={feedback.decision}
-            onChange={e => setFeedback(prev => ({ ...prev, decision: e.target.value }))} sx={{ mb: 2 }}>
-            <MenuItem value="Passed">Passed</MenuItem>
-            <MenuItem value="Failed">Failed</MenuItem>
-            <MenuItem value="On-Hold">On Hold</MenuItem>
-          </TextField>
-          <Box sx={{ mb: 2 }}>
-            <Typography variant="body2" sx={{ mb: 0.5 }}>Rating</Typography>
-            <Rating value={feedback.rating} onChange={(_, v) => setFeedback(prev => ({ ...prev, rating: v }))} />
-          </Box>
-          <TextField fullWidth label="Feedback" multiline minRows={3} value={feedback.feedback}
-            onChange={e => setFeedback(prev => ({ ...prev, feedback: e.target.value }))} />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setFeedbackDialog(false)}>Cancel</Button>
-          <Button variant="contained" onClick={handleFeedbackSubmit} disabled={!feedback.decision}>Submit</Button>
-        </DialogActions>
-      </Dialog>
+      <FeedbackDialog
+        open={feedbackDialog}
+        onClose={() => setFeedbackDialog(false)}
+        candidate={c}
+        onSubmit={handleFeedbackSubmit}
+      />
 
       {/* Schedule Interview Dialog */}
-      <Dialog open={scheduleOpen} onClose={() => setScheduleOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Schedule Interview</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Send interview invitation emails to the candidate and assigned interviewers.
-          </Typography>
-          <Autocomplete
-            multiple
-            options={employees}
-            getOptionLabel={opt => `${opt.firstName || ''} ${opt.lastName || ''}`}
-            value={employees.filter(e => schedule.interviewerIds.includes(e._id))}
-            onChange={(_, v) => setSchedule(prev => ({ ...prev, interviewerIds: v.map(x => x._id) }))}
-            isOptionEqualToValue={(o, v) => o._id === v._id}
-            renderTags={(val, getTagProps) => val.map((opt, i) => (
-              <Chip variant="outlined" label={`${opt.firstName} ${opt.lastName || ''}`} {...getTagProps({ index: i })} key={opt._id} size="small" />
-            ))}
-            renderInput={params => <TextField {...params} label="Interviewers *" sx={{ mb: 2 }} />}
-            sx={{ mt: 1 }}
-          />
-          <Grid container spacing={2} sx={{ mt: 0 }}>
-            <Grid item xs={6}>
-              <TextField fullWidth label="Interview Date" type="date" InputLabelProps={{ shrink: true }}
-                value={schedule.interviewDate} onChange={e => setSchedule(prev => ({ ...prev, interviewDate: e.target.value }))} />
-            </Grid>
-            <Grid item xs={6}>
-              <TextField fullWidth label="Interview Time" type="time" InputLabelProps={{ shrink: true }}
-                value={schedule.interviewTime} onChange={e => setSchedule(prev => ({ ...prev, interviewTime: e.target.value }))} />
-            </Grid>
-          </Grid>
-          <TextField fullWidth label="Meeting / VC Link" placeholder="https://meet.google.com/... or Zoom link"
-            value={schedule.meetingLink} onChange={e => setSchedule(prev => ({ ...prev, meetingLink: e.target.value }))} sx={{ mt: 2 }} />
-          <TextField fullWidth label="Additional Notes (optional)" multiline minRows={2}
-            value={schedule.notes} onChange={e => setSchedule(prev => ({ ...prev, notes: e.target.value }))} sx={{ mt: 2 }} />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setScheduleOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={handleScheduleInterview} disabled={scheduling || !schedule.interviewerIds.length}>
-            {scheduling ? 'Sending...' : 'Schedule & Send Emails'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <ScheduleInterviewDialog
+        open={scheduleOpen}
+        onClose={() => setScheduleOpen(false)}
+        onSchedule={handleScheduleInterview}
+        currentInterviewerIds={(c?.currentAssignedInterviewers || []).map(i => i._id || i)}
+      />
     </Box>
   );
 }
