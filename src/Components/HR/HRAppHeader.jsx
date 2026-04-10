@@ -221,7 +221,7 @@ console.log("FINAL LOGO:", finalLogo);
 }}>
   My Profile
 </MenuItem>
-            <MenuItem onClick={() => navigate('/settings')}>Settings</MenuItem>
+            {/* <MenuItem onClick={() => navigate('/settings')}>Settings</MenuItem> */}
             <Divider />
             <MenuItem onClick={handleLogout}>Logout</MenuItem>
           </Menu>
@@ -288,7 +288,7 @@ console.log("FINAL LOGO:", finalLogo);
         { label: "Email", value: user?.email },
         { label: "User Code", value: user?.userCode },
         { label: "Company", value: user?.company?.name },
-        { label: "User ID", value: user?._id }
+        // { label: "User ID", value: user?._id }
       ].map((item, i) => (
         <Grid item xs={12} sm={6} key={i}>
           <Box
