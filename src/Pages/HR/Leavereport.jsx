@@ -112,7 +112,7 @@ function Leavereport() {
   };
 
   return (
-    <CommonPageLayout title={ "Leave"}>
+    <CommonPageLayout title={ "Leaved"}>
       {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Leave
       </Typography> */}

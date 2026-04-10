@@ -110,7 +110,7 @@ function HrAdvancerequest() {
           <CircularProgress />
         </Box>
       ) : advanceList.length > 0 ? (
-        <TableContainer component={Paper} sx={{ borderRadius: 2, mt: 2 }}>
+        // <TableContainer component={Paper} sx={{ borderRadius: 2, mt: 2 }}>
           <Table>
             <TableHead>
               <TableRow>
@@ -171,7 +171,7 @@ function HrAdvancerequest() {
               ))}
             </TableBody>
           </Table>
-        </TableContainer>
+        // </TableContainer>
       ) : (
         <Typography sx={{ mt: 2 }}>No advance requests found.</Typography>
       )}

@@ -11,7 +11,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import * as XLSX from 'xlsx';
 import { AttendenceService } from '../../API/Employee/Attendance.service';
-
+import CommonPageLayout from "../HR/CommonPageLayout";
 const attendanceService = new AttendenceService();
 
 function Attendanceall() {
@@ -127,10 +127,10 @@ function Attendanceall() {
   };
 
   return (
-    <Box sx={{ px: 1, py: 3, width: '100%', mt: -3 }}>
-      <Typography variant="h4" sx={{ mb: 2, fontWeight: 600 }}>
+  <CommonPageLayout title={" Attendance"}>
+      {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600 }}>
         Attendance
-      </Typography>
+      </Typography> */}
 
       <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
         <TextField
@@ -184,7 +184,7 @@ function Attendanceall() {
           disableRowSelectionOnClick
         />
       </Box>
-    </Box>
+    </CommonPageLayout>
   );
 }
 
