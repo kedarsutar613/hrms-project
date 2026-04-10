@@ -150,7 +150,7 @@ const CompanyList = ({
             variant="outlined"
             color={params.row.isActive ? 'error' : 'success'}
             onClick={() => {
-  console.log("Company ID Sent:", params.row._id);
+  // console.log("Company ID Sent:", params.row._id);
   onToggleStatus?.(params.row._id);
 }}
 

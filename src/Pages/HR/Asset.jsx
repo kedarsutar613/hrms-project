@@ -89,8 +89,8 @@ const Assets = () => {
         data = response.data.data;
       }
 
-      // 🔍 Final assets array used by DataGrid
-      console.log("✅ Parsed Assets Array:", data);
+      // // 🔍 Final assets array used by DataGrid
+      // console.log("✅ Parsed Assets Array:", data);
 
       // 🔍 Example asset object
       if (data.length > 0) {

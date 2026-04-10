@@ -239,7 +239,7 @@ function Configuration() {
       else setEmployees([]);
     }
   };
-    console.log('Fetched Employees:', employees);
+    // console.log('Fetched Employees:', employees);
   useEffect(() => {
     fetchconfigurations();
     fetchDepartments();
