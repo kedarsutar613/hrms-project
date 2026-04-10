@@ -165,59 +165,286 @@ export default function CreateJob() {
         </Typography>
       </Box>
 
-      <Paper sx={{ p: 3, mb: 3 }}>
-        <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>Job Details</Typography>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6}>
-            <TextField fullWidth label="Job Title *" value={form.title} onChange={e => handleChange('title', e.target.value)} />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField fullWidth select label="Department" value={form.department} onChange={e => handleChange('department', e.target.value)}>
-              <MenuItem value="">None</MenuItem>
-              {departments.map(d => <MenuItem key={d._id} value={d._id}>{d.name}</MenuItem>)}
-            </TextField>
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField fullWidth select label="Designation" value={form.designation} onChange={e => handleChange('designation', e.target.value)}>
-              <MenuItem value="">None</MenuItem>
-              {designations.map(d => <MenuItem key={d._id} value={d._id}>{d.name}</MenuItem>)}
-            </TextField>
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField fullWidth label="Location" value={form.location} onChange={e => handleChange('location', e.target.value)} />
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField fullWidth select label="Employment Type" value={form.employmentType} onChange={e => handleChange('employmentType', e.target.value)}>
-              {['Full-Time', 'Part-Time', 'Contract', 'Internship'].map(t => <MenuItem key={t} value={t}>{t}</MenuItem>)}
-            </TextField>
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField fullWidth label="Experience" placeholder="e.g. 2-4 years" value={form.experience} onChange={e => handleChange('experience', e.target.value)} />
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField fullWidth label="Salary Range" placeholder="e.g. 5-8 LPA" value={form.salaryRange} onChange={e => handleChange('salaryRange', e.target.value)} />
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField fullWidth label="Vacancies" type="number" value={form.vacancies} onChange={e => handleChange('vacancies', Number(e.target.value))} inputProps={{ min: 1 }} />
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField fullWidth label="Close Date *" type="date" value={form.closeDate} onChange={e => handleChange('closeDate', e.target.value)} InputLabelProps={{ shrink: true }} />
-          </Grid>
-          <Grid item xs={12} sm={4}>
-            <TextField fullWidth select label="Status" value={form.status} onChange={e => handleChange('status', e.target.value)}>
-              {['Draft', 'Active', 'Closed', 'On-Hold'].map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-            </TextField>
-          </Grid>
-          <Grid item xs={12}>
-            <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>Job Description</Typography>
-            <ReactQuill theme="snow" value={form.description} onChange={v => handleChange('description', v)} style={{ minHeight: 150 }} />
-          </Grid>
-          <Grid item xs={12} sx={{ mt: 2 }}>
-            <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>Requirements</Typography>
-            <ReactQuill theme="snow" value={form.requirements} onChange={v => handleChange('requirements', v)} style={{ minHeight: 150 }} />
-          </Grid>
-        </Grid>
-      </Paper>
+     <Paper
+  sx={{
+    p: { xs: 2, sm: 3 },
+    mb: 3,
+    borderRadius: 2
+  }}
+>
+  <Typography variant="h6" fontWeight={600} mb={2}>
+    Job Details
+  </Typography>
+
+  <Grid container spacing={2}>
+
+    {/* Job Title */}
+    <Grid item xs={12} sm={6}>
+          <Typography variant="body2" sx={{ mb: 1 }}>
+                      Job Title <span style={{ color: 'red' }}>*</span>
+                    </Typography>
+      <TextField
+        fullWidth
+        
+        value={form.title}
+        onChange={e => handleChange('title', e.target.value)}
+        size="small"
+        sx={{ '& .MuiInputBase-root': { height: 40 } }}
+      />
+    </Grid>
+
+    {/* Department */}
+   {/* Department */}
+<Grid item xs={12} sm={6}>
+  <Typography variant="body2" mb={1}>
+    Department
+  </Typography>
+
+  <TextField
+    select
+    value={form.department || ""}
+    onChange={(e) => handleChange("department", e.target.value)}
+    size="small"
+    sx={{
+      width: 220, // ✅ fixed width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        display: "flex",
+        alignItems: "center"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true, // ✅ fix dropdown position
+        PaperProps: {
+          sx: {
+            maxHeight: 250,
+            width: 220 // ✅ dropdown same width
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">None</MenuItem>
+
+    {departments.map((d) => (
+      <MenuItem key={d._id} value={d._id}>
+        {d.name}
+      </MenuItem>
+    ))}
+  </TextField>
+</Grid>
+
+{/* Designation */}
+<Grid item xs={12} sm={6}>
+  <Typography variant="body2" mb={1}>
+    Designation
+  </Typography>
+
+  <TextField
+    select
+    value={form.designation || ""}
+    onChange={(e) => handleChange("designation", e.target.value)}
+    size="small"
+    sx={{
+      width: 220, // ✅ fixed width
+      '& .MuiInputBase-root': {
+        height: 40
+      },
+      '& .MuiSelect-select': {
+        display: "flex",
+        alignItems: "center"
+      }
+    }}
+    SelectProps={{
+      MenuProps: {
+        disablePortal: true,
+        PaperProps: {
+          sx: {
+            maxHeight: 250,
+            width: 220 // ✅ dropdown same width
+          }
+        },
+        anchorOrigin: {
+          vertical: "bottom",
+          horizontal: "left"
+        },
+        transformOrigin: {
+          vertical: "top",
+          horizontal: "left"
+        }
+      }
+    }}
+  >
+    <MenuItem value="">None</MenuItem>
+
+    {designations.map((d) => (
+      <MenuItem key={d._id} value={d._id}>
+        {d.name}
+      </MenuItem>
+    ))}
+  </TextField>
+</Grid>
+
+    {/* Location */}
+<Grid item xs={12} sm={6}>
+  <Typography variant="body2" mb={1}>
+    Location
+  </Typography>
+
+  <TextField
+    fullWidth
+    value={form.location}
+    onChange={e => handleChange('location', e.target.value)}
+    size="small"
+    sx={{ '& .MuiInputBase-root': { height: 40 } }}
+  />
+</Grid>
+
+    {/* Employment Type */}
+   <Grid item xs={12} sm={4}>
+  <Typography variant="body2" mb={1}>
+    Employment Type
+  </Typography>
+
+  <TextField
+    select
+    fullWidth
+    value={form.employmentType}
+    onChange={e => handleChange('employmentType', e.target.value)}
+    size="small"
+    sx={{ '& .MuiInputBase-root': { height: 40 } }}
+  >
+    {['Full-Time', 'Part-Time', 'Contract', 'Internship'].map(t => (
+      <MenuItem key={t} value={t}>{t}</MenuItem>
+    ))}
+  </TextField>
+</Grid>
+
+    {/* Experience */}
+    <Grid item xs={12} sm={4}>
+       <Typography variant="body2" mb={1}>
+   Experience
+  </Typography>
+      <TextField
+        fullWidth
+      
+        placeholder="e.g. 2-4 years"
+        value={form.experience}
+        onChange={e => handleChange('experience', e.target.value)}
+        size="small"
+        sx={{ '& .MuiInputBase-root': { height: 40 } }}
+      />
+    </Grid>
+
+    {/* Salary */}
+    <Grid item xs={12} sm={4}>
+      <Typography variant="body2" mb={1}>
+  Salary Range
+  </Typography>
+      <TextField
+        fullWidth
+       
+        placeholder="e.g. 5-8 LPA"
+        value={form.salaryRange}
+        onChange={e => handleChange('salaryRange', e.target.value)}
+        size="small"
+        sx={{ '& .MuiInputBase-root': { height: 40 } }}
+      />
+    </Grid>
+
+    {/* Vacancies */}
+    <Grid item xs={12} sm={4}>
+         <Typography variant="body2" mb={1}>
+  Vacancies
+  </Typography>
+      <TextField
+        fullWidth
+        
+        type="number"
+        value={form.vacancies}
+        onChange={e => handleChange('vacancies', Number(e.target.value))}
+        size="small"
+        sx={{ '& .MuiInputBase-root': { height: 40 } }}
+        inputProps={{ min: 1 }}
+      />
+    </Grid>
+
+    {/* Close Date */}
+    <Grid item xs={12} sm={4}>
+       <Typography variant="body2" mb={1}>
+  Close Date *
+  </Typography>
+      <TextField
+        fullWidth
+       
+        type="date"
+        value={form.closeDate}
+        onChange={e => handleChange('closeDate', e.target.value)}
+        InputLabelProps={{ shrink: true }}
+        size="small"
+        sx={{ '& .MuiInputBase-root': { height: 40 } }}
+      />
+    </Grid>
+
+    {/* Status */}
+    <Grid item xs={12} sm={4}>
+      <Typography variant="body2" mb={1}>
+Status
+  </Typography>
+      <TextField
+        select
+        fullWidth
+       
+        value={form.status}
+        onChange={e => handleChange('status', e.target.value)}
+        size="small"
+        sx={{ '& .MuiInputBase-root': { height: 40 } }}
+      >
+        {['Draft', 'Active', 'Closed', 'On-Hold'].map(s => (
+          <MenuItem key={s} value={s}>{s}</MenuItem>
+        ))}
+      </TextField>
+    </Grid>
+
+    {/* Description */}
+    <Grid item xs={12}>
+      <Typography variant="body2" fontWeight={600} mb={1}>
+        Job Description
+      </Typography>
+      <ReactQuill
+        theme="snow"
+        value={form.description}
+        onChange={v => handleChange('description', v)}
+        style={{ minHeight: 150 }}
+      />
+    </Grid>
+
+    {/* Requirements */}
+    <Grid item xs={12}>
+      <Typography variant="body2" fontWeight={600} mb={1}>
+        Requirements
+      </Typography>
+      <ReactQuill
+        theme="snow"
+        value={form.requirements}
+        onChange={v => handleChange('requirements', v)}
+        style={{ minHeight: 150 }}
+      />
+    </Grid>
+
+  </Grid>
+</Paper>
 
       {/* Interview Rounds */}
       <Paper sx={{ p: 3, mb: 3 }}>
@@ -236,20 +463,61 @@ export default function CreateJob() {
                 <Grid item xs={12} sm={3}>
                   <TextField fullWidth size="small" label="Round Name" value={round.roundName} onChange={e => handleRoundChange(idx, 'roundName', e.target.value)} />
                 </Grid>
-                <Grid item xs={12} sm={4}>
-                  <Autocomplete
-                    multiple
-                    options={employees}
-                    getOptionLabel={opt => `${opt.firstName || ''} ${opt.lastName || ''}`}
-                    value={employees.filter(e => round.interviewers.includes(e._id))}
-                    onChange={(_, v) => handleRoundChange(idx, 'interviewers', v.map(x => x._id))}
-                    isOptionEqualToValue={(o, v) => o._id === v._id}
-                    renderTags={(val, getTagProps) => val.map((opt, i) => (
-                      <Chip variant="outlined" label={`${opt.firstName} ${opt.lastName || ''}`} {...getTagProps({ index: i })} key={opt._id} size="small" />
-                    ))}
-                    renderInput={params => <TextField {...params} size="small" label="Panel Interviewers" />}
-                  />
-                </Grid>
+               <Grid item xs={12} sm={4}>
+  <Autocomplete
+    multiple
+    options={employees}
+    getOptionLabel={(opt) =>
+      `${opt.firstName || ''} ${opt.lastName || ''}`
+    }
+    value={employees.filter(e =>
+      round.interviewers.includes(e._id)
+    )}
+    onChange={(_, v) =>
+      handleRoundChange(idx, 'interviewers', v.map(x => x._id))
+    }
+    isOptionEqualToValue={(o, v) => o._id === v._id}
+
+    sx={{
+      width: 240, // ✅ fixed width
+      '& .MuiInputBase-root': {
+        minHeight: 40
+      }
+    }}
+
+    renderTags={(val, getTagProps) =>
+      val.map((opt, i) => (
+        <Chip
+          variant="outlined"
+          label={`${opt.firstName} ${opt.lastName || ''}`}
+          {...getTagProps({ index: i })}
+          key={opt._id}
+          size="small"
+        />
+      ))
+    }
+
+    renderInput={(params) => (
+      <TextField
+        {...params}
+        size="small"
+        label="Panel Interviewers"
+      />
+    )}
+
+    ListboxProps={{
+      style: {
+        maxHeight: 250
+      }
+    }}
+
+    PaperProps={{
+      sx: {
+        width: 240 // ✅ dropdown width same
+      }
+    }}
+  />
+</Grid>
                 <Grid item xs={6} sm={2}>
                   <FormControlLabel
                     control={<Checkbox checked={round.isFinal} onChange={e => handleRoundChange(idx, 'isFinal', e.target.checked)} />}

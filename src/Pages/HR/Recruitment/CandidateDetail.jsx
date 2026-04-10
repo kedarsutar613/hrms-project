@@ -43,6 +43,7 @@ export default function CandidateDetail() {
     setLoading(true);
     try {
       const res = await service.getCandidateById(candidateId);
+      console.log('Candidate data:', res);
       setCandidate(res?.data || null);
     } catch {
       toast.error('Failed to load candidate');
@@ -50,7 +51,14 @@ export default function CandidateDetail() {
       setLoading(false);
     }
   };
+const formatResumeUrl = (url) => {
+  if (!url) return "";
 
+  return url
+    .replace('/public', '')   // remove public
+    .replace(/\\/g, '/');     // fix backslashes
+};
+const resumeUrl = formatResumeUrl(candidate?.resumeLink);
   const fetchEmployees = async () => {
     try {
       const res = await employeeService.getEmploye();
@@ -183,14 +191,18 @@ export default function CandidateDetail() {
               </Box>
             )}
 
-            {c.resumeLink && (
-              <Button
-                variant="outlined" startIcon={<DescriptionIcon />} sx={{ mt: 2 }}
-                href={c.resumeLink} target="_blank" rel="noopener noreferrer"
-              >
-                View Resume
-              </Button>
-            )}
+         {c.resumeLink && (
+  <Button
+    variant="outlined"
+    startIcon={<DescriptionIcon />}
+    sx={{ mt: 2 }}
+    href={c.resumeLink.replace('/public', '').replace(/\\/g, '/')}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    View Resume
+  </Button>
+)}
           </Paper>
 
           {/* Assigned Interviewers */}
