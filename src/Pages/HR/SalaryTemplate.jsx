@@ -435,300 +435,289 @@ function SalaryTemplate() {
     <CommonPageLayout title={editId ? "Salary Template" : "Salary Template"}>
       <section>
       <form onSubmit={handleSubmit}>
-        <Grid container spacing={2}>
-          {/* LEFT COLUMN — form fields and component table */}
-          <Grid item xs={12} md={8}>
-            <Grid container spacing={2}>
-              <Grid item xs={12}>
-                <label style={{ marginBottom: '8px', display: 'block' }}>
-                  Template Name<span style={{ color: 'red' }}>*</span>
-                </label>
-                <TextField
-                  id="templateName"
-                  name="templateName"
-                  value={formData.templateName}
-                  onChange={handleChange}
-                  variant="outlined"
-                  sx={{
-                    width: '230px',
-                    '& .MuiInputBase-root': { height: '40px' },
-                    '& .MuiOutlinedInput-input': { padding: '8px' },
-                  }}
-                  required
-                />
-              </Grid>
+        <Box>
+          {/* Form fields row */}
+          <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
+            <Box>
+              <label style={{ marginBottom: '8px', display: 'block' }}>
+                Template Name<span style={{ color: 'red' }}>*</span>
+              </label>
+              <TextField
+                id="templateName"
+                name="templateName"
+                value={formData.templateName}
+                onChange={handleChange}
+                variant="outlined"
+                sx={{
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                }}
+                required
+              />
+            </Box>
 
-              <Grid item xs={12}>
-                <label style={{ marginBottom: '8px', display: 'block' }}>
-                  Applicable For<span style={{ color: 'red' }}>*</span>
-                </label>
-                <TextField
-                  select
-                  id="applicableFor"
-                  name="applicableFor"
-                  value={formData.applicableFor}
-                  onChange={handleChange}
-                  variant="outlined"
-                  sx={{
-                    width: '180px',
-                    '& .MuiInputBase-root': { height: '40px' },
-                    '& .MuiOutlinedInput-input': { padding: '8px' },
-                  }}
-                  required
-                >
-                  <MenuItem value="">Select Designation</MenuItem>
-                  {designations.map((item) => (
-                    <MenuItem key={item._id} value={item._id}>
-                      {item.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              </Grid>
+            <Box>
+              <label style={{ marginBottom: '8px', display: 'block' }}>
+                Applicable For<span style={{ color: 'red' }}>*</span>
+              </label>
+              <TextField
+                select
+                id="applicableFor"
+                name="applicableFor"
+                value={formData.applicableFor}
+                onChange={handleChange}
+                variant="outlined"
+                sx={{
+                  width: '180px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                }}
+                required
+              >
+                <MenuItem value="">Select Designation</MenuItem>
+                {designations.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>
+                    {item.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Box>
 
-              <Grid item xs={12}>
-                <label style={{ marginBottom: '8px', display: 'block' }}>
-                  Basic Percentage<span style={{ color: 'red' }}>*</span>
-                </label>
-                <TextField
-                  type="number"
-                  name="basicPercentage"
-                  value={formData.basicPercentage}
-                  onChange={handleChange}
-                  variant="outlined"
-                  required
-                  sx={{
-                    width: '130px',
-                    '& .MuiInputBase-root': { height: '40px' },
-                    '& .MuiOutlinedInput-input': { padding: '8px' },
-                  }}
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">%</InputAdornment>
-                    ),
-                  }}
-                />
-              </Grid>
+            <Box>
+              <label style={{ marginBottom: '8px', display: 'block' }}>
+                Basic Percentage<span style={{ color: 'red' }}>*</span>
+              </label>
+              <TextField
+                type="number"
+                name="basicPercentage"
+                value={formData.basicPercentage}
+                onChange={handleChange}
+                variant="outlined"
+                required
+                sx={{
+                  width: '130px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                }}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">%</InputAdornment>
+                  ),
+                }}
+              />
+            </Box>
 
-              {/* Status and Calculation Example side by side */}
-              <Grid item xs={12}>
-                <Grid container spacing={2}>
-                  {/* Status Checkbox */}
-                  <Grid item xs={12} sm={6}>
-                    <label style={{ marginBottom: '8px', display: 'block' }}>
-                      Status <span style={{ color: 'red' }}>*</span>
-                    </label>
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={formData.status === 'Active'}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              status: e.target.checked ? 'Active' : 'Inactive',
-                            })
-                          }
-                        />
-                      }
-                      label={formData.status === 'Active' ? 'Active' : 'Inactive'}
-                    />
-                  </Grid>
+            <Box>
+              <label style={{ marginBottom: '8px', display: 'block' }}>
+                Status <span style={{ color: 'red' }}>*</span>
+              </label>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={formData.status === 'Active'}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        status: e.target.checked ? 'Active' : 'Inactive',
+                      })
+                    }
+                  />
+                }
+                label={formData.status === 'Active' ? 'Active' : 'Inactive'}
+              />
+            </Box>
+          </Box>
 
-                  {/* Calculation Example Card (small, beside Status) */}
-                  <Grid item xs={12} sm={6} ml={63} mt={-12}>
-                    <Card
-                      sx={{
-                        backgroundColor: "#f9fafb",
-                        borderRadius: 2,
-                        boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-                        p: 1,
-                      }}
-                    >
-                      <CardContent sx={{ p: 1, '&:last-child': { pb: 1 } }}>
-                        <Typography variant="subtitle2" gutterBottom>
-                          Calculation Example
-                        </Typography>
-                        <Typography variant="caption" color="textSecondary">
-                          Based on sample Gross ₹10,000
-                        </Typography>
-                        <Box mt={1}>
-                          <Grid container justifyContent="space-between">
-                            <Typography variant="body2">
-                              Basic ({basicPercentage}%)
-                            </Typography>
-                            <Typography variant="body2">
-                              ₹{exampleBasic.toFixed(2)}
-                            </Typography>
-                          </Grid>
-
-                          {exampleComponents.map((comp, index) => (
-                            <Grid container justifyContent="space-between" key={index} mt={0.5}>
-                              <Typography variant="body2">
-                                {comp.name}{' '}
-                                {comp.type?.toLowerCase() === 'deduction' && '(-)'}
-                              </Typography>
-                              <Typography
-                                variant="body2"
-                                color={comp.type?.toLowerCase() === 'deduction' ? 'error' : 'inherit'}
-                              >
-                                ₹{comp.value.toFixed(2)}
-                              </Typography>
-                            </Grid>
-                          ))}
-
-                          <Box my={0.5} sx={{ borderTop: '1px dashed grey' }}  />
-
-                          <Grid container justifyContent="space-between">
-                            <Typography variant="body2" fontWeight="bold">Total Salary</Typography>
-                            <Typography variant="body2" fontWeight="bold">₹{exampleTotal.toFixed(2)}</Typography>
-                          </Grid>
-
-                          <Grid container justifyContent="space-between" mt={0.5}>
-                            <Typography variant="body2" color="textSecondary">Remaining</Typography>
-                            <Typography variant="body2" color="textSecondary">₹{(exampleGross - exampleTotal).toFixed(2)}</Typography>
-                          </Grid>
-
-                          {(exampleGross - exampleTotal).toFixed(2) !== '0.00' && (
-                            <Typography variant="caption" color="textSecondary" display="block" mt={1}>
-                              Net % for Gross-based components should be{' '}
-                              <strong>{suggestedGrossNetPercentage.toFixed(2)}%</strong> (currently {currentGrossBasedNetPercentage.toFixed(2)}%).
-                            </Typography>
-                          )}
-                        </Box>
-                      </CardContent>
-                    </Card>
-                  </Grid>
-                  
-                  
-                </Grid>
-              </Grid>
-
-              {/* Component Table */}
-              <Grid item xs={12}>
-                <TableContainer >
-                  <Table>
-                    <TableHead>
-                      <TableRow >
-                        <TableCell width={8}>Component</TableCell>
-                        <TableCell>Based On</TableCell>
-                        <TableCell>Select Value</TableCell>
-                        <TableCell>Percentage</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {items.map((item, index) =>
-                        item.status === 'Active' &&
-                        item.componentName?.toLowerCase() !== 'basic' ? (
-                          <TableRow key={index}>
-                            <TableCell>
+          {/* Two-column layout: Table (left) + Card (right) */}
+          <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
+            {/* Component Table — Left */}
+            <Box sx={{ flex: 2.5, minWidth: 0 }}>
+              <TableContainer sx={{ overflowX: 'auto' }}>
+                <Table sx={{ width: '100%' }}>
+                <TableHead>
+                  <TableRow>
+                    <TableCell width={8}>Component</TableCell>
+                    <TableCell>Based On</TableCell>
+                    <TableCell>Select Value</TableCell>
+                    <TableCell>Percentage</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {items.map((item, index) =>
+                    item.status === 'Active' &&
+                    item.componentName?.toLowerCase() !== 'basic' ? (
+                      <TableRow key={index}>
+                        <TableCell>
+                          <TextField
+                            value={item.componentName}
+                            onChange={(e) =>
+                              handleItemChange(index, 'componentName', e.target.value)
+                            }
+                            variant="outlined"
+                            size="small"
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            select
+                            value={item.basedOn || ''}
+                            onChange={(e) =>
+                              handleItemChange(index, 'basedOn', e.target.value)
+                            }
+                            variant="outlined"
+                            size="small"
+                            sx={{ minWidth: { xs: 80, sm: 100, md: 110 }, width: '100%' }}
+                          >
+                            <MenuItem value="">Select</MenuItem>
+                            {salaryComponents
+                              .map((comp) => comp.basedOn)
+                              .filter(
+                                (value, i, self) =>
+                                  value && self.indexOf(value) === i
+                              )
+                              .map((option, i) => (
+                                <MenuItem key={i} value={option}>
+                                  {option.charAt(0).toUpperCase() + option.slice(1)}
+                                </MenuItem>
+                              ))}
+                          </TextField>
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            select
+                            value={item.based || ''}
+                            onChange={(e) =>
+                              handleItemChange(index, 'based', e.target.value)
+                            }
+                            variant="outlined"
+                            size="small"
+                            sx={{ minWidth: { xs: 70, sm: 90, md: 110 }, width: '100%' }}
+                          >
+                            <MenuItem value="">Select</MenuItem>
+                            <MenuItem value="fixedValue">Fixed Value</MenuItem>
+                            <MenuItem value="percentage">Percentage</MenuItem>
+                          </TextField>
+                        </TableCell>
+                        <TableCell>
+                          <Box sx={{ width: '100%', minWidth: { xs: 70, sm: 90, md: 110 } }}>
+                            {item.based === 'fixedValue' ? (
                               <TextField
-                                value={item.componentName}
-                                onChange={(e) =>
-                                  handleItemChange(index, 'componentName', e.target.value)
-                                }
-                                variant="outlined"
+                                type="number"
+                                fullWidth
                                 size="small"
+                                value={item.fixedAmount ?? ''}
+                                onChange={(e) =>
+                                  handleItemChange(index, 'fixedAmount', e.target.value)
+                                }
+                                placeholder="Fixed Amount"
                               />
-                            </TableCell>
-                            <TableCell>
+                            ) : (
                               <TextField
-                                select
-                                value={item.basedOn || ''}
-                                onChange={(e) =>
-                                  handleItemChange(index, 'basedOn', e.target.value)
-                                }
-                                variant="outlined"
+                                type="number"
+                                fullWidth
                                 size="small"
-                                sx={{ minWidth: 130 }}
-                              >
-                                <MenuItem value="">Select</MenuItem>
-                                {salaryComponents
-                                  .map((comp) => comp.basedOn)
-                                  .filter(
-                                    (value, i, self) =>
-                                      value && self.indexOf(value) === i
-                                  )
-                                  .map((option, i) => (
-                                    <MenuItem key={i} value={option}>
-                                      {option.charAt(0).toUpperCase() + option.slice(1)}
-                                    </MenuItem>
-                                  ))}
-                              </TextField>
-                            </TableCell>
-                            <TableCell>
-                              <TextField
-                                select
-                                value={item.based || ''}
+                                value={item.percentage ?? ''}
                                 onChange={(e) =>
-                                  handleItemChange(index, 'based', e.target.value)
+                                  handleItemChange(index, 'percentage', e.target.value)
                                 }
-                                variant="outlined"
-                                size="small"
-                                sx={{ minWidth: 130 }}
-                              >
-                                <MenuItem value="">Select</MenuItem>
-                                <MenuItem value="fixedValue">Fixed Value</MenuItem>
-                                <MenuItem value="percentage">Percentage</MenuItem>
-                              </TextField>
-                            </TableCell>
-                            <TableCell>
-                              <Box sx={{ width: 130 }}>
-                                {item.based === 'fixedValue' ? (
-                                  <TextField
-                                    type="number"
-                                    fullWidth
-                                    size="small"
-                                    value={item.fixedAmount ?? ''}
-                                    onChange={(e) =>
-                                      handleItemChange(index, 'fixedAmount', e.target.value)
-                                    }
-                                    placeholder="Fixed Amount"
-                                  />
-                                ) : (
-                                  <TextField
-                                    type="number"
-                                    fullWidth
-                                    size="small"
-                                    value={item.percentage ?? ''}
-                                    onChange={(e) =>
-                                      handleItemChange(index, 'percentage', e.target.value)
-                                    }
-                                    placeholder="Percentage"
-                                    InputProps={{
-                                      endAdornment: (
-                                        <InputAdornment position="end">%</InputAdornment>
-                                      ),
-                                    }}
-                                  />
-                                )}
-                              </Box>
-                            </TableCell>
-                          </TableRow>
-                        ) : null
-                      )}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              </Grid>
+                                placeholder="Percentage"
+                                InputProps={{
+                                  endAdornment: (
+                                    <InputAdornment position="end">%</InputAdornment>
+                                  ),
+                                }}
+                              />
+                            )}
+                          </Box>
+                        </TableCell>
+                      </TableRow>
+                    ) : null
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
 
-              {/* Save Button */}
-              <Grid container spacing={3}>
-                <Grid ml={120}>
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    color="primary"
-                    size="large"
-                    sx={{ mt: 3 }}
-                  >
-                    Save
-                  </Button>
-                </Grid>
-              </Grid>
-            </Grid>
-          </Grid>
+            {/* Save Button — right-aligned under the table */}
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+              <Button
+                type="submit"
+                variant="contained"
+                color="primary"
+                size="large"
+              >
+                Save
+              </Button>
+            </Box>
+            </Box>
 
-          {/* RIGHT COLUMN REMOVED — calculation card is now inside left column beside Status */}
-        </Grid>
+            {/* Calculation Card — Right */}
+            <Box sx={{ flex: '0 0 350px' }}>
+              <Card
+                sx={{
+                  backgroundColor: "#f9fafb",
+                  borderRadius: 2,
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+                  p: 1,
+                  height: '100%',
+                }}
+              >
+              <CardContent sx={{ p: 1, '&:last-child': { pb: 1 } }}>
+                <Typography variant="subtitle2" gutterBottom>
+                  Calculation Example
+                </Typography>
+                <Typography variant="caption" color="textSecondary">
+                  Based on sample Gross ₹10,000
+                </Typography>
+                <Box mt={1}>
+                  <Grid container justifyContent="space-between">
+                    <Typography variant="body2">
+                      Basic ({basicPercentage}%)
+                    </Typography>
+                    <Typography variant="body2">
+                      ₹{exampleBasic.toFixed(2)}
+                    </Typography>
+                  </Grid>
+
+                  {exampleComponents.map((comp, index) => (
+                    <Grid container justifyContent="space-between" key={index} mt={0.5}>
+                      <Typography variant="body2">
+                        {comp.name}{' '}
+                        {comp.type?.toLowerCase() === 'deduction' && '(-)'}
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        color={comp.type?.toLowerCase() === 'deduction' ? 'error' : 'inherit'}
+                      >
+                        ₹{comp.value.toFixed(2)}
+                      </Typography>
+                    </Grid>
+                  ))}
+
+                  <Box my={0.5} sx={{ borderTop: '1px dashed grey' }}  />
+
+                  <Grid container justifyContent="space-between">
+                    <Typography variant="body2" fontWeight="bold">Total Salary</Typography>
+                    <Typography variant="body2" fontWeight="bold">₹{exampleTotal.toFixed(2)}</Typography>
+                  </Grid>
+
+                  <Grid container justifyContent="space-between" mt={0.5}>
+                    <Typography variant="body2" color="textSecondary">Remaining</Typography>
+                    <Typography variant="body2" color="textSecondary">₹{(exampleGross - exampleTotal).toFixed(2)}</Typography>
+                  </Grid>
+
+                  {(exampleGross - exampleTotal).toFixed(2) !== '0.00' && (
+                    <Typography variant="caption" color="textSecondary" display="block" mt={1}>
+                      Net % for Gross-based components should be{' '}
+                      <strong>{suggestedGrossNetPercentage.toFixed(2)}%</strong> (currently {currentGrossBasedNetPercentage.toFixed(2)}%).
+                    </Typography>
+                  )}
+                </Box>
+              </CardContent>
+            </Card>
+            </Box>
+          </Box>
+        </Box>
       </form>
       </section>
 
