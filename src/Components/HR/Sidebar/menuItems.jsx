@@ -47,6 +47,7 @@ export const menuItems = {
     path: '/hr-dashboard',
     icon: <SpaceDashboardIcon />,
   },
+
   masters: {
     name: 'Masters',
     key: 'org',
@@ -56,78 +57,58 @@ export const menuItems = {
       { name: 'Designations', path: '/designations', icon: <WorkIcon /> },
       { name: 'Salary Component', path: '/salary', icon: <MonetizationOnIcon /> },
       { name: 'Salary Template', path: '/salary-template', icon: <DescriptionIcon /> },
-      { name: 'Compliance & Documents', path: '/complience', icon: <FactCheckIcon /> }, // Fixed: added 's'
+      { name: 'Compliance & Documents', path: '/complience', icon: <FactCheckIcon /> },
       { name: 'Employee', path: '/employe', icon: <GroupIcon /> },
-      // { name: 'Timesheet', path: '/hrtimesheet', icon: <AccessTimeIcon /> },
-       {
-        name: 'Asset Master',
-        path: '/asset-categories',
+
+      // ✅ FIXED HERE
+      {
+        name: 'Assets',
+        key: 'assets',
         icon: <Inventory2Icon />,
+        submenu: [
+          { name: 'Asset Category', path: '/asset-categories', icon: <Inventory2Icon /> },
+          { name: 'Assets Allocation', path: '/assets', icon: <DevicesIcon /> },
+          { name: 'Repair Assets', path: '/repair-asset', icon: <BuildIcon /> },
+        ],
       },
-      { name: 'Assets Allocation', path: '/assets', icon: <DevicesIcon /> },
-      { name: 'Repair Assets', path: '/repair-asset', icon: <BuildIcon /> },
+
       { name: 'Configurations', path: '/configuration', icon: <TuneIcon /> },
       { name: 'Bulk Upload', path: '/bulkupload', icon: <CloudUploadIcon /> },
     ],
   },
+
   payroll: {
     name: 'Payroll',
     key: 'payroll',
     icon: <PaymentsIcon />,
     items: [
-      {
-        name: 'Generate Payroll',
-        path: '/genrate-payroll',
-        icon: <ReceiptLongIcon />,
-      },
-      {
-        name: 'Report Payroll',
-        path: '/payrollreport',
-        icon: <AssessmentIcon />,
-      },
-      {
-        name: 'Employee Payroll',
-        path: '/payslip',
-        icon: <RequestPageIcon />
-      },
+      { name: 'Generate Payroll', path: '/genrate-payroll', icon: <ReceiptLongIcon /> },
+      { name: 'Report Payroll', path: '/payrollreport', icon: <AssessmentIcon /> },
+      { name: 'Employee Payroll', path: '/payslip', icon: <RequestPageIcon /> },
     ],
   },
+
   hr: {
     name: 'HR',
     key: 'hr',
     icon: <BadgeIcon />,
     items: [
-      {
-        name: 'Document Master',
-        path: '/document-master',
-        icon: <FolderIcon />,
-      },
+      { name: 'Document Master', path: '/document-master', icon: <FolderIcon /> },
       { name: 'Leave Master', path: '/leave', icon: <BeachAccessIcon /> },
-     
-      {
-        name: 'Holidays Master',
-        path: '/holidays',
-        icon: <EventIcon />,
-      },
-      {
-        name: 'Document Verification',
-        path: '/document-verification',
-        icon: <AssignmentTurnedInIcon />,
-      },
+      { name: 'Holidays Master', path: '/holidays', icon: <EventIcon /> },
+      { name: 'Document Verification', path: '/document-verification', icon: <AssignmentTurnedInIcon /> },
     ],
   },
+
   finance: {
     name: 'Finance',
     key: 'finance',
     icon: <AccountBalanceWalletIcon />,
     items: [
-      {
-        name: 'Advance Requests',
-        path: '/hr-advancerequest',
-        icon: <RequestQuoteIcon />,
-      },
+      { name: 'Advance Requests', path: '/hr-advancerequest', icon: <RequestQuoteIcon /> },
     ],
   },
+
   reports: {
     name: 'Reports',
     key: 'report',
@@ -140,55 +121,31 @@ export const menuItems = {
       { name: 'Expense Report', path: '/expensereport-report', icon: <PostAddIcon /> },
       { name: 'Timesheet Report', path: '/timesheet-report', icon: <AccessTimeFilledIcon /> },
       { name: 'Asset Report', path: '/asset-report', icon: <InsightsIcon /> },
-      { name: 'Compliance Report', path: '/compliancereport', icon: <PolicyIcon /> }
+      { name: 'Compliance Report', path: '/compliancereport', icon: <PolicyIcon /> },
     ],
   },
+
   recruitment: {
     name: 'Recruitment',
     key: 'recruitment',
     icon: <PersonSearchIcon />,
     items: [
-      {
-        name: 'Jobs',
-        path: '/recruitment/jobs',
-        icon: <RecordVoiceOverIcon />,
-      },
+      { name: 'Jobs', path: '/recruitment/jobs', icon: <RecordVoiceOverIcon /> },
       { name: 'Create Job', path: '/recruitment/create', icon: <AddBoxIcon /> },
-      {
-        name: 'Selected Candidates',
-        path: '/recruitment/selected-candidates',
-        icon: <ChecklistRtlIcon />,
-      },
+      { name: 'Selected Candidates', path: '/recruitment/selected-candidates', icon: <ChecklistRtlIcon /> },
     ],
   },
 
-   selfservice: {
+  selfservice: {
     name: 'Self Service',
     key: 'selfservice',
     icon: <ManageAccountsIcon />,
     items: [
-
       { name: 'Timesheet', path: '/hrtimesheet', icon: <AccessTimeIcon /> },
-      {
-        name: 'My Attendance',
-        path: '/attendanceall',
-        icon:   <HowToRegIcon />
-      },
-        {
-        name: 'Claim',
-        path: '/claim',
-        icon:   <ReceiptLongIcon fontSize="small" />
-      },
-        {
-        name: 'Claim Request',
-        path: '/claimrequest',
-         icon: <NoteAddIcon fontSize="small" />
-      },
-     {
-        name: 'Leave Request',
-        path: '/hrleave-request',
-         icon: <EventNoteIcon fontSize="small" />
-      },
+      { name: 'My Attendance', path: '/attendanceall', icon: <HowToRegIcon /> },
+      { name: 'Claim', path: '/claim', icon: <ReceiptLongIcon fontSize="small" /> },
+      { name: 'Claim Request', path: '/claimrequest', icon: <NoteAddIcon fontSize="small" /> },
+      { name: 'Leave Request', path: '/hrleave-request', icon: <EventNoteIcon fontSize="small" /> },
     ],
   },
 };

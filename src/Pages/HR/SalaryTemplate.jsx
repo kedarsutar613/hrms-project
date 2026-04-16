@@ -21,12 +21,9 @@ import {
   DialogTitle,
   DialogContent,
   IconButton,
-  Icon,
   DialogActions,
 } from '@mui/material';
-
 import { InputAdornment } from '@mui/material';
-import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs from 'dayjs';
 import { SalaryService } from '../../API/HR Services/SalaryService';
@@ -40,6 +37,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import CommonPageLayout from "../HR/CommonPageLayout";
+
 function SalaryTemplate() {
   const salaryService = new SalaryService();
   const salaryTemplateService = new SalaryTemplateService();
@@ -63,7 +61,7 @@ function SalaryTemplate() {
     templateDate: '',
     percentage: '',
     basedOn: '',
-    status: 'Active', // default
+    status: 'Active',
   });
 
   useEffect(() => {
@@ -73,7 +71,6 @@ function SalaryTemplate() {
     fetchSalary();
   }, []);
 
-  // Example Calculation
   const exampleGross = 10000;
   const basicPercentage = parseFloat(formData.basicPercentage) || 0;
   const exampleBasic = (exampleGross * basicPercentage) / 100;
@@ -104,7 +101,6 @@ function SalaryTemplate() {
       0
     );
 
-  // Suggestion calculation
   const basicBasedComponents = items.filter(
     (item) =>
       item.status === 'Active' &&
@@ -144,6 +140,7 @@ function SalaryTemplate() {
     },
     0
   );
+
   const suggestedGrossNetPercentage =
     100 - basicPercentage * (1 + currentBasicBasedNetPercentage / 100);
 
@@ -151,15 +148,12 @@ function SalaryTemplate() {
     try {
       setLoading(true);
       const res = await salaryService.getSalaryComponents();
-
       const data = Array.isArray(res.data)
         ? res.data
         : Array.isArray(res)
           ? res
           : [];
       setSalaryComponents(data);
-
-      // initialize items for new template
       const initialItems = data.map((comp) => ({
         componentId: comp._id,
         componentName: comp.componentName,
@@ -183,7 +177,6 @@ function SalaryTemplate() {
     try {
       const response = await designationService.getDesignations();
       const data = response?.data || response;
-
       setDesignations(Array.isArray(data) ? data : [data]);
     } catch (err) {
       console.error('Error fetching designations:', err);
@@ -193,9 +186,7 @@ function SalaryTemplate() {
   const fetchSalaryList = async () => {
     try {
       const res = await salaryTemplateService.getSalaryTemplates();
-
       const data = res.data || [];
-
       setSalaryList(data);
     } catch (err) {
       console.error('Error fetching salary templates:', err);
@@ -206,24 +197,18 @@ function SalaryTemplate() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    // ---------- VALIDATION: BASIC PERCENTAGE ----------
     if (name === 'basicPercentage') {
       const regex = /^\d{0,3}(\.\d{0,2})?$/;
-      // allows: 0–999 and optional .xx
-
       if (value === '' || regex.test(value)) {
         setFormData((prev) => ({ ...prev, basicPercentage: value }));
       }
-      return; // stop further logic for this field
+      return;
     }
 
-    // -------------- NORMAL UPDATE ----------------
     setFormData((prev) => ({ ...prev, [name]: value }));
 
-    // -------------- IF TOTAL GROSS CHANGE THEN RECALCULATE --------------
     if (name === 'totalGross') {
       const total = parseFloat(value) || 0;
-
       const updatedItems = items.map((item) => {
         const percentage = parseFloat(item.percentageOfGross) || 0;
         return {
@@ -231,7 +216,6 @@ function SalaryTemplate() {
           fixedValue: ((total * percentage) / 100).toFixed(2),
         };
       });
-
       setItems(updatedItems);
     }
   };
@@ -249,7 +233,6 @@ function SalaryTemplate() {
       const updated = [...prevItems];
       updated[index] = { ...updated[index], [field]: value };
 
-      // 🧮 Find Basic and Gross fixed amounts for reference
       const basic = updated.find(
         (item) => item.componentName?.toLowerCase() === 'basic'
       );
@@ -260,15 +243,11 @@ function SalaryTemplate() {
       const basicValue = Number(basic?.fixedValue || 0);
       const grossValue = Number(gross?.fixedValue || 0);
 
-      // 🔁 Loop through each component and recalculate automatically
       updated.forEach((item) => {
-        const percent = Number(item.percentage || 0); // ✅ changed from percentageOfGross → percentage
-
+        const percent = Number(item.percentage || 0);
         if (item.basedOn?.toLowerCase() === 'basic' && basicValue > 0) {
-          // Calculate based on Basic
           item.fixedValue = ((percent / 100) * basicValue).toFixed(2);
         } else if (item.basedOn?.toLowerCase() === 'gross' && grossValue > 0) {
-          // Calculate based on Gross
           item.fixedValue = ((percent / 100) * grossValue).toFixed(2);
         }
       });
@@ -280,7 +259,6 @@ function SalaryTemplate() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      // 🧱 Build payload matching required backend structure
       const payload = {
         templateName: formData.templateName,
         applicableFor: [formData.applicableFor],
@@ -297,14 +275,11 @@ function SalaryTemplate() {
               item.percentage !== undefined &&
               item.percentage !== null &&
               item.percentage !== '';
-
             const hasFixed =
               item.fixedAmount !== undefined &&
               item.fixedAmount !== null &&
               item.fixedAmount !== '';
-
-            const isPartOfTemplate = hasPercentage || hasFixed; // ⭐ NEW FIX
-
+            const isPartOfTemplate = hasPercentage || hasFixed;
             return (
               isPartOfTemplate &&
               item.componentId &&
@@ -350,9 +325,7 @@ function SalaryTemplate() {
       await fetchSalary();
     }
 
-    // Map each component from API into the table
     const mappedItems = (salary.components || []).map((c) => {
-      // Handle both: if c.component is object or string
       const comp =
         typeof c.component === 'object'
           ? c.component
@@ -362,8 +335,8 @@ function SalaryTemplate() {
         componentId: comp?._id || c.component,
         componentName: comp?.componentName || '',
         componentType: comp?.type || '',
-        basedOn: c.basedOn || comp?.basedOn || 'Gross', // ✅ restore basedOn
-        percentage: c.percentage || '', // ✅ correct field name
+        basedOn: c.basedOn || comp?.basedOn || 'Gross',
+        percentage: c.percentage || '',
         fixedValue: c.fixedValue || '',
         status: 'Active',
       };
@@ -387,14 +360,11 @@ function SalaryTemplate() {
   };
 
   const handleDelete = async (id) => {
-    if (
-      window.confirm('Are you sure you want to delete this salary template?')
-    ) {
+    if (window.confirm('Are you sure you want to delete this salary template?')) {
       try {
         await salaryTemplateService.deleteSalaryTemplate(id);
         toast.success('Salary template deleted successfully!');
-
-        fetchSalaryList(); // refresh list
+        fetchSalaryList();
       } catch (err) {
         console.error('Error deleting salary template:', err);
       }
@@ -407,11 +377,7 @@ function SalaryTemplate() {
   };
 
   const columns = [
-    {
-      field: 'templateName',
-      headerName: 'Template Name',
-      flex: 1,
-    },
+    { field: 'templateName', headerName: 'Template Name', flex: 1 },
     {
       field: 'applicableFor',
       headerName: 'Applicable For',
@@ -424,11 +390,7 @@ function SalaryTemplate() {
         return val || '';
       },
     },
-    {
-      field: 'status',
-      headerName: 'Status',
-      flex: 1,
-    },
+    { field: 'status', headerName: 'Status', flex: 1 },
     {
       field: 'actions',
       headerName: 'Actions',
@@ -441,35 +403,21 @@ function SalaryTemplate() {
           <IconButton
             onClick={() => handleView(params.row)}
             color="info"
-            sx={{
-              border: '1px solid ',
-              padding: '4px',
-              borderRadius: '8px',
-            }}
+            sx={{ border: '1px solid ', padding: '4px', borderRadius: '8px' }}
           >
             <VisibilityIcon />
           </IconButton>
-
           <IconButton
             onClick={() => handleEdit(params.row)}
             color="primary"
-            sx={{
-              border: '1px solid ',
-              padding: '4px',
-              borderRadius: '8px',
-            }}
+            sx={{ border: '1px solid ', padding: '4px', borderRadius: '8px' }}
           >
             <EditIcon />
           </IconButton>
-
           <IconButton
             onClick={() => handleDelete(params.row._id)}
             color="error"
-            sx={{
-              border: '1px solid ',
-              padding: '4px',
-              borderRadius: '8px',
-            }}
+            sx={{ border: '1px solid ', padding: '4px', borderRadius: '8px' }}
           >
             <DeleteIcon />
           </IconButton>
@@ -478,425 +426,328 @@ function SalaryTemplate() {
     },
   ];
 
-  // DataGrid requires `id`
   const rows = salaryList.map((item) => ({
     id: item._id,
     ...item,
   }));
 
   return (
-    // <Box sx={{ maxWidth: 1150, mx: 'auto', mt: -1, ml: -1 }}>
     <CommonPageLayout title={editId ? "Salary Template" : "Salary Template"}>
-      {/* <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        mb={2}
-      >
-        <Typography variant="h4" fontWeight="bold">
-          {editId ? ' Salary Template' : 'Salary Template'}
-        </Typography>
-        {/* <Button
-          variant="outlined"
-          onClick={() => {
-            setOpenListModal(true);
-            fetchSalaryList();
-          }}
-        >
-          View All Salary
-        </Button> */}
-      {/* </Box>  */}
+      <section>
+      <form onSubmit={handleSubmit}>
+        <Grid container spacing={2}>
+          {/* LEFT COLUMN — form fields and component table */}
+          <Grid item xs={12} md={8}>
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <label style={{ marginBottom: '8px', display: 'block' }}>
+                  Template Name<span style={{ color: 'red' }}>*</span>
+                </label>
+                <TextField
+                  id="templateName"
+                  name="templateName"
+                  value={formData.templateName}
+                  onChange={handleChange}
+                  variant="outlined"
+                  sx={{
+                    width: '230px',
+                    '& .MuiInputBase-root': { height: '40px' },
+                    '& .MuiOutlinedInput-input': { padding: '8px' },
+                  }}
+                  required
+                />
+              </Grid>
 
-      {/* <Paper sx={{ p: 4, borderRadius: 1 }}> */}
-        <form onSubmit={handleSubmit}>
-          <Grid container spacing={4}>
-            <Grid item xs={12} md={8}>
-              <Grid container spacing={2}>
-                {/* Template Name */}
-                <Grid item>
-                  <label style={{ marginBottom: '8px', display: 'block' }}>
-                    Template Name<span style={{ color: 'red' }}>*</span>
-                  </label>
-                  <TextField
-                    id="templateName"
-                    name="templateName"
-                    value={formData.templateName}
-                    onChange={handleChange}
-                    variant="outlined"
-                    sx={{
-                      width: '230px',
-                      '& .MuiInputBase-root': { height: '40px' },
-                      '& .MuiOutlinedInput-input': { padding: '8px' },
-                    }}
-                    required
-                  />
-                </Grid>
+              <Grid item xs={12}>
+                <label style={{ marginBottom: '8px', display: 'block' }}>
+                  Applicable For<span style={{ color: 'red' }}>*</span>
+                </label>
+                <TextField
+                  select
+                  id="applicableFor"
+                  name="applicableFor"
+                  value={formData.applicableFor}
+                  onChange={handleChange}
+                  variant="outlined"
+                  sx={{
+                    width: '180px',
+                    '& .MuiInputBase-root': { height: '40px' },
+                    '& .MuiOutlinedInput-input': { padding: '8px' },
+                  }}
+                  required
+                >
+                  <MenuItem value="">Select Designation</MenuItem>
+                  {designations.map((item) => (
+                    <MenuItem key={item._id} value={item._id}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Grid>
 
-                {/* Applicable For */}
-                <Grid item>
-                  <label style={{ marginBottom: '8px', display: 'block' }}>
-                    Applicable For<span style={{ color: 'red' }}>*</span>
-                  </label>
-                  <TextField
-                    select
-                    id="applicableFor"
-                    name="applicableFor"
-                    value={formData.applicableFor}
-                    onChange={handleChange}
-                    variant="outlined"
-                    sx={{
-                      width: '180px',
-                      '& .MuiInputBase-root': { height: '40px' },
-                      '& .MuiOutlinedInput-input': { padding: '8px' },
-                    }}
-                    required
-                  >
-                    <MenuItem value="">Select Designation</MenuItem>
-                    {designations.map((item) => (
-                      <MenuItem key={item._id} value={item._id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </Grid>
+              <Grid item xs={12}>
+                <label style={{ marginBottom: '8px', display: 'block' }}>
+                  Basic Percentage<span style={{ color: 'red' }}>*</span>
+                </label>
+                <TextField
+                  type="number"
+                  name="basicPercentage"
+                  value={formData.basicPercentage}
+                  onChange={handleChange}
+                  variant="outlined"
+                  required
+                  sx={{
+                    width: '130px',
+                    '& .MuiInputBase-root': { height: '40px' },
+                    '& .MuiOutlinedInput-input': { padding: '8px' },
+                  }}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">%</InputAdornment>
+                    ),
+                  }}
+                />
+              </Grid>
 
-                {/* Total Gross */}
-                {/* <Grid item>
-              <label style={{ marginBottom: "8px", display: "block" }}>Total Gross<span style={{ color: 'red' }}>*</span></label>
-              <TextField
-                id="totalGross"
-                name="totalGross"
-                type="number"
-                value={formData.totalGross}
-                onChange={handleChange}
-                variant="outlined"
-                required
-                sx={{
-                  width: '330px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' }
-                }}
-                InputProps={{
-                  startAdornment: <InputAdornment position="start">₹</InputAdornment>, // Rs symbol at the start
-                }}
-              />
-            </Grid> */}
-
-                <Grid item>
-                  <label style={{ marginBottom: '8px', display: 'block' }}>
-                    Basic Percentage<span style={{ color: 'red' }}>*</span>
-                  </label>
-                  <TextField
-                    type="number"
-                    name="basicPercentage"
-                    value={formData.basicPercentage}
-                    onChange={handleChange}
-                    variant="outlined"
-                    required
-                    sx={{
-                      width: '180px',
-                      '& .MuiInputBase-root': { height: '40px' },
-                      '& .MuiOutlinedInput-input': { padding: '8px' },
-                    }}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">%</InputAdornment>
-                      ),
-                    }}
-                  />
-                </Grid>
-
-                <Grid item>
-                  <label style={{ marginBottom: '8px', display: 'block' }}>
-                    Status <span style={{ color: 'red' }}>*</span>
-                  </label>
-
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={formData.status === 'Active'}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            status: e.target.checked ? 'Active' : 'Inactive',
-                          })
-                        }
-                      />
-                    }
-                    label={formData.status === 'Active' ? 'Active' : 'Inactive'}
-                  />
-                </Grid>
-
-                <Grid item xs={12}>
-                  {' '}
-                  <TableContainer>
-                    {' '}
-                    <Table>
-                      <TableHead>
-                        {' '}
-                        <TableRow>
-                          {' '}
-                          <TableCell>Component</TableCell>{' '}
-                          <TableCell>Based On</TableCell>{' '}
-                          <TableCell>Select Value</TableCell>{' '}
-                          <TableCell>Percentage</TableCell>
-                          {/* <TableCell>Fixed Amount</TableCell>  */}
-                        </TableRow>{' '}
-                      </TableHead>
-                      <TableBody>
-                        {items.map((item, index) =>
-                          item.status === 'Active' &&
-                          item.componentName?.toLowerCase() !== 'basic' ? (
-                            <TableRow key={index}>
-                              <TableCell>
-                                <TextField
-                                  value={item.componentName}
-                                  onChange={(e) =>
-                                    handleItemChange(
-                                      index,
-                                      'componentName',
-                                      e.target.value
-                                    )
-                                  }
-                                  variant="outlined"
-                                  size="small"
-                                />
-                              </TableCell>
-
-                              <TableCell>
-                                <TextField
-                                  select
-                                  value={item.basedOn || ''}
-                                  onChange={(e) =>
-                                    handleItemChange(
-                                      index,
-                                      'basedOn',
-                                      e.target.value
-                                    )
-                                  }
-                                  variant="outlined"
-                                  size="small"
-                                  sx={{ minWidth: 130 }}
-                                >
-                                  <MenuItem value="">Select</MenuItem>
-                                  {salaryComponents
-                                    .map((comp) => comp.basedOn)
-                                    .filter(
-                                      (value, i, self) =>
-                                        value && self.indexOf(value) === i
-                                    )
-                                    .map((option, i) => (
-                                      <MenuItem key={i} value={option}>
-                                        {option.charAt(0).toUpperCase() +
-                                          option.slice(1)}
-                                      </MenuItem>
-                                    ))}
-                                </TextField>
-                              </TableCell>
-
-                              <TableCell>
-                                <TextField
-                                  select
-                                  value={item.based || ''}
-                                  onChange={(e) =>
-                                    handleItemChange(
-                                      index,
-                                      'based',
-                                      e.target.value
-                                    )
-                                  }
-                                  variant="outlined"
-                                  size="small"
-                                  sx={{ minWidth: 130 }}
-                                >
-                                  <MenuItem value="">Select</MenuItem>
-                                  <MenuItem value="fixedValue">
-                                    Fixed Value
-                                  </MenuItem>
-                                  <MenuItem value="percentage">
-                                    Percentage
-                                  </MenuItem>
-                                </TextField>
-                              </TableCell>
-                              <TableCell>
-                                <Box sx={{ width: 130 }}>
-                                  {item.based === 'fixedValue' ? (
-                                    <TextField
-                                      type="number"
-                                      fullWidth
-                                      size="small"
-                                      value={item.fixedAmount ?? ''}
-                                      onChange={(e) =>
-                                        handleItemChange(
-                                          index,
-                                          'fixedAmount',
-                                          e.target.value
-                                        )
-                                      }
-                                      placeholder="Fixed Amount"
-                                    />
-                                  ) : (
-                                    <TextField
-                                      type="number"
-                                      fullWidth
-                                      size="small"
-                                      value={item.percentage ?? ''}
-                                      onChange={(e) =>
-                                        handleItemChange(
-                                          index,
-                                          'percentage',
-                                          e.target.value
-                                        )
-                                      }
-                                      placeholder="Percentage"
-                                      InputProps={{
-                                        endAdornment: (
-                                          <InputAdornment position="end">
-                                            %
-                                          </InputAdornment>
-                                        ),
-                                      }}
-                                    />
-                                  )}
-                                </Box>
-                              </TableCell>
-                            </TableRow>
-                          ) : null
-                        )}
-                      </TableBody>
-                    </Table>{' '}
-                  </TableContainer>{' '}
-                </Grid>
-                {/* Effective Date */}
-                <Grid container spacing={3}>
-                  {/* Submit Button */}
-                  <Grid ml={120}>
-                    <Button
-                      type="submit"
-                      variant="contained"
-                      color="primary"
-                      size="large"
-                     sx={{ mt: 3 }}
-                    >
-                      Save
-                    </Button>
+              {/* Status and Calculation Example side by side */}
+              <Grid item xs={12}>
+                <Grid container spacing={2}>
+                  {/* Status Checkbox */}
+                  <Grid item xs={12} sm={6}>
+                    <label style={{ marginBottom: '8px', display: 'block' }}>
+                      Status <span style={{ color: 'red' }}>*</span>
+                    </label>
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={formData.status === 'Active'}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              status: e.target.checked ? 'Active' : 'Inactive',
+                            })
+                          }
+                        />
+                      }
+                      label={formData.status === 'Active' ? 'Active' : 'Inactive'}
+                    />
                   </Grid>
+
+                  {/* Calculation Example Card (small, beside Status) */}
+                  <Grid item xs={12} sm={6} ml={63} mt={-12}>
+                    <Card
+                      sx={{
+                        backgroundColor: "#f9fafb",
+                        borderRadius: 2,
+                        boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+                        p: 1,
+                      }}
+                    >
+                      <CardContent sx={{ p: 1, '&:last-child': { pb: 1 } }}>
+                        <Typography variant="subtitle2" gutterBottom>
+                          Calculation Example
+                        </Typography>
+                        <Typography variant="caption" color="textSecondary">
+                          Based on sample Gross ₹10,000
+                        </Typography>
+                        <Box mt={1}>
+                          <Grid container justifyContent="space-between">
+                            <Typography variant="body2">
+                              Basic ({basicPercentage}%)
+                            </Typography>
+                            <Typography variant="body2">
+                              ₹{exampleBasic.toFixed(2)}
+                            </Typography>
+                          </Grid>
+
+                          {exampleComponents.map((comp, index) => (
+                            <Grid container justifyContent="space-between" key={index} mt={0.5}>
+                              <Typography variant="body2">
+                                {comp.name}{' '}
+                                {comp.type?.toLowerCase() === 'deduction' && '(-)'}
+                              </Typography>
+                              <Typography
+                                variant="body2"
+                                color={comp.type?.toLowerCase() === 'deduction' ? 'error' : 'inherit'}
+                              >
+                                ₹{comp.value.toFixed(2)}
+                              </Typography>
+                            </Grid>
+                          ))}
+
+                          <Box my={0.5} sx={{ borderTop: '1px dashed grey' }}  />
+
+                          <Grid container justifyContent="space-between">
+                            <Typography variant="body2" fontWeight="bold">Total Salary</Typography>
+                            <Typography variant="body2" fontWeight="bold">₹{exampleTotal.toFixed(2)}</Typography>
+                          </Grid>
+
+                          <Grid container justifyContent="space-between" mt={0.5}>
+                            <Typography variant="body2" color="textSecondary">Remaining</Typography>
+                            <Typography variant="body2" color="textSecondary">₹{(exampleGross - exampleTotal).toFixed(2)}</Typography>
+                          </Grid>
+
+                          {(exampleGross - exampleTotal).toFixed(2) !== '0.00' && (
+                            <Typography variant="caption" color="textSecondary" display="block" mt={1}>
+                              Net % for Gross-based components should be{' '}
+                              <strong>{suggestedGrossNetPercentage.toFixed(2)}%</strong> (currently {currentGrossBasedNetPercentage.toFixed(2)}%).
+                            </Typography>
+                          )}
+                        </Box>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                  
+                  
+                </Grid>
+              </Grid>
+
+              {/* Component Table */}
+              <Grid item xs={12}>
+                <TableContainer >
+                  <Table>
+                    <TableHead>
+                      <TableRow >
+                        <TableCell width={8}>Component</TableCell>
+                        <TableCell>Based On</TableCell>
+                        <TableCell>Select Value</TableCell>
+                        <TableCell>Percentage</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {items.map((item, index) =>
+                        item.status === 'Active' &&
+                        item.componentName?.toLowerCase() !== 'basic' ? (
+                          <TableRow key={index}>
+                            <TableCell>
+                              <TextField
+                                value={item.componentName}
+                                onChange={(e) =>
+                                  handleItemChange(index, 'componentName', e.target.value)
+                                }
+                                variant="outlined"
+                                size="small"
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <TextField
+                                select
+                                value={item.basedOn || ''}
+                                onChange={(e) =>
+                                  handleItemChange(index, 'basedOn', e.target.value)
+                                }
+                                variant="outlined"
+                                size="small"
+                                sx={{ minWidth: 130 }}
+                              >
+                                <MenuItem value="">Select</MenuItem>
+                                {salaryComponents
+                                  .map((comp) => comp.basedOn)
+                                  .filter(
+                                    (value, i, self) =>
+                                      value && self.indexOf(value) === i
+                                  )
+                                  .map((option, i) => (
+                                    <MenuItem key={i} value={option}>
+                                      {option.charAt(0).toUpperCase() + option.slice(1)}
+                                    </MenuItem>
+                                  ))}
+                              </TextField>
+                            </TableCell>
+                            <TableCell>
+                              <TextField
+                                select
+                                value={item.based || ''}
+                                onChange={(e) =>
+                                  handleItemChange(index, 'based', e.target.value)
+                                }
+                                variant="outlined"
+                                size="small"
+                                sx={{ minWidth: 130 }}
+                              >
+                                <MenuItem value="">Select</MenuItem>
+                                <MenuItem value="fixedValue">Fixed Value</MenuItem>
+                                <MenuItem value="percentage">Percentage</MenuItem>
+                              </TextField>
+                            </TableCell>
+                            <TableCell>
+                              <Box sx={{ width: 130 }}>
+                                {item.based === 'fixedValue' ? (
+                                  <TextField
+                                    type="number"
+                                    fullWidth
+                                    size="small"
+                                    value={item.fixedAmount ?? ''}
+                                    onChange={(e) =>
+                                      handleItemChange(index, 'fixedAmount', e.target.value)
+                                    }
+                                    placeholder="Fixed Amount"
+                                  />
+                                ) : (
+                                  <TextField
+                                    type="number"
+                                    fullWidth
+                                    size="small"
+                                    value={item.percentage ?? ''}
+                                    onChange={(e) =>
+                                      handleItemChange(index, 'percentage', e.target.value)
+                                    }
+                                    placeholder="Percentage"
+                                    InputProps={{
+                                      endAdornment: (
+                                        <InputAdornment position="end">%</InputAdornment>
+                                      ),
+                                    }}
+                                  />
+                                )}
+                              </Box>
+                            </TableCell>
+                          </TableRow>
+                        ) : null
+                      )}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </Grid>
+
+              {/* Save Button */}
+              <Grid container spacing={3}>
+                <Grid ml={120}>
+                  <Button
+                    type="submit"
+                    variant="contained"
+                    color="primary"
+                    size="large"
+                    sx={{ mt: 3 }}
+                  >
+                    Save
+                  </Button>
                 </Grid>
               </Grid>
             </Grid>
-           <Grid item xs={12} md={4}>
-             <Card
-  sx={{
-    backgroundColor: "#f9fafb",
-    borderRadius: 3,
-    boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-    p: 2,
-    position: "sticky",
-    top: 20
-  }}
->
-                <CardContent>
-                  <Typography variant="h6" gutterBottom>
-                    Calculation Example
-                  </Typography>
-                  <Typography variant="body2" color="textSecondary">
-                    Based on a sample Gross Salary of ₹10,000
-                  </Typography>
-                  <Box mt={2}>
-                    <Grid container justifyContent="space-between">
-                      <Typography variant="body1">
-                        Basic ({basicPercentage}%)
-                      </Typography>
-                      <Typography variant="body1">
-                        ₹{exampleBasic.toFixed(2)}
-                      </Typography>
-                    </Grid>
-
-                    {exampleComponents.map((comp, index) => (
-                      <Grid
-                        container
-                        justifyContent="space-between"
-                        key={index}
-                        mt={0.5}
-                      >
-                        <Typography variant="body1">
-                          {comp.name}{' '}
-                          {comp.type?.toLowerCase() === 'deduction' && '(-)'}
-                        </Typography>
-                        <Typography
-                          variant="body1"
-                          color={
-                            comp.type?.toLowerCase() === 'deduction'
-                              ? 'error'
-                              : 'inherit'
-                          }
-                        >
-                          ₹{comp.value.toFixed(2)}
-                        </Typography>
-                      </Grid>
-                    ))}
-
-                    <Box my={1} sx={{ borderTop: '1px dashed grey' }} />
-
-                    <Grid container justifyContent="space-between">
-                      <Typography variant="body1" fontWeight="bold">
-                        Total Salary
-                      </Typography>
-                      <Typography variant="body1" fontWeight="bold">
-                        ₹{exampleTotal.toFixed(2)}
-                      </Typography>
-                    </Grid>
-
-                    <Grid container justifyContent="space-between" mt={1}>
-                      <Typography variant="body1" color="textSecondary">
-                        Remaining
-                      </Typography>
-                      <Typography variant="body1" color="textSecondary">
-                        ₹{(exampleGross - exampleTotal).toFixed(2)}
-                      </Typography>
-                    </Grid>
-                    {(exampleGross - exampleTotal).toFixed(2) !== '0.00' && (
-                      <Typography
-                        variant="caption"
-                        color="textSecondary"
-                        display="block"
-                        mt={1}
-                      >
-                        To make the remaining amount zero, the net percentage
-                        (Earnings - Deductions) for components based on Gross
-                        Salary should be{' '}
-                        <strong>
-                          {suggestedGrossNetPercentage.toFixed(2)}%
-                        </strong>
-                        . It is currently{' '}
-                        <strong>
-                          {currentGrossBasedNetPercentage.toFixed(2)}%
-                        </strong>
-                        .
-                      </Typography>
-                    )}
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
           </Grid>
-        </form>
-        <DialogTitle mt={-2}>All Salary Templates</DialogTitle>
 
-        <DialogContent dividers>
-          <div style={{ height: 350, width: '100%' }}>
-            <DataGrid
-              rows={rows}
-              columns={columns}
-              pageSizeOptions={[5, 10, 20]}
-              initialState={{
-                pagination: { paginationModel: { pageSize: 10 } },
-              }}
-            />
-          </div>
-        </DialogContent>
-      {/* </Paper> */}
+          {/* RIGHT COLUMN REMOVED — calculation card is now inside left column beside Status */}
+        </Grid>
+      </form>
+      </section>
+
+      <DialogTitle mt={-2}>All Salary Templates</DialogTitle>
+      <DialogContent dividers>
+        <div style={{ height: 350, width: '100%' }}>
+          <DataGrid
+            rows={rows}
+            columns={columns}
+            pageSizeOptions={[5, 10, 20]}
+            initialState={{
+              pagination: { paginationModel: { pageSize: 10 } },
+            }}
+          />
+        </div>
+      </DialogContent>
+
       <ToastContainer position="top-right" autoClose={3000} />
+
       <Dialog
         open={openListModal}
         onClose={() => setOpenListModal(false)}
@@ -904,7 +755,6 @@ function SalaryTemplate() {
         fullWidth
       >
         <DialogTitle>All Salary Templates</DialogTitle>
-
         <DialogContent>
           <div style={{ height: 350, width: '100%' }}>
             <DataGrid
@@ -917,13 +767,13 @@ function SalaryTemplate() {
             />
           </div>
         </DialogContent>
-
-        <DialogActions sx={{ justifyContent: 'flex-end', pr: 2 }}>
-          <Button variant="contained" onClick={() => setOpenListModal(false)}>
+        <DialogActions sx={{ justifyContent: 'flex-end', pr: 2 }} >
+          <Button variant="contained" onClick={() => setOpenListModal(false)} >
             Close
           </Button>
         </DialogActions>
       </Dialog>
+
       <Dialog
         open={openViewModal}
         onClose={() => setOpenViewModal(false)}
@@ -940,9 +790,7 @@ function SalaryTemplate() {
               <Typography>
                 <strong>Applicable For:</strong>{' '}
                 {Array.isArray(viewSalary.applicableFor)
-                  ? viewSalary.applicableFor
-                      .map((item) => item.name || item)
-                      .join(', ')
+                  ? viewSalary.applicableFor.map((item) => item.name || item).join(', ')
                   : viewSalary.applicableFor || ''}
               </Typography>
               <Typography>
@@ -998,8 +846,7 @@ function SalaryTemplate() {
           )}
         </DialogContent>
       </Dialog>
-      </CommonPageLayout>
-    // {/* </Box> */}
+    </CommonPageLayout>
   );
 }
 

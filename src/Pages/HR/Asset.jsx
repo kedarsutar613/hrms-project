@@ -339,7 +339,7 @@ const Assets = () => {
   };
 
   return (
-<CommonPageLayout title={editId ? "Update Asset" : "Add Asset"}>
+<CommonPageLayout title={editId ? "Update Asset" : "Assets Allocation"}>
       {/* <Box
         display="flex"
         justifyContent="space-between"
@@ -589,7 +589,7 @@ const Assets = () => {
         </form>
 
         <DialogTitle>
-          All Assets
+          All Allocated Assets
           <IconButton
             aria-label="close"
             onClick={() => setListDialogOpen(false)}

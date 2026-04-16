@@ -21,6 +21,7 @@ const ConfirmDialog = ({
   type = 'delete',
   loading = false,
   maxWidth = 'sm',
+  disableConfirm = false, // ✅ ADDED
 }) => {
   const getTypeConfig = () => {
     const configs = {
@@ -123,11 +124,12 @@ const ConfirmDialog = ({
         >
           {cancelText}
         </Button>
+
         <Button
           onClick={onConfirm}
           variant="contained"
           color={typeConfig.buttonColor}
-          disabled={loading}
+          disabled={loading || disableConfirm} // ✅ UPDATED
           sx={{
             textTransform: 'none',
             fontWeight: 600,
