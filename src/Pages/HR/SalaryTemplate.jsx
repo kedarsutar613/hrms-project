@@ -562,10 +562,12 @@ function SalaryTemplate() {
                           <TextField
                             select
                             value={item.basedOn || ''}
+                            
                             onChange={(e) =>
                               handleItemChange(index, 'basedOn', e.target.value)
                             }
                             variant="outlined"
+                            placeholder='Select'
                             size="small"
                             sx={{ minWidth: { xs: 80, sm: 100, md: 110 }, width: '100%' }}
                           >

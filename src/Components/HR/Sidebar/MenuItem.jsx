@@ -141,6 +141,9 @@ export function MenuItemWithSubmenu({
                       '&:hover': { backgroundColor: '#f5f5f5' },
                     }}
                   >
+                    <ListItemIcon sx={{ minWidth: 35, color: '#666' }}>
+                      {subItem.icon}
+                    </ListItemIcon>
                     <ListItemText 
                       primary={subItem.name} 
                       primaryTypographyProps={{ 

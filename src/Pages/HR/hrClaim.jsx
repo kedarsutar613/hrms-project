@@ -275,7 +275,7 @@ function HrFinanceEmp({ editData: initialEditData }) {
 
       {/* <Paper elevation={3} sx={{ p: 3, mt: -2 }}> */}
         <form onSubmit={handleSubmit}>
-          <Grid container spacing={3}>
+          <Grid container spacing={3} sx={{ flexWrap: 'wrap' }}>
             {/* Claim ID */}
             {/* <Grid item xs={12} sm={6}>
               <label style={{ marginBottom: "8px", display: "block" }}>Claim ID</label>
@@ -403,8 +403,7 @@ function HrFinanceEmp({ editData: initialEditData }) {
             </Grid> */}
 
             {/* Proof Upload */}
-            <Grid item xs={12} sm={6}>
-              {' '}
+            <Grid item xs={12} sm={6} md={3}>
               <label style={{ marginBottom: '8px', display: 'block' }}>
                 Proof (Upload)
               </label>
@@ -423,38 +422,54 @@ function HrFinanceEmp({ editData: initialEditData }) {
             </Grid>
 
             {/* Description */}
-            <Grid item xs={12}>
+            <Grid item xs={12} sm={6} md={3}>
               <label style={{ marginBottom: '8px', display: 'block' }}>
                 Description
               </label>
               <TextField
-                multiline
                 fullWidth
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
                 sx={{
-                  width: '330px',
+                  width: '230px',
                   '& .MuiInputBase-root': { height: '40px' },
                   '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
               />
             </Grid>
 
-            {/* Submit Button */}
-            <Grid item xs={12}>
-              <Button
-                type="submit"
-                variant="contained"
-                color="primary"
-                sx={{ mt: 1, width: '110px', height: '40px', ml: 110 }}
-              >
-                {formData._id ? 'Update ' : 'Save'}
-              </Button>
-            </Grid>
           </Grid>
+
+          <Box
+            sx={{
+              mt: 1,
+              display: 'flex',
+              justifyContent: 'flex-end',
+            }}
+          >
+            <Button
+              type="submit"
+              variant="contained"
+              color="primary"
+              sx={{ mt: 1, width: '110px', height: '40px' }}
+            >
+              {formData._id ? 'Update ' : 'Save'}
+            </Button>
+          </Box>
         </form>
-        <DialogContent>
+        <DialogContent
+          sx={{
+            mt: 2,
+            pt: 2,
+            borderTop: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          <Typography variant="h5" fontWeight="bold" gutterBottom>
+            Claim List
+          </Typography>
+
           {/* 🔍 Filter Section */}
           <Box display="flex" gap={2} mb={2} marginTop={1}>
             <TextField

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   Box,
   TextField,
@@ -28,8 +28,12 @@ import { TimesheetService } from '../../API/HR Services/TimesheetService';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import CommonPageLayout from "../HR/CommonPageLayout";
+import { loadTimeTrackerData } from './TimeTracker/store';
 const initialFormState = {
-  date: '',
+  date: dayjs().format('YYYY-MM-DD'),
+  categoryId: '',
+  subcategory: '',
+  selectedTaskId: '',
   task: '',
   description: '',
   time: '',
@@ -46,6 +50,28 @@ const HRTimesheet = () => {
   const [selectedTaskIds, setSelectedTaskIds] = useState([]);
   const [loading, setLoading] = useState(false);
   const [openListModal, setOpenListModal] = useState(false);
+  const [trackerData, setTrackerData] = useState(loadTimeTrackerData());
+  // Reload tracker data every time this page is visited so new categories/tasks are visible
+  useEffect(() => {
+    setTrackerData(loadTimeTrackerData());
+  }, []);
+
+  const categoryOptions = useMemo(() => trackerData.categories || [], [trackerData]);
+
+  const subcategoryOptions = useMemo(() => {
+    if (!formData.categoryId) return [];
+    const category = categoryOptions.find((item) => item.id === formData.categoryId);
+    return category ? category.subcategories : [];
+  }, [categoryOptions, formData.categoryId]);
+
+  const taskOptions = useMemo(() => {
+    if (!formData.categoryId || !formData.subcategory) return [];
+    return (trackerData.tasks || []).filter(
+      (t) =>
+        t.categoryId === formData.categoryId &&
+        t.subcategory === formData.subcategory
+    );
+  }, [trackerData, formData.categoryId, formData.subcategory]);
 
   // ✅ Fetch drafts and submitted tasks
   useEffect(() => {
@@ -89,23 +115,52 @@ const HRTimesheet = () => {
     }
   };
 
-  // ✅ Handle field changes
+  // Handle field changes with dependent reset
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => {
+      const next = { ...prev, [name]: value };
+      if (name === 'categoryId') {
+        next.subcategory = '';
+        next.selectedTaskId = '';
+        next.task = '';
+      }
+      if (name === 'subcategory') {
+        next.selectedTaskId = '';
+        next.task = '';
+      }
+      if (name === 'selectedTaskId') {
+        const matched = (trackerData.tasks || []).find((t) => t.id === value);
+        next.task = matched ? matched.taskName : '';
+      }
+      return next;
+    });
   };
 
-  // ✅ Handle save draft
+  // Build full-hierarchy label stored in the task field: "Category > Subcategory > TaskName - SubTask"
+  const buildTaskLabel = () => {
+    const cat = categoryOptions.find((c) => c.id === formData.categoryId);
+    const matched = (trackerData.tasks || []).find((t) => t.id === formData.selectedTaskId);
+    const catName = cat?.name || '';
+    const subName = formData.subcategory || '';
+    const taskName = matched
+      ? `${matched.taskName}${matched.subTaskName ? ` - ${matched.subTaskName}` : ''}`
+      : formData.task;
+    return `${catName} > ${subName} > ${taskName}`;
+  };
+
+  // Handle save draft
   const handleSave = async () => {
     if (loading) return;
-    if (!formData.date || !formData.task || !formData.time) {
-      toast.error('Please fill in Date, Tasks, and Time.');
-      return;
-    }
+    if (!formData.date) { toast.error('Please select a Date.'); return; }
+    if (!formData.categoryId) { toast.error('Please select a Category.'); return; }
+    if (!formData.subcategory) { toast.error('Please select a Subcategory.'); return; }
+    if (!formData.selectedTaskId) { toast.error('Please select a Task.'); return; }
+    if (!formData.time) { toast.error('Please enter Time in Minutes.'); return; }
 
     const payload = {
       date: dayjs(formData.date).format('YYYY-MM-DD'),
-      task: formData.task,
+      task: buildTaskLabel(),
       description: formData.description,
       time: parseInt(formData.time, 10),
       taskStatus: formData.taskStatus,
@@ -132,18 +187,19 @@ const HRTimesheet = () => {
     }
   };
 
-  // ✅ Handle submit
+  // Handle submit
   const handleSubmit = async () => {
     if (loading) return;
-    if (!formData.date || !formData.task || !formData.time) {
-      toast.error('Please fill in Date, Tasks, and Time.');
-      return;
-    }
+    if (!formData.date) { toast.error('Please select a Date.'); return; }
+    if (!formData.categoryId) { toast.error('Please select a Category.'); return; }
+    if (!formData.subcategory) { toast.error('Please select a Subcategory.'); return; }
+    if (!formData.selectedTaskId) { toast.error('Please select a Task.'); return; }
+    if (!formData.time) { toast.error('Please enter Time in Minutes.'); return; }
 
     const payload = [
       {
         date: dayjs(formData.date).format('YYYY-MM-DD'),
-        task: formData.task,
+        task: buildTaskLabel(),
         description: formData.description,
         time: parseInt(formData.time, 10),
         taskStatus: formData.taskStatus,
@@ -174,6 +230,9 @@ const HRTimesheet = () => {
   const handleEdit = (task) => {
     setFormData({
       date: dayjs(task.date).format('YYYY-MM-DD'),
+      categoryId: '',
+      subcategory: '',
+      selectedTaskId: '',
       task: task.task,
       description: task.description,
       time: task.time,
@@ -271,9 +330,10 @@ const HRTimesheet = () => {
                 </TableCell>
               )}
               <TableCell>Date</TableCell>
-              <TableCell>Tasks</TableCell>
+              <TableCell>Category</TableCell>
+              <TableCell>Subcategory</TableCell>
+              <TableCell>Task</TableCell>
               <TableCell>Description</TableCell>
-
               <TableCell>Time (mins)</TableCell>
               {!isSubmitted && <TableCell>Actions</TableCell>}
             </TableRow>
@@ -291,9 +351,10 @@ const HRTimesheet = () => {
                     </TableCell>
                   )}
                   <TableCell>{dayjs(task.date).format('YYYY-MM-DD')}</TableCell>
-                  <TableCell>{task.task}</TableCell>
+                  <TableCell>{task.task?.split(' > ')[0] || '-'}</TableCell>
+                  <TableCell>{task.task?.split(' > ')[1] || '-'}</TableCell>
+                  <TableCell>{task.task?.split(' > ').slice(2).join(' > ') || task.task || '-'}</TableCell>
                   <TableCell>{task.description}</TableCell>
-
                   <TableCell>{task.time}</TableCell>
                   {!isSubmitted && (
                     <TableCell>
@@ -346,35 +407,21 @@ const HRTimesheet = () => {
     </Box>
   );
 
+  const viewTimesheetButton = (
+    <Button
+      variant="outlined"
+      onClick={() => {
+        fetchSubmittedTasks();
+        setOpenListModal(true);
+      }}
+    >
+      View Timesheet
+    </Button>
+  );
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <CommonPageLayout title={  " Timesheet"}>
-        <Box
-          display="flex"
-          justifyContent="space-between"
-          alignItems="center"
-          mb={2}
-          mt={-4}
-        >
-          {/* <Typography variant="h4" fontWeight="bold">
-            Timesheet
-          </Typography> */}
-          <Button
-            variant="outlined"
-            onClick={() => {
-              fetchSubmittedTasks();
-              setOpenListModal(true);
-              window.scrollTo({
-                top: document.body.scrollHeight,
-                behavior: 'smooth',
-              });
-            }}
-            sx={{ marginRight: '1.5px' ,ml: 110,mt: 2} }
-          >
-            View Timesheet
-          </Button>
-        </Box>
-
+      <CommonPageLayout title="Timesheet" headerAction={viewTimesheetButton}>
         <Paper elevation={3} sx={{ p: 3 }}>
           <Grid container spacing={3}>
             <Grid item xs={12} sm={6} md={3}>
@@ -399,11 +446,12 @@ const HRTimesheet = () => {
 
             <Grid item xs={12} sm={6} md={3}>
               <Typography variant="body2" sx={{ mb: 1 }}>
-                Tasks
+                Category
               </Typography>
               <TextField
-                name="task"
-                value={formData.task}
+                select
+                name="categoryId"
+                value={formData.categoryId}
                 onChange={handleChange}
                 fullWidth
                 sx={{
@@ -411,7 +459,64 @@ const HRTimesheet = () => {
                   '& .MuiInputBase-root': { height: '40px' },
                   '& .MuiOutlinedInput-input': { padding: '8px' },
                 }}
-              />
+              >
+                <MenuItem value="">Select Category</MenuItem>
+                {categoryOptions.map((category) => (
+                  <MenuItem key={category.id} value={category.id}>
+                    {category.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <Typography variant="body2" sx={{ mb: 1 }}>
+                Subcategory
+              </Typography>
+              <TextField
+                select
+                name="subcategory"
+                value={formData.subcategory}
+                onChange={handleChange}
+                fullWidth
+                sx={{
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                }}
+              >
+                <MenuItem value="">Select Subcategory</MenuItem>
+                {subcategoryOptions.map((subcategory) => (
+                  <MenuItem key={subcategory} value={subcategory}>
+                    {subcategory}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <Typography variant="body2" sx={{ mb: 1 }}>
+                Task
+              </Typography>
+              <TextField
+                select
+                name="selectedTaskId"
+                value={formData.selectedTaskId}
+                onChange={handleChange}
+                fullWidth
+                sx={{
+                  width: '230px',
+                  '& .MuiInputBase-root': { height: '40px' },
+                  '& .MuiOutlinedInput-input': { padding: '8px' },
+                }}
+              >
+                <MenuItem value="">Select Task</MenuItem>
+                {taskOptions.map((task) => (
+                  <MenuItem key={task.id} value={task.id}>
+                    {task.taskName}
+                  </MenuItem>
+                ))}
+              </TextField>
             </Grid>
 
             <Grid item xs={12} sm={6} md={3}>
@@ -450,7 +555,7 @@ const HRTimesheet = () => {
             </Grid>
           </Grid>
 
-          <Box mt={3} display="flex" gap={2}>
+          <Box mt={3} display="flex" gap={2} justifyContent="flex-end">
             <Button
               variant="contained"
               color="primary"

@@ -136,12 +136,23 @@ export const menuItems = {
     ],
   },
 
+  timetracker: {
+    name: 'Time Tracker',
+    key: 'timetracker',
+    icon: <AccessTimeFilledIcon />,
+    items: [
+      { name: 'Category', path: '/time-tracker/category', icon: <AccountTreeIcon /> },
+      { name: 'Subcategory', path: '/time-tracker/master', icon: <TuneIcon /> },
+      { name: 'Add Task', path: '/time-tracker/add-task', icon: <ChecklistRtlIcon /> },
+      { name: 'Timesheet', path: '/hrtimesheet', icon: <AccessTimeIcon /> },
+    ],
+  },
+
   selfservice: {
     name: 'Self Service',
     key: 'selfservice',
     icon: <ManageAccountsIcon />,
     items: [
-      { name: 'Timesheet', path: '/hrtimesheet', icon: <AccessTimeIcon /> },
       { name: 'My Attendance', path: '/attendanceall', icon: <HowToRegIcon /> },
       { name: 'Claim', path: '/claim', icon: <ReceiptLongIcon fontSize="small" /> },
       { name: 'Claim Request', path: '/claimrequest', icon: <NoteAddIcon fontSize="small" /> },

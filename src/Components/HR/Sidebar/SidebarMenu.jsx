@@ -109,6 +109,19 @@ export default function SidebarMenu({
           onNavigate={onNavigate}
         />
       </List>
+
+      {/* Time Tracker */}
+      <List>
+        <MenuItemWithSubmenu
+          item={menuItems.timetracker}
+          isOpen={openMenu === menuItems.timetracker.key}
+          onToggle={() => toggleMenu(menuItems.timetracker.key)}
+          location={location}
+          openSubMenu={openSubMenu}
+          toggleSubMenu={toggleSubMenu}
+          onNavigate={onNavigate}
+        />
+      </List>
     </>
   );
 }

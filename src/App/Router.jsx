@@ -78,6 +78,9 @@ import Companliance from '../Pages/HR/Compliance';
 import ComplianceReport from '../Pages/HR/ComplianceReport';
 import HrAttendanceall from '../Pages/HR/Hrattendance';
 import HrFinanceEmp from '../Pages/HR/hrClaim';
+import TimeTrackerCategory from '../Pages/HR/TimeTracker/TimeTrackerCategory';
+import TimeTrackerMaster from '../Pages/HR/TimeTracker/TimeTrackerMaster';
+import TimeTrackerAddTask from '../Pages/HR/TimeTracker/TimeTrackerAddTask';
 function Unauthorized() {
   return <h2>403 - Unauthorized</h2>;
 }
@@ -160,6 +163,9 @@ export default function AppRouter() {
             <Route path='/attendanceall' element={<HrAttendanceall />} />
               <Route path='/claim' element={<HrFinanceEmp/>}/>
                   <Route path='/claimrequest' element={<HrClaimRequestEmp/>}/>
+                  <Route path='/time-tracker/category' element={<TimeTrackerCategory />} />
+                  <Route path='/time-tracker/master' element={<TimeTrackerMaster />} />
+                  <Route path='/time-tracker/add-task' element={<TimeTrackerAddTask />} />
                  
           </Route>
         </Route>

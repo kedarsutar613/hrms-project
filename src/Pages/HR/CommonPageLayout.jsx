@@ -1,7 +1,7 @@
 import { Bolt } from "@mui/icons-material";
 import { Box, Typography, Paper } from "@mui/material";
 
-const CommonPageLayout = ({ title, children }) => {
+const CommonPageLayout = ({ title, children, headerAction }) => {
   return (
     <Box
       sx={{
@@ -11,17 +11,16 @@ const CommonPageLayout = ({ title, children }) => {
         mx: "auto",
       }}
     >
-      {/* TITLE */}
-      <Typography
-        variant="h4"
-        fontWeight="bold"
-        sx={{
-          mb: 2,mt:-2,
-          // fontSize: { xs: "22px", sm: "28px" }
-        }}
-      >
-        {title}
-      </Typography>
+      {/* TITLE ROW */}
+      <Box display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 2, mt: -2 }}>
+        <Typography
+          variant="h4"
+          fontWeight="bold"
+        >
+          {title}
+        </Typography>
+        {headerAction && <Box>{headerAction}</Box>}
+      </Box>
 
       {/* CARD */}
       <Paper
