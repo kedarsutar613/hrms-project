@@ -112,7 +112,7 @@ function Leavereport() {
   };
 
   return (
-    <CommonPageLayout title={ "Leaved"}>
+    <CommonPageLayout title={ "Leave Reports " }>
       {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Leave
       </Typography> */}
@@ -148,7 +148,7 @@ function Leavereport() {
           startIcon={<FileDownloadIcon />}
           onClick={handleExportExcel}
         >
-          Export Excelm
+          Export Excel
         </Button>
       </Stack>
 

@@ -99,7 +99,7 @@ function EmployeeReport() {
   };
 
   return (
-    <CommonPageLayout title={ " Employee"}>
+    <CommonPageLayout title={ " Employee Reports " }>
       {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Employee
       </Typography> */}

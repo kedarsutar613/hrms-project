@@ -456,6 +456,9 @@ function Finance({ editData: initialEditData }) {
         </form>
         <DialogContent>
           {/* 🔍 Filter Section */}
+          <Typography variant="h6" sx={{ mb: 1, fontWeight: 600 }}>
+          All Claims
+          </Typography>
           <Box display="flex" gap={2} mb={2} marginTop={1}>
             <TextField
               select

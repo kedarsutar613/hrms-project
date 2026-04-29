@@ -278,7 +278,7 @@ export default function Payment() {
         </Box>
         <Box sx={{ mt: 4 }}>
           <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-            Invoice Details
+            Payment Details
           </Typography>
 
           <div style={{ height: 300, width: '100%' }}>

@@ -246,7 +246,7 @@ function FinanceEmp({ editData: initialEditData }) {
             </Grid> */}
             <Grid item xs={12} sm={6}>
               <label style={{ marginBottom: '8px', display: 'block' }}>
-                Claim Date
+                Claim Date 
               </label>
               <TextField
                 type="date"
@@ -400,6 +400,7 @@ function FinanceEmp({ editData: initialEditData }) {
         <DialogTitle>All Claims</DialogTitle>
         <DialogContent>
           {/* 🔍 Filter Section */}
+          
           <Box display="flex" gap={2} mb={2} marginTop={1}>
             {/* Category Filter */}
             <TextField

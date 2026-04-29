@@ -137,7 +137,7 @@ function Salaryreport() {
   };
 
   return (
-     <CommonPageLayout title={" Salary"}>
+     <CommonPageLayout title={" Salary Reports "}>
       {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Salary
       </Typography> */}

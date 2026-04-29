@@ -28,6 +28,7 @@ import { LeaveService } from '../../API/HR Services/Leave.service';
 import { LeaverequestService } from '../../API/Employee/leaveRequest.service';
 import { DataGrid } from '@mui/x-data-grid';
 import CommonPageLayout from "../HR/CommonPageLayout";
+
 const leaveService = new LeaveService();
 const leaveRequestService = new LeaverequestService();
 
@@ -47,12 +48,11 @@ function Leaverequests() {
     toDate: '',
     numberOfDays: 0,
   });
+
   const fetchLeaveTypes = async () => {
     try {
       const response = await leaveService.getLeaves();
-
       let data = [];
-
       if (Array.isArray(response?.data)) {
         data = response.data;
       } else if (Array.isArray(response?.data?.data)) {
@@ -60,7 +60,6 @@ function Leaverequests() {
       } else if (Array.isArray(response)) {
         data = response;
       }
-
       setLeaveTypes(data);
     } catch (err) {
       console.error('❌ Error fetching leave types:', err);
@@ -71,7 +70,6 @@ function Leaverequests() {
   const fetchLeaveRequests = async () => {
     try {
       const response = await leaveRequestService.getMyLeaveRequests();
-
       const data = Array.isArray(response)
         ? response
         : Array.isArray(response?.data)
@@ -79,7 +77,6 @@ function Leaverequests() {
           : Array.isArray(response?.data?.data)
             ? response.data.data
             : [];
-
       setLeaveRequests(data);
     } catch (err) {
       console.error('❌ Error fetching leave requests:', err);
@@ -88,12 +85,8 @@ function Leaverequests() {
 
   const fetchLeaveRequestsById = async (leaveTypeId) => {
     if (!leaveTypeId) return;
-
     try {
-      const response =
-        await leaveRequestService.getMyLeaveRequestsById(leaveTypeId);
-
-      // store as object, no array
+      const response = await leaveRequestService.getMyLeaveRequestsById(leaveTypeId);
       const data = response?.data || response || {};
       setLeaveBalance(data);
     } catch (err) {
@@ -113,16 +106,13 @@ function Leaverequests() {
     setFormData((prev) => {
       const updated = { ...prev, [name]: value };
 
-      // When selecting leave type → use leaveBalance object
       if (name === 'leaveType') {
         updated.numberOfDays = leaveBalance?.remaining ?? 0;
       }
 
-      // Auto calculate leave days when selecting dates
       if (updated.fromDate && updated.toDate) {
         const from = new Date(updated.fromDate);
         const to = new Date(updated.toDate);
-
         if (!isNaN(from) && !isNaN(to) && to >= from) {
           updated.numberOfDays =
             Math.ceil((to - from) / (1000 * 60 * 60 * 24)) + 1;
@@ -157,10 +147,8 @@ function Leaverequests() {
     }
   };
 
-  // ✅ Cancel leave request
   const handleCancel = async (id) => {
-    if (!window.confirm('Are you sure you want to cancel this request?'))
-      return;
+    if (!window.confirm('Are you sure you want to cancel this request?')) return;
     try {
       await leaveRequestService.cancelLeaveRequest(id);
       toast.success('Leave request cancelled!');
@@ -176,11 +164,8 @@ function Leaverequests() {
       field: 'leaveType',
       headerName: 'Leave Type',
       flex: 1,
-      renderCell: (params) => {
-        return params.row?.leaveType?.title || '-';
-      },
+      renderCell: (params) => params.row?.leaveType?.title || '-',
     },
-
     {
       field: 'fromDate',
       headerName: 'From',
@@ -188,8 +173,7 @@ function Leaverequests() {
       renderCell: (params) => {
         const date = params.value;
         if (!date) return '';
-        const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
-        return formattedDate;
+        return new Date(date).toLocaleDateString('en-CA');
       },
     },
     {
@@ -199,212 +183,161 @@ function Leaverequests() {
       renderCell: (params) => {
         const date = params.value;
         if (!date) return '';
-        const formattedDate = new Date(date).toLocaleDateString('en-CA'); // 'en-CA' gives YYYY-MM-DD format
-        return formattedDate;
+        return new Date(date).toLocaleDateString('en-CA');
       },
     },
-    {
-      field: 'numberOfDays',
-      headerName: 'Days',
-      flex: 1,
-    },
-    {
-      field: 'description',
-      headerName: 'Description',
-      flex: 1,
-    },
-    {
-      field: 'status',
-      headerName: 'Status',
-      flex: 1,
-    },
+    { field: 'numberOfDays', headerName: 'Days', flex: 1 },
+    { field: 'description', headerName: 'Description', flex: 1 },
+    { field: 'status', headerName: 'Status', flex: 1 },
   ];
 
+  const fieldSx = {
+    '& .MuiInputBase-root': { height: '40px' },
+    '& .MuiOutlinedInput-input': { padding: '8px' },
+  };
+
   return (
-      <CommonPageLayout title={ "Request Leave"}>
-      {/* Header */}
-      {/* <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        mb={2}
-      >
-        <Typography variant="h4" fontWeight="bold">
-          Request Leave
-        </Typography>
-      </Box> */}
+    <CommonPageLayout title={"Request Leave"}>
+      <form onSubmit={handleSubmit}>
 
-      {/* Form Section */}
-      {/* <Paper elevation={3} sx={{ p: 3, borderRadius: 1 }}> */}
-        <form onSubmit={handleSubmit}>
-          <Grid container spacing={2} alignItems="center">
-            {/* Leave Type */}
-            <Grid item xs={12} sm={6}>
-              <Typography variant="body2" sx={{ mb: 1 }}>
-                Leave Type<span style={{ color: 'red' }}>*</span>
-              </Typography>
-              <TextField
-                select
-                fullWidth
-                name="leaveType"
-                value={formData.leaveType}
-                onChange={(e) => {
-                  handleChange(e);
-                  fetchLeaveRequestsById(e.target.value); // 🔥 pass ID here
-                }}
-                variant="outlined"
-                sx={{
-                  width: '230px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
-                required
-              >
-                {/* Default option */}
-                <MenuItem value="">Select Leave Type</MenuItem>
+        {/* ── All fields in one row ── */}
+        <Box display="flex" flexWrap="wrap" gap={2} alignItems="flex-end">
 
-                {/* Dynamically show fetched leave types */}
-                {leaveTypes.map((lt) => (
-                  <MenuItem key={lt._id} value={lt._id}>
-                    {lt.title}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Grid>
-
-            {/* Description */}
-            <Grid item xs={12} sm={6}>
-              <Typography variant="body2" sx={{ mb: 1 }}>
-                Description<span style={{ color: 'red' }}>*</span>
-              </Typography>
-              <TextField
-                fullWidth
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{
-                  width: '330px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
-                required
-              />
-            </Grid>
-
-            {/* From Date */}
-            <Grid item xs={12} sm={6}>
-              <Typography variant="body2" sx={{ mb: 1 }}>
-                From Date<span style={{ color: 'red' }}>*</span>
-              </Typography>
-              <TextField
-                fullWidth
-                type="date"
-                name="fromDate"
-                value={formData.fromDate}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{
-                  width: '150px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
-                InputLabelProps={{ shrink: true }}
-                required
-              />
-            </Grid>
-
-            {/* To Date */}
-            <Grid item xs={12} sm={6}>
-              <Typography variant="body2" sx={{ mb: 1 }}>
-                To Date<span style={{ color: 'red' }}>*</span>
-              </Typography>
-              <TextField
-                fullWidth
-                type="date"
-                name="toDate"
-                value={formData.toDate}
-                onChange={handleChange}
-                variant="outlined"
-                sx={{
-                  width: '150px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
-                InputLabelProps={{ shrink: true }}
-                required
-              />
-            </Grid>
-
-            {/* Number of Days */}
-            <Grid item xs={12} sm={6}>
-              <Typography variant="body2" sx={{ mb: 1 }}>
-                Number of Days
-              </Typography>
-              <TextField
-                fullWidth
-                name="numberOfDays"
-                value={formData.numberOfDays}
-                variant="outlined"
-                InputProps={{ readOnly: true }}
-                sx={{
-                  width: '100px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
-              />
-            </Grid>
-            {/* Number of Days */}
-            <Grid item xs={12} sm={6}>
-              <Typography variant="body2" sx={{ mb: 1 }}>
-                Remaining Days
-              </Typography>
-
-              <TextField
-                fullWidth
-                value={leaveBalance?.remaining ?? 0}
-                variant="outlined"
-                InputProps={{ readOnly: true }}
-                sx={{
-                  width: '100px',
-                  '& .MuiInputBase-root': { height: '40px' },
-                  '& .MuiOutlinedInput-input': { padding: '8px' },
-                }}
-              />
-            </Grid>
-          </Grid>
-
-          <Box display="flex" justifyContent="flex-end" mt={3}>
-            <Button
-              type="submit"
-              variant="contained"
-              color="primary"
-              sx={{ mt: -5, px: 5, py: 1 }}
+          {/* Leave Type */}
+          <Box>
+            <Typography variant="body2" sx={{ mb: 1 }}>
+              Leave Type<span style={{ color: 'red' }}>*</span>
+            </Typography>
+            <TextField
+              select
+              name="leaveType"
+              value={formData.leaveType}
+              onChange={(e) => {
+                handleChange(e);
+                fetchLeaveRequestsById(e.target.value);
+              }}
+              variant="outlined"
+              sx={{ width: '160px', ...fieldSx }}
+              required
             >
-              {loading ? 'Submitting...' : 'Save'}
-            </Button>
+              <MenuItem value="">Select</MenuItem>
+              {leaveTypes.map((lt) => (
+                <MenuItem key={lt._id} value={lt._id}>
+                  {lt.title}
+                </MenuItem>
+              ))}
+            </TextField>
           </Box>
-        </form>
-        <DialogTitle>Leave Request</DialogTitle>
-        <DialogContent dividers>
-          <Box sx={{ height: 350, width: '100%', mt: 2 }}>
-            <DataGrid
-              rows={leaveRequests.map((row) => ({
-                id: row._id,
-                ...row,
-              }))}
-              columns={columns}
-              pageSize={10}
-              rowsPerPageOptions={[10, 20, 50]}
-              disableSelectionOnClick
+
+          {/* Description */}
+          <Box>
+            <Typography variant="body2" sx={{ mb: 1 }}>
+              Description<span style={{ color: 'red' }}>*</span>
+            </Typography>
+            <TextField
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              variant="outlined"
+              sx={{ width: '220px', ...fieldSx }}
+              required
             />
           </Box>
-        </DialogContent>
-      {/* </Paper> */}
+
+          {/* From Date */}
+          <Box>
+            <Typography variant="body2" sx={{ mb: 1 }}>
+              From Date<span style={{ color: 'red' }}>*</span>
+            </Typography>
+            <TextField
+              type="date"
+              name="fromDate"
+              value={formData.fromDate}
+              onChange={handleChange}
+              variant="outlined"
+              InputLabelProps={{ shrink: true }}
+              sx={{ width: '150px', ...fieldSx }}
+              required
+            />
+          </Box>
+
+          {/* To Date */}
+          <Box>
+            <Typography variant="body2" sx={{ mb: 1 }}>
+              To Date<span style={{ color: 'red' }}>*</span>
+            </Typography>
+            <TextField
+              type="date"
+              name="toDate"
+              value={formData.toDate}
+              onChange={handleChange}
+              variant="outlined"
+              InputLabelProps={{ shrink: true }}
+              sx={{ width: '150px', ...fieldSx }}
+              required
+            />
+          </Box>
+
+          {/* Number of Days */}
+          <Box>
+            <Typography variant="body2" sx={{ mb: 1 }}>
+              Number of Days
+            </Typography>
+            <TextField
+              name="numberOfDays"
+              value={formData.numberOfDays}
+              variant="outlined"
+              InputProps={{ readOnly: true }}
+              sx={{ width: '110px', ...fieldSx }}
+            />
+          </Box>
+
+          {/* Remaining Days */}
+          <Box>
+            <Typography variant="body2" sx={{ mb: 1 }}>
+              Remaining Days
+            </Typography>
+            <TextField
+              value={leaveBalance?.remaining ?? 0}
+              variant="outlined"
+              InputProps={{ readOnly: true }}
+              sx={{ width: '110px', ...fieldSx }}
+            />
+          </Box>
+
+        </Box>
+
+        {/* ── Save button at bottom right ── */}
+        <Box display="flex" justifyContent="flex-end" mt={2}>
+          <Button
+            type="submit"
+            variant="contained"
+            color="primary"
+            sx={{ height: '40px', px: 4 }}
+          >
+            {loading ? 'Submitting...' : 'Save'}
+          </Button>
+        </Box>
+
+      </form>
+
+      {/* Leave Request Table */}
+      <DialogTitle>Leave Request</DialogTitle>
+      <DialogContent dividers>
+        <Box sx={{ height: 350, width: '100%', mt: 2 }}>
+          <DataGrid
+            rows={leaveRequests.map((row) => ({ id: row._id, ...row }))}
+            columns={columns}
+            pageSize={10}
+            rowsPerPageOptions={[10, 20, 50]}
+            disableSelectionOnClick
+          />
+        </Box>
+      </DialogContent>  
 
       <ToastContainer position="top-right" autoClose={3000} />
-   </CommonPageLayout>
+    </CommonPageLayout>
   );
 }
 
-export default Leaverequests;
+export default Leaverequests;  

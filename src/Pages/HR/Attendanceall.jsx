@@ -127,7 +127,7 @@ function Attendanceall() {
   };
 
   return (
-  <CommonPageLayout title={" Attendance"}>
+  <CommonPageLayout title={" Attendance Report "}>
       {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600 }}>
         Attendance
       </Typography> */}

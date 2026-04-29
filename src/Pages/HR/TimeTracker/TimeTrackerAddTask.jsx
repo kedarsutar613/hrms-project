@@ -100,14 +100,15 @@ const TimeTrackerAddTask = () => {
             <MenuItem value="">Select Category</MenuItem>
             {categoryOptions.map((category) => (
               <MenuItem key={category.id} value={category.id}>
-                {category.name}
+                {category.name} 
               </MenuItem>
+              
             ))}
           </TextField>
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <Typography variant="body2" sx={{ mb: 1 }}>
+          <Typography variant="body2" sx={{ mb: 1 }}> 
             Select Subcategory
           </Typography>
           <TextField

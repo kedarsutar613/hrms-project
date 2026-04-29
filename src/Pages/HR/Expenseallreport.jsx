@@ -130,7 +130,7 @@ function Expenseallreport() {
   };
 
   return (
-    <CommonPageLayout title={" Expense"}>
+    <CommonPageLayout title={" Expense Reports "}>
       {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Expense
       </Typography> */}

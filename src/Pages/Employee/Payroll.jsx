@@ -126,7 +126,7 @@ function Payrolladvance() {
   ];
 
   return (
-     <CommonPageLayout title={" Asset"}>
+     <CommonPageLayout title={" Advance Payroll"}>
       {/* Header + Button */}
       {/* <Box
         display="flex"

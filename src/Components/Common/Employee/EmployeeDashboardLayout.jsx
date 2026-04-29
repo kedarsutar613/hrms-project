@@ -219,12 +219,12 @@ export const ClockInOutCard = ({ isPunchedIn, onActionClick }) => (
       <Typography
         sx={{
           fontSize: 14,
-          color: 'rgba(255,255,255,0.95)',
+          color: 'rgba(255,255,255,0.95)',  
           fontWeight: 700,
           letterSpacing: '0.3px',
         }}
       >
-        {isPunchedIn ? 'Clock Out' : 'Clock In'}
+        {isPunchedIn ? 'Punch Out' : 'Punch In'}
       </Typography>
     </Box>
   </Paper>

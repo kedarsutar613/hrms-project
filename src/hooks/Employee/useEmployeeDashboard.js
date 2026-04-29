@@ -10,41 +10,28 @@ export default function useEmployeeDashboard() {
   const [attendanceId, setAttendanceId] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [actionType, setActionType] = useState('');
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [fullDayShown, setFullDayShown] = useState(false);
-
-  // ✅ NEW STATES
   const [workingHours, setWorkingHours] = useState(0);
   const [confirmMessage, setConfirmMessage] = useState('');
 
-  // ==================== LOAD FROM LOCAL STORAGE ====================
+  // ==================== LOCAL STORAGE ====================
   useEffect(() => {
     const savedTime = localStorage.getItem('clockInTime');
     const savedDate = localStorage.getItem('clockDate');
-
+    const savedAttendanceId = localStorage.getItem('attendanceId');
     const today = new Date().toDateString();
 
     if (savedTime && savedDate === today) {
       setIsPunchedIn(true);
+      if (savedAttendanceId) setAttendanceId(savedAttendanceId);
     } else {
       localStorage.removeItem('clockInTime');
       localStorage.removeItem('clockDate');
+      localStorage.removeItem('attendanceId');
     }
   }, []);
 
-  // ==================== CALCULATE WORKING HOURS ====================
-  useEffect(() => {
-    const clockInTime = localStorage.getItem('clockInTime');
-    if (!clockInTime) return;
-
-    const start = new Date(clockInTime);
-    const now = new Date();
-    const diff = (now - start) / (1000 * 60 * 60);
-
-    setWorkingHours(diff);
-  }, []);
-
-  // ==================== AUTO FULL DAY MESSAGE ====================
+  // ==================== WORKING HOURS ====================
   useEffect(() => {
     const interval = setInterval(() => {
       const clockInTime = localStorage.getItem('clockInTime');
@@ -52,11 +39,11 @@ export default function useEmployeeDashboard() {
 
       const start = new Date(clockInTime);
       const now = new Date();
-      const diffHours = (now - start) / (1000 * 60 * 60);
+      const diff = (now - start) / (1000 * 60 * 60);
 
-      setWorkingHours(diffHours);
+      setWorkingHours(diff);
 
-      if (diffHours >= 8 && !fullDayShown) {
+      if (diff >= 8 && !fullDayShown) {
         toast.success('Full Day Completed');
         setFullDayShown(true);
       }
@@ -67,162 +54,159 @@ export default function useEmployeeDashboard() {
 
   // ==================== QUERIES ====================
   const attendanceQuery = useQuery({
-    queryKey: ['employeeDashboard', 'attendance'],
+    queryKey: ['attendance'],
     queryFn: () => apiClient.getAttendanceData(),
-    staleTime: 60000,
   });
 
   const leaveQuery = useQuery({
-    queryKey: ['employeeDashboard', 'leave'],
+    queryKey: ['leave'],
     queryFn: () => apiClient.getLeaveBalances(),
-    staleTime: 60000,
   });
 
   const timesheetQuery = useQuery({
-    queryKey: ['employeeDashboard', 'timesheet'],
+    queryKey: ['timesheet'],
     queryFn: () => apiClient.getTimesheetStats(),
-    staleTime: 60000,
   });
 
-  // ==================== HANDLERS ====================
+  // ==================== SYNC ATTENDANCE ID ====================
+  useEffect(() => {
+    const id =
+      attendanceQuery.data?.today?._id ||
+      attendanceQuery.data?.data?.today?._id;
+
+    if (id && !attendanceId) {
+      setAttendanceId(id);
+      localStorage.setItem('attendanceId', id);
+    }
+  }, [attendanceQuery.data]);
+
+  // ==================== PUNCH IN ====================
   const handlePunchIn = async () => {
     try {
+      console.log("PUNCH IN CLICKED");
+
       const res = await apiClient.punchIn();
+      const id = res?.data?._id;
 
-      const now = new Date().toISOString();
-      localStorage.setItem('clockInTime', now);
+      if (!id) {
+        toast.error('Invalid response from server');
+        return;
+      }
+
+      localStorage.setItem('clockInTime', new Date().toISOString());
       localStorage.setItem('clockDate', new Date().toDateString());
+      localStorage.setItem('attendanceId', id);
 
-      setAttendanceId(res?.data?._id);
       setIsPunchedIn(true);
-
-      toast.success('✅ Punched In');
+      setAttendanceId(id);
       setConfirmOpen(false);
+
+      toast.success('Punched In');
+
+      await handleRefresh();
+      setTimeout(() => {
+        handleRefresh();
+      }, 1500); // Refetch again after 1.5 seconds
+
     } catch (err) {
-      toast.error('Failed to punch in');
       console.error(err);
+      toast.error('Punch In failed');
     }
   };
 
+  // ==================== PUNCH OUT ====================
   const handlePunchOut = async () => {
-    try {
-      const clockInTime = localStorage.getItem('clockInTime');
+  try {
+    console.log("PUNCH OUT CLICKED");
 
-      if (!clockInTime) {
-        toast.error('No punch-in record found');
-        return;
-      }
+    const id = attendanceId || localStorage.getItem('attendanceId');
 
-      const start = new Date(clockInTime);
-      const now = new Date();
-      const diffHours = (now - start) / (1000 * 60 * 60);
-
-      if (diffHours < 4) {
-        toast.error('You cannot punch out before 4 hours');
-        return;
-      }
-
-      await apiClient.punchOut(attendanceId);
-
-      if (diffHours >= 4 && diffHours < 8) {
-        toast.warning('Half Day Completed');
-      }
-
-      if (diffHours >= 8) {
-        toast.success('Full Day Completed');
-      }
-
-      localStorage.removeItem('clockInTime');
-      localStorage.removeItem('clockDate');
+    if (!id) {
+      toast.error("No attendance record found for punch-out!");
       setIsPunchedIn(false);
+      setAttendanceId(null);
       setConfirmOpen(false);
-
-    } catch (err) {
-      toast.error('Failed to punch out');
-      console.error(err);
+      return;
     }
-  };
 
-  // ✅ HANDLE OPEN DIALOG WITH MESSAGE
+    console.log("ID:", id);
+
+    // 🔥 ADD TIMEOUT SAFETY
+    const res = await Promise.race([
+      apiClient.punchOut(id),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("API TIMEOUT")), 5000)
+      ),
+    ]);
+
+    console.log("API DONE", res);
+
+    localStorage.removeItem('clockInTime');
+    localStorage.removeItem('clockDate');
+    localStorage.removeItem('attendanceId');
+
+    setIsPunchedIn(false);
+    setAttendanceId(null);
+    setConfirmOpen(false);
+
+    toast.success('Punched Out');
+
+    await handleRefresh();
+    setTimeout(() => {
+      handleRefresh();
+    }, 1500); // Refetch again after 1.5 seconds
+
+  } catch (err) {
+    console.error("ERROR:", err);
+    toast.error("Punch Out failed or API stuck");
+  }
+};
+
+  // ==================== OPEN DIALOG ====================
   const openConfirmDialog = () => {
-    const clockInTime = localStorage.getItem('clockInTime');
+    console.log("OPEN DIALOG");
 
-    let message = 'Are you sure you want to proceed?';
+    const type = isPunchedIn ? 'out' : 'in';
 
-    if (clockInTime) {
-      const start = new Date(clockInTime);
-      const now = new Date();
-      const diffHours = (now - start) / (1000 * 60 * 60);
-
-      if (diffHours < 4) {
-        message = '❌ You cannot punch out before 4 hours';
-      } else if (diffHours < 8) {
-        message = '⚠️ This will be marked as Half Day';
-      } else {
-        message = '✅ Full Day Completed';
-      }
-    }
-
-    setConfirmMessage(message);
-    setActionType(isPunchedIn ? 'out' : 'in');
+    setActionType(type);
+    setConfirmMessage(
+      type === 'out'
+        ? 'Are you sure you want to punch out?'
+        : 'Are you sure you want to punch in?'
+    );
     setConfirmOpen(true);
   };
 
+  // ==================== REFRESH ====================
   const handleRefresh = async () => {
-    try {
-      setIsRefreshing(true);
-      await Promise.all([
-        attendanceQuery.refetch(),
-        leaveQuery.refetch(),
-        timesheetQuery.refetch(),
-      ]);
-    } catch (err) {
-      toast.error('Failed to refresh data');
-    } finally {
-      setIsRefreshing(false);
-    }
+    await Promise.all([
+      attendanceQuery.refetch(),
+      leaveQuery.refetch(),
+      timesheetQuery.refetch(),
+    ]);
   };
-
-  const data = {
-    attendance: attendanceQuery.data || {},
-    leave: leaveQuery.data || {},
-    timesheet: timesheetQuery.data || {},
-  };
-
-  const isLoading =
-    attendanceQuery.isLoading ||
-    leaveQuery.isLoading ||
-    timesheetQuery.isLoading;
-
-  const error =
-    attendanceQuery.error ||
-    leaveQuery.error ||
-    timesheetQuery.error;
 
   return {
-    data,
-    isLoading,
-    error,
-    isRefreshing,
-    workingHours,
-    confirmMessage,   // ✅ RETURNED
-    openConfirmDialog, // ✅ USE THIS
-
-    queries: {
-      attendance: attendanceQuery,
-      leave: leaveQuery,
-      timesheet: timesheetQuery,
+    data: {
+      attendance: attendanceQuery.data,
+      leave: leaveQuery.data,
+      timesheet: timesheetQuery.data,
     },
+    isLoading:
+      attendanceQuery.isLoading ||
+      leaveQuery.isLoading ||
+      timesheetQuery.isLoading,
 
+    openConfirmDialog,
     handlePunchIn,
     handlePunchOut,
     handleRefresh,
 
     isPunchedIn,
-    attendanceId,
     confirmOpen,
     setConfirmOpen,
     actionType,
-    setActionType,
+    confirmMessage,
+    workingHours,
   };
 }

@@ -125,7 +125,7 @@ const [employees, setEmployees] = useState([]);
   };
 
   return (
-    <CommonPageLayout title={ "         Asset"}>
+    <CommonPageLayout title={ "Asset  Reports " }>
       {/* <Typography variant="h4" sx={{ mb: 2, fontWeight: 600, mt: -3 }}>
         Asset
       </Typography> */}
